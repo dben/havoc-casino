@@ -23,54 +23,57 @@ TypeScript is optional. A middle ground: plain JS with JSDoc types and `// @ts-c
 
 ## Folder layout
 
+Files marked ✓ exist in the scaffold; the rest are planned.
+
 ```
-index.html
+index.html                ✓
+vite.config.js            ✓ relative base for static hosting
+public/img/               ✓ game-ready art (bg/ 800×600 JPEG, portraits/ 256-color PNG)
+art/source/               ✓ larger originals of generated art, for re-processing
 src/
-  main.js               # boot, router between screens
+  main.js                 ✓ window chrome, menu bar, router, corruption switch
   core/
-    rng.js              # seeded PRNG, named streams
-    hooks.js            # modifier/hook bus
-    payout.js           # shared payout pipeline
-    state.js            # run state shape, helpers
-    save.js             # localStorage, versioned schema
+    rng.js                ✓ seeded PRNG, named streams, save/restore
+    hooks.js              ✓ hook bus with layer ordering
+    payout.js             ✓ shared payout pipeline
+    money.js              ✓ whole-dollar formatting
+    state.js                run state shape, helpers
+    save.js                 localStorage, versioned schema
+  assets/
+    manifest.json         ✓ image ids → files, per corruption stage
+    assets.js             ✓ lookup with stage fallback
+  themes/
+    stage-0.css           ✓ one theme file per corruption stage (1 and 5 also present)
   run/
-    map.js              # act map generation
-    nodes.js            # node handlers (table, bar, shop, ...)
-    economy.js          # minimums, ropes, markers, comps
+    map.js                  act map generation
+    nodes.js                node handlers (table, bar, shop, ...)
+    economy.js              minimums, ropes, markers, comps
     heat.js
     rewards.js
   games/
-    blackjack/
-      engine.js         # rules, shoe, hand resolution
-      view.js           # DOM rendering + input
-    roulette/
-      engine.js
-      view.js
-    slots/
-      engine.js
-      view.js
+    blackjack/cards.js    ✓ deck, shoe, hand values
+    roulette/wheel.js     ✓ pockets, weights, spin
+    slots/reels.js        ✓ strips and any-size grids
+    <game>/engine.js        rules and resolution (contract in docs/14)
+    <game>/view.js          table screen
+    <game>/policies.js      sim bots
   content/
-    charms.js
-    shoe-cards.js
-    wheel-mods.js
-    reel-symbols.js
-    drinks.js
-    favors.js
-    encounters.js
-    characters.js
-    bosses.js
-    feats.js
-    black-book.js
+    charms.js             ✓ (3 examples)
+    archetypes.js         ✓ (MVP 3)
+    suckers.js            ✓ random sucker generator
+    shoe-cards.js, wheel-mods.js, reel-symbols.js, abilities.js, drinks.js,
+    favors.js, encounters.js, bosses.js, feats.js, black-book.js, ...
   meta/
-    profile.js          # collection, Clout, Respect, tier progress
-    feats.js            # feat tracking
+    profile.js              collection, Clout, Respect, corruption, tier progress
   ui/
-    components/         # card, chip, button, tooltip, item frame
-    screens/            # title, shrine (hub), map, table, shop, results
-    styles/
+    dom.js                ✓ tiny h() helper
+    widgets.js            ✓ buttons, plaques, cards, chips, slot symbols
+    screens/              ✓ title, shrine, floor, blackjack, roulette, slots, bar, office (layout previews)
+    styles/base.css       ✓ late-90s window chrome, bevels, felt, plaques
 tools/
-  sim/                  # balance simulator (Node)
-tests/
+  art/                    ✓ image generation scripts, prompts, pipeline notes
+  sim/                      balance simulator (Node)
+tests/                    ✓ Vitest unit tests
 docs/
 ```
 

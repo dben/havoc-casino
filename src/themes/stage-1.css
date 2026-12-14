@@ -1,0 +1,22 @@
+/* Corruption stage 1 — Renovations: red creeping into accents, chrome picking up a gold tint. */
+:root[data-stage="1"] {
+  --chrome-face: #c9c1c0;
+  --chrome-light: #fff8ee;
+  --chrome-dark: #6a5a58;
+  --chrome-darker: #2a1f22;
+  --title-a: #5a1a6e;
+  --title-b: #8e2236;
+  --title-text: #ffffff;
+  --accent: #d6305a;
+  --accent-2: #1fb8b8;
+  --neon: #ff4f7a;
+  --neon-2: #3fe7e0;
+  --felt: #13703a;
+  --felt-dark: #0a4a25;
+  --felt-line: #efe2b8;
+  --plaque-wood: #6b2f1f;
+  --plaque-gold: #ecc85a;
+  --panel-text: #111111;
+  --screen-bg: #140a1a;
+  --page-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Crect width='160' height='160' fill='%231a102a'/%3E%3Cpath d='M10 30 q15 -20 30 0 t30 0 t30 0' stroke='%2321b4b8' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M86 104 l12 -14 l12 14 l12 -14 l12 14' stroke='%23c43a8a' stroke-width='5' fill='none' stroke-linejoin='round'/%3E%3Cpath d='M18 118 q10 20 30 10 q20 -10 25 15' stroke='%23f0c84a' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='124' cy='36' r='6' fill='%23e0303a'/%3E%3Ccircle cx='70' cy='150' r='4' fill='%2321b4b8'/%3E%3Cpath d='M56 72 q20 -25 40 0' stroke='%23e0303a' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+}
