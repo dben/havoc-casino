@@ -1,0 +1,267 @@
+# 09 — Meta Progression
+
+The goal is a long, generous unlock path closer to Balatro than Slay the Spire: a large collection that fills in through play, many characters to master at every house tier, and a steady drip of new things for dozens of hours. Nearly every run should open up something.
+
+## Layers at a glance
+
+| Layer | What it gives | How you earn it |
+|-------|---------------|-----------------|
+| Collection | Charms, rig items, drinks, games, node types | Feats (in-run achievements), first discoveries |
+| Characters | Different starting kits and rules | Feats and wins |
+| House tiers | Difficulty ladder, per character | Win the tier below with that character |
+| The Black Book | Permanent bonuses and options | Clout (meta currency) |
+| Gaetano's Respect | Story, Family items, secret ending | Respect earned in runs |
+| Terms | Difficulty beyond tier 4 | Win tier 4 |
+| Challenges | Fixed-rule runs | Feats, completing other challenges |
+
+## Content targets (full game)
+
+| Content | Count at launch | Unlocked at first boot |
+|---------|-----------------|------------------------|
+| Charms | 150 | ~50 |
+| Shoe Cards | 50 | ~15 |
+| Wheel mods + chips | 50 | ~15 |
+| Reel symbols + slot items | 50 | ~15 |
+| Moves / controls | 30 | ~9 |
+| Drinks | 25 | ~8 |
+| Favors | 15 | ~5 |
+| Characters | 12 | 1 |
+| Games | 3 base + 5 later | 3 |
+| Bosses | 10 | 3 |
+| Encounters | 60 | ~25 |
+| Challenges | 20 | 0 |
+
+The first-boot set is chosen so early runs are coherent: plain, readable items with obvious effects. Synergy pieces and rule-breakers come later.
+
+## 1. Collection and feats
+
+### Collection screen
+
+- A ledger (styled as a casino's "player file" on you) with a page per category.
+- Each entry is one of:
+  - **Locked**: silhouette and a hint ("Win a hand with three 7s").
+  - **Unlocked, undiscovered**: in the pool, but you haven't seen it yet. Shown as "?".
+  - **Discovered**: full card art and text.
+- Discovered items show a **stamp** for each house tier you've won with it in your build (Balatro's stake stickers). Collecting stamps is a long-tail goal.
+
+### Feats
+
+A feat is an in-run achievement. Completing it adds one or more items to the pool immediately (it can show up later that same run).
+
+Sample feats:
+
+| Feat | Unlocks |
+|------|---------|
+| Win a blackjack hand with three 7s | Lucky Seven (Shoe Card) |
+| Win a hand with 6+ cards | Five-Card Charlie (charm) |
+| Win both hands of a split three times in one run | Splitsville (charm) |
+| Get a blackjack with a Gilded Ace | Gaetano's Ace becomes possible from bosses |
+| Hit the same straight-up number twice in one session | Lucky 17 (charm) |
+| Win 5 roulette spins in a row | Hot Sector (wheel mod) |
+| Reach Magnet level 5 on a pocket | Loaded Wheel (wheel mod) |
+| Hit a straight-up number on 00 | Black Hole (wheel mod) |
+| Win on 5 paylines in one pull | Full House (slot item) |
+| Trigger free spins twice in one session | Gaetano's Gold machine |
+| Hit the Havoc Jackpot | One-Armed Bandit (charm) |
+| Finish a session with Gold comps at every game type in one run | Comp Card+ (charm) |
+| Reach Heat 90 and survive the act | Mirror Shades (charm) |
+| Finish a run with 0 Heat at every Velvet Rope | The Choirboy (character) |
+| Owe Gaetano more than $100,000 at once | Gaetano's Business Card (charm) |
+| Repay all markers before Act 3 | Respect +10, "Good for It" encounter |
+| Lose $50,000 in one bet | Long Island (drink) |
+| Win $100,000 in one bet | The Big Score (charm) |
+| Bust out in Act 1 | Comeback Kid (charm) — a consolation for bad first runs |
+| Beat Sal the Pit Boss without using a Move | Card Mechanic (charm) |
+| Beat Countess Valentina with only outside bets | Red Dress+ (charm) |
+| Play 50 slot pulls in one run | Old One-Arm machine |
+| Visit 5 Bars in one run | Bloody Mary (drink) |
+| Own 3 Cheat items at once | Velvet Gloves (charm) |
+| Walk away at a Velvet Rope with the house price in hand | The Accountant (character) |
+| Win a run with no charms | Challenge: "Naked" |
+
+Rules for feats:
+
+- Feats are visible in the Collection as hints, so players can chase them.
+- Many feats come from failure or odd play, so even a bad run makes progress.
+- No feat should require grinding counts across many runs (except the long-tail stamps).
+
+## 2. Characters
+
+Characters are Balatro's decks: each changes the starting kit and one or two rules, and each has its own house tier progress.
+
+| Character | Start | Rule twist | How to get |
+|-----------|-------|------------|------------|
+| The Regular | $10k, nothing else | — | Default |
+| The Ex-Dealer | Peek Move, Count Book | Starts with 15 Heat | Win any run |
+| Nonna Rosa | 2 Clover symbols, +2 paylines | Can't sit at High Roller blackjack | Play 100 slot pulls total |
+| The Physicist | 1 Magnet, wheel view | Roulette sessions 6 spins | Reach Magnet level 3 |
+| The Accountant | Odds Calculator, cheaper shops | Can't take markers | Walk-away feat (above) |
+| The Magician | Swap and Stack Moves, Velvet Gloves | Heat decays 1 per node (not 2) | Own 3 Cheat items at once |
+| The Bachelor | $15k, a Long Island | Every Bar visit costs $500 extra | Event: "The Bachelor Party" |
+| The Choirboy | Club Soda ×3 | Can't use Cheat items | Zero-Heat ropes feat |
+| The Widow | Grandma's Rosary, Comeback Kid | Starts at $7,500 | Lose 10 runs |
+| The Influencer | Every win of 10×+ gives Clout | Bets visible to security (+50% Heat) | Win 3 runs |
+| Gaetano's Nephew | Credit line ×3 | Gaetano's vig is 50% | Respect 50 |
+| Lady Luck | Random legendary charm | Random character twist each run | Win tier 4 with 5 characters |
+
+## 3. House tiers per character
+
+- Each character starts at tier 1.
+- Winning tier N with a character opens tier N+1 for that character.
+- The character select screen shows the highest tier won with a stamp, as in Balatro.
+- First win at each tier with any character gives a **Deed** (used for keystone Black Book nodes).
+
+12 characters × 4 tiers = 48 tier wins, plus Terms.
+
+## 4. The Black Book (Clout tree)
+
+The tree is presented as Gaetano's little black book of contacts: each node is a person who can help you. Nodes give permanent bonuses and new options.
+
+### Clout earnings
+
+| Source | Clout |
+|--------|-------|
+| Each node cleared | 2 |
+| Each boss beaten | 25 × act |
+| Peak bankroll | 1 per $10,000 of peak (tier-adjusted) |
+| Feats completed this run | 10 each |
+| Win | 150 × tier |
+| Surplus at dawn | 1 per $20,000 over the house price |
+| Skipped reward picks | 3 each |
+
+Expected per run: 30–60 for an early loss, 100–150 for a strong loss, 300–700 for a win.
+
+Full tree cost: about 12,000 Clout plus 12 Deeds, around 60–100 runs for a completionist.
+
+### Branches
+
+Six branches, about 20–25 nodes each, 130 nodes total. Within a branch, nodes have prerequisites; cost rises per tier of the branch.
+
+| Tier in branch | Cost |
+|----------------|------|
+| 1 | 20–40 Clout |
+| 2 | 60–120 Clout |
+| 3 | 150–300 Clout |
+| Keystone | 1 Deed + 300–500 Clout |
+
+#### The Shoe (blackjack)
+
+- Basic-strategy hint upgrades
+- Rule unlocks: Late Surrender, Double after Split, Re-split Aces
+- Start each run with 1 random common Shoe Card
+- Shoe Card capacity +3
+- Count Book
+- Enhancement odds up
+- Keystone: **The Open Hand** — 1 table per act deals with both dealer cards face up
+
+#### The Wheel (roulette)
+
+- European Wheel appears more often → eventually default on Main Floor
+- La Partage, En Prison
+- Start with 1 Magnet
+- Big Board (higher straight-up max)
+- Croupier's Tell at every table
+- Keystone: **The Engineer** — Magnet cap raised to 7
+
+#### The Reels (slots)
+
+- Base RTP +1% (×3 nodes)
+- Start with +1 payline
+- Nudge control from the start
+- Jackpot seed +50%
+- Remove a symbol at the start of each run
+- Keystone: **The Repairman** — choose your machine's twist at each slot node
+
+#### The Hustle (general)
+
+- Starting bankroll +$1,000 (×3 nodes)
+- Charm slots +1 (×2 nodes)
+- Shop discounts
+- Extra reward option after tables
+- Reroll costs down
+- Drink slot +1
+- Keystone: **Old Friends** — start each run with a choice of 1 of 3 uncommon charms
+
+#### The Family (Gaetano)
+
+Requires Respect thresholds as well as Clout.
+
+- Credit line +$5,000 (×3 nodes)
+- Vig −5% (×3 nodes)
+- Gaetano's Offer has a 4th option
+- Favors cost less
+- Made items appear in shops
+- Keystone: **Made Man** — once per run, erase Heat and all markers (Respect −20)
+
+#### The House (systems)
+
+- Node types: Pawn Shop, Wedding Chapel, Lounge (Keno), Rooftop (high-risk event)
+- New games in the map pool: Video Poker, Craps, Baccarat, Big Six, Keno (each also needs a feat to be discovered)
+- Map preview: see one act ahead
+- The Cage fee −5%
+- Daily Run mode
+- Keystone: **Comped Suite** — a free Bar visit at the start of each act
+
+### Tree design rules
+
+1. Early nodes add options more than raw power, so the game stays a challenge.
+2. Flat power (starting bankroll, slots, RTP) is capped and spread out.
+3. Every keystone changes how a run plays.
+4. The player can see the whole tree from the start, with costs and prerequisites.
+
+## 5. Gaetano's Respect
+
+A separate track from Clout. Earned by repaying markers, accepting his errands, drinking his grappa, beating bosses. Lost by refusing him, stiffing him, or getting thrown out.
+
+Respect thresholds open story scenes at the motel, the Family branch, Made items, and the path to the secret ending. See [10](10-gaetano-and-story.md).
+
+## 6. Gaetano's Terms (post-game difficulty)
+
+After winning tier 4, Terms layer on top of any tier. Each level adds a rule and keeps all lower ones. Higher Terms give more Clout and a Terms stamp on the character.
+
+| Level | Term |
+|-------|------|
+| 1 | Velvet Ropes +10% |
+| 2 | Vig 35% |
+| 3 | One fewer reward option after tables |
+| 4 | Start with 10 Heat |
+| 5 | Shops 20% more expensive |
+| 6 | Heat decay 1 per node |
+| 7 | High Roller tables have two quirks |
+| 8 | Table minimums ×1.25 |
+| 9 | Bosses use 15% of bankroll as minimum |
+| 10 | Blackjack pays 6:5 unless upgraded |
+| 11 | Slots base RTP −3% |
+| 12 | One charm slot fewer |
+| 13 | Encounters have a chance to be a security sweep |
+| 14 | No Bar on row 10 (random node instead) |
+| 15 | Gaetano wants 10% of your winnings at dawn |
+
+## 7. Challenges
+
+Fixed-rule runs, Balatro-style. Each has a unique reward (usually a cosmetic or a special charm).
+
+| Challenge | Rules |
+|-----------|-------|
+| Naked | No charms can be gained |
+| One-Trick | Only one game type on the map |
+| All In | Every bet must be at least 25% of your bankroll |
+| Clean Hands | No Cheat items; Heat over 0 ends the run |
+| Loan Shark | Start with $0 and a $10k marker at 50% vig |
+| Last Call | Single act with tier 1 stakes from row 1 |
+| Card Sharp | Shoe starts with 10 random Shoe Cards, blackjack only |
+| Spin Cycle | Roulette only, wheel has triple zero |
+
+## 8. Daily Run
+
+A fixed seed per day with a fixed character and modifiers. Local leaderboard of your own attempts (no server). Optional: shareable result string.
+
+## Pacing targets
+
+| Runs played | Player should have |
+|-------------|--------------------|
+| 1–3 | 3–6 feats, 1 Black Book node, a sense of each game |
+| 10 | First win likely, 2–3 characters, ~40% of collection |
+| 30 | 6+ characters, tier 2–3 wins, all base games deep |
+| 60 | Tier 4 wins, Terms started, most of collection |
+| 100+ | Stamps, high Terms, secret ending, challenges |

@@ -1,0 +1,132 @@
+# 04 — Blackjack
+
+Blackjack is the skill game: low base edge, many decisions, and a deckbuilding layer through the **Shoe**.
+
+## Base rules (Main Floor default)
+
+| Rule | Value |
+|------|-------|
+| Decks | 6 |
+| Dealer soft 17 | Stands |
+| Blackjack pays | 3:2 |
+| Double | Any first two cards |
+| Double after split | No |
+| Split | Up to 2 hands, aces get one card each |
+| Surrender | No |
+| Insurance | Yes, pays 2:1 |
+| Penetration | 75%, then reshuffle |
+
+Approximate house edge with perfect basic strategy: 0.6%.
+
+Later acts and quirks worsen rules: dealer hits soft 17, blackjack pays 6:5, 8 decks, shallow penetration. High Limit and Back Room defaults are listed in the content data, not here.
+
+## Session flow
+
+1. Sit down; table minimum, maximum, quirk and bounty shown.
+2. Place a bet each hand (chip tray with denominations based on the table minimum).
+3. Optional: use a **Move** before or during the hand.
+4. Play the hand: Hit, Stand, Double, Split, (Surrender if unlocked).
+5. Resolve through the payout pipeline.
+6. After 8 hands (or Color Up after hand 4), comps and rewards.
+
+## The Shoe (your blackjack rig)
+
+You own a set of **Shoe Cards**: special cards shuffled into every blackjack shoe you play. They can come to you or to the dealer.
+
+- Start: 0 Shoe Cards (characters may start with some).
+- Gain them from rewards, shops and events.
+- Your Shoe Cards are shuffled into the top 40% of each new shoe so you see them during a session.
+- **Marked** Shoe Cards show a small glint when they're the next card out. You know when one is coming.
+
+### Sample Shoe Cards
+
+| Card | Rarity | Effect |
+|------|--------|--------|
+| Gilded Ace | Common | Ace. Winning hands containing it get +1 Mult |
+| Silver Ten | Common | Ten. Winning hands containing it get +$ equal to the table minimum |
+| Lucky Seven | Common | 7. Three 7s in a hand pays 7:1 |
+| Marked Card | Common | A random 10-value card that is Marked |
+| Ghost Card | Uncommon | Worth 0. Lets you take a "free" card |
+| Mirror | Uncommon | Copies the value of the dealer's up card |
+| Rubber Card | Uncommon | If it would bust you, it's discarded and you draw again. Once per shoe |
+| Joker | Rare | Wild. Counts as whatever value 1–11 gives your hand the best total |
+| Dealer's Bane | Rare | If dealt to the dealer, the dealer busts. If dealt to you, it's a 2 |
+| Double Down Dollar | Rare | 5. If you double on this card, the double pays ×3 |
+| Gaetano's Ace | Legendary | Ace that always comes to you. Blackjacks with it pay 3:1 |
+| Phantom Shoe | Legendary | All your Shoe Cards are Marked |
+
+Shoe Cards tagged **Cheat** (Marked Card, Dealer's Bane, Gaetano's Ace, Phantom Shoe) add Heat when they trigger.
+
+### Shoe Card upgrades
+
+At the Bar you can **upgrade** one rig item. Upgraded Shoe Cards get a + version (Gilded Ace+ gives +2 Mult, Rubber Card+ works twice per shoe).
+
+### Enhancements (Balatro-style stickers)
+
+Some rewards add an enhancement to a Shoe Card instead of giving a new one:
+
+| Enhancement | Effect |
+|-------------|--------|
+| Gold edge | +$ when drawn |
+| Marked | Shows when next |
+| Loyal | Never goes to the dealer (burned instead) |
+| Lucky | 1 in 4 chance of +2 Mult when in a winning hand |
+| Glass | ×2 Mult when in a winning hand, 1 in 6 chance to shatter |
+
+## Moves (active abilities)
+
+Moves have charges that refill at the start of each blackjack session. You hold up to 3 Moves.
+
+| Move | Charges | Effect |
+|------|---------|--------|
+| Peek | 2 | See the dealer's hole card |
+| Burn | 2 | Discard the top card of the shoe |
+| Second Thoughts | 1 | Undo your last Hit |
+| Late Double | 1 | Double down on any total, any number of cards |
+| Swap | 1 | Swap one of your cards with the dealer's up card (Cheat, +4 Heat) |
+| Stack | 1 | Put one of your Shoe Cards on top of the shoe (Cheat, +3 Heat) |
+| Insurance Fraud | 1 | Insurance pays 4:1 this hand |
+| Walk Away | 1 | Surrender any hand at any point, lose half |
+
+## Rule upgrades
+
+Permanent (Black Book) or in-run (House Rules items). Each improves the base game.
+
+| Upgrade | Edge change (approx.) |
+|---------|-----------------------|
+| Late surrender | +0.07% |
+| Double after split | +0.14% |
+| Re-split aces | +0.08% |
+| Dealer stands soft 17 everywhere | +0.2% |
+| 5-card Charlie (5 cards without busting wins) | +1.5% |
+| Blackjack pays 2:1 | +2.3% |
+| Soft Bust (a player total of exactly 22 pushes instead of losing) | Large, sim to confirm |
+| Open hand (both dealer cards face up) | +9% with correct play |
+
+The last two are rare and late, meant to feel outrageous.
+
+## Card counting
+
+- **Count Book** (Black Book node): shows a Hi-Lo running count and true count on the HUD.
+- Count changes include Shoe Cards using their face value.
+- Raising your bet sharply between hands adds Heat (see [03](03-economy.md)). Counting works, but gets you watched.
+- Penetration matters: charms like "Lazy Dealer" deepen penetration.
+
+## Table bounties (examples)
+
+- Win 3 hands in a row
+- Get a blackjack
+- Win a split hand
+- Win with 5+ cards
+- Beat a dealer 20
+- Win a double down with a total under 15
+
+## Strategy helper
+
+A basic-strategy hint (highlighted button) is available from the start, toggled in settings. It doesn't account for Shoe Cards. A late Black Book node, "The Professor", upgrades the hint to account for your rig and current count.
+
+## Balance notes
+
+- Shoe Card density: cap at 15 cards in the Shoe. Beyond that, new cards replace old ones (player chooses).
+- Since special cards can go to the dealer, cards like Joker should help the dealer too when the dealer gets them. That risk is part of the fun; the Loyal enhancement removes it.
+- Sim target: a 6-card "good" Shoe at Main Floor rules gives +4% to +8%.

@@ -1,0 +1,164 @@
+# 11 — Tech Architecture
+
+## Stack
+
+- Plain HTML, CSS and JavaScript (ES modules).
+- **Vite** for the dev server and production build. No UI framework; a small set of render helpers is enough for this kind of screen-based game.
+- SVG and CSS for cards, chips, tables and UI. **Canvas** only for the roulette wheel spin and slot reels if DOM animation struggles.
+- **Vitest** for unit tests. **Node** scripts for the balance simulator.
+- Ships as a static site (GitHub Pages, itch.io, or any static host).
+
+TypeScript is optional. A middle ground: plain JS with JSDoc types and `// @ts-check`, so the editor catches mistakes without a build step for types.
+
+## Principles
+
+1. **Game logic is pure and UI-free.** Engines take state and actions and return new state and events. They run in Node for tests and the sim.
+2. **Content is data.** Every charm, card, pocket mod, symbol, encounter and unlock is a plain object in `src/content/`. Adding an item should never need engine changes, only a definition and (sometimes) a hook handler.
+3. **Seeded randomness everywhere.** No `Math.random()` in game code.
+4. **Whole-dollar integers** for all money.
+
+## Folder layout
+
+```
+index.html
+src/
+  main.js               # boot, router between screens
+  core/
+    rng.js              # seeded PRNG, named streams
+    hooks.js            # modifier/hook bus
+    payout.js           # shared payout pipeline
+    state.js            # run state shape, helpers
+    save.js             # localStorage, versioned schema
+  run/
+    map.js              # act map generation
+    nodes.js            # node handlers (table, bar, shop, ...)
+    economy.js          # minimums, ropes, markers, comps
+    heat.js
+    rewards.js
+  games/
+    blackjack/
+      engine.js         # rules, shoe, hand resolution
+      view.js           # DOM rendering + input
+    roulette/
+      engine.js
+      view.js
+    slots/
+      engine.js
+      view.js
+  content/
+    charms.js
+    shoe-cards.js
+    wheel-mods.js
+    reel-symbols.js
+    drinks.js
+    favors.js
+    encounters.js
+    characters.js
+    bosses.js
+    feats.js
+    black-book.js
+  meta/
+    profile.js          # collection, Clout, Respect, tier progress
+    feats.js            # feat tracking
+  ui/
+    components/         # card, chip, button, tooltip, item frame
+    screens/            # title, motel, map, table, shop, results
+    styles/
+tools/
+  sim/                  # balance simulator (Node)
+tests/
+docs/
+```
+
+## RNG
+
+- Use a small, fast seeded PRNG (e.g. `sfc32` or `mulberry32`) written in `core/rng.js`.
+- **Named streams** derived from the run seed: `map`, `shoe`, `wheel`, `reels`, `rewards`, `shops`, `encounters`, `ai`.
+  - Shopping or picking a different reward won't change the next shuffle. This is how Slay the Spire keeps seeds fair and makes daily runs comparable.
+- Seeds display as short codes (e.g. `GAE-7Q2K`) so runs can be shared.
+
+## Hook system
+
+Items work by registering handlers on named hooks. Engines fire hooks at fixed points and pass a mutable context.
+
+```js
+// content/charms.js
+export const rabbitsFoot = {
+  id: 'rabbits_foot',
+  name: "Rabbit's Foot",
+  rarity: 'common',
+  tags: ['any'],
+  hooks: {
+    'session:start': (ctx) => { ctx.itemState.used = false; },
+    'bet:lost': (ctx) => {
+      if (!ctx.itemState.used) {
+        ctx.refund(ctx.bet.amount);
+        ctx.itemState.used = true;
+      }
+    },
+  },
+};
+```
+
+### Core hooks (first list)
+
+| Hook | Fired when |
+|------|------------|
+| `run:start`, `run:end` | Run boundaries |
+| `act:start`, `act:end` | Act boundaries |
+| `node:enter`, `node:leave` | Map movement |
+| `session:start`, `session:end` | Table session boundaries |
+| `bet:placed` | Any bet is confirmed |
+| `round:start`, `round:end` | Each hand / spin / pull |
+| `bj:deal`, `bj:card`, `bj:dealerReveal`, `bj:resolve` | Blackjack steps |
+| `roulette:weights`, `roulette:land` | Before weights are used; after the ball lands |
+| `slots:strips`, `slots:stop`, `slots:lines` | Strip build, reel stop, line evaluation |
+| `payout:base`, `payout:flat`, `payout:mult`, `payout:xmult` | Payout pipeline stages |
+| `bet:won`, `bet:lost`, `bet:push` | Bet results |
+| `heat:change`, `marker:change` | Resource changes |
+| `shop:stock`, `reward:options` | Shop and reward generation |
+
+Handlers run in a stable order: character → charms (in slot order) → rig items → drinks/favors. The UI can show charms triggering in that order, Balatro-style.
+
+## State
+
+- One `RunState` object: seed, character, tier, act, row, map, bankroll, markers, heat, clock, charms, rigs, drinks, favors, item states, stats for feats.
+- One `Profile` object: Clout, Deeds, Respect, Black Book nodes owned, collection status, character tier progress, settings, history.
+- State changes through actions (`placeBet`, `hit`, `spin`, `buyItem`, ...). Each action returns events used by the UI to animate.
+
+## Saving
+
+- `localStorage`, JSON, with a `schemaVersion` and migration functions.
+- Run state saves at **node boundaries** only (entering a node, finishing a session). Reloading mid-session restarts the session from its start with the same RNG state, which blocks save-scumming without punishing a browser crash.
+- Profile saves after every run and every unlock.
+- Export/import save as a text string (backup and moving between devices).
+
+## Balance simulator
+
+A command-line tool in `tools/sim/` that uses the same engines as the game.
+
+- Plays thousands of sessions with a strategy bot (basic strategy for blackjack, configurable bet patterns for roulette, autoplay for slots).
+- Reports: edge/RTP, variance, hit rate, average comps, Heat per session.
+- Can run a build file (character + charms + rig) to check targets in [03](03-economy.md).
+- Can play full runs with a simple routing bot to measure win rate per tier.
+
+```
+npm run sim -- --game blackjack --rig rigs/gilded-shoe.json --sessions 100000
+npm run sim -- --run --tier 1 --character regular --runs 5000
+```
+
+Target: tier 1 win rate for an average bot with no meta unlocks around 5–10%; fully unlocked, 40–60%.
+
+## Rendering and input
+
+- Screen router: Title → Motel → Character select → Map → Node screen → Results.
+- Tables are fixed-aspect layouts scaled to fit the viewport; works in portrait on phones with a compact layout.
+- Keyboard: number keys for chip sizes, `H/S/D/P` for blackjack actions, `Space` to spin/deal, `R` to repeat bet.
+- Animation through CSS transitions and the Web Animations API. A global speed setting (1×, 2×, 4×, instant).
+
+## Accessibility
+
+- Color is never the only signal (suits, red/black pockets also use shape or pattern).
+- Reduced motion setting.
+- Text size setting.
+- All interactions reachable by keyboard.
