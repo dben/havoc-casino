@@ -129,7 +129,7 @@ On by default, but light after the tutorial so the player keeps thinking.
 |-------|------|--------------|
 | Full hints | Tutorial only | Highlights the basic-strategy play every hand |
 | Blunder warning | Default after the tutorial | Speaks up only for clear mistakes (hitting a hard 18, standing on 8). Can be turned off in settings |
-| Strategy Card | Item: Tano gives one in the tutorial, the Gift Shop sells them | A pocket basic-strategy chart you can open any time, like the cards real casinos sell |
+| Strategy Card | Item: Stan gives one in the tutorial, the Gift Shop sells them | A pocket basic-strategy chart you can open any time, like the cards real casinos sell |
 | The Professor | Rare charm / late Black Book node | Best play including your rig and the true count |
 
 None of these account for Shoe Cards except The Professor.

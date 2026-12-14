@@ -18,9 +18,17 @@ A devil wearing the saint's name. He is working toward taking over the Havoc Cas
 - **His plan**: every sucker he helps walk out a winner is a signed contract. Their luck was on loan, and each one gives him a little more of the casino. Losers are small change to him; winners are what he's after.
 - Early on he reads as a charming mobster. The tells grow with corruption: he's never seen arriving, the candles lean toward him, his marker ink is a little too red, the dealers start to look like him.
 
-### Tano (the real one)
+### Stan (the real one)
 
-The real San Gaetano, working at the Havoc as a service worker. Staff call him Tano. His name tag is turned backward until late in the story.
+The real San Gaetano, working at the Havoc as a service worker.
+
+**His name tag is a slow reveal.** It reads "S. GAETANO" (S. for San), but it's folded over, and the visible part changes with corruption:
+
+| Corruption | Tag shows | What players think |
+|------------|-----------|--------------------|
+| 0–2 | **S.TAN**, so everyone calls him Stan | A red herring. "S-TAN... Satan?" Suspicious players will distrust the one honest man in the building |
+| 3–4 | **S.TANO** (the fold slips) | Something doesn't add up |
+| 5 | **S. GAETANO** (he unfolds it himself) | The reveal |
 
 - **Runs the Bar** (the rest node). Also turns up around the floor: sweeping near the slots, restocking the gift shop, handing out towels in the Act 3 restroom.
 - **Gives honest advice**: real odds, which table is cold, and the line the game keeps coming back to: *"Sooner or later the house wins. Stop while you're ahead."*
@@ -31,24 +39,30 @@ Why the Bar instead of the Gift Shop: the Bar is the rest stop, where a sucker c
 
 ## Corruption
 
-The Havoc changes across runs. **Corruption** is a meta counter that goes up each time a sucker walks out a winner (by getting past Sal or by beating Gaetano at dawn).
+The Havoc changes across runs. **Corruption** is a meta counter. Winners are what Gaetano wants most; losers are small change, but change all the same:
 
-| Stage | Winners out | The Havoc looks like | What changes |
-|-------|-------------|----------------------|--------------|
+| Run result | Corruption |
+|------------|------------|
+| Sucker walks out a winner (past Sal, or beating Gaetano at dawn) | +6 |
+| Any losing run | +1 |
+
+| Stage | Corruption | The Havoc looks like | What changes |
+|-------|------------|----------------------|--------------|
 | 0 Opening Night | 0 | 90s teal-and-purple swizzle, chrome, neon | — |
-| 1 Renovations | 1 | Red creeping into accents. A dealer's nails are a little long | New encounters, Gaetano's first odd tell |
-| 2 Under New Management | 3 | Red and gold replace teal. Candles in the sconces | Made items appear. Tano gets more direct |
-| 3 Hot Streak | 6 | Gold leaf, heat shimmer. Did that blackjack dealer have horns? | Infernal rig items join the pool. Boss alt forms |
-| 4 The Lower Floors | 10 | Flames behind the glass, red felt, smoking chips | Gaetano's true form flickers at his table |
-| 5 Hell Itself | 15 | Full inferno | Secret Act available |
+| 1 Renovations | 6 | Red creeping into accents. A dealer's nails are a little long | New encounters, Gaetano's first odd tell |
+| 2 Under New Management | 20 | Red and gold replace teal. Candles in the sconces | Made items appear. Stan gets more direct |
+| 3 Hot Streak | 40 | Gold leaf, heat shimmer. Did that blackjack dealer have horns? | Infernal rig items join the pool. Boss alt forms. Stan's tag slips |
+| 4 The Lower Floors | 70 | Flames behind the glass, red felt, smoking chips | Gaetano's true form flickers at his table |
+| 5 Hell Itself | 110 | Full inferno | Secret Act available |
 
 - Corruption changes art, music, text and the content pool. It doesn't raise difficulty by itself; house tiers and Terms do that.
-- Thresholds are first guesses, aimed at stage 5 around run 40–60.
-- **Suggestion:** suckers who get Collected add a small amount too (say ¼ of a winner). Otherwise a player on a long losing streak sees the casino stay frozen at stage 0 during exactly the stretch where visible change would keep them going. The story still works: losers are small change, but change all the same.
+- Thresholds are first guesses. A player winning about a quarter of their runs reaches stage 5 around run 50. A player who has lost 20 in a row and won once sits at stage 2, so the casino still moves.
 
 ### Secret ending
 
-At stage 5, Tano turns his name tag around. He stakes the sucker for one game against the impostor at his own table, for the Havoc itself. Winning restores the casino to Opening Night (with a small memorial plaque that stays). Gaetano, being what he is, can start over. That makes the restore a soft New Game+ for players who want to watch the corruption happen again.
+At stage 5, Stan unfolds his name tag. He stakes the sucker for one game against the impostor at his own table, for the Havoc itself. Winning restores the casino to Opening Night (with a small memorial plaque that stays), and corruption starts again from 0. Gaetano, being what he is, starts over.
+
+**For now** the loop is the payoff. **Later** the ending should get something unique (an epilogue, a permanent change to the shrine, a new mode) while still letting the devil corrupt everything again.
 
 ## Gaetano's role in a run
 
@@ -59,7 +73,7 @@ At stage 5, Tano turns his name tag around. He stakes the sucker for one game ag
 | Booths | Markers, Favors, Heat clearing |
 | Velvet Ropes | Covers your shortfall, for a price |
 | Encounters | Errands, tests, small talk that's never small |
-| Heat 100 | The Devil's Table (below) |
+| Heat 100 | Sends Carmine to deal with you in the Back Office (below) |
 | Sal's Walk Out at the top mood | Takes over from Sal |
 | Act 3 boss | Sette e Mezzo at his private table |
 | Dawn | Collects. Comments on the night |
@@ -92,17 +106,17 @@ Gaetano's opinion, carried across runs. He remembers every sucker.
 
 The story beats that used to sit at higher Respect now come from corruption stages.
 
-## The Devil's Table (Heat 100)
+## The Back Office (Heat 100)
 
-When Heat hits 100, security doesn't throw you out. You're escorted to a back office, and Gaetano is waiting. Mechanics in [02](02-run-structure.md) and [07](07-more-games.md).
+When Heat hits 100, security doesn't throw you out. You're dragged to a back office to face **Carmine**, Gaetano's enforcer. Gaetano himself stays out of it. Mechanics in [02](02-run-structure.md) and [07](07-more-games.md).
 
-**Spoiler guard:** a new player can hit Heat 100 on their third run, long before the reveal should land. So the presentation follows corruption:
+**Spoiler guard:** a new player can hit Heat 100 on their third run, long before the reveal should land. So Carmine and his game change with corruption:
 
-| Corruption | Presentation |
-|------------|--------------|
-| 0–1 | A dim back office. Gaetano in shadow, very polite |
-| 2–3 | Candles, red light. His eyes catch the light wrong |
-| 4–5 | Fully the devil |
+| Corruption | Carmine | His game is called |
+|------------|---------|--------------------|
+| 0–1 | A mob boss behind a desk. Cigar, ledger, two large men by the door | In-Between |
+| 2–3 | Same desk, but the room is too warm and his shadow is wrong | In-Between |
+| 4–5 | A full devil. The desk is on fire | Between the Horns |
 
 ## Former players
 
@@ -113,7 +127,6 @@ Past suckers show up now and then as regulars: on the next stool at the Bar, at 
 | Busted | "I may live under a bridge now, but my big break is coming up any day." |
 | Cut Off by Sal | "I had it. I was at the door. I could see the parking lot." |
 | Collected | (staring at nothing) "He said it was a loan. It's always a loan." |
-| Burned | (smelling faintly of smoke) "I'm not supposed to be in here. Don't tell him." |
 | Scrammed | "Got the house back. Bought a boat. Came back to win a bigger boat." |
 | Home Again | "Beat him at his own table. Don't know why I came back." |
 
@@ -139,10 +152,9 @@ Repeat Offenders are a separate feature from former-player cameos: special, hand
 | Cut Off | Fail Sal's Walk Out |
 | Collected | Can't cover markers at dawn |
 | Busted | Ran out of money |
-| Burned | Lost at the Devil's Table |
 | Restoration | Secret ending (stage 5) |
 
-Each ending has a short illustrated card with the sucker's name and story, and a line from Gaetano, or from Tano if the sucker took his advice.
+Each ending has a short illustrated card with the sucker's name and story, and a line from Gaetano, or from Stan if the sucker took his advice.
 
 ## Bosses
 
@@ -165,7 +177,7 @@ Short text events with 2–4 choices. Many offer items, cash, Heat changes, or R
 | The Bachelor Party | Ten drunk groomsmen want you to bet for them. Win: cash and a friend. Lose: they blame you |
 | The Lucky Old Lady | She lets you rub her lucky troll doll. Or buy it |
 | Bathroom Card Mechanic | A man in a stall sells marked cards. Shoe Cards with Cheat tags, cheap |
-| Tano With a Towel | Act 3 restroom. A towel and a piece of advice that turns out to be right |
+| Stan With a Towel | Act 3 restroom. A towel and a piece of advice that turns out to be right |
 | The Lounge Singer | Request a song: drinks, Heat drop, or a tip about a hot table |
 | Security Sweep | Pay, bluff, or ditch a Cheat item |
 | The ATM | Withdraw from your overdraft. Fee is ridiculous |
@@ -187,7 +199,7 @@ Encounters scale by act and by corruption stage; later stages add infernal varia
 
 - Short. Most encounter text fits in 2–3 sentences.
 - The sucker never speaks in full lines; choices are short actions ("Take the bag", "Walk away").
-- Gaetano gets the best lines. Use them sparingly. Tano says less, and means it.
+- Gaetano gets the best lines. Use them sparingly. Stan says less, and means it.
 - Jokes come from situations. One pun per act, maximum.
 - Gambling is the joke, never the gambler's family.
 - Handle the saint with care. San Gaetano is a real figure people pray to, so the villain is an impostor and the real saint stays kind.

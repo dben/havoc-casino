@@ -6,7 +6,7 @@
 |----------|-------|------|
 | Bankroll | $0 + | Money and health. Also used in shops |
 | Markers | $0 + | Debt owed to Gaetano |
-| Heat | 0–100 | Security attention. At 100 you face the Devil's Table |
+| Heat | 0–100 | Security attention. At 100 you face the Back Office |
 | Drink slots | 3 | One-use consumables |
 | Charm slots | 6 | Passive items (expandable) |
 | Time | 8 PM → dawn | Map progress; drives minimums |
@@ -30,7 +30,7 @@ Table minimums for each band of rows. Maximum bet is 50× the minimum at tables 
 
 ### Target bankroll curve
 
-These are the numbers the sim should aim for in an "average good run", used for tuning:
+These are the numbers the sim should aim for in an "average good run" by the Skilled bot (see [11](11-tech-architecture.md)), used for tuning:
 
 | Point | Tier 1 bankroll |
 |-------|-----------------|
@@ -133,7 +133,7 @@ Heat measures how much security is watching you.
 ### Decay and removal
 
 - −2 per node moved.
-- The Bar: pay Tano to drop 15 (cheaper than Gaetano).
+- The Bar: pay Stan to drop 15 (cheaper than Gaetano).
 - Gaetano's Booth: pay (scales with act) to drop to 0.
 - Some charms and drinks.
 
@@ -145,7 +145,7 @@ Heat measures how much security is watching you.
 | 25–49 | Watched | Pit boss hovers. Cheat items have 10% chance to fizzle |
 | 50–74 | Backed Off | Table max halved. Blackjack tables may refuse you |
 | 75–99 | Marked | Security encounter at every Encounter node. Cheat fizzle 30% |
-| 100 | The Devil's Table | Escorted to Gaetano's back office. Win to return at Heat 40; lose and the run ends (see [02](02-run-structure.md)) |
+| 100 | The Back Office | Play In-Between against Carmine. Each lost call costs 15% of bankroll; losing the game costs every Cheat item. Heat returns to 40 (see [02](02-run-structure.md)) |
 
 Heat is the price for powerful cheat items. A build of all cheats wins big and burns hot; a clean build is slower and safer.
 

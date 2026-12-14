@@ -10,9 +10,9 @@ Each milestone ends with something playable. M0–M4 together make the **MVP**.
 | Tier 1 house ($250k), 3 acts | Tiers 2–4, Act 4, Terms, challenges |
 | The Regular + 2 archetypes | Remaining archetypes |
 | Tutorial night with Frankie | Repeat Offenders |
-| Sal's Walk Out, the Devil's Table (Between the Horns) | Alternate bosses |
+| Sal's Walk Out, the Back Office (In-Between) | Alternate bosses |
 | Gaetano at dawn (blackjack stand-in if Sette e Mezzo isn't ready) | |
-| Tano's Bar, Gift Shop, Booth, Cage, ~15 encounters | Pawn Shop, Wedding Chapel, Rooftop |
+| Stan's Bar, Gift Shop, Booth, Cage, ~15 encounters | Pawn Shop, Wedding Chapel, Rooftop |
 | ~40 charms, ~15 rig items per game | Full content targets |
 | Feats, collection screen, first ~30 Black Book nodes | Full tree |
 | Corruption stages 0 and 1 with placeholder art | Stages 2–5, secret ending |
@@ -25,8 +25,9 @@ Each milestone ends with something playable. M0–M4 together make the **MVP**.
 - Seeded RNG with streams
 - Payout pipeline and hook bus
 - Blackjack, roulette and slots engines (no UI), with tests. Slots engine handles any grid size
-- Between the Horns engine
-- Sim tool: base edge/RTP of each game matches known values; Walk Out and Devil's Table odds
+- In-Between engine
+- Sim tool: base edge/RTP of each game matches known values; Walk Out and In-Between odds
+- Bot policies at four skill levels (Random, Casual, Skilled, Expert)
 
 **Done when:** the sim reports ~0.6% blackjack edge, 5.26% American roulette edge, a stable 3×3 slots RTP, and Walk Out success rates close to the table in [02](02-run-structure.md).
 
@@ -43,9 +44,9 @@ Each milestone ends with something playable. M0–M4 together make the **MVP**.
 ## M2 — One act
 
 - Map generation for Act 1 (fixed map, 1–3 choices per node)
-- Node types: tables, Tano's Bar, Gift Shop, Encounter (5 events), Gaetano's Booth
+- Node types: tables, Stan's Bar, Gift Shop, Encounter (5 events), Gaetano's Booth
 - Bankroll, minimums, seat fees, session caps, comps, rewards, markers, Heat
-- The Devil's Table at Heat 100
+- The Back Office at Heat 100
 - Sal the Pit Boss (Act 1 boss)
 - Sal's Walk Out, tested with a temporarily low house price
 - Save after every action, resume on reload
@@ -60,7 +61,7 @@ Each milestone ends with something playable. M0–M4 together make the **MVP**.
 - High Water milestones and burnout feats
 - Tutorial night (Frankie)
 
-**Done when:** tier 1 is winnable and the sim win-rate targets are close.
+**Done when:** tier 1 is winnable, the sim win-rate targets are close, and the Skilled bot clearly outperforms Random (see [11](11-tech-architecture.md)).
 
 ## M4 — Meta layer (MVP complete)
 

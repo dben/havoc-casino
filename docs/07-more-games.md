@@ -2,20 +2,21 @@
 
 The three base games ship first. Additional games join the map pool as collection unlocks, which adds variety and gives long-term players new rigs to build. Each new game needs an engine, a rig concept, rig items, and table bounties.
 
-Two special games exist only for specific moments: **Sette e Mezzo** (Gaetano's Act 3 table) and **Between the Horns** (the Devil's Table at Heat 100).
+Two special games exist only for specific moments: **Sette e Mezzo** (Gaetano's Act 3 table) and **In-Between** (the Back Office at Heat 100).
 
-## Between the Horns (the Devil's Table)
+## In-Between (the Back Office)
 
-Played only when Heat reaches 100. Based on the old casino game In-Between (also called Acey-Deucey or Red Dog), reskinned.
+Played only when Heat reaches 100, against Carmine, Gaetano's enforcer. Based on the old casino game In-Between (also called Acey-Deucey or Red Dog). It keeps the plain name to avoid spoilers; at corruption stage 4+ it's renamed **Between the Horns**.
 
-- Gaetano deals two cards face up: the **horns**.
-- You either **Call** (the third card will land strictly between the horns) or **Pass** (skip this pair).
-- **Win 5 calls before losing 2.** Pairs and adjacent horns are automatic losses if you call them, so you'll want to pass those.
+- Carmine deals two cards face up.
+- You either **Call** (the third card will land strictly between them) or **Pass** (skip this pair).
+- **Win 5 calls before losing 2.** Pairs and adjacent cards are automatic losses if you call them, so you'll want to pass those.
 - You get **3 Passes** for the whole game. Running out means you must call whatever comes.
-- No money is bet. The stakes are the run.
-- Your rig and charms don't apply at his table. A few rare items do (Tano's Medal: +1 Pass).
+- **Each lost call costs 15% of your bankroll**, whatever the final result.
+- **Win:** keep everything. **Lose:** Carmine takes every Cheat item you own. Either way, Heat drops to 40 and the run continues.
+- Your rig and charms don't apply at his table. A few rare items do (Stan's Medal: +1 Pass).
 
-The skill is in deciding when to spend a Pass. Wide horns (2 and King) are likely wins; narrow ones (6 and 9) are not. Target win rate for a careful player: around 25–35%, tuned in the sim.
+The skill is in deciding when to spend a Pass. Wide spreads (2 and King) are likely wins; narrow ones (6 and 9) are not. Target win rate: about 30% for a careless player and 50% or more for a careful one, tuned in the sim.
 
 ## Sette e Mezzo (Gaetano's game)
 
@@ -89,7 +90,7 @@ Later option: a **Hold'em-flavored variant** against the house (such as Ultimate
 
 | Order | Game | Reason |
 |-------|------|--------|
-| MVP | Between the Horns | Needed for Heat 100. Small engine |
+| MVP | In-Between | Needed for Heat 100. Small engine |
 | MVP or soon after | Sette e Mezzo | Gaetano's table (blackjack stand-in until then) |
 | 1 | Craps | Fresh mechanic (dice), big fan appeal |
 | 2 | Three Card Poker | Your poker ask; reuses deck code from blackjack |

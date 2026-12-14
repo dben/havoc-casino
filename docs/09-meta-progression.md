@@ -235,7 +235,7 @@ Requires Respect thresholds as well as Clout.
 
 ## 5. Gaetano's Respect
 
-A separate track from Clout. Gaetano is the only one who remembers every night and every sucker, so Respect carries across runs even though the suckers don't. Earned by repaying markers, accepting his errands, drinking his grappa, beating bosses. Lost by refusing him, stiffing him, or losing at the Devil's Table.
+A separate track from Clout. Gaetano is the only one who remembers every night and every sucker, so Respect carries across runs even though the suckers don't. Earned by repaying markers, accepting his errands, drinking his grappa, beating bosses. Lost by refusing him, stiffing him, or losing at the Back Office.
 
 Respect thresholds open the Family branch, Made items and the Gaetano's Nephew archetype. Story progress comes from corruption instead. See [10](10-gaetano-and-story.md).
 

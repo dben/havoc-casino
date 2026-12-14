@@ -137,19 +137,47 @@ Handlers run in a stable order: character → charms (in slot order) → rig ite
 
 ## Balance simulator
 
-A command-line tool in `tools/sim/` that uses the same engines as the game.
+A command-line tool in `tools/sim/` that uses the same engines as the game. It measures luck and skill: a skilled player should get significantly farther than a random one, and the sim is how we prove it.
 
-- Plays thousands of sessions with a strategy bot (basic strategy for blackjack, configurable bet patterns for roulette, autoplay for slots).
-- Reports: edge/RTP, variance, hit rate, average comps, Heat per session.
-- Can run a build file (character + charms + rig) to check targets in [03](03-economy.md).
-- Can play full runs with a simple routing bot to measure win rate per tier.
+### What it measures
+
+- Per game: edge/RTP, variance, hit rate, average comps, Heat per session.
+- Per build file (archetype + charms + rig): edge against the targets in [03](03-economy.md).
+- Full runs: win rate, average act reached, median peak bankroll, cause of loss.
+- Special games: Walk Out success by mood, In-Between win rate.
+
+### Skill levels
+
+Every decision in the game goes through a **policy** interface, so a bot is just a set of policies. Four standard bots:
+
+| Bot | Plays like |
+|-----|------------|
+| Random | Picks uniformly among legal choices everywhere: bets, actions, routes, rewards |
+| Casual | A typical tourist. Flat small bets, hits to 16 regardless of dealer card, red/black only, takes the first reward, ignores Heat, scrams the moment it can |
+| Skilled | Basic strategy adjusted for the rig. Sizes bets as a fraction of bankroll scaled to its edge. Scores rewards for build synergy and routes toward games it has built. Uses moves, nudges and holds well. Manages Heat, avoids expensive markers, scrams with a sensible cushion, turns back when the odds drop, passes correctly at In-Between |
+| Expert | Skilled, plus card counting, croupier-bias detection, and a lookahead over the act map when routing |
+
+### Decision points the policies cover
+
+Route choice, reward picks, shop purchases, bet sizing, blackjack actions and moves, roulette bet layout, slot nudges and holds, drink and favor timing, markers, Heat management, when to scram, when to turn back, In-Between passes.
+
+### Skill targets (tier 1 win rate)
+
+| Bot | No unlocks | Mid unlocks | Full unlocks |
+|-----|------------|-------------|--------------|
+| Random | < 1% | ~1% | ~3% |
+| Casual | ~2% | ~5% | ~15% |
+| Skilled | ~10% | ~25% | ~50% |
+| Expert | ~15% | ~35% | ~65% |
+
+**Acceptance check:** Skilled should win at least 5× as often as Random and reach about one act farther on average. If a game shows little gap between Casual and Skilled, it doesn't offer enough real decisions and needs design work.
+
+Roulette and slots have few choices inside a round, so their skill gap has to come from bet sizing, rig building, routing, and nudge/hold use. The sim reports the gap per game so this is visible.
 
 ```
-npm run sim -- --game blackjack --rig rigs/gilded-shoe.json --sessions 100000
-npm run sim -- --run --tier 1 --character regular --runs 5000
+npm run sim -- --game blackjack --rig rigs/gilded-shoe.json --bot skilled --sessions 100000
+npm run sim -- --run --tier 1 --archetype regular --bot random,casual,skilled,expert --runs 5000
 ```
-
-Target: tier 1 win rate for an average bot with no meta unlocks around 5–10%; fully unlocked, 40–60%.
 
 ## Rendering and input
 

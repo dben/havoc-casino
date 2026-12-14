@@ -42,10 +42,10 @@ The first run on a new profile is a short, scripted night. It's replayable from 
 | 2 | Roulette | The layout, inside vs. outside bets |
 | 3 | Encounter: Gaetano | Markers, Heat, his Offer |
 | 4 | Slots (3×3) | Lines, nudges, comps |
-| 5 | The Bar | Meet Tano: drinks, cooling Heat, his advice |
+| 5 | The Bar | Meet Stan: drinks, cooling Heat, his advice |
 | 6 | The Walk Out | Sal at Annoyed mood |
 
-- Full strategy hints are on throughout. Tano hands over a free Strategy Card at the Bar.
+- Full strategy hints are on throughout. Stan hands over a free Strategy Card at the Bar.
 - The RNG is seeded to be generous with one guaranteed good moment, without guaranteeing the win.
 - If Frankie reaches row 6 under the house price, Gaetano offers a marker to cover the gap. That shows how debt works and how tempting it is.
 - Ending the tutorial opens the shrine hub.
@@ -186,22 +186,25 @@ The light bias means a heavy blackjack build will see a few more blackjack table
 The night ends early if any of these happen:
 
 - **Busted**: your bankroll is below the minimum of every reachable next node and Gaetano won't lend more.
-- **Burned**: you lose at the Devil's Table (below).
 - **Cut Off**: you fail Sal's Walk Out (see Winning).
 - **Rope refused**: you can't meet the Velvet Rope and decline (or can't get) a marker.
 
 Slots always have the lowest minimum (25% of the row's table minimum), so they act as a last-chance option before a bust.
 
-### The Devil's Table (Heat 100)
+### The Back Office (Heat 100)
 
-Reaching Heat 100 doesn't throw you out. After the current round, security walks you to a back office where Gaetano is waiting. It works like the rebel fleet in FTL: a punishment for dawdling (here, for cheating), very hard, with almost nothing to gain, but winnable.
+Reaching Heat 100 doesn't throw you out. After the current round, two large men walk you to a back office. Gaetano doesn't come himself; he sends **Carmine**, his enforcer. Early on Carmine is a mob boss behind a desk. As the casino corrupts, he turns into something with horns (see [10](10-gaetano-and-story.md)).
 
-- **Game:** Between the Horns, his own game (see [07](07-more-games.md)). A new game built for this moment, so it doesn't spoil the Act 3 boss and your rig can't trivialize it.
-- **Win:** Heat drops to 40, a small Clout bonus, and you return to the map. Nothing else.
-- **Lose:** the run ends (Burned).
-- **Counterplay:** a few rare items help here (Tano's Medal: one extra Pass). Otherwise only skill and luck.
+It works like the rebel fleet in FTL: a punishment for pushing your luck (here, for cheating), hard, with nothing much to gain, but survivable.
+
+- **Game:** In-Between (see [07](07-more-games.md)). Win 5 calls before losing 2. Your rig and charms don't apply.
+- **Every lost call costs cash:** 15% of your bankroll, win or lose overall.
+- **Win:** Heat drops to 40 and you keep everything else.
+- **Lose:** Carmine confiscates **every Cheat item** you own (charms, rig items, moves, chips). Heat drops to 40 and you go back to the map. The run continues.
+- **Counterplay:** a few rare items help here (Stan's Medal: one extra Pass). Otherwise only skill and luck.
 - Heat is always visible, and the Watched and Marked thresholds warn you long before 100.
-- How he looks depends on corruption stage (see [10](10-gaetano-and-story.md)).
+
+The Back Office never ends a run by itself. It can leave you short enough that you bust soon after, though.
 
 ## Winning
 
@@ -253,7 +256,7 @@ Milestone dollar amounts stay the same at every tier. Reaching $1M on the Starte
 
 | Feat | Condition | Unlocks |
 |------|-----------|---------|
-| Icarus | Reach $1M (or 4× the house price), then end the run Busted, Cut Off or Burned | Wax Wings (charm): +1 Mult on all wins while above 2× the house price |
+| Icarus | Reach $1M (or 4× the house price), then end the run Busted or Cut Off | Wax Wings (charm): +1 Mult on all wins while above 2× the house price |
 | Flameout | Get Cut Off while Sal is at Calls Gaetano | Ashes (drink): set Heat to 0, lose 10% of bankroll |
 
 ### Dawn
