@@ -23,7 +23,7 @@ export default {
         h('span', { class: 'label' }, 'Bankroll'), h('span', { class: 'field bevel-in' }, money(10000)),
         h('span', { class: 'label' }, 'Heat'), h('div', { style: { width: '80px' } }, heatBar(12)),
       ),
-      h('div', { class: 'abs panel bevel-out col', style: { left: '8px', bottom: '8px', width: '600px' } },
+      h('div', { class: 'abs panel bevel-out col', style: { left: '8px', bottom: '8px', right: '196px', maxWidth: '760px' } },
         h('h3', {}, 'Where to next?'),
         h('div', { class: 'row', style: { alignItems: 'stretch' } },
           NEXT.map((n) => h('div', { class: 'bevel-in col grow', style: { background: '#fffbe6', color: '#111', padding: '6px', gap: '2px' } },

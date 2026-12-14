@@ -28,10 +28,10 @@ Files marked ✓ exist in the scaffold; the rest are planned.
 ```
 index.html                ✓
 vite.config.js            ✓ relative base for static hosting
-public/img/               ✓ game-ready art (bg/ 800×600 JPEG, portraits/ 256-color PNG)
+public/img/               ✓ game-ready art (bg/ 1366×768 JPEG, portraits/ 256-color PNG)
 art/source/               ✓ larger originals of generated art, for re-processing
 src/
-  main.js                 ✓ window chrome, menu bar, router, corruption switch
+  main.js                 ✓ scaled frame, console bar, router, corruption switch
   core/
     rng.js                ✓ seeded PRNG, named streams, save/restore
     hooks.js              ✓ hook bus with layer ordering
@@ -69,7 +69,8 @@ src/
     dom.js                ✓ tiny h() helper
     widgets.js            ✓ buttons, plaques, cards, chips, slot symbols
     screens/              ✓ title, shrine, floor, blackjack, roulette, slots, bar, office (layout previews)
-    styles/base.css       ✓ late-90s window chrome, bevels, felt, plaques
+    styles/base.css       ✓ frame, console bar, thin bevels, felt, plaques
+    styles/slots.css      ✓ slot cabinet (chrome, glass, reels, meters, button deck)
 tools/
   art/                    ✓ image generation scripts, prompts, pipeline notes
   sim/                      balance simulator (Node)
@@ -189,7 +190,9 @@ npm run sim -- --run --tier 1 --archetype regular --bot random,casual,skilled,ex
 ## Rendering and input
 
 - Screen router: Title → Shrine (hub) → Sucker setup (archetype, tier, generated identity) → Map → Node screen → Results.
-- Tables are fixed-aspect layouts scaled to fit the viewport; works in portrait on phones with a compact layout.
+- **Frame.** Every screen is laid out in an 800×600 safe area. The frame widens to as much as 1120 logical px on wide windows, adds a 32 px console bar, and the whole frame scales to fit the browser (up or down). Backdrops are 16:9 and cover the full width, so wide windows show more of the room.
+- **Edges and center.** Panels that belong at the edge (status panel, chip rack, menus) anchor to the frame's edges. Tables and machines sit in a centered `.safe` box or a centered 640 px felt box.
+- Portrait phones get a compact layout later (post-MVP).
 - Keyboard: number keys for chip sizes, `H/S/D/P` for blackjack actions, `Space` to spin/deal, `R` to repeat bet.
 - Animation through CSS transitions and the Web Animations API. A global speed setting (1×, 2×, 4×, instant).
 - Slots render any grid from 3×3 up to 8×5; the engine treats width, height and lines as data.

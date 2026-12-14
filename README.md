@@ -21,7 +21,7 @@ npm install
 npm run dev
 ```
 
-Open the printed URL. Use the menu bar to move between screens. **Options** switches the corruption stage (0, 1, and a stage 5 preview). Add `?stage=5` to the URL to start there.
+Open the printed URL. Use the console bar at the bottom to move between screens. **Options** switches the corruption stage (0, 1, and a stage 5 preview). Add `?stage=5` to the URL to start there.
 
 ```bash
 npm test

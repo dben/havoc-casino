@@ -14,17 +14,18 @@ export default {
 
     const felt = h('div', { class: 'abs', style: { left: '160px', top: 0, right: 0, bottom: 0 } },
       h('div', { class: 'felt' }),
-      h('svg', { class: 'abs', style: { inset: 0 }, width: 640, height: 600,
-        html: `<defs><path id="arc" d="M 90 150 Q 320 330 550 150"/></defs>
-          <text font-family="Georgia, serif" font-weight="bold" font-size="20" style="fill:var(--felt-line)" opacity=".85">
-            <textPath href="#arc" startOffset="50%" text-anchor="middle">BLACKJACK PAYS 3 TO 2 · INSURANCE PAYS 2 TO 1</textPath></text>
-          <text x="320" y="270" text-anchor="middle" font-family="Georgia, serif" font-size="14" style="fill:var(--felt-line)" opacity=".7">Dealer stands on all 17s</text>` }),
       h('div', { class: 'felt-rail' }),
-      // Dealer
-      h('div', { class: 'abs hand', style: { left: '280px', top: '40px' } }, cardSVG(dealer[0]), cardBack()),
       // Pit boss watching
       h('div', { class: 'abs', style: { right: '14px', top: '14px', transform: 'scale(0.75)', transformOrigin: 'top right' } },
         plaque({ portrait: 'portrait.sal', name: 'Sal', sub: 'Pit boss · watching' })),
+      h('div', { class: 'abs', style: { left: '50%', width: '640px', marginLeft: '-320px', top: 0, bottom: 0 } },
+      h('div', { class: 'abs', style: { inset: 0 }, html: `<svg width="640" height="600" xmlns="http://www.w3.org/2000/svg">
+          <defs><path id="arc" d="M 90 150 Q 320 330 550 150"/></defs>
+          <text font-family="Georgia, serif" font-weight="bold" font-size="20" style="fill:var(--felt-line)" opacity=".85">
+            <textPath href="#arc" startOffset="50%" text-anchor="middle">BLACKJACK PAYS 3 TO 2 · INSURANCE PAYS 2 TO 1</textPath></text>
+          <text x="320" y="270" text-anchor="middle" font-family="Georgia, serif" font-size="14" style="fill:var(--felt-line)" opacity=".7">Dealer stands on all 17s</text></svg>` }),
+      // Dealer
+      h('div', { class: 'abs hand', style: { left: '280px', top: '40px' } }, cardSVG(dealer[0]), cardBack()),
       // Seats: an empty seat, the player, a former player
       h('div', { class: 'abs', style: { left: '30px', top: '300px' } }, plaque({ name: 'Empty seat' })),
       h('div', { class: 'abs col', style: { left: '254px', top: '296px', alignItems: 'center' } },
@@ -38,7 +39,7 @@ export default {
         plaque({ name: 'Ray D.', sub: 'Former player' })),
       h('div', { class: 'abs speech small', style: { right: '20px', top: '250px', width: '150px', padding: '4px 6px' } },
         '"I may live under a bridge now, but my big break is coming."'),
-    );
+    ));
 
     return h('div', { class: 'screen', style: { background: 'var(--chrome-face)' } },
       felt,

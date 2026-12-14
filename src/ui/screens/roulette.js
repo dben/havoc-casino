@@ -53,8 +53,9 @@ export default {
     return h('div', { class: 'screen', style: { background: 'var(--chrome-face)' } },
       h('div', { class: 'abs', style: { left: '160px', top: 0, right: 0, bottom: 0, overflow: 'hidden' } },
         h('div', { class: 'felt' }),
-        h('div', { class: 'abs', style: { left: '20px', top: '20px' } }, chipRack([25, 100, 500, 1000])),
-        board, grid),
+        h('div', { class: 'abs', style: { left: '50%', width: '640px', marginLeft: '-320px', top: 0, bottom: 0 } },
+          h('div', { class: 'abs', style: { left: '20px', top: '20px' } }, chipRack([25, 100, 500, 1000])),
+          board, grid)),
       h('div', { class: 'abs', style: { left: '4px', top: '4px' } },
         statusPanel(
           [['Bet', money(625)], ['Bankroll', money(9375)], ['Net Result', money(-200)], ['Spin', '3 of 8 (cap 12)'], ['Heat', heatBar(14)]],

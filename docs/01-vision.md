@@ -37,7 +37,7 @@ Slay the Spire's route-picking and Balatro's build-crafting, applied to blackjac
 
 **Style:** flat retro vector.
 
-**Layout reference:** late-90s PC casino games such as Sierra's *Hoyle Casino* (1998). That means a big table view filling the screen, a chip rack and action buttons along the bottom, a status panel with bankroll and info, and plain beveled menus. The aim is the feel of that era's layout. No assets are copied.
+**Layout reference:** late-90s PC casino games such as Sierra's *Hoyle Casino* (1998). That means a big table view filling the screen, a chip rack and action buttons along the bottom, a status panel with bankroll and info, and a console bar along the bottom with the menus and the player's name and bankroll. The game fills the browser window with no desktop-style window frame, and bevels stay thin. The aim is the feel of that era's layout. No assets are copied.
 
 **Palette by corruption stage:**
 
