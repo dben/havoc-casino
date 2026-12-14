@@ -8,7 +8,7 @@ Slots are the volume and variance game: low minimums, fast pulls, lots of comps,
 - 5 paylines at the start (middle row, top row, bottom row, two V shapes). Up to 20 with upgrades.
 - Each reel has a **strip** of 20 symbols. A spin picks a random stop on each reel; the 3 visible symbols are that stop and the two below it.
 - **Bet** = line bet × active lines. Minimum and maximum apply to the total bet.
-- Session: 20 pulls. Autoplay available (stops on any bonus or big win).
+- Session: 20 pulls (must play 10, hard cap 30). Free spins don't count toward the cap. Autoplay available (stops on any bonus or big win).
 
 ## Base symbols
 

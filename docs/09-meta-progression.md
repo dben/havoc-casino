@@ -76,8 +76,14 @@ Sample feats:
 | Play 50 slot pulls in one run | Old One-Arm machine |
 | Visit 5 Bars in one run | Bloody Mary (drink) |
 | Own 3 Cheat items at once | Velvet Gloves (charm) |
-| Walk away at a Velvet Rope with the house price in hand | The Accountant (character) |
+| Scram past Sal while he's Furious or worse | The Accountant (character) |
+| Scram past Sal on the first try with under 1.1× the house price | Rabbit's Foot+ (charm) |
+| Get sent back to the floor by Sal, then scram later the same night | Second Wind (drink) |
 | Win a run with no charms | Challenge: "Naked" |
+
+### High Water milestones
+
+Separate from regular feats: big ones for staying past the house price and still getting out with the money. See [02](02-run-structure.md) for the full list ($1M, $2M, $5M, $10M, $25M, plus 2×/5×/10× the house price). These hold most of the rare and legendary content that can't be found any other way, so greedy play has its own unlock track.
 
 Rules for feats:
 
@@ -85,9 +91,11 @@ Rules for feats:
 - Many feats come from failure or odd play, so even a bad run makes progress.
 - No feat should require grinding counts across many runs (except the long-tail stamps).
 
-## 2. Characters
+## 2. Characters (sucker archetypes)
 
-Characters are Balatro's decks: each changes the starting kit and one or two rules, and each has its own house tier progress.
+Every run is a new sucker: a randomly generated person (name, job, the house they lost, one line of backstory) who is hopelessly underwater. The character you pick is their **archetype**, which works like a Balatro deck: it changes the starting kit and one or two rules, and each archetype has its own house tier progress.
+
+The generated identity is flavor only. Gaetano and the encounters refer to the sucker by name, and the results screen tells their story ("Denise Albright, dental hygienist, lost a two-bedroom in Henderson to a slot machine called Pharaoh's Fortune").
 
 | Character | Start | Rule twist | How to get |
 |-----------|-------|------------|------------|
@@ -95,7 +103,7 @@ Characters are Balatro's decks: each changes the starting kit and one or two rul
 | The Ex-Dealer | Peek Move, Count Book | Starts with 15 Heat | Win any run |
 | Nonna Rosa | 2 Clover symbols, +2 paylines | Can't sit at High Roller blackjack | Play 100 slot pulls total |
 | The Physicist | 1 Magnet, wheel view | Roulette sessions 6 spins | Reach Magnet level 3 |
-| The Accountant | Odds Calculator, cheaper shops | Can't take markers | Walk-away feat (above) |
+| The Accountant | Odds Calculator, cheaper shops | Can't take markers | Scram feat (above) |
 | The Magician | Swap and Stack Moves, Velvet Gloves | Heat decays 1 per node (not 2) | Own 3 Cheat items at once |
 | The Bachelor | $15k, a Long Island | Every Bar visit costs $500 extra | Event: "The Bachelor Party" |
 | The Choirboy | Club Soda ×3 | Can't use Cheat items | Zero-Heat ropes feat |
@@ -211,7 +219,7 @@ Requires Respect thresholds as well as Clout.
 
 ## 5. Gaetano's Respect
 
-A separate track from Clout. Earned by repaying markers, accepting his errands, drinking his grappa, beating bosses. Lost by refusing him, stiffing him, or getting thrown out.
+A separate track from Clout. Gaetano is the only one who remembers every night and every sucker, so Respect carries across runs even though the suckers don't. Earned by repaying markers, accepting his errands, drinking his grappa, beating bosses. Lost by refusing him, stiffing him, or getting thrown out.
 
 Respect thresholds open story scenes at the motel, the Family branch, Made items, and the path to the secret ending. See [10](10-gaetano-and-story.md).
 

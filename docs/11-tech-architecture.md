@@ -62,7 +62,7 @@ src/
     feats.js            # feat tracking
   ui/
     components/         # card, chip, button, tooltip, item frame
-    screens/            # title, motel, map, table, shop, results
+    screens/            # title, shrine (hub), map, table, shop, results
     styles/
 tools/
   sim/                  # balance simulator (Node)
@@ -129,7 +129,9 @@ Handlers run in a stable order: character → charms (in slot order) → rig ite
 ## Saving
 
 - `localStorage`, JSON, with a `schemaVersion` and migration functions.
-- Run state saves at **node boundaries** only (entering a node, finishing a session). Reloading mid-session restarts the session from its start with the same RNG state, which blocks save-scumming without punishing a browser crash.
+- Run state saves **after every action** (each bet, hit, spin, pull, purchase, map move), including the RNG stream positions and any in-progress round. Closing the tab and coming back resumes exactly where you left off, mid-hand if needed.
+- There's one save slot per run and no way to load an earlier state, so reloading can't change an outcome. Shoes are shuffled and reel stops drawn from the saved RNG state, so a reload deals the same cards.
+- Writes are small (one JSON blob, a few KB) and debounced to the end of each animation frame.
 - Profile saves after every run and every unlock.
 - Export/import save as a text string (backup and moving between devices).
 
@@ -151,7 +153,7 @@ Target: tier 1 win rate for an average bot with no meta unlocks around 5–10%; 
 
 ## Rendering and input
 
-- Screen router: Title → Motel → Character select → Map → Node screen → Results.
+- Screen router: Title → Shrine (hub) → Sucker setup (archetype, tier, generated identity) → Map → Node screen → Results.
 - Tables are fixed-aspect layouts scaled to fit the viewport; works in portrait on phones with a compact layout.
 - Keyboard: number keys for chip sizes, `H/S/D/P` for blackjack actions, `Space` to spin/deal, `R` to repeat bet.
 - Animation through CSS transitions and the Web Animations API. A global speed setting (1×, 2×, 4×, instant).

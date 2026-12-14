@@ -48,12 +48,12 @@ The full target is 150+ charms (see [09](09-meta-progression.md)).
 | Cheap Cigar | Common | −1 Heat whenever you lose a bet |
 | Grandma's Rosary | Uncommon | After 3 losses in a row, next win gets ×2 Mult |
 | Casino Matchbook | Uncommon | Shops have 1 extra item |
-| Two-Dollar Watch | Uncommon | Sessions last 2 extra rounds |
+| Two-Dollar Watch | Uncommon | Sessions last 2 extra rounds (up to the hard cap) |
 | Hot Hand | Uncommon | +0.3 Mult per consecutive win, resets on loss |
 | Comeback Kid | Uncommon | While bankroll is below the act's starting amount, +1 Mult |
 | Velvet Gloves | Uncommon | Cheat items cost 1 less Heat |
 | Mirror Shades | Rare | Heat never goes above 74 |
-| The Rolex | Rare | Once per act, replay a node row (go back one step on the map) |
+| The Rolex | Rare | Once per act, move to a neighboring node on the same row instead of moving up |
 | Counterfeit Chips | Rare | 10% of each bet is fake: if lost, you keep it (Cheat, +1 Heat per loss) |
 | Double or Nothing | Rare | Every 5th win is doubled, every 5th loss is doubled |
 | The Big Score | Rare | ×1.5 Mult on bets of 20%+ of your bankroll |
@@ -101,7 +101,7 @@ Bought at the Bar and shops, found in Encounters. Use any time outside a resolvi
 
 | Drink | Price | Effect |
 |-------|-------|--------|
-| Espresso | $150 | +2 rounds this session |
+| Espresso | $150 | +2 rounds this session (up to the hard cap) |
 | Club Soda | $150 | −10 Heat |
 | Martini | $300 | Next 3 wins get +1 Mult |
 | Whiskey Sour | $300 | Next loss is refunded |

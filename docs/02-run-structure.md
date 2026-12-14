@@ -2,14 +2,16 @@
 
 ## Overview of a run
 
-1. **Pick a character and house tier** at the motel (the hub).
-2. **8:00 PM — Gaetano's Offer.** Choose one of three opening deals (see [10](10-gaetano-and-story.md)).
-3. **Play through the acts.** Each act is a branching map. You pick a path from the bottom to the boss at the top.
-4. **Velvet Rope** between acts: show enough bankroll to enter the next room.
-5. **Dawn.** Beat the final table, repay Gaetano's markers, and count what's left.
-6. **Result.** Win if `cash − unpaid markers ≥ house price`. Either way you earn Clout and any feats you completed.
+1. **A new sucker.** Each run generates a fresh person who is hopelessly underwater: name, job, the house they lost, one line of how it happened. You pick their archetype (character) and house tier. Only collection progress and meta unlocks carry over.
+2. **7:45 PM — The Shrine.** The sucker lights a candle at the little roadside shrine to San Gaetano across from the Havoc. A man in a charcoal suit is already standing there.
+3. **8:00 PM — Gaetano's Offer.** Choose one of three opening deals (see [10](10-gaetano-and-story.md)).
+4. **Play through the acts.** Each act is a fixed branching map. From each node you choose between 1 and 3 next nodes.
+5. **Velvet Rope** between acts: show enough bankroll to enter the next room.
+6. **Scram or stay.** Once you hold the house price, you can try to leave past the pit boss at any node boundary, or keep playing for milestone rewards.
+7. **Dawn.** Anyone still in the casino plays Gaetano's final table, repays markers, and counts what's left.
+8. **Result.** Clout and any feats you completed, win or lose.
 
-Target length: 45 to 75 minutes for a full 3-act run.
+Target length: 30 to 90 minutes for a full 3-act run. The game saves after every action, so a run can be put down and picked up at any point (see [11](11-tech-architecture.md)).
 
 ## House tiers (difficulty)
 
@@ -23,6 +25,8 @@ Before each run you choose which house you're buying back. Higher tiers open up 
 | 4 | The Estate | $1,000,000 | 4 | ×2.5 |
 
 Beyond tier 4, **Gaetano's Terms** add stacking difficulty modifiers (see [09](09-meta-progression.md)).
+
+**Repeat Offender (future mode):** after a win, you may bring that same sucker back for the next tier. They won the starter home back, upgraded, and lost the new place too. Same name and backstory, a callback line from Gaetano, otherwise a normal fresh run.
 
 ## Acts
 
@@ -66,12 +70,21 @@ Later unlocks add more node types: Craps, Baccarat, Video Poker, the Pawn Shop, 
 
 ### Table sessions
 
-A table node is a fixed-length session.
+A table node is a session with a required minimum, an optional middle, and a hard cap.
 
-- **Length**: blackjack 8 hands, roulette 8 spins, slots 20 pulls. Items can change this.
-- **Seat rule**: you must play at least the first half. After that you can **Color Up** (leave) at any point.
+| Game | Seat (must play) | Base length | Hard cap |
+|------|------------------|-------------|----------|
+| Blackjack | 4 hands | 8 hands | 12 hands |
+| Roulette | 4 spins | 8 spins | 12 spins |
+| Slots | 10 pulls | 20 pulls | 30 pulls |
+
+- **Seat fee**: sitting down costs 1× the table minimum (dealer toke and house rake). Paid on entry, never refunded. Hopping between tables always costs something.
+- **Seat**: you must play the seat rounds. After that you can **Color Up** (leave) at any point.
+- **Base length**: when the session ends on its own. Items and drinks can add rounds, never past the hard cap.
 - **Table bounty**: each table shows one optional goal, such as "Win 3 hands in a row" or "Hit a straight-up number". Meeting it adds a bonus reward. Leaving early forfeits an unmet bounty.
-- **Rewards**: at the end you get comps based on how much you wagered (see [03](03-economy.md)), then pick 1 of 3 rewards.
+- **Rewards**: at the end you get comps based on how much you wagered (see [03](03-economy.md)), then pick 1 of 3 rewards. Leaving early means less action and usually a lower comp rating.
+
+**Why the caps:** the map has a fixed number of nodes and every session has a hard cap, so a run has a bounded number of rounds (roughly 300 at most). A lucky early build can't grind a cheap table for hours; it has to keep moving up the map, where minimums rise.
 
 Each table also rolls a **table quirk** from a pool, shown on the map when hovered. Examples: "Dealer hits soft 17", "No double after split", "La Partage", "Hot machine (+5% RTP)", "Rookie dealer (shows hole card 10% of the time)".
 
@@ -92,17 +105,22 @@ A boss is a table with a personality, a special rule set, and a minimum bet tied
 | 3 | Gaetano | Sette e Mezzo | His game, his rules (see [07](07-more-games.md)) |
 | 4 | The Chairman | Dealer's choice | Rotates games every 3 rounds |
 
-Bosses rotate from a pool once more are made; the list above is the starting set. Beating a boss gives a boss charm (choose 1 of 3) and a large Clout bonus.
+Bosses rotate from a pool once more are made; the list above is the starting set. Sal is also the exit boss when you scram (see Winning), and he remembers whether you beat him in Act 1. Beating a boss gives a boss charm (choose 1 of 3) and a large Clout bonus.
 
 ## Map generation
 
 Modeled on Slay the Spire's approach, with rules tuned for a casino.
+
+- Each act's map is generated when the act starts and stays fixed. The whole act is visible from the start.
+- Every node, including its game, quirk and bounty, is set at generation. No rerolls.
+- From each node you choose the next stop among the 1–3 nodes it connects to on the row above. That choice is the main route decision.
 
 ### Grid
 
 - 7 columns × 10 rows per act, boss above row 10.
 - Generate 6 paths. Each path starts at a random column on row 1 and moves up one row at a time, to the same column or a neighbor.
 - Paths may share nodes. Edges may not cross.
+- Each node connects to at most 3 nodes on the next row.
 - Remove nodes no path reaches.
 
 ### Fixed rows
@@ -146,19 +164,62 @@ The light bias means a heavy blackjack build will see a few more blackjack table
 The night ends early if any of these happen:
 
 - **Busted**: your bankroll is below the minimum of every reachable next node and Gaetano won't lend more.
-- **Thrown out**: Heat reaches 100 and you fail the security encounter (see [03](03-economy.md)).
+- **Thrown out**: Heat reaches 100 and you fail the security encounter (see [03](03-economy.md); exact rule still open).
 - **Rope refused**: you can't meet the Velvet Rope and decline (or can't get) a marker.
 
 Slots always have the lowest minimum (25% of the row's table minimum), so they act as a last-chance option before a bust.
 
 ## Winning
 
-At dawn, after the final boss:
+Your **net worth** is `bankroll + safe deposit − markers`. Once it reaches the house price, you have two ways to finish: scram early, or stay until dawn.
 
+### Scram: one last hand with Sal
+
+A **Scram** button appears on the map whenever your net worth is at or above the house price. It works at any node boundary up to the Act 3 boss.
+
+Nobody walks out with that much money unnoticed. Sal, the pit boss who has watched you since 8 PM, stops you at the door: "Leaving so soon? One for the road. House insists."
+
+- **Sal's Last Table** is a short session at a game Sal picks: the base game you've played least this run (a charm can let you choose).
+- The session must be played to the end. No Color Up.
+- The minimum bet is a percentage of your bankroll, so the more you're carrying, the more he can claw back.
+- **Finish at or above the house price:** you walk out. Win.
+- **Finish below it:** "Looks like you're staying, pal." You go back to the map at your next node. You can scram again once you're back over the price, and Sal is one mood harder.
+- **Bust:** a normal loss.
+
+Sal gets harder the further over the house price you are:
+
+| Net worth vs. house price | Sal's mood | Rounds | Minimum bet | Extra rules |
+|---------------------------|------------|--------|-------------|-------------|
+| 1× – 1.5× | Annoyed | 3 | 5% of bankroll | — |
+| 1.5× – 2× | Sore | 4 | 8% | One harsh quirk |
+| 2× – 4× | Furious | 5 | 12% | Two harsh quirks |
+| 4× – 8× | Calls upstairs | 6 | 15% | Two quirks, one of your charms disabled |
+| 8× + | Calls Gaetano | 7 | 20% | Gaetano deals |
+
+This makes the cushion matter: scramming at 1.02× is a coin flip, scramming at 1.4× is fairly safe, and scramming with a fortune means facing a much nastier table.
+
+### Staying for milestones
+
+Players who keep playing chase **High Water** milestones. Each one is recorded the moment you reach it, but only awarded if you get out with the money (by scramming past Sal or surviving dawn).
+
+| Milestone | Reward |
+|-----------|--------|
+| $1,000,000 | Rare feat (new rare items in the pool) |
+| $2,000,000 | Legendary feat |
+| $5,000,000 | Legendary feat + character |
+| $10,000,000 | Legendary feat + stamp for every charm held |
+| $25,000,000 | Secret feat |
+| 2× / 5× / 10× house price | Tier-relative feats, so lower tiers have milestones too |
+
+Milestone dollar amounts stay the same at every tier. Reaching $1M on the Starter Home is a 4× run; at the Estate it's the house price.
+
+### Dawn
+
+If you're still in the casino after Act 3 row 10, there's no more scramming. The night ends at Gaetano's table.
+
+- Beat Gaetano's table and you walk out with everything. Sal doesn't stop someone who just beat Gaetano.
 - Markers are repaid automatically from your cash.
-- If `cash ≥ house price`, you win. Any surplus converts to bonus Clout.
-- If cash can't cover the markers, you get the "Lake Mead" ending (comedic, off-screen) and a small Clout payout.
+- If net worth ≥ house price, you win. Surplus converts to bonus Clout, and milestones are awarded.
+- If cash can't cover the markers, the sucker is **Collected** (see [10](10-gaetano-and-story.md)) and earns a small Clout payout.
 
-### Walking away early (proposal)
-
-Once your bankroll passes the house price at any Velvet Rope, you may **walk away** and take a smaller win (fewer Clout, no boss charm feats). Or you can **let it ride** into the next act for the full reward. This puts the classic gambler's dilemma at the center of the game. See [13](13-open-questions.md).
+Staying to dawn pays the most (boss charm, boss feats, Gaetano Respect), so scramming is always a real trade-off.

@@ -25,8 +25,11 @@ Each milestone ends with something playable.
 - Map generation for Act 1
 - Node types: tables, Bar, Gift Shop, Encounter (5 events), Gaetano's Booth
 - Bankroll, minimums, comps, rewards, markers, Heat
-- Sal the Pit Boss
-- Run start (Gaetano's Offer) and run end screens
+- Seat fees, seat minimums and session caps
+- Sal the Pit Boss (Act 1 boss and exit table)
+- Scram flow, using a temporary low house price for testing
+- Save after every action, resume on reload
+- Run start (Shrine, generated sucker, Gaetano's Offer) and run end screens
 
 **Done when:** a full Act 1 run takes ~20 minutes and feels like a roguelite.
 
@@ -52,7 +55,8 @@ Each milestone ends with something playable.
 - Push toward content targets in [09](09-meta-progression.md)
 - Additional games in the order from [07](07-more-games.md)
 - More bosses and encounters
-- Gaetano's Respect track and motel scenes
+- Gaetano's Respect track and shrine scenes
+- Former suckers as recurring encounters
 
 ## M6 — Polish and release
 

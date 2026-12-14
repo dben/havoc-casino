@@ -144,9 +144,21 @@ Heat measures how much security is watching you.
 | 25–49 | Watched | Pit boss hovers. Cheat items have 10% chance to fizzle |
 | 50–74 | Backed Off | Table max halved. Blackjack tables may refuse you |
 | 75–99 | Marked | Security encounter at every Encounter node. Cheat fizzle 30% |
-| 100 | Ejected | Security showdown: pay a fine, lose a charm, or lose the run |
+| 100 | Ejected | Security showdown: pay a fine, lose a charm, or lose the run (rule still open, see [13](13-open-questions.md)) |
 
 Heat is the price for powerful cheat items. A build of all cheats wins big and burns hot; a clean build is slower and safer.
+
+## Seat fees
+
+Every table session costs 1× its table minimum to sit down, paid on entry and never refunded. With the session caps in [02](02-run-structure.md), this keeps table-hopping and cheap-table grinding from being free.
+
+| Act | Typical seat fee (tier 1) |
+|-----|---------------------------|
+| 1 | $100 – $500 |
+| 2 | $1,000 – $5,000 |
+| 3 | $5,000 – $10,000 |
+
+Slots seat fees follow the lower slots minimum. Some charms waive or refund seat fees.
 
 ## The Cage (safe deposit)
 
@@ -181,4 +193,6 @@ See [09](09-meta-progression.md). In short:
 
 - **Clout**: earned every run, spent in the Black Book tree.
 - **Deeds**: earned for first wins at each tier, used for keystone nodes.
-- **Respect**: Gaetano's opinion of you. Opens story and the Family branch.
+- **Respect**: Gaetano's opinion, carried across every sucker. Opens story and the Family branch.
+
+Nothing else carries between runs. Each run is a fresh sucker with fresh debts.

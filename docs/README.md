@@ -15,7 +15,7 @@ A roguelite casino game for the browser (HTML + JavaScript). You lost your house
 | 07 | [More Games](07-more-games.md) | Later games: craps, baccarat, video poker, Sette e Mezzo, others |
 | 08 | [Run Items](08-run-items.md) | Charms, rigs, drinks, favors, shops, rarity |
 | 09 | [Meta Progression](09-meta-progression.md) | Collection, feats, characters, house tiers, the Black Book tree |
-| 10 | [Gaetano & Story](10-gaetano-and-story.md) | Characters, events, bosses, endings |
+| 10 | [Gaetano & Story](10-gaetano-and-story.md) | Gaetano, the Shrine, the mystery, bosses, encounters, endings |
 | 11 | [Tech Architecture](11-tech-architecture.md) | Code layout, RNG, modifier hooks, saves, simulation |
 | 12 | [Roadmap](12-roadmap.md) | Milestones from prototype to full game |
 | 13 | [Open Questions](13-open-questions.md) | Decisions still to make |
@@ -25,13 +25,21 @@ A roguelite casino game for the browser (HTML + JavaScript). You lost your house
 | Term | Meaning |
 |------|---------|
 | Run / Night | One attempt, 8 PM to dawn |
+| Sucker | The randomly generated person you play each run |
+| Archetype | The sucker's type (character): sets starting kit and rule twists |
+| Shrine | San Gaetano's roadside shrine; the hub between runs |
 | Act | One section of the night (Main Floor, High Limit, Back Room, ...) |
 | Node | One stop on the map: a table, the bar, a shop, an event |
-| Session | Playing a table node: a set number of hands, spins or pulls |
+| Session | Playing a table node: seat minimum, base length, hard cap |
+| Seat fee | Cost to sit at a table (1× table minimum) |
+| Color Up | Leave a table after the seat minimum |
 | Bankroll | Your cash. Also your health bar |
 | Table minimum | Smallest bet allowed. Rises through the night |
 | Velvet Rope | Bankroll check to enter the next act |
 | Marker | A loan from Gaetano. Repaid with interest |
+| Scram | Leave early once you hold the house price, past Sal's Last Table |
+| High Water | Milestone rewards for leaving with $1M, $2M, $5M and up |
+| Collected | Ending when you can't cover Gaetano's markers at dawn |
 | Heat | How much casino security is watching you |
 | Comps | Rewards earned from betting volume at a table |
 | Rig | Your per-game loadout: Shoe (blackjack), Wheel (roulette), Reels (slots) |

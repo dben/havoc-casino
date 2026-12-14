@@ -8,7 +8,7 @@ Roulette is the bet-shaping game: no decisions mid-spin, but a huge range of bet
 |------|-------|
 | Wheel | American (0 and 00), 38 pockets |
 | House edge | 5.26% |
-| Spins per session | 8 |
+| Spins per session | 8 (must play 4, hard cap 12) |
 | Max per straight-up number | 2% of table max |
 | Max per outside bet | Table max |
 

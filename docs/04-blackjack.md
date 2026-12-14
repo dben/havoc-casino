@@ -27,7 +27,7 @@ Later acts and quirks worsen rules: dealer hits soft 17, blackjack pays 6:5, 8 d
 3. Optional: use a **Move** before or during the hand.
 4. Play the hand: Hit, Stand, Double, Split, (Surrender if unlocked).
 5. Resolve through the payout pipeline.
-6. After 8 hands (or Color Up after hand 4), comps and rewards.
+6. After 8 hands (or Color Up after hand 4), comps and rewards. Items can extend a session to at most 12 hands.
 
 ## The Shoe (your blackjack rig)
 
