@@ -63,7 +63,7 @@ At the Bar you can **upgrade** one rig item. Upgraded Shoe Cards get a + version
 
 ### Enhancements (Balatro-style stickers)
 
-Some rewards add an enhancement to a Shoe Card instead of giving a new one:
+Some rewards add an enhancement to a Shoe Card instead of giving a new one. Only **Loyal** is available from the start (it answers the frustration of your own cards going to the dealer). The rest come from feats.
 
 | Enhancement | Effect |
 |-------------|--------|
@@ -123,7 +123,16 @@ The last two are rare and late, meant to feel outrageous.
 
 ## Strategy helper
 
-A basic-strategy hint (highlighted button) is available from the start, toggled in settings. It doesn't account for Shoe Cards. A late Black Book node, "The Professor", upgrades the hint to account for your rig and current count.
+On by default, but light after the tutorial so the player keeps thinking.
+
+| Level | When | What it does |
+|-------|------|--------------|
+| Full hints | Tutorial only | Highlights the basic-strategy play every hand |
+| Blunder warning | Default after the tutorial | Speaks up only for clear mistakes (hitting a hard 18, standing on 8). Can be turned off in settings |
+| Strategy Card | Item: Tano gives one in the tutorial, the Gift Shop sells them | A pocket basic-strategy chart you can open any time, like the cards real casinos sell |
+| The Professor | Rare charm / late Black Book node | Best play including your rig and the true count |
+
+None of these account for Shoe Cards except The Professor.
 
 ## Balance notes
 

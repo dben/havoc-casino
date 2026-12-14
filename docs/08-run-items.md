@@ -131,6 +131,24 @@ See [03](03-economy.md) for pricing. Stock per Gift Shop:
 - 2 drinks
 - Remove service, reroll button
 
+## Tano's Bar
+
+The Bar is run by Tano (the real San Gaetano, see [10](10-gaetano-and-story.md)). His services are cheap and honest, and none of them add power to cheat with:
+
+- Drinks
+- Lower Heat by 15 (cheaper than Gaetano's Booth)
+- Upgrade one rig item
+- Remove one slot symbol
+- Advice: which nodes ahead are cold, and real odds on your current rig
+
+Rare items only Tano gives:
+
+| Item | Effect |
+|------|--------|
+| Strategy Card | Pocket basic-strategy chart for blackjack (also sold in the Gift Shop) |
+| Tano's Medal | +1 Pass at the Devil's Table |
+| House Key | Your Walk Out attempt starts with one win already counted |
+
 ## Reward picks after tables
 
 After every table session you choose from:

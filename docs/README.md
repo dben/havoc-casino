@@ -28,6 +28,9 @@ A roguelite casino game for the browser (HTML + JavaScript). You lost your house
 | Sucker | The randomly generated person you play each run |
 | Archetype | The sucker's type (character): sets starting kit and rule twists |
 | Shrine | San Gaetano's roadside shrine; the hub between runs |
+| Gaetano | The impostor: a devil using the saint's name |
+| Tano | The real San Gaetano, working the Bar |
+| Corruption | Meta counter of winners walked out; changes the casino's look |
 | Act | One section of the night (Main Floor, High Limit, Back Room, ...) |
 | Node | One stop on the map: a table, the bar, a shop, an event |
 | Session | Playing a table node: seat minimum, base length, hard cap |
@@ -37,7 +40,10 @@ A roguelite casino game for the browser (HTML + JavaScript). You lost your house
 | Table minimum | Smallest bet allowed. Rises through the night |
 | Velvet Rope | Bankroll check to enter the next act |
 | Marker | A loan from Gaetano. Repaid with interest |
-| Scram | Leave early once you hold the house price, past Sal's Last Table |
+| Scram | Leave early once you hold the house price |
+| Walk Out | Sal's all-or-nothing contest you must win to scram |
+| Turn Back | Abandon a Walk Out and return to the floor (+Heat) |
+| Devil's Table | Forced game at Heat 100 (Between the Horns) |
 | High Water | Milestone rewards for leaving with $1M, $2M, $5M and up |
 | Collected | Ending when you can't cover Gaetano's markers at dawn |
 | Heat | How much casino security is watching you |

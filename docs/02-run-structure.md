@@ -26,7 +26,29 @@ Before each run you choose which house you're buying back. Higher tiers open up 
 
 Beyond tier 4, **Gaetano's Terms** add stacking difficulty modifiers (see [09](09-meta-progression.md)).
 
-**Repeat Offender (future mode):** after a win, you may bring that same sucker back for the next tier. They won the starter home back, upgraded, and lost the new place too. Same name and backstory, a callback line from Gaetano, otherwise a normal fresh run.
+**Repeat Offenders (post-MVP):** now and then the shrine offers a hand-written returning sucker in place of a random one. They match an archetype with a small twist, and their story moves on each time ("Won the trailer back. Bought a ranch house. Lost the ranch house."). The tutorial sucker is the first. See [10](10-gaetano-and-story.md).
+
+## Tutorial night
+
+The first run on a new profile is a short, scripted night. It's replayable from the menu and skippable after the first time.
+
+- **Sucker:** Frankie, a written character (the first Repeat Offender later on).
+- **House:** a single-wide trailer, $40,000. Start with $10,000.
+- **Length:** one act of 6 rows, about 15 minutes.
+
+| Row | Node | Teaches |
+|-----|------|---------|
+| 1 | Blackjack | Betting, hit/stand/double, seat and Color Up |
+| 2 | Roulette | The layout, inside vs. outside bets |
+| 3 | Encounter: Gaetano | Markers, Heat, his Offer |
+| 4 | Slots (3×3) | Lines, nudges, comps |
+| 5 | The Bar | Meet Tano: drinks, cooling Heat, his advice |
+| 6 | The Walk Out | Sal at Annoyed mood |
+
+- Full strategy hints are on throughout. Tano hands over a free Strategy Card at the Bar.
+- The RNG is seeded to be generous with one guaranteed good moment, without guaranteeing the win.
+- If Frankie reaches row 6 under the house price, Gaetano offers a marker to cover the gap. That shows how debt works and how tempting it is.
+- Ending the tutorial opens the shrine hub.
 
 ## Acts
 
@@ -164,43 +186,57 @@ The light bias means a heavy blackjack build will see a few more blackjack table
 The night ends early if any of these happen:
 
 - **Busted**: your bankroll is below the minimum of every reachable next node and Gaetano won't lend more.
-- **Thrown out**: Heat reaches 100 and you fail the security encounter (see [03](03-economy.md); exact rule still open).
+- **Burned**: you lose at the Devil's Table (below).
+- **Cut Off**: you fail Sal's Walk Out (see Winning).
 - **Rope refused**: you can't meet the Velvet Rope and decline (or can't get) a marker.
 
 Slots always have the lowest minimum (25% of the row's table minimum), so they act as a last-chance option before a bust.
+
+### The Devil's Table (Heat 100)
+
+Reaching Heat 100 doesn't throw you out. After the current round, security walks you to a back office where Gaetano is waiting. It works like the rebel fleet in FTL: a punishment for dawdling (here, for cheating), very hard, with almost nothing to gain, but winnable.
+
+- **Game:** Between the Horns, his own game (see [07](07-more-games.md)). A new game built for this moment, so it doesn't spoil the Act 3 boss and your rig can't trivialize it.
+- **Win:** Heat drops to 40, a small Clout bonus, and you return to the map. Nothing else.
+- **Lose:** the run ends (Burned).
+- **Counterplay:** a few rare items help here (Tano's Medal: one extra Pass). Otherwise only skill and luck.
+- Heat is always visible, and the Watched and Marked thresholds warn you long before 100.
+- How he looks depends on corruption stage (see [10](10-gaetano-and-story.md)).
 
 ## Winning
 
 Your **net worth** is `bankroll + safe deposit − markers`. Once it reaches the house price, you have two ways to finish: scram early, or stay until dawn.
 
-### Scram: one last hand with Sal
+### Scram: Sal's Walk Out
 
 A **Scram** button appears on the map whenever your net worth is at or above the house price. It works at any node boundary up to the Act 3 boss.
 
-Nobody walks out with that much money unnoticed. Sal, the pit boss who has watched you since 8 PM, stops you at the door: "Leaving so soon? One for the road. House insists."
+Nobody walks out with that much money unnoticed. Sal, the pit boss who has watched you since 8 PM, cuts you off on the way to the door: "Leaving so soon? One for the road. House insists."
 
-- **Sal's Last Table** is a short session at a game Sal picks: the base game you've played least this run (a charm can let you choose).
-- The session must be played to the end. No Color Up.
-- The minimum bet is a percentage of your bankroll, so the more you're carrying, the more he can claw back.
-- **Finish at or above the house price:** you walk out. Win.
-- **Finish below it:** "Looks like you're staying, pal." You go back to the map at your next node. You can scram again once you're back over the price, and Sal is one mood harder.
-- **Bust:** a normal loss.
+The Walk Out is a short, all-or-nothing contest with fixed rules:
+
+- **Format:** win W rounds before you lose L rounds. No money changes hands during the Walk Out; your whole stack rides on the result.
+- **A round:** you pick the game each round. One blackjack hand (pushes replay), or one roulette spin on any bet (the round is won if it pays), or one slot pull (won if it returns at least the bet). Your rig and charms work as usual.
+- **Get W wins:** you walk out with everything. Win.
+- **Take L losses:** Sal cuts you off. The run ends (Cut Off) and the money is gone.
+- **Turn Back** (the reverse scram): between any two rounds you can give up the attempt and go back to the floor with your money. Costs +15 Heat, wins so far are lost, and Sal's mood is one step worse next time. You can try again at a later node boundary.
+- **Odds on screen:** before you start and between rounds, the screen shows your estimated chance per round for each game (from your rig) and your overall chance of getting out.
 
 Sal gets harder the further over the house price you are:
 
-| Net worth vs. house price | Sal's mood | Rounds | Minimum bet | Extra rules |
-|---------------------------|------------|--------|-------------|-------------|
-| 1× – 1.5× | Annoyed | 3 | 5% of bankroll | — |
-| 1.5× – 2× | Sore | 4 | 8% | One harsh quirk |
-| 2× – 4× | Furious | 5 | 12% | Two harsh quirks |
-| 4× – 8× | Calls upstairs | 6 | 15% | Two quirks, one of your charms disabled |
-| 8× + | Calls Gaetano | 7 | 20% | Gaetano deals |
+| Net worth vs. house price | Sal's mood | Format | Chance at 50% per round | Chance at 60% per round | Extra |
+|---------------------------|------------|--------|-------------------------|-------------------------|-------|
+| 1× – 1.5× | Annoyed | Win 2 before losing 3 | 69% | 82% | — |
+| 1.5× – 2× | Sore | Win 3 before losing 3 | 50% | 68% | — |
+| 2× – 4× | Furious | Win 3 before losing 2 | 31% | 48% | One harsh quirk |
+| 4× – 8× | Calls upstairs | Win 4 before losing 2 | 19% | 34% | One of your charms disabled |
+| 8× + | Calls Gaetano | Win 5 before losing 2 | 11% | 23% | Gaetano deals and steals one rig effect |
 
-This makes the cushion matter: scramming at 1.02× is a coin flip, scramming at 1.4× is fairly safe, and scramming with a fortune means facing a much nastier table.
+The format numbers are first guesses for the sim. The intent: leaving just over the line is a fair fight, leaving with a fortune is a legendary feat, and Turn Back makes every loss the player's own choice to push on.
 
 ### Staying for milestones
 
-Players who keep playing chase **High Water** milestones. Each one is recorded the moment you reach it, but only awarded if you get out with the money (by scramming past Sal or surviving dawn).
+Players who keep playing chase **High Water** milestones. Each one is recorded the moment you reach it, but only awarded if you get out with the money (through the Walk Out or by beating Gaetano at dawn).
 
 | Milestone | Reward |
 |-----------|--------|
@@ -212,6 +248,13 @@ Players who keep playing chase **High Water** milestones. Each one is recorded t
 | 2× / 5× / 10× house price | Tier-relative feats, so lower tiers have milestones too |
 
 Milestone dollar amounts stay the same at every tier. Reaching $1M on the Starter Home is a 4× run; at the Estate it's the house price.
+
+**Burnout feats** are the exception: two feats that pay only if you hit it big and then crash.
+
+| Feat | Condition | Unlocks |
+|------|-----------|---------|
+| Icarus | Reach $1M (or 4× the house price), then end the run Busted, Cut Off or Burned | Wax Wings (charm): +1 Mult on all wins while above 2× the house price |
+| Flameout | Get Cut Off while Sal is at Calls Gaetano | Ashes (drink): set Heat to 0, lose 10% of bankroll |
 
 ### Dawn
 

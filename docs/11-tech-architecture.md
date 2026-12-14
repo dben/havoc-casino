@@ -157,6 +157,26 @@ Target: tier 1 win rate for an average bot with no meta unlocks around 5–10%; 
 - Tables are fixed-aspect layouts scaled to fit the viewport; works in portrait on phones with a compact layout.
 - Keyboard: number keys for chip sizes, `H/S/D/P` for blackjack actions, `Space` to spin/deal, `R` to repeat bet.
 - Animation through CSS transitions and the Web Animations API. A global speed setting (1×, 2×, 4×, instant).
+- Slots render any grid from 3×3 up to 8×5; the engine treats width, height and lines as data.
+
+## Theming and assets
+
+The casino's look changes with corruption stage (see [10](10-gaetano-and-story.md)), and MVP art is placeholder. Both point to the same setup:
+
+- **Theme variables.** All colors, borders and fonts come from CSS custom properties. Each corruption stage is one theme file (`themes/stage-0.css` ... `stage-5.css`). Switching stage swaps one stylesheet.
+- **Asset manifest.** Every image is referenced by id through `assets/manifest.json`, never by file path in code:
+
+```json
+{
+  "table.felt":      { "default": "img/felt.svg", "stage-3": "img/felt-red.svg" },
+  "dealer.portrait": { "default": "img/dealer.png", "stage-3": "img/dealer-horns.png" },
+  "chip.100":        { "default": "img/chip-100.svg" }
+}
+```
+
+  Lookup falls back from the current stage to the nearest earlier stage, then to `default`. Replacing art means dropping in a file and editing one line.
+- **Text variants.** Encounter and item text can carry per-stage variants the same way.
+- **Layout.** The late-90s PC casino layout from [01](01-vision.md): table view filling the screen, chip rack and action buttons along the bottom, status panel with bankroll, Heat, clock and charms.
 
 ## Accessibility
 

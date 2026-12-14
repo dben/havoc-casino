@@ -1,67 +1,90 @@
 # 12 — Roadmap
 
-Each milestone ends with something playable.
+Each milestone ends with something playable. M0–M4 together make the **MVP**.
+
+## MVP scope
+
+| In | Out (later) |
+|----|-------------|
+| Blackjack, roulette, slots (3×3, growing to 5×3) | Craps, Three Card Poker, other games |
+| Tier 1 house ($250k), 3 acts | Tiers 2–4, Act 4, Terms, challenges |
+| The Regular + 2 archetypes | Remaining archetypes |
+| Tutorial night with Frankie | Repeat Offenders |
+| Sal's Walk Out, the Devil's Table (Between the Horns) | Alternate bosses |
+| Gaetano at dawn (blackjack stand-in if Sette e Mezzo isn't ready) | |
+| Tano's Bar, Gift Shop, Booth, Cage, ~15 encounters | Pawn Shop, Wedding Chapel, Rooftop |
+| ~40 charms, ~15 rig items per game | Full content targets |
+| Feats, collection screen, first ~30 Black Book nodes | Full tree |
+| Corruption stages 0 and 1 with placeholder art | Stages 2–5, secret ending |
+| Former players (simple lines) | Former players with trades and tips |
+| Save after every action | Save export |
 
 ## M0 — Engines and simulator
 
 - Repo setup: Vite, Vitest, folder layout from [11](11-tech-architecture.md)
 - Seeded RNG with streams
 - Payout pipeline and hook bus
-- Blackjack, roulette and slots engines (no UI), with tests
-- Sim tool: base edge/RTP of each game matches known values
+- Blackjack, roulette and slots engines (no UI), with tests. Slots engine handles any grid size
+- Between the Horns engine
+- Sim tool: base edge/RTP of each game matches known values; Walk Out and Devil's Table odds
 
-**Done when:** the sim reports ~0.6% blackjack edge, 5.26% American roulette edge, and a stable slots RTP.
+**Done when:** the sim reports ~0.6% blackjack edge, 5.26% American roulette edge, a stable 3×3 slots RTP, and Walk Out success rates close to the table in [02](02-run-structure.md).
 
 ## M1 — Playable tables
 
-- Blackjack, roulette and slots screens with bet placement and animations
+- Blackjack, roulette and slots screens in the late-90s layout, with placeholder art from the asset manifest
+- Theme variables for stage 0
 - A "free play" mode to sit at any table with a set bankroll
 - First 10 items per game wired through hooks
+- Blunder warnings and the Strategy Card
 
 **Done when:** each game is fun for 10 minutes on its own.
 
 ## M2 — One act
 
-- Map generation for Act 1
-- Node types: tables, Bar, Gift Shop, Encounter (5 events), Gaetano's Booth
-- Bankroll, minimums, comps, rewards, markers, Heat
-- Seat fees, seat minimums and session caps
-- Sal the Pit Boss (Act 1 boss and exit table)
-- Scram flow, using a temporary low house price for testing
+- Map generation for Act 1 (fixed map, 1–3 choices per node)
+- Node types: tables, Tano's Bar, Gift Shop, Encounter (5 events), Gaetano's Booth
+- Bankroll, minimums, seat fees, session caps, comps, rewards, markers, Heat
+- The Devil's Table at Heat 100
+- Sal the Pit Boss (Act 1 boss)
+- Sal's Walk Out, tested with a temporarily low house price
 - Save after every action, resume on reload
 - Run start (Shrine, generated sucker, Gaetano's Offer) and run end screens
 
 **Done when:** a full Act 1 run takes ~20 minutes and feels like a roguelite.
 
-## M3 — Full run
+## M3 — Full run and tutorial
 
-- Acts 2 and 3, Velvet Ropes, Countess Valentina, Gaetano with Sette e Mezzo
-- ~40 charms, ~15 rig items per game, 15 encounters
-- House tier 1 win/lose flow
+- Acts 2 and 3, Velvet Ropes, Countess Valentina, Gaetano's table at dawn
+- ~40 charms, ~15 rig items per game, ~15 encounters
+- High Water milestones and burnout feats
+- Tutorial night (Frankie)
 
 **Done when:** tier 1 is winnable and the sim win-rate targets are close.
 
-## M4 — Meta layer
+## M4 — Meta layer (MVP complete)
 
-- Profile save, Clout, the Black Book (first ~40 nodes)
-- Collection screen and feats (first ~40)
-- Characters 2–5
-- House tiers 2–4, Deeds
+- Profile save, Clout, the Black Book (first ~30 nodes)
+- Collection screen and feats
+- 2 more archetypes
+- Corruption counter, stages 0–1
+- Former players at the Bar and slots
 
-**Done when:** 10 consecutive runs each open something new.
+**Done when:** each of the first 10 runs opens something new, and the first winner visibly changes the casino.
 
 ## M5 — Content expansion
 
+- Tiers 2–4, Deeds, Act 4
+- Corruption stages 2–5 and the secret ending
+- More archetypes, Repeat Offenders
+- Craps, then Three Card Poker (see [07](07-more-games.md))
+- Slots up to 8×5
 - Push toward content targets in [09](09-meta-progression.md)
-- Additional games in the order from [07](07-more-games.md)
-- More bosses and encounters
-- Gaetano's Respect track and shrine scenes
-- Former suckers as recurring encounters
 
 ## M6 — Polish and release
 
-- Audio, music by time of night
-- Art pass, juice on big wins
+- Real art for each corruption stage, audio, music by stage and time of night
+- Juice on big wins
 - Terms, challenges, daily run
 - Settings, accessibility, save export
 - Release on itch.io / GitHub Pages

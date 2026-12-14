@@ -28,21 +28,39 @@ Slay the Spire's route-picking and Balatro's build-crafting, applied to blackjac
 
 ## Tone and setting
 
-- **The Havoc Casino**: an aging Vegas-style casino. Red carpet with cigarette burns, mirrored ceilings, a lounge singer on her third set.
-- **Era**: timeless retro, mostly 1970s Vegas with a few modern touches (an ATM with absurd fees, a phone that won't stop buzzing).
-- **Gaetano**: charming, patient, ambiguous. Never cartoonishly evil. The player should never be sure whether he's helping.
+- **The Havoc Casino**: a loud, slightly tired 1990s casino. Teal-and-purple swizzle carpet, chrome trim, neon squiggles, a lounge singer on her third set.
+- **The slow corruption**: every winner Gaetano walks out the door feeds his takeover. Across many runs the Havoc shifts from 90s teal and purple to red and gold, then to flames. Late in the game it is hell itself (see [10](10-gaetano-and-story.md)).
+- **Gaetano**: charming, patient, ambiguous. Never cartoonishly evil, at least not early on. The player should take a long time to be sure what he is.
 - **Humor**: dry. Item descriptions and event text carry most of the jokes.
 
-## Art direction (first pass)
+## Art direction
 
-- Palette: deep reds, felt green, brass gold, neon pink and cyan accents on near-black.
-- Cards, chips and wheels drawn crisply in SVG/CSS so they scale to any screen.
-- Motion sells the gambling: the ball rattling around the wheel, reels slowing, the dealer flipping the hole card. Every reveal gets a short, skippable beat of suspense.
-- UI type: one condensed display face for headings (art deco feel), one clean sans for numbers and text.
+**Style:** flat retro vector.
+
+**Layout reference:** late-90s PC casino games such as Sierra's *Hoyle Casino* (1998). That means a big table view filling the screen, a chip rack and action buttons along the bottom, a status panel with bankroll and info, and plain beveled menus. The aim is the feel of that era's layout. No assets are copied.
+
+**Palette by corruption stage:**
+
+| Stage | Palette |
+|-------|---------|
+| 0 Opening Night | Teal, purple, magenta swizzle; chrome; felt green |
+| 1–2 | Red creeping into accents; gold trim replaces chrome |
+| 3–4 | Red and gold dominant; candlelight; heat shimmer |
+| 5 | Black, ember red, fire. Hell itself |
+
+**MVP art rules:**
+- Minimal artwork. Placeholder-quality flat shapes are fine.
+- Every image is a swappable file listed in an asset manifest, keyed by corruption stage (see [11](11-tech-architecture.md)).
+- Colors come from theme variables, so a stage swap restyles the whole UI.
+- Cards, chips and wheels are drawn in SVG/CSS so they scale to any screen.
+
+**Motion:** the ball rattling around the wheel, reels slowing, the dealer flipping the hole card. Every reveal gets a short, skippable beat of suspense.
+
+**Type:** a chunky 90s display face for headings, one clean sans for numbers and text.
 
 ## Audio (first pass)
 
-- Lounge jazz that gets faster and darker as the night goes on.
+- Synth lounge music early on, getting slower, lower and darker as the casino corrupts.
 - Chip clacks, card snaps, wheel rattle, slot chimes. Big wins get a crowd reaction.
 - Gaetano has no voice acting, only a short musical sting when he appears.
 

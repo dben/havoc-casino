@@ -6,7 +6,7 @@
 |----------|-------|------|
 | Bankroll | $0 + | Money and health. Also used in shops |
 | Markers | $0 + | Debt owed to Gaetano |
-| Heat | 0–100 | Security attention. Too much gets you thrown out |
+| Heat | 0–100 | Security attention. At 100 you face the Devil's Table |
 | Drink slots | 3 | One-use consumables |
 | Charm slots | 6 | Passive items (expandable) |
 | Time | 8 PM → dawn | Map progress; drives minimums |
@@ -127,12 +127,13 @@ Heat measures how much security is watching you.
 | Single win ≥ 20× table minimum | +3 |
 | Using an item tagged **Cheat** (per trigger) | +1 to +5 (listed on item) |
 | Betting more than 8× your previous bet in blackjack (looks like counting) | +2 |
+| Turning Back from Sal's Walk Out | +15 |
 | Certain encounter choices | varies |
 
 ### Decay and removal
 
 - −2 per node moved.
-- The Bar: pay to drop 15.
+- The Bar: pay Tano to drop 15 (cheaper than Gaetano).
 - Gaetano's Booth: pay (scales with act) to drop to 0.
 - Some charms and drinks.
 
@@ -144,7 +145,7 @@ Heat measures how much security is watching you.
 | 25–49 | Watched | Pit boss hovers. Cheat items have 10% chance to fizzle |
 | 50–74 | Backed Off | Table max halved. Blackjack tables may refuse you |
 | 75–99 | Marked | Security encounter at every Encounter node. Cheat fizzle 30% |
-| 100 | Ejected | Security showdown: pay a fine, lose a charm, or lose the run (rule still open, see [13](13-open-questions.md)) |
+| 100 | The Devil's Table | Escorted to Gaetano's back office. Win to return at Heat 40; lose and the run ends (see [02](02-run-structure.md)) |
 
 Heat is the price for powerful cheat items. A build of all cheats wins big and burns hot; a clean build is slower and safer.
 

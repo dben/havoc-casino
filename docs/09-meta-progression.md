@@ -10,7 +10,8 @@ The goal is a long, generous unlock path closer to Balatro than Slay the Spire: 
 | Characters | Different starting kits and rules | Feats and wins |
 | House tiers | Difficulty ladder, per character | Win the tier below with that character |
 | The Black Book | Permanent bonuses and options | Clout (meta currency) |
-| Gaetano's Respect | Story, Family items, secret ending | Respect earned in runs |
+| Gaetano's Respect | Family branch, Made items | Respect earned in runs |
+| Corruption | The Havoc's look and music, infernal content, the secret ending | Suckers who walk out winners (see [10](10-gaetano-and-story.md)) |
 | Terms | Difficulty beyond tier 4 | Win tier 4 |
 | Challenges | Fixed-rule runs | Feats, completing other challenges |
 
@@ -32,6 +33,19 @@ The goal is a long, generous unlock path closer to Balatro than Slay the Spire: 
 | Challenges | 20 | 0 |
 
 The first-boot set is chosen so early runs are coherent: plain, readable items with obvious effects. Synergy pieces and rule-breakers come later.
+
+**Early runs should feel like a real casino**, frequent disappointment included. So:
+
+- Enhancements (Shoe Card stickers and the like) start almost entirely locked. Only Loyal is available.
+- Starting items are small: modest refunds, small flat bonuses, basic rule upgrades.
+- The tension and the bending of odds arrive gradually as the collection grows.
+
+Guard rails so early disappointment doesn't turn into quitting:
+
+- The tutorial is generous and ends on a good moment.
+- Several feats trigger from losing (bust in Act 1, lose a big bet), so a bad night still shows progress.
+- Clout from peak bankroll means a run that spiked and then crashed still pays.
+- Target: every one of the first 10 runs opens at least one new thing.
 
 ## 1. Collection and feats
 
@@ -94,6 +108,8 @@ Rules for feats:
 ## 2. Characters (sucker archetypes)
 
 Every run is a new sucker: a randomly generated person (name, job, the house they lost, one line of backstory) who is hopelessly underwater. The character you pick is their **archetype**, which works like a Balatro deck: it changes the starting kit and one or two rules, and each archetype has its own house tier progress.
+
+**MVP:** The Regular plus 2 other archetypes. The rest come after the core loop works.
 
 The generated identity is flavor only. Gaetano and the encounters refer to the sucker by name, and the results screen tells their story ("Denise Albright, dental hygienist, lost a two-bedroom in Henderson to a slot machine called Pharaoh's Fortune").
 
@@ -219,9 +235,9 @@ Requires Respect thresholds as well as Clout.
 
 ## 5. Gaetano's Respect
 
-A separate track from Clout. Gaetano is the only one who remembers every night and every sucker, so Respect carries across runs even though the suckers don't. Earned by repaying markers, accepting his errands, drinking his grappa, beating bosses. Lost by refusing him, stiffing him, or getting thrown out.
+A separate track from Clout. Gaetano is the only one who remembers every night and every sucker, so Respect carries across runs even though the suckers don't. Earned by repaying markers, accepting his errands, drinking his grappa, beating bosses. Lost by refusing him, stiffing him, or losing at the Devil's Table.
 
-Respect thresholds open story scenes at the motel, the Family branch, Made items, and the path to the secret ending. See [10](10-gaetano-and-story.md).
+Respect thresholds open the Family branch, Made items and the Gaetano's Nephew archetype. Story progress comes from corruption instead. See [10](10-gaetano-and-story.md).
 
 ## 6. Gaetano's Terms (post-game difficulty)
 

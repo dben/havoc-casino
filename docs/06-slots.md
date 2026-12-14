@@ -1,46 +1,59 @@
 # 06 — Slots
 
-Slots are the volume and variance game: low minimums, fast pulls, lots of comps, and the only place to hit a run-saving jackpot. The rig layer works like a symbol deckbuilder with Balatro-style multipliers.
+Slots are the volume and variance game: low minimums, fast pulls, lots of comps, and the only place to hit a run-saving jackpot. The rig layer combines a symbol deckbuilder, Balatro-style multipliers, and a grid that grows from a humble 3×3 to as large as 8×5.
 
-## Machine layout
+## The grid
 
-- 5 reels × 3 rows.
-- 5 paylines at the start (middle row, top row, bottom row, two V shapes). Up to 20 with upgrades.
-- Each reel has a **strip** of 20 symbols. A spin picks a random stop on each reel; the 3 visible symbols are that stop and the two below it.
-- **Bet** = line bet × active lines. Minimum and maximum apply to the total bet.
-- Session: 20 pulls (must play 10, hard cap 30). Free spins don't count toward the cap. Autoplay available (stops on any bonus or big win).
+- **Start:** 3 reels × 3 rows, like an old three-reel machine.
+- **Growth:** Reel Kit items add columns (**Extra Reel**) and rows (**Extra Row**) during a run. Meta unlocks add those items to the pool and let some archetypes start bigger.
+- **Maximum:** 8 reels × 5 rows.
+- Each reel spins a **strip** of symbols (15–30 stops). A spin picks a random stop per reel; the visible window is that stop and the ones below it.
 
-## Base symbols
+### Lines
 
-| Symbol | Count per strip | 3 / 4 / 5 on a line pays (× line bet) |
-|--------|-----------------|---------------------------------------|
-| Cherry | 5 | 2 / 5 / 10 (also pays 1× for 2 from left) |
-| Lemon | 4 | 3 / 8 / 15 |
-| Bell | 3 | 5 / 15 / 40 |
-| Bar | 3 | 8 / 25 / 60 |
-| Double Bar | 2 | 15 / 40 / 120 |
-| Seven | 1 | 30 / 100 / 500 |
+- Every row is a payline.
+- Pattern lines (V, inverted V, zigzag, diagonal) are Reel Kit items. Patterns are defined by shape so they stretch to any width.
+- 3×3 starts with 5 lines: 3 rows and 2 diagonals.
+- **Bet** = line bet × active lines. More rows and patterns mean more lines, so each pull costs more. That keeps a big grid from being free value.
+
+### Wins
+
+- A win is a run of matching symbols on a line, starting from the leftmost reel, at least 3 long.
+- Longer runs pay much more. On an 8-wide grid, 3-in-a-row still pays, and 8-in-a-row is a huge win.
+
+| Symbol | Count per strip (base) | 3 | 4 | 5 | 6 | 7 | 8 |
+|--------|------------------------|---|---|---|---|---|---|
+| Cherry | 5 | 2 | 4 | 8 | 15 | 30 | 60 |
+| Lemon | 4 | 3 | 6 | 12 | 25 | 50 | 100 |
+| Bell | 3 | 5 | 12 | 30 | 60 | 150 | 300 |
+| Bar | 3 | 8 | 20 | 50 | 120 | 300 | 750 |
+| Double Bar | 2 | 15 | 40 | 100 | 250 | 600 | 1,500 |
+| Seven | 1 | 30 | 100 | 300 | 1,000 | 3,000 | 10,000 |
 | Wild | 1 | Substitutes for any paying symbol |
-| Scatter (Gaetano Coin) | 1 | 3+ anywhere: free spins bonus |
+| Scatter (Gaetano Coin) | 1 | 3+ anywhere: free spins |
 
-Lines pay left to right from reel 1. Base return to player (RTP): about 88–90%, confirmed by the sim.
+Pays are × line bet. Cherries also pay 1× for 2 from the left on a 3×3 grid only, to soften early machines.
+
+### Balance note on growth
+
+- **Extra Reel** adds no cost per pull and only adds chances for longer runs, so it's a straight return boost. It needs to be rare and expensive, and the sim has to watch it.
+- **Extra Row** adds a line, so it raises the cost per pull along with the chances to win.
+- Base return on a 3×3 should sit around 88–90%. Each grid size needs its own RTP check in the sim.
 
 ## Machines
 
-A slot node offers a choice of 2–3 machines, each with its own base strip and a twist:
+A slot node offers a choice of 2–3 machines. The grid comes from your rig; the machine adds a twist and its own base strip:
 
 | Machine | Twist |
 |---------|-------|
 | Lucky Sevens | Extra Seven on each strip, fewer Cherries |
 | Fruit Stand | Fruit symbols pay double, no Sevens |
-| Diamond Mine | Adds Diamond symbol (counts toward the jackpot) |
-| Gaetano's Gold | Scatter bonus gives 10 free spins instead of 6 |
+| Diamond Mine | Adds Diamond symbol (feeds the jackpot) |
+| Gaetano's Gold | Free spins bonus gives 10 spins instead of 6 |
 | Night Owl | Pays ×1.5 after 2 AM |
-| Old One-Arm | 3×3 grid, 3 lines, cheap, high hit rate |
+| Wide Body | +1 reel while you play it |
 
 ## The Reels (your slots rig)
-
-Your rig is a set of **Reel Kit** items that change every machine you sit at.
 
 ### Symbol edits
 
@@ -54,7 +67,7 @@ Like Luck be a Landlord, you change what's on the strips:
 
 | Symbol | Rarity | Effect |
 |--------|--------|--------|
-| Clover | Common | Pays 2/6/20. Each Clover visible gives +0.2 Mult to all wins this pull |
+| Clover | Common | Pays like Lemon. Each Clover visible gives +0.2 Mult to all wins this pull |
 | Horseshoe | Common | Acts as Wild for Bells and Bars only |
 | Dice | Uncommon | Pays a random 1–6× line bet whenever visible |
 | Martini | Uncommon | Visible Martinis refill one Drink charge |
@@ -62,6 +75,16 @@ Like Luck be a Landlord, you change what's on the strips:
 | Sticky Wild | Rare | Stays in place for the next 2 pulls |
 | Gaetano's Ring | Legendary | ×3 Mult on any line it's part of |
 | Golden Seven | Legendary | Pays like a Seven and counts for any Seven line |
+
+### Grid items
+
+| Item | Rarity | Effect |
+|------|--------|--------|
+| Extra Row | Uncommon | +1 row (adds a row line). Max 5 rows |
+| Extra Reel | Rare | +1 reel. Max 8 reels |
+| V Line | Common | Adds the V pattern line |
+| Zigzag | Uncommon | Adds a zigzag pattern line |
+| Long Haul | Rare | Runs of 6+ get +2 Mult |
 
 ### Odds multipliers
 
@@ -75,7 +98,6 @@ Multipliers plug straight into the payout pipeline ([03](03-economy.md)).
 | Tenth Pull | ×Mult | Every 10th pull, ×5 Mult |
 | Last Call | ×Mult | Final 3 pulls of a session get ×2 Mult |
 | Full House | ×Mult | If 3+ lines win in one pull, ×3 Mult |
-| Payline Bonus | Line | +2 paylines |
 
 ## Player controls
 
@@ -90,6 +112,11 @@ Machines start with Spin only. Rig items add controls with charges per session:
 
 Nudge and Hold turn slots into a light puzzle on the right build.
 
+## Session
+
+- 20 pulls, must play 10, hard cap 30. Free spins don't count toward the cap.
+- Autoplay available (stops on any bonus or big win).
+
 ## Bonus rounds
 
 ### Free spins
@@ -100,24 +127,23 @@ Nudge and Hold turn slots into a light puzzle on the right build.
 
 - The **Havoc Jackpot** meter starts at $25,000 × tier multiplier.
 - Every slot pull anywhere adds 2% of the bet to it.
-- Triggered by 5 Sevens on a line at max bet, or by 5 Diamonds anywhere on a Diamond Mine machine.
-- It carries across all slot sessions in the run, so the number grows into a visible temptation.
+- Triggered by a full-width line of Sevens at max bet, or by 5 Diamonds anywhere on a Diamond Mine machine.
+- Payout share grows with grid width: 3 wide pays 10% of the meter, 5 wide 40%, 8 wide 100%. Growing the grid is how you reach for the whole thing.
 
 ## Slots as a safety net
 
 - Lowest minimums in any row (25% of table minimum).
-- Comps from 20 fast pulls make Bronze/Silver easy.
+- Comps from fast pulls make Bronze and Silver easy.
 - When bankroll is low, slots are the place to grind back or gamble on a jackpot.
 
 ## Table bounties (examples)
 
-- Win on 3 different paylines in one pull
+- Win on 3 different lines in one pull
 - Trigger free spins
-- Land 5 of a kind
+- Land a run of 5 or more
 - Win 5 pulls in a row
 
-## Balance notes
+## Layout
 
-- The sim needs an exact RTP calculation for any strip setup (cheap: enumerate stops for 3×3, Monte Carlo for 5×3 with many lines).
-- +Mult on high hit-rate lines snowballs quickly. Keep base line pays low and let Mult carry builds.
-- Sim target: a mid-run slot build should reach RTP 103–110%. Jackpot excluded.
+- The machine view scales to the grid. 3×3 looks like a classic three-reel cabinet; 8×5 looks like a wide video slot.
+- On phones, grids wider than 5 switch to a compact symbol size.
