@@ -16,7 +16,7 @@ TypeScript is optional. A middle ground: plain JS with JSDoc types and `// @ts-c
 
 ## Principles
 
-1. **Game logic is pure and UI-free.** Engines take state and actions and return new state and events. They run in Node for tests and the sim.
+1. **Game logic is UI-free.** Engines take a session and an action, update the session (plain, serializable data) and return events. They run in Node for tests and the sim.
 2. **Content is data.** Every charm, card, pocket mod, symbol, encounter and unlock is a plain object in `src/content/`. Adding an item should never need engine changes, only a definition and (sometimes) a hook handler.
 3. **Seeded randomness everywhere.** No `Math.random()` in game code.
 4. **Whole-dollar integers** for all money.
@@ -49,14 +49,16 @@ src/
     nodes.js                node handlers (table, bar, shop, ...)
     economy.js              minimums, ropes, markers, comps
     heat.js
+    walkout.js            ✓ Sal's Walk Out: moods, odds, rounds
     rewards.js
   games/
     blackjack/cards.js    ✓ deck, shoe, hand values
     roulette/wheel.js     ✓ pockets, weights, spin
     slots/reels.js        ✓ strips and any-size grids
-    <game>/engine.js        rules and resolution (contract in docs/14)
+    <game>/engine.js      ✓ rules and resolution (contract in docs/14): blackjack, roulette, slots, inbetween
+    <game>/policies.js    ✓ sim bots: Random, Casual, Skilled, Expert
     <game>/view.js          table screen
-    <game>/policies.js      sim bots
+    shared/settle.js      ✓ payout pipeline and result hooks for every engine
   content/
     charms.js             ✓ (3 examples)
     archetypes.js         ✓ (MVP 3)
@@ -73,7 +75,7 @@ src/
     styles/slots.css      ✓ slot cabinet (chrome, glass, reels, meters, button deck)
 tools/
   art/                    ✓ image generation scripts, prompts, pipeline notes
-  sim/                      balance simulator (Node)
+  sim/                    ✓ balance simulator (Node): lib.js runners, sim.js CLI
 tests/                    ✓ Vitest unit tests
 docs/
 ```

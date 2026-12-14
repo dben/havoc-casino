@@ -11,6 +11,8 @@
 | Map | Fixed per act; each node leads to 1–3 next options | [02](02-run-structure.md) |
 | Carryover | None besides meta progress. Each run is a fresh sucker | [02](02-run-structure.md) |
 | Heat 100 | The Back Office with Carmine (mob boss early, devil later). In-Between; each lost call costs cash; losing strips all Cheat items. Never ends the run | [02](02-run-structure.md), [07](07-more-games.md) |
+| In-Between calls (M0 sim) | Call Between or Call Outside; a card matching either post loses. Keeps the W5 L2 format playable (about 41% careless, 57% optimal) | [07](07-more-games.md), [15](15-balance-report.md) |
+| Slots tuning (M0 sim) | Pays raised about 3× for 88–90% RTP on 3×3; Scatters count on the first three reels; Nudge starts at 1 charge | [06](06-slots.md), [15](15-balance-report.md) |
 | Walk Out format | Win W before losing L, player picks the game, odds on screen. First version as written | [02](02-run-structure.md) |
 | Corruption | Winner +6, any loser +1 | [10](10-gaetano-and-story.md) |
 | House Key | Kept; rarer at higher tiers | [08](08-run-items.md) |
@@ -40,8 +42,11 @@
 
 ### Balance (sim will answer)
 
-- Walk Out format numbers per mood.
-- In-Between win rate by bot level, and whether 15% per lost call is the right sting.
+M0 answered the per-game questions ([15](15-balance-report.md)). Still open:
+
+- **Count Book.** Each table visit deals a fresh shoe and lasts 8 hands, so counting never gets deep enough to matter. Options: a shoe that persists between visits to the same table, or the Count Book also deepening penetration.
+- **Walk Out base odds.** Unrigged, the best round is about 47% (roulette even money), so every mood is a few points under the docs' "at 50%" column. Fine if the rig is meant to carry the player; otherwise ease the Annoyed format.
+- **Extra Reel rarity.** 5×3 returns about 98% before charms; check it again once multiplier items exist.
+- In-Between: whether 15% per lost call is the right sting (Skilled loses about 17% of bankroll on average).
 - Corruption thresholds against real play patterns.
-- RTP per slot grid size, and how rare Extra Reel needs to be.
-- Skill gap per game, especially roulette and slots.
+- Whole-run win rate per bot (needs M2).

@@ -28,22 +28,23 @@ Slots are the volume and variance game: low minimums, fast pulls, lots of comps,
 
 | Symbol | Count per strip (base) | 3 | 4 | 5 | 6 | 7 | 8 |
 |--------|------------------------|---|---|---|---|---|---|
-| Cherry | 5 | 2 | 4 | 8 | 15 | 30 | 60 |
-| Lemon | 4 | 3 | 6 | 12 | 25 | 50 | 100 |
-| Bell | 3 | 5 | 12 | 30 | 60 | 150 | 300 |
-| Bar | 3 | 8 | 20 | 50 | 120 | 300 | 750 |
-| Double Bar | 2 | 15 | 40 | 100 | 250 | 600 | 1,500 |
-| Seven | 1 | 30 | 100 | 300 | 1,000 | 3,000 | 10,000 |
-| Wild | 1 | Substitutes for any paying symbol |
-| Scatter (Gaetano Coin) | 1 | 3+ anywhere: free spins |
+| Cherry | 5 | 6 | 8 | 15 | 30 | 60 | 120 |
+| Lemon | 4 | 7 | 10 | 20 | 40 | 80 | 160 |
+| Bell | 3 | 15 | 25 | 50 | 100 | 250 | 500 |
+| Bar | 3 | 25 | 40 | 80 | 160 | 400 | 1,000 |
+| Double Bar | 2 | 40 | 70 | 150 | 300 | 750 | 2,000 |
+| Seven | 1 | 100 | 200 | 1,000 | 3,000 | 10,000 | 50,000 |
+| Wild | 1 | Substitutes for any paying symbol. A run of only Wilds pays as Sevens |
+| Scatter (Gaetano Coin) | 1 | 3+ on the first three reels: free spins |
 
-Pays are × line bet. Cherries also pay 1× for 2 from the left on a 3×3 grid only, to soften early machines.
+Pays are × line bet and include the stake. Cherries also pay 1× for 2 from the left on a 3×3 grid only, to soften early machines. Values tuned in the M0 sim ([15](15-balance-report.md)); they were about 3× lower before.
 
 ### Balance note on growth
 
 - **Extra Reel** adds no cost per pull and only adds chances for longer runs, so it's a straight return boost. It needs to be rare and expensive, and the sim has to watch it.
 - **Extra Row** adds a line, so it raises the cost per pull along with the chances to win.
 - Base return on a 3×3 should sit around 88–90%. Each grid size needs its own RTP check in the sim.
+- Measured (exact, base strip): 3×3 89.4%, 4×3 91.7%, 5×3 97.9%, 3×4 92.0%. Free spins count Scatters on the first three reels only, so a wider grid doesn't trigger them more often.
 
 ## Machines
 
@@ -51,8 +52,8 @@ A slot node offers a choice of 2–3 machines. The grid comes from your rig; the
 
 | Machine | Twist |
 |---------|-------|
-| Lucky Sevens | Extra Seven on each strip, fewer Cherries |
-| Fruit Stand | Fruit symbols pay double, no Sevens |
+| Lucky Sevens | Two Sevens on each strip, fewer Cherries, more Lemons and Bells. Same return, more variance |
+| Fruit Stand | Fruit symbols pay double, no Sevens or Wilds. The low-variance machine |
 | Diamond Mine | Adds Diamond symbol (feeds the jackpot) |
 | Gaetano's Gold | Free spins bonus gives 10 spins instead of 6 |
 | Night Owl | Pays ×1.5 after 2 AM |
@@ -110,7 +111,7 @@ Machines start with Spin only. Rig items add controls with charges per session:
 
 | Control | Charges | Effect |
 |---------|---------|--------|
-| Nudge | 3 | After a spin, move one reel up or down one stop |
+| Nudge | 1 (+1 per upgrade) | After a spin, move one reel up or down one stop. Strong: one charge is worth about +4% to +22% return ([15](15-balance-report.md)) |
 | Hold | 2 | Keep one or more reels in place for the next pull |
 | Respin | 1 | Spin a single reel again |
 | Kick the Machine | 1 | Respin every reel that isn't part of a win (Cheat, +3 Heat) |
@@ -126,7 +127,7 @@ Nudge and Hold turn slots into a light puzzle on the right build.
 
 ### Free spins
 
-3+ Scatters anywhere: 6 free spins at the triggering bet. Retrigger possible. Upgrades: more spins, ×Mult during free spins, extra Wilds during free spins.
+3+ Scatters on the first three reels: 6 free spins at the triggering bet. Retrigger possible. Upgrades: more spins, ×Mult during free spins, extra Wilds during free spins.
 
 ### Progressive jackpot (per run)
 

@@ -32,6 +32,8 @@ Each milestone ends with something playable. M0–M4 together make the **MVP**. 
 
 **Done when:** the sim reports ~0.6% blackjack edge, 5.26% American roulette edge, a stable 3×3 slots RTP, and Walk Out success rates close to the table in [02](02-run-structure.md).
 
+**Status: done.** Results and the balance changes they caused are in [15](15-balance-report.md): slots pays raised about 3×, Call Outside added to In-Between, Nudge cut to 1 charge. Whole-run win rates per bot wait for the run layer in M2.
+
 ## M1 — Playable tables
 
 - Blackjack, roulette and slots screens in the late-90s layout, with placeholder art from the asset manifest

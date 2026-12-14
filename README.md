@@ -6,10 +6,11 @@ Play blackjack, roulette and slots across a branching map, rig each game with ca
 
 - Design docs: [docs/](docs/README.md)
 - Art pipeline: [tools/art/](tools/art/README.md)
+- Balance simulator: [tools/sim/](tools/sim/)
 
 ## Status
 
-Layout preview. The screens show the late-90s look with sample data; game logic arrives with the M0–M2 milestones in [docs/12-roadmap.md](docs/12-roadmap.md).
+M0 is done: blackjack, roulette, slots and In-Between engines, Sal's Walk Out, and a balance simulator with four bot skill levels. Results are in [docs/15-balance-report.md](docs/15-balance-report.md). The screens are still a layout preview with sample data; wiring them to the engines is M1 ([docs/12-roadmap.md](docs/12-roadmap.md)).
 
 ## Run it
 
@@ -29,6 +30,16 @@ npm test
 
 ```bash
 npm run build
+```
+
+Balance simulator (about 90 seconds; `--scale 0.1` for a quick pass, `--game slots` for one game):
+
+```bash
+npm run sim
+```
+
+```bash
+npm run sim -- --report docs/15-balance-report.md
 ```
 
 The build in `dist/` is a static site that works from any folder.

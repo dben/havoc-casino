@@ -24,6 +24,7 @@ Blackjack, roulette and slots (3×3 to 5×3); tier 1 ($250k) over 3 acts; the tu
 | 12 | [Roadmap](12-roadmap.md) | Milestones from prototype to full game |
 | 13 | [Open Questions](13-open-questions.md) | Decisions made and still open |
 | 14 | [Expansion Points](14-expansion-points.md) | How each system grows after the MVP, content backlog |
+| 15 | [Balance Report](15-balance-report.md) | Simulator results: edges, RTP, In-Between and Walk Out odds |
 
 ## Glossary
 

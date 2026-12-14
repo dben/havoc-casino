@@ -1,0 +1,172 @@
+// Roulette engine (docs/05-roulette.md). Same contract as the blackjack engine.
+// The ball is drawn from rng.stream('wheel') using each pocket's weight.
+
+import { createWheel, colorOf, RED } from './wheel.js';
+import { settleWin, fireResult, fire } from '../shared/settle.js';
+
+export const SESSION_DEFAULTS = { rounds: 8, minRounds: 4, maxRounds: 12 };
+export const DEFAULT_RULES = { laPartage: false, straightMaxShare: 0.02 };
+
+// ---------- The betting layout ----------
+
+const PAYS = { straight: 35, split: 17, street: 11, trio: 11, corner: 8, topline: 6, line: 5, dozen: 2, column: 2, even: 1 };
+const INSIDE = new Set(['straight', 'split', 'street', 'trio', 'corner', 'topline', 'line']);
+
+function makeBets() {
+  const bets = [];
+  const add = (kind, numbers, id) => bets.push({ id: id ?? `${kind}:${numbers.join('-')}`, kind, numbers, pays: PAYS[kind] });
+  const nums = Array.from({ length: 36 }, (_, i) => i + 1);
+
+  for (const n of [0, '00', ...nums]) add('straight', [n]);
+  for (const n of nums) {
+    if (n % 3 !== 0) add('split', [n, n + 1]);
+    if (n <= 33) add('split', [n, n + 3]);
+  }
+  add('split', [0, '00']); add('split', [0, 1]); add('split', [0, 2]); add('split', ['00', 2]); add('split', ['00', 3]);
+  for (let n = 1; n <= 34; n += 3) add('street', [n, n + 1, n + 2]);
+  add('trio', [0, 1, 2]); add('trio', [0, '00', 2]); add('trio', ['00', 2, 3]);
+  for (const n of nums) if (n % 3 !== 0 && n <= 32) add('corner', [n, n + 1, n + 3, n + 4]);
+  add('topline', [0, '00', 1, 2, 3]);
+  for (let n = 1; n <= 31; n += 3) add('line', [n, n + 1, n + 2, n + 3, n + 4, n + 5]);
+  for (let d = 0; d < 3; d++) add('dozen', nums.slice(d * 12, d * 12 + 12), `dozen:${d + 1}`);
+  for (let c = 1; c <= 3; c++) add('column', nums.filter((n) => n % 3 === c % 3), `column:${c}`);
+  add('even', nums.filter((n) => RED.has(n)), 'red');
+  add('even', nums.filter((n) => !RED.has(n)), 'black');
+  add('even', nums.filter((n) => n % 2 === 1), 'odd');
+  add('even', nums.filter((n) => n % 2 === 0), 'even');
+  add('even', nums.slice(0, 18), 'low');
+  add('even', nums.slice(18), 'high');
+  return bets;
+}
+
+/** Every legal bet on an American layout: id, kind, numbers, pays (x:1). */
+export const BETS = makeBets();
+export const BET_BY_ID = Object.fromEntries(BETS.map((b) => [b.id, b]));
+export const isInside = (bet) => INSIDE.has(bet.kind);
+
+/**
+ * Table limits: a straight-up bet is capped at 2% of the table max. Other inside
+ * bets are capped so they risk no more per number than a straight-up bet.
+ */
+export function betLimit(s, bet) {
+  const straightMax = Math.max(s.minimum, Math.floor(s.maximum * s.rules.straightMaxShare));
+  return isInside(bet) ? straightMax * bet.numbers.length : s.maximum;
+}
+
+// ---------- Session ----------
+
+export function createSession(config) {
+  return {
+    game: 'roulette',
+    rules: { ...DEFAULT_RULES, ...config.rules },
+    wheel: config.wheel ?? createWheel(),
+    bankroll: config.bankroll,
+    minimum: config.minimum,
+    maximum: config.maximum ?? config.minimum * 50,
+    rounds: config.rounds ?? SESSION_DEFAULTS.rounds,
+    minRounds: config.minRounds ?? SESSION_DEFAULTS.minRounds,
+    roundsPlayed: 0,
+    action: 0,
+    net: 0,
+    phase: 'bet',
+    lastBets: [],
+    history: [],
+  };
+}
+
+export const isOver = (s) => s.phase === 'over';
+
+/** Probability of each pocket from the current weights. */
+export function pocketChances(s) {
+  const total = s.wheel.reduce((a, p) => a + p.weight, 0);
+  return new Map(s.wheel.map((p) => [p.pocket, p.weight / total]));
+}
+
+/** Expected value per $1 on a bet with the current wheel (ignores La Partage refunds). */
+export function betEV(s, bet, chances = pocketChances(s)) {
+  let p = 0;
+  for (const n of bet.numbers) p += chances.get(n) ?? 0;
+  return p * (bet.pays + 1) - 1;
+}
+
+/** Check a layout. Returns an error string or null. */
+export function validateBets(s, bets) {
+  if (!bets.length) return 'No bets';
+  let total = 0;
+  for (const { id, amount } of bets) {
+    const bet = BET_BY_ID[id];
+    if (!bet) return `Unknown bet ${id}`;
+    if (!Number.isInteger(amount) || amount <= 0) return `Bad amount on ${id}`;
+    if (amount > betLimit(s, bet)) return `Over the limit on ${id}`;
+    if (!isInside(bet) && amount < s.minimum) return `Outside bets need the table minimum (${id})`;
+    total += amount;
+  }
+  if (total < s.minimum) return 'Below the table minimum';
+  if (total > s.bankroll) return 'Not enough bankroll';
+  return null;
+}
+
+/**
+ * Roulette has one real action per round: spin with a layout. legalActions
+ * describes it instead of listing every possible layout.
+ */
+export function legalActions(s) {
+  if (s.phase !== 'bet') return [];
+  const acts = [{ type: 'spin' }];
+  if (s.roundsPlayed >= s.minRounds) acts.push({ type: 'colorUp' });
+  return acts;
+}
+
+export function apply(s, action, env) {
+  const events = [];
+  if (s.phase !== 'bet') throw new Error('Session is over');
+  if (action.type === 'colorUp') {
+    if (s.roundsPlayed < s.minRounds) throw new Error('Too early to color up');
+    s.phase = 'over';
+    events.push({ type: 'colorUp' });
+    return events;
+  }
+  if (action.type !== 'spin') throw new Error(`Unknown action ${action.type}`);
+  const err = validateBets(s, action.bets);
+  if (err) throw new Error(err);
+
+  const start = s.bankroll;
+  const staked = action.bets.reduce((a, b) => a + b.amount, 0);
+  s.bankroll -= staked;
+  s.action += staked;
+  s.lastBets = action.bets.map((b) => ({ ...b }));
+  fire(env, 'round:start', { session: s });
+  for (const b of action.bets) fire(env, 'bet:placed', { session: s, bet: { ...b, game: 'roulette' } });
+
+  const ctx0 = { session: s };
+  fire(env, 'roulette:weights', ctx0);
+  const weights = s.wheel.map((p) => p.weight);
+  const pocket = s.wheel[env.rng.stream('wheel').weighted(weights)].pocket;
+  fire(env, 'roulette:land', { session: s, pocket });
+
+  const results = [];
+  for (const b of action.bets) {
+    const bet = BET_BY_ID[b.id];
+    const ctx = { session: s, pocket, bet: { ...b, kind: bet.kind, game: 'roulette' } };
+    if (bet.numbers.includes(pocket)) {
+      const won = settleWin(env, b.amount * bet.pays, ctx);
+      s.bankroll += b.amount + won;
+      results.push({ id: b.id, result: 'win', amount: won });
+      fireResult(env, 'bet:won', ctx);
+    } else if (s.rules.laPartage && bet.kind === 'even' && colorOf(pocket) === 'green') {
+      s.bankroll += Math.floor(b.amount / 2);
+      results.push({ id: b.id, result: 'half', amount: -Math.ceil(b.amount / 2) });
+    } else {
+      s.bankroll += fireResult(env, 'bet:lost', ctx);
+      results.push({ id: b.id, result: 'lose', amount: -b.amount });
+    }
+  }
+  const net = s.bankroll - start;
+  s.net += net;
+  s.roundsPlayed++;
+  s.history.push(pocket);
+  events.push({ type: 'spin', pocket, results, net });
+  fire(env, 'round:end', { session: s, net });
+  s.phase = s.roundsPlayed >= s.rounds || s.bankroll < s.minimum ? 'over' : 'bet';
+  return events;
+}

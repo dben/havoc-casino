@@ -2,11 +2,16 @@ import { h } from '../dom.js';
 import { symbolSVG, money } from '../widgets.js';
 import { asset } from '../../assets/assets.js';
 import { createReels, spinGrid } from '../../games/slots/reels.js';
+import { MACHINES, machinePaytable } from '../../games/slots/engine.js';
 
-// Pays × line bet by run length (docs/06-slots.md). Columns 4 and 5 need Extra Reel.
+// Pay table rows from the engine: [symbol, 3, 4, 5 in a row]. Columns 4 and 5 need Extra Reel.
+const payRows = (machine, symbols) => {
+  const t = machinePaytable(MACHINES[machine]);
+  return symbols.map((sym) => [sym, ...t[sym].slice(0, 3)]);
+};
 const PAYS = {
-  luckySevens: [['seven', 30, 100, 300], ['doublebar', 15, 40, 100], ['bar', 8, 20, 50], ['bell', 5, 12, 30], ['lemon', 3, 6, 12], ['cherry', 2, 4, 8]],
-  fruitStand: [['doublebar', 15, 40, 100], ['bar', 8, 20, 50], ['bell', 10, 24, 60], ['lemon', 6, 12, 24], ['cherry', 4, 8, 16], ['bell', 10, 24, 60]],
+  luckySevens: payRows('luckySevens', ['seven', 'doublebar', 'bar', 'bell', 'lemon', 'cherry']),
+  fruitStand: payRows('fruitStand', ['doublebar', 'bar', 'bell', 'lemon', 'cherry']),
 };
 
 // Payline colors, shared by the side tabs and the lines drawn over the reels.
@@ -74,7 +79,7 @@ function payTable(rows, runs = 3) {
       h('td', { class: 'combo', html: `${symbolSVG('cherry', 16).repeat(2)}<span class="any">ANY</span>` }),
       h('td', { class: 'c1 on' }, '1'), h('td', { class: 'c2 locked' }, '—'), h('td', { class: 'c3 locked' }, '—')),
     h('tr', { class: 'foot' }, h('td', { colspan: 4, html:
-      `${symbolSVG('wild', 16)} SUBSTITUTES &nbsp;·&nbsp; 3 ${symbolSVG('scatter', 16)} ANYWHERE = FREE SPINS` })),
+      `${symbolSVG('wild', 16)} SUBSTITUTES &nbsp;·&nbsp; 3 ${symbolSVG('scatter', 16)} ON REELS 1–3 = FREE SPINS` })),
   );
 }
 
@@ -118,7 +123,7 @@ function cabinet({ machine, grid, x, top = 26, dimmed = false, credits = '9750',
         key('BET ONE', '#ffd23a'),
         key('BET MAX', '#ffd23a'),
         key('HOLD', '#3fd8d8', { note: '2 left' }),
-        key('NUDGE', '#3fd8d8', { note: '3 left' }),
+        key('NUDGE', '#3fd8d8', { note: '1 left' }),
         key('SPIN', '#3ccf4e', { big: true, lit: true })),
       h('div', { class: 'cab-belly' }, h('div', { class: 'cab-logo' }, machine.name)),
       h('div', { class: 'cab-tray' }),
@@ -137,7 +142,7 @@ export default {
     const side = (n) => spinGrid(rng.stream(`side-${n}`), createReels(rng.stream(`side-${n}`), 3), 3);
 
     // The main machine follows the corruption theme; the neighbors keep their own colors.
-    const lucky = { name: 'LUCKY SEVENS', tagline: 'EXTRA SEVENS · FEWER CHERRIES', a: 'var(--title-a)', b: 'var(--accent)', c: 'var(--neon-2)', pays: PAYS.luckySevens };
+    const lucky = { name: 'LUCKY SEVENS', tagline: 'TWO SEVENS ON EVERY REEL', a: 'var(--title-a)', b: 'var(--accent)', c: 'var(--neon-2)', pays: PAYS.luckySevens };
     const fruit = { name: 'FRUIT STAND', tagline: 'FRUIT PAYS DOUBLE', a: '#1f7a2a', b: '#f08a1a', c: '#ffe14a', pays: PAYS.fruitStand };
     const diamond = { name: 'DIAMOND MINE', tagline: 'DIAMONDS FEED THE JACKPOT', a: '#0b3d7a', b: '#2ab3d6', c: '#bff6ff', pays: PAYS.luckySevens };
 

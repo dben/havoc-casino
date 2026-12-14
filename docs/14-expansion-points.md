@@ -67,7 +67,7 @@ Each game is a module under `src/games/<name>/` that follows one contract:
 
 | Part | What it provides |
 |------|------------------|
-| `engine.js` | `createSession(state, node)`, `legalActions(session)`, `apply(session, action)`, `isOver(session)`. Pure, no DOM |
+| `engine.js` | `createSession(config, env)`, `legalActions(session)`, `apply(session, action, env)` → events, `isOver(session)`. No DOM. The session is plain data; `env` carries the RNG and hook bus |
 | `rig.js` | The rig schema (what the player owns for this game) and how rig items attach |
 | `view.js` | Renders the table in the standard layout (status panel, felt, controls) |
 | `policies.js` | Sim bot policies for Random, Casual, Skilled, Expert |
