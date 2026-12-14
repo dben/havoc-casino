@@ -2,6 +2,11 @@
 
 Blackjack is the skill game: low base edge, many decisions, and a deckbuilding layer through the **Shoe**.
 
+> **Scope**
+> - **MVP:** base rules and quirks, about 15 Shoe Cards (common to rare), the Loyal enhancement, 5 Moves, the basic rule upgrades (surrender, double after split, re-split aces), blunder warnings and the Strategy Card.
+> - **Later:** legendary Shoe Cards, the other enhancements, Count Book, The Professor, the big rule upgrades (5-card Charlie, Soft Bust, Open Hand).
+> - **Expands via:** Shoe Cards, enhancements, Moves, rule upgrades, quirks. See [14](14-expansion-points.md).
+
 ## Base rules (Main Floor default)
 
 | Rule | Value |

@@ -1,5 +1,10 @@
 # 03 — Economy
 
+> **Scope**
+> - **MVP:** everything in this doc at tier 1 stakes: bankroll, minimums, seat fees, payout pipeline, comps, markers, Heat, the Cage, shops.
+> - **Later:** tier stake multipliers, Family-branch credit and vig modifiers, Terms that change the numbers.
+> - **Expands via:** all values live in one tuning file so they can change without code changes. See [14](14-expansion-points.md).
+
 ## In-run resources
 
 | Resource | Range | Role |

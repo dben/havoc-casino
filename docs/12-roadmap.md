@@ -1,6 +1,6 @@
 # 12 — Roadmap
 
-Each milestone ends with something playable. M0–M4 together make the **MVP**.
+Each milestone ends with something playable. M0–M4 together make the **MVP**. Every design doc opens with a **Scope** box listing its MVP and later parts; [14](14-expansion-points.md) covers how each system grows.
 
 ## MVP scope
 
@@ -8,16 +8,17 @@ Each milestone ends with something playable. M0–M4 together make the **MVP**.
 |----|-------------|
 | Blackjack, roulette, slots (3×3, growing to 5×3) | Craps, Three Card Poker, other games |
 | Tier 1 house ($250k), 3 acts | Tiers 2–4, Act 4, Terms, challenges |
-| The Regular + 2 archetypes | Remaining archetypes |
+| 3 archetypes: The Regular, The Ex-Dealer, Nonna Rosa | The Physicist next, then the other 8 |
 | Tutorial night with Frankie | Repeat Offenders |
-| Sal's Walk Out, the Back Office (In-Between) | Alternate bosses |
+| Sal's Walk Out, the Back Office (In-Between, Carmine as mob boss) | Alternate bosses, Carmine's devil form |
 | Gaetano at dawn (blackjack stand-in if Sette e Mezzo isn't ready) | |
-| Stan's Bar, Gift Shop, Booth, Cage, ~15 encounters | Pawn Shop, Wedding Chapel, Rooftop |
-| ~40 charms, ~15 rig items per game | Full content targets |
-| Feats, collection screen, first ~30 Black Book nodes | Full tree |
+| Stan's Bar, Gift Shop, Booth, Cage, High Roller tables, ~15 encounters | Pawn Shop, Wedding Chapel, Rooftop, Lounge |
+| ~40 charms, ~15 rig items per game, 8 drinks, 3 favors | Full content targets (backlog table in [14](14-expansion-points.md)) |
+| Feats, collection screen, first ~30 Black Book nodes, Clout, Respect counter | Full tree, Deeds, stamps, Family branch, Made items |
 | Corruption stages 0 and 1 with placeholder art | Stages 2–5, secret ending |
 | Former players (simple lines) | Former players with trades and tips |
-| Save after every action | Save export |
+| Save after every action | Save export, daily run |
+| Placeholder art: SVG cards/chips/tables plus a few generated backdrops and portraits | Final art for every corruption stage |
 
 ## M0 — Engines and simulator
 

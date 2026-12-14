@@ -2,6 +2,11 @@
 
 Slots are the volume and variance game: low minimums, fast pulls, lots of comps, and the only place to hit a run-saving jackpot. The rig layer combines a symbol deckbuilder, Balatro-style multipliers, and a grid that grows from a humble 3×3 to as large as 8×5.
 
+> **Scope**
+> - **MVP:** a 3×3 grid growing to 5 reels × 3 rows, base symbols, about 6 new symbols, rows and diagonals plus the V line, Nudge and Hold, the multiplier items, free spins, the Havoc Jackpot, 3 machines.
+> - **Later:** grids up to 8×5 (Extra Row, more reels), extra pattern lines, the rest of the machines, Respin and Kick the Machine.
+> - **Expands via:** symbols, machines, pattern lines, grid items, controls. See [14](14-expansion-points.md).
+
 ## The grid
 
 - **Start:** 3 reels × 3 rows, like an old three-reel machine.

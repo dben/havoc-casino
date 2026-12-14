@@ -2,6 +2,10 @@
 
 A roguelite casino game for the browser (HTML + JavaScript). You lost your house gambling. You have $10,000, one night at the Havoc Casino, and a mafioso named Gaetano who is far too happy to help.
 
+## MVP at a glance
+
+Blackjack, roulette and slots (3×3 to 5×3); tier 1 ($250k) over 3 acts; the tutorial night; Sal's Walk Out and the Back Office; Stan's Bar, shops and encounters; 3 archetypes; feats, collection and the first ~30 Black Book nodes; corruption stages 0–1; placeholder art. Full list in [12](12-roadmap.md). Each doc starts with a **Scope** box marking its MVP and later parts.
+
 ## Documents
 
 | # | Doc | Covers |
@@ -18,7 +22,8 @@ A roguelite casino game for the browser (HTML + JavaScript). You lost your house
 | 10 | [Gaetano & Story](10-gaetano-and-story.md) | Gaetano, the Shrine, the mystery, bosses, encounters, endings |
 | 11 | [Tech Architecture](11-tech-architecture.md) | Code layout, RNG, modifier hooks, saves, simulation |
 | 12 | [Roadmap](12-roadmap.md) | Milestones from prototype to full game |
-| 13 | [Open Questions](13-open-questions.md) | Decisions still to make |
+| 13 | [Open Questions](13-open-questions.md) | Decisions made and still open |
+| 14 | [Expansion Points](14-expansion-points.md) | How each system grows after the MVP, content backlog |
 
 ## Glossary
 

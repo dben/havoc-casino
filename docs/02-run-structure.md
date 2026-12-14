@@ -1,5 +1,10 @@
 # 02 — Run Structure
 
+> **Scope**
+> - **MVP:** a fresh generated sucker each run, the tutorial night, tier 1 ($250k) over 3 acts, map generation, base node types (blackjack, roulette and slots tables, High Roller, Encounter, the Bar, Gift Shop, Cage, Gaetano's Booth, bosses), Velvet Ropes, seat fees and session caps, Sal's Walk Out, the Back Office, High Water milestones and burnout feats.
+> - **Later:** tiers 2–4, Act 4 (the Penthouse), Repeat Offenders, alternate bosses, extra node types (Pawn Shop, Wedding Chapel, Rooftop, Lounge).
+> - **Expands via:** node types, bosses, table quirks, bounties, house tiers. See [14](14-expansion-points.md).
+
 ## Overview of a run
 
 1. **A new sucker.** Each run generates a fresh person who is hopelessly underwater: name, job, the house they lost, one line of how it happened. You pick their archetype (character) and house tier. Only collection progress and meta unlocks carry over.

@@ -2,6 +2,11 @@
 
 Roulette is the bet-shaping game: no decisions mid-spin, but a huge range of bet layouts, and a wheel you can physically rig.
 
+> **Scope**
+> - **MVP:** American wheel with the European upgrade, all standard bets, pocket weights, Magnets, about 6 pocket mods, 4 special chips, croupier bias, La Partage.
+> - **Later:** legendary pocket mods, the triple-zero wheel, En Prison, Big Board, more chips.
+> - **Expands via:** pocket mods, special chips, wheel types, quirks. See [14](14-expansion-points.md).
+
 ## Base rules
 
 | Rule | Value |

@@ -2,6 +2,11 @@
 
 The goal is a long, generous unlock path closer to Balatro than Slay the Spire: a large collection that fills in through play, many characters to master at every house tier, and a steady drip of new things for dozens of hours. Nearly every run should open up something.
 
+> **Scope**
+> - **MVP:** Clout, the first ~30 Black Book nodes (Shoe, Wheel, Reels and Hustle branches), feats and the collection screen, 3 archetypes (The Regular, The Ex-Dealer, Nonna Rosa), the Respect counter, High Water milestones.
+> - **Later:** house tiers 2–4 and Deeds, the Family and House branches, the other 9 archetypes, stamps, Terms, challenges, daily run.
+> - **Expands via:** archetypes, feats, Black Book nodes, challenges, Terms. See [14](14-expansion-points.md).
+
 ## Layers at a glance
 
 | Layer | What it gives | How you earn it |

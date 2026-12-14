@@ -1,5 +1,10 @@
 # 10 — Gaetano & Story
 
+> **Scope**
+> - **MVP:** Gaetano (Offer, Booth, dawn table), Stan at the Bar (tag reads S.TAN), Sal, Countess Valentina, Carmine in his mob-boss form, corruption stages 0–1, former players with simple lines, about 15 encounters, the basic shrine hub, all endings except Restoration.
+> - **Later:** corruption stages 2–5, Stan's tag reveal, the secret act and Restoration ending, Repeat Offenders, alternate bosses, infernal encounter variants.
+> - **Expands via:** encounters, bosses, former-player lines, corruption stages, Repeat Offenders. See [14](14-expansion-points.md).
+
 ## The setup
 
 Every run is a new sucker: a random person who is hopelessly underwater and has just lost their house. Nothing about them carries over. The story lives in the Havoc itself and in two men who share a name.

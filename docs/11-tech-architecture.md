@@ -1,5 +1,9 @@
 # 11 — Tech Architecture
 
+> **Scope**
+> - **MVP:** everything in this doc except save export and daily seeds.
+> - **Expands via:** the data-driven content files and hook list; see [14](14-expansion-points.md) for per-system checklists.
+
 ## Stack
 
 - Plain HTML, CSS and JavaScript (ES modules).

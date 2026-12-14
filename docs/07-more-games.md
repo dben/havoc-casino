@@ -4,6 +4,11 @@ The three base games ship first. Additional games join the map pool as collectio
 
 Two special games exist only for specific moments: **Sette e Mezzo** (Gaetano's Act 3 table) and **In-Between** (the Back Office at Heat 100).
 
+> **Scope**
+> - **MVP:** In-Between (the Back Office). Sette e Mezzo if time allows; otherwise Gaetano's dawn table uses blackjack with his house rules.
+> - **Later:** Craps, then Three Card Poker, then the rest in the order at the bottom of this doc.
+> - **Expands via:** the game module contract in [14](14-expansion-points.md).
+
 ## In-Between (the Back Office)
 
 Played only when Heat reaches 100, against Carmine, Gaetano's enforcer. Based on the old casino game In-Between (also called Acey-Deucey or Red Dog). It keeps the plain name to avoid spoilers; at corruption stage 4+ it's renamed **Between the Horns**.
