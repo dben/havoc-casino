@@ -50,7 +50,7 @@ export function office(run, ui) {
       h('div', { class: 'abs panel bevel-out col', style: { left: '256px', width: '500px', top: '16px' } },
         h('h3', {}, 'In-Between'),
         h('div', { class: 'small' }, `Call if the next card lands strictly between Carmine's two, or Call Outside if it lands outside them. A card matching either one loses. Win ${s.rules.wins} calls before you lose ${s.rules.losses}. Each lost call costs ${s.rules.lossShare * 100}% of your bankroll. Lose, and Carmine keeps one of your Cheat items, or you owe Gaetano a quarter of what you walked in with.`),
-        h('div', { class: 'row', style: { justifyContent: 'center', gap: '18px', padding: '14px', background: 'var(--felt)', border: '2px solid #000' } },
+        h('div', { class: 'row walk-felt', style: { justifyContent: 'center', gap: '18px', padding: '14px', border: '2px solid #000' } },
           over && last ? [cardSVG(last.pair[0]), cardSVG(last.third), cardSVG(last.pair[1])]
             : [cardSVG(s.pair[0]), h('div', { class: 'card-slot' }), cardSVG(s.pair[1])]),
         last && !over ? h('div', { class: 'small center' }, `Last call${last.outside ? ' (outside)' : ''}: ${last.third.rank} against ${last.pair[0].rank} and ${last.pair[1].rank}, ${last.win ? 'won' : 'lost'}.`) : null,

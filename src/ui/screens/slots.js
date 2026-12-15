@@ -10,10 +10,19 @@ import { seat, sessionOver, tableItems, roundLabel, leaveLabel, leaveTitle } fro
 
 const GAME = 'slots';
 const LOOK = {
-  luckySevens: { name: 'LUCKY SEVENS', tagline: 'TWO SEVENS ON EVERY REEL', a: 'var(--title-a)', b: 'var(--accent)', c: 'var(--neon-2)' },
-  fruitStand: { name: 'FRUIT STAND', tagline: 'FRUIT PAYS DOUBLE', a: '#1f7a2a', b: '#f08a1a', c: '#ffe14a' },
-  standard: { name: 'HAVOC CLASSIC', tagline: 'ONE OF EVERYTHING', a: '#0b3d7a', b: '#2ab3d6', c: '#bff6ff' },
+  luckySevens: { name: 'LUCKY SEVENS', tagline: 'TWO SEVENS ON EVERY REEL', c: 'var(--neon-2)' },
+  fruitStand: { name: 'FRUIT STAND', tagline: 'FRUIT PAYS DOUBLE', c: '#ffe14a' },
+  standard: { name: 'HAVOC CLASSIC', tagline: 'ONE OF EVERYTHING', c: '#bff6ff' },
 };
+
+function cabinetStyle(machineId, x) {
+  return {
+    left: `${x}px`, top: '26px',
+    '--glass': `url("${asset('glass.' + machineId)}")`,
+    '--m-c': LOOK[machineId].c,
+  };
+}
+
 const PAY_ORDER = ['seven', 'doublebar', 'bar', 'bell', 'lemon', 'cherry'];
 
 // Reel window geometry (matches .reel in slots.css).
@@ -43,7 +52,7 @@ const LEVER = `<svg viewBox="0 0 44 220" width="44" height="220" xmlns="http://w
   <rect x="24" y="30" width="7" height="160" rx="3" style="fill:url(#lvm)" stroke="#111" transform="rotate(4 27 180)"/>
   <circle cx="22" cy="180" r="13" style="fill:url(#lvm)" stroke="#111"/>
   <circle cx="22" cy="180" r="5" fill="#333"/>
-  <circle cx="32" cy="26" r="15" fill="url(#lvb)" stroke="#2a0000"/></svg>`;
+  <circle cx="30" cy="26" r="13" fill="url(#lvb)" stroke="#2a0000"/></svg>`;
 
 const ptX = (reel) => reel * (REEL_W + GAP) + REEL_W / 2;
 const ptY = (row) => row * ROW + ROW / 2;
@@ -53,7 +62,7 @@ function linesSVG(lines, lit) {
     const n = LABEL[i];
     const on = lit ? lit.has(i) : n === 1;
     const pts = rows.map((r, reel) => `${reel === 0 ? 0 : reel === rows.length - 1 ? RW : ptX(reel)},${ptY(r)}`).join(' ');
-    return `<polyline points="${pts}" fill="none" stroke="${LINE_COLOR[n]}" stroke-width="${on ? 3 : 2}" opacity="${on ? 0.95 : lit ? 0.18 : 0.5}"/>`;
+    return `<polyline points="${pts}" fill="none" stroke="${LINE_COLOR[n]}" stroke-width="${on ? 2 : 1.6}" opacity="${on ? 0.85 : lit ? 0.12 : 0.42}"/>`;
   });
   return `<svg class="lines" viewBox="0 0 ${RW} ${ROW * 3}" width="${RW}" height="${ROW * 3}" xmlns="http://www.w3.org/2000/svg">${paths.join('')}</svg>`;
 }
@@ -117,18 +126,18 @@ function neighbor(machineId, x, onclick) {
   const grid = spinGrid(rng.stream('r'), reels, 3);
   const lines = defaultLines(3, 3);
   return h('div', {
-    class: 'slot-cab dimmed neighbor', style: { left: `${x}px`, top: '26px', '--m-a': look.a, '--m-b': look.b, '--m-c': look.c },
+    class: 'slot-cab dimmed neighbor', style: cabinetStyle(machineId, x),
     onclick, title: `Move to ${MACHINES[machineId].name}`,
   },
   h('div', { class: 'cab-crown' }, h('div', { class: 'cab-candle', html: CANDLE })),
   h('div', { class: 'cab-body' },
     h('div', { class: 'cab-glass' },
-      h('div', { class: 'cab-logo' }, look.name, h('small', {}, look.tagline)),
+      h('div', { class: 'cab-logo' }, h('span', {}, look.name), h('small', {}, look.tagline)),
       payTable(machineId, machinePaytable(MACHINES[machineId]))),
     h('div', { class: 'cab-bay' },
       lineTabs(lines, 'left'),
       h('div', { class: 'reels' },
-        [0, 1, 2].map((reel) => h('div', { class: 'reel' }, grid.map((row) => h('div', { html: symbolSVG(row[reel], 40) })))),
+        [0, 1, 2].map((reel) => h('div', { class: 'reel' }, grid.map((row) => h('div', { html: symbolSVG(row[reel], 46) })))),
         h('div', { html: linesSVG(lines, null), style: { display: 'contents' } })),
       lineTabs(lines, 'right')),
     h('div', { class: 'cab-meters' }, led('LINES', '5', 1), led('CREDITS', '0', 6), led('BET', '0', 4), led('WINNER PAID', '0', 5)),
@@ -136,7 +145,6 @@ function neighbor(machineId, x, onclick) {
     h('div', { class: 'cab-deck' },
       ['COLOR UP', 'BET ONE', 'BET MAX', 'HOLD', 'NUDGE'].map((k, i) => key(k, ['#e8e8e8', '#ffd23a', '#ffd23a', '#3fd8d8', '#3fd8d8'][i], { disabled: true })),
       key('SPIN', '#3ccf4e', { big: true, disabled: true })),
-    h('div', { class: 'cab-belly' }, h('div', { class: 'cab-logo' }, look.name)),
     h('div', { class: 'cab-tray' })),
   h('div', { class: 'cab-lever', html: LEVER }));
 }
@@ -249,16 +257,16 @@ export default {
         class: `reel ${holdMode ? 'pickable' : ''} ${held.has(i) ? 'held' : ''}`,
         onclick: holdMode ? () => { if (held.has(i)) held.delete(i); else held.add(i); draw(); } : null,
       },
-      grid.map((row) => h('div', { html: symbolSVG(row[i], 40) })),
+      grid.map((row) => h('div', { html: symbolSVG(row[i], 46) })),
       held.has(i) ? h('div', { class: 'held-tag' }, 'HELD') : null,
       nudging ? h('button', { class: 'nudge up', title: 'Nudge up', onclick: (e) => { e.stopPropagation(); act({ type: 'nudge', reel: i, dir: 1 }); } }, '▲') : null,
       nudging ? h('button', { class: 'nudge down', title: 'Nudge down', onclick: (e) => { e.stopPropagation(); act({ type: 'nudge', reel: i, dir: -1 }); } }, '▼') : null);
 
-      return h('div', { class: 'slot-cab', style: { left: '170px', top: '26px', '--m-a': look.a, '--m-b': look.b, '--m-c': look.c } },
+      return h('div', { class: 'slot-cab', style: cabinetStyle(s.machine, 170) },
         h('div', { class: 'cab-crown' }, h('div', { class: 'cab-candle', html: CANDLE })),
         h('div', { class: 'cab-body' },
           h('div', { class: 'cab-glass' },
-            h('div', { class: 'cab-logo' }, look.name, h('small', {}, free ? `FREE SPINS: ${s.freeSpins} LEFT` : look.tagline)),
+            h('div', { class: 'cab-logo' }, h('span', {}, look.name), h('small', {}, free ? `FREE SPINS: ${s.freeSpins} LEFT` : look.tagline)),
             payTable(s.machine, s.paytable, lastWins?.wins)),
           h('div', { class: 'cab-bay' },
             lineTabs(s.lines, 'left'),
@@ -286,13 +294,12 @@ export default {
               onclick: () => { holdMode = !holdMode; held = new Set(); msg = { text: holdMode ? 'Click the reels to hold, then spin.' : 'Hold cancelled.' }; draw(); } }),
             key('NUDGE', '#3fd8d8', { note: `${s.charges.nudge} left`, disabled: !nudging, on: nudging, title: 'After a pull, use the arrows on a reel' }),
             key(adjust ? 'COLLECT' : free ? 'FREE SPIN' : 'SPIN', '#3ccf4e', { big: true, lit: true, disabled: !(betting || adjust), onclick: spin })),
-          h('div', { class: 'cab-belly' }, h('div', { class: 'cab-logo' }, look.name)),
           h('div', { class: 'cab-tray' })),
-        h('div', { class: 'cab-lever', html: LEVER, title: 'Pull', onclick: spin }));
+        h('button', { class: 'cab-lever', html: LEVER, title: adjust ? 'Collect' : 'Pull', onclick: spin }));
     }
 
     function sessionPanel() {
-      return h('div', { class: 'abs panel bevel-out col', style: { left: '8px', top: '10px', width: '168px', gap: '3px' } },
+      return h('div', { class: 'abs panel bevel-out col slot-session', style: { left: '6px', top: '10px', width: '158px', gap: '3px' } },
         h('h3', {}, 'Session'),
         h('div', {}, h('span', { class: 'label' }, 'Pull: '), roundLabel(s, s.phase === 'adjust')),
         s.freeSpins ? h('div', {}, h('span', { class: 'label' }, 'Free spins: '), String(s.freeSpins)) : null,

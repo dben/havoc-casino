@@ -1,4 +1,7 @@
 {
+  "glass.luckySevens": { "default": "img/slots/luckySevens.webp" },
+  "glass.fruitStand": { "default": "img/slots/fruitStand.webp" },
+  "glass.standard": { "default": "img/slots/standard.webp" },
   "bg.exterior": { "default": "img/bg/exterior.jpg" },
   "bg.shrine": { "default": "img/bg/shrine.jpg" },
   "bg.lobby": {

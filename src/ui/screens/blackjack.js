@@ -154,9 +154,19 @@ export default {
         h('div', { class: 'abs', style: { left: '50%', width: '640px', marginLeft: '-320px', top: 0, bottom: 0 } },
           h('div', { class: 'abs', style: { inset: 0 }, html: `<svg width="640" height="600" xmlns="http://www.w3.org/2000/svg">
             <defs><path id="arc" d="M 90 150 Q 320 330 550 150"/></defs>
-            <text font-family="Georgia, serif" font-weight="bold" font-size="20" style="fill:var(--felt-line)" opacity=".85">
+            <g fill="none" style="stroke:var(--plaque-gold)">
+              <use href="#arc" transform="translate(0 -24)" stroke-width="2"/>
+              <use href="#arc" transform="translate(0 -29)"/>
+              <use href="#arc" transform="translate(0 6)"/>
+            </g>
+            <g text-anchor="middle" style="fill:var(--plaque-gold)" font-family="Georgia, serif">
+              <text x="320" y="179" font-weight="bold" letter-spacing="3" font-size="16">♦ HAVOC CASINO ♦</text>
+              <text x="78" y="131" font-size="28">♠</text>
+              <text x="562" y="131" font-size="28">♠</text>
+            </g>
+            <text font-family="Georgia, serif" font-weight="bold" font-size="19" style="fill:var(--felt-line)">
               <textPath href="#arc" startOffset="50%" text-anchor="middle">BLACKJACK PAYS ${pays} · INSURANCE PAYS 2 TO 1</textPath></text>
-            <text x="320" y="262" text-anchor="middle" font-family="Georgia, serif" font-size="14" style="fill:var(--felt-line)" opacity=".7">${ruleLine}</text></svg>` }),
+            <text x="320" y="262" text-anchor="middle" font-family="Georgia, serif" font-size="14" style="fill:var(--felt-line)">${ruleLine}</text></svg>` }),
           h('div', { class: 'abs row', style: { left: 0, right: 0, top: '28px', justifyContent: 'center' } }, h('div', { class: 'hand' }, dealer)),
           h('div', { class: 'abs row', style: { left: 0, right: 0, top: '124px', justifyContent: 'center' } }, dealerTag),
           tableMessage(msg, { style: { left: '110px', width: '420px', top: '276px' } }),
