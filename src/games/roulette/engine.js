@@ -106,9 +106,9 @@ export function spinWeights(s, env) {
 /**
  * Bump: where the ball ends up, in percent. Stays, one pocket either way, two either way
  * (the order of [pocket, ...wheelNeighbors(s, pocket, 2)]). Neighbors alternate colors,
- * so a lost red or black bet is rescued 30% of the time.
+ * so a lost red or black bet is rescued 20% of the time.
  */
-export const BUMP_ODDS = [50, 15, 15, 10, 10];
+export const BUMP_ODDS = [60, 10, 10, 10, 10];
 
 /** Wheel neighbors of a pocket (left and right). */
 export function wheelNeighbors(s, pocket, span = 1) {

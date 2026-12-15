@@ -851,10 +851,10 @@ describe('live table decisions', () => {
     expect(t.roundsPlayed).toBe(2);
   });
 
-  it('bumps to the same pocket or a neighbor with 50/15/15/10/10 odds, rescuing red or black at most half the time', () => {
+  it('bumps to the same pocket or a neighbor with 60/10/10/10/10 odds, rescuing red or black at most a third of the time', () => {
     const s = table('roulette').state.session;
     const { BUMP_ODDS, BET_BY_ID, wheelNeighbors, apply } = ENGINES.roulette;
-    expect(BUMP_ODDS).toEqual([50, 15, 15, 10, 10]);
+    expect(BUMP_ODDS).toEqual([60, 10, 10, 10, 10]);
     let typical = 0;
     for (const { pocket } of s.wheel) {
       const options = [pocket, ...wheelNeighbors(s, pocket, 2)];
@@ -863,8 +863,8 @@ describe('live table decisions', () => {
         const numbers = BET_BY_ID[color].numbers;
         if (numbers.includes(pocket)) continue;
         const rescue = options.reduce((t, p, i) => t + (numbers.includes(p) ? BUMP_ODDS[i] : 0), 0);
-        expect(rescue).toBeLessThanOrEqual(50);
-        if (rescue === 30) typical++;
+        expect(rescue).toBeLessThanOrEqual(40);
+        if (rescue === 20) typical++;
       }
       for (const [k, option] of options.entries()) {
         const t = structuredClone(s);

@@ -41,7 +41,7 @@
 | Beating a boss | Finish the boss session with the rounds' net above $0 (seat fee excluded). A loss means no boss charm; the rope still decides whether the night goes on | [02](02-run-structure.md) |
 | Zero Tolerance | 0 and 00 return outside bets instead of paying them, so a Red + Black hedge has no edge | [05](05-roulette.md#rounds-bets-and-triggers) |
 | Name | "Havoc Casino" stays as the working title | — |
-| Active cheats (P1) | Peek +5, Sleight of Hand +15 (once a round), Kick the Machine +8 (repeatable), Bump +18 (once a session; stays 50%, ±1 pocket 15% each, ±2 pockets 10% each). Each paid cheat can get you caught: 0.25% per point of Heat above 20. Not in the tutorial or Free Play; Mirror Shades only allows a cheat whose full cost fits under 74 | [03](03-economy.md#cheating-at-the-table) |
+| Active cheats (P1) | Peek +5, Sleight of Hand +15 (once a round), Kick the Machine +8 (repeatable), Bump +18 (once a session; stays 60%, ±1 and ±2 pockets 10% each). Each paid cheat can get you caught: 0.25% per point of Heat above 20. Not in the tutorial or Free Play; Mirror Shades only allows a cheat whose full cost fits under 74 | [03](03-economy.md#cheating-at-the-table) |
 | Session lengths (P1) | Blackjack 3/6/12, roulette 3/5/12, slots 5/10/30, bosses 8/8/10 (seat/base/cap). Target night 35–50 minutes | [02](02-run-structure.md#table-sessions) |
 | Comps and cash rewards (P1) | Bronze 5×, Silver 15×, Gold 35× the minimum; cash rewards 2–5× the minimum at 13% per roll | [03](03-economy.md) |
 | Win rate targets (P1) | No unlocks: Random under 1%, Casual about 5%, Skilled about 15%, Expert about 25% | [11](11-tech-architecture.md), [15](15-balance-report.md) |
@@ -67,7 +67,7 @@ M0 answered the per-game questions ([15](15-balance-report.md)). Still open:
 - **Extra Reel rarity.** 5×3 returns about 98% before charms; check it again once multiplier items exist.
 - In-Between: whether 15% per lost call is the right sting (Skilled loses about 17% of bankroll on average).
 - **The Back Office in real runs.** Each paid cheat can get you caught (0.25% per point of Heat above 20). Caught, you lose the table's winnings, its bounty and comps, plus a 10% fine, then go to the Back Office. Careful bots (skip cheats over 5% risk) reach it on about 5% (Skilled) to 15% (Expert) of nights. An Expert that ignores the risk is still slightly ahead (about 1–2 points): a bigger fine (20%) or doubling Bump's catch chance didn't close the gap, because the gain is Bump on big even-money bets. The Cheater, which cheats to Heat 99, wins about 10% and is clearly punished.
-- **Bump's value.** With 50/15/15/10/10 odds a lost even-money bet is rescued 30% of the time, so a spin with a Bump in hand wins about 63%. Still once per session. If it's still too strong, limit it to once or twice per act instead.
+- **Bump's value.** With 60/10/10/10/10 odds a lost even-money bet is rescued 20% of the time, so a spin with a Bump in hand wins about 58%. 50/15/15/10/10 (30%) left a reckless Expert 2.3 points ahead of a careful one; 60/10 halves that. Still once per session. If it's still too strong, limit it to once or twice per act instead.
 - **Kick at high stakes.** Kicks are repeatable, so a player with Heat to spare can kick a big pull until it pays. Heat (8 a kick, 4 with Pit Pass) and the Back Office are the only limits.
 - **Playtime.** The 35–50 minute target is estimated from simulated round counts, not timed with players (see [15](15-balance-report.md)). Time a few real nights.
 - Corruption thresholds against real play patterns.

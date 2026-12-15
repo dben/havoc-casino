@@ -86,7 +86,7 @@ Chips are roulette's equivalent of blackjack Moves: you own a set, each with use
 | Lead Chip | 1 | This bet can't lose more than 25% (Cheat, +3 Heat) |
 | Late Chip | 1 | Place after the ball drops, before it lands (shows the sector) (Cheat, +5 Heat) |
 
-**Bump (P1 active cheat).** In a run, once per session, you can see where the ball lands before the spin settles, and either **Keep** it (free) or **Bump** it (+18 Heat): the ball stays put 50% of the time, moves to a next-door pocket 15% each way, or two pockets over 10% each way. The layout is locked once you spin: you can't change bets, leave or drink while the result waits, and a reload shows the same pocket. Pockets mostly alternate colors, so only the next-door pockets flip red to black: a losing even-money bet is rescued 30% of the time, and a straight-up bet only when its number is within two pockets. Like every paid cheat, a Bump can also get you caught. See [03](03-economy.md#cheating-at-the-table).
+**Bump (P1 active cheat).** In a run, once per session, you can see where the ball lands before the spin settles, and either **Keep** it (free) or **Bump** it (+18 Heat): the ball stays put 60% of the time, moves to a next-door pocket 10% each way, or two pockets over 10% each way. The layout is locked once you spin: you can't change bets, leave or drink while the result waits, and a reload shows the same pocket. Pockets mostly alternate colors, so only the next-door pockets flip red to black: a losing even-money bet is rescued 20% of the time, and a straight-up bet only when its number is within two pockets. Like every paid cheat, a Bump can also get you caught. See [03](03-economy.md#cheating-at-the-table).
 
 ## Rule upgrades
 

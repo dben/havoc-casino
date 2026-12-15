@@ -178,14 +178,14 @@ Built in P1. Every run table offers four active cheats, paid in Heat rather than
 | Peek | Blackjack | See the dealer's hole card | +5 | Once per round. Peek charges from items are spent first, for free |
 | Sleight of Hand | Blackjack | Replace your last card with the next card from the shoe. You can bust | +15 | Once per round |
 | Kick the Machine | Slots | After a pull, shift one or two different random reels by one stop, each up or down at random | +8 | Repeatable until you collect |
-| Bump | Roulette | After seeing where the ball lands, jostle the table: it stays put 50% of the time, moves one pocket either way 15% each, or two pockets either way 10% each | +18 | Once per session |
+| Bump | Roulette | After seeing where the ball lands, jostle the table: it stays put 60% of the time, moves one pocket either way 10% each, or two pockets either way 10% each | +18 | Once per session |
 
 Rules that keep them honest:
 
 - **Heat modifiers apply.** Pit Pass halves each cost; the button shows the cost after modifiers.
 - **Back Office.** A cheat is allowed while Heat is under 100, so the last one can carry you over. The Back Office starts after the round settles, as for any other Heat.
 - **Mirror Shades.** Heat is clamped at 74, so a cheat is only allowed if its full cost fits under the clamp. Otherwise a player at 73 could cheat forever, losing the Heat to the clamp.
-- **Bump isn't a sure thing.** On both wheels the pockets mostly alternate colors, so a bump that always moved one pocket would turn every lost red or black bet into a win. With the 50/15/15/10/10 odds, only the two next-door pockets flip the color: a lost even-money bet is rescued 30% of the time (a little more or less next to 0 and 00), and a lost straight-up bet only if its number is one or two pockets away.
+- **Bump isn't a sure thing.** On both wheels the pockets mostly alternate colors, so a bump that always moved one pocket would turn every lost red or black bet into a win. With the 60/10/10/10/10 odds, only the two next-door pockets flip the color: a lost even-money bet is rescued 20% of the time (a little more or less next to 0 and 00), and a lost straight-up bet only if its number is one or two pockets away.
 - **Kick is not Nudge.** Nudge stays a precise, charge-based item control. Kick is random and costs Heat. Kicks never touch Nudge charges or the stake.
 - **Getting caught.** Every paid cheat has a chance of being seen, which sends you to the Back Office after the round even below Heat 100. The chance comes from the Heat you'd be at after paying for the cheat: 0.25% per point above 20, so about 2.5% at 30, 7.5% at 50, 13.5% at 74 and 20% at 100. Free Peek charges never roll. Cheat buttons show the chance under their Heat cost. Getting caught costs more than reaching Heat 100: the house takes back the table's winnings (the session net, if it's up), the bounty and comps are void, a boss win doesn't count, and Gaetano fines you 10% of your bankroll. Then you go to the Back Office as usual. If you're pulled aside below Heat 40, Heat stays where it is afterward instead of being set to 40.
 - **Pending decisions survive a reload.** A spin waiting for Keep or Bump and a pull waiting for Kick or Collect are saved with the session. Cheat rolls use their own `cheats` RNG stream, so reloading can't change a bump or a kick.
