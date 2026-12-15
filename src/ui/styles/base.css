@@ -417,3 +417,4 @@ button.hint { outline: 2px solid #f2c14e; outline-offset: -2px; background: #fff
   padding: 2px 5px;
 }
 .table-goals .goal-line { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--chrome-dark); }
+.cheat-label small.cheat-risk { display: block; font-size: 10px; line-height: 1; color: #a01010; }

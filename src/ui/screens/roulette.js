@@ -5,7 +5,7 @@ import { h } from '../dom.js';
 import { btn, chip, CHIP_COLORS, chipRack, chipValues, statusPanel, heatBar, money, receiptLines, tableMessage } from '../widgets.js';
 import { layoutRows, colorOf } from '../../games/roulette/wheel.js';
 import { BET_BY_ID, betLimit, validateBets, spinWeights, designatedStraight, wheelNeighbors } from '../../games/roulette/engine.js';
-import { tableRail, seat, sessionOver, tableItems, roundLabel, leaveLabel, leaveTitle } from '../table.js';
+import { tableRail, cheatLabel, cheatTitle, seat, sessionOver, tableItems, roundLabel, leaveLabel, leaveTitle } from '../table.js';
 
 const GAME = 'roulette';
 const GX = 24; // zero column left
@@ -168,8 +168,9 @@ export default {
 
     function showLanding() {
       landed = s.pendingSpin.pocket;
-      msg = { text: pocketLabel(landed) + '. Keep it or bump once this session. Equal chance of ' +
-        wheelNeighbors(s, landed, 2).map(pocketLabel).join(', ') + '.' };
+      const [l1, r1, l2, r2] = wheelNeighbors(s, landed, 2).map(pocketLabel);
+      msg = { text: pocketLabel(landed) + '. Keep it or bump once this session: stays put 50%, ' +
+        l1 + ' or ' + r1 + ' 15% each, ' + l2 + ' or ' + r2 + ' 10% each.' };
     }
 
     function spin() {
@@ -354,8 +355,8 @@ export default {
             ['Spin', roundLabel(s, reviewing)], ['Heat ' + fp.state.run.heat, heatBar(fp.state.run.heat)]],
           reviewing ? [
             btn('Keep ' + s.pendingSpin.pocket, { class: 'wide', onclick: () => settle(fp.act(GAME, { type: 'keep' })) }),
-            btn('Bump +' + fp.heatCost('bump') + ' Heat', { class: 'wide', disabled: !fp.canCheat('bump'),
-              title: 'Once per table. Randomly move one or two pockets in either direction.',
+            btn(cheatLabel(fp, 'bump', 'Bump'), { class: 'wide', disabled: !fp.canCheat('bump'),
+              title: cheatTitle(fp, 'bump', 'Once per table. The ball stays put half the time; otherwise it moves one pocket (15% each way) or two (10% each way).'),
               onclick: () => settle(fp.act(GAME, { type: 'bump' })) }),
           ] : [
             btn('Spin', { class: 'wide', disabled: !betting || !placed.length, onclick: spin }),

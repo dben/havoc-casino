@@ -9,7 +9,7 @@ import { legalActions, validBet } from '../../games/blackjack/engine.js';
 import { strategyPlay } from '../../games/blackjack/policies.js';
 import { blunder, strategyChart } from '../../games/blackjack/advice.js';
 import { archetypes } from '../../content/archetypes.js';
-import { tableRail, seat, sessionOver, roundLabel, leaveLabel, leaveTitle } from '../table.js';
+import { tableRail, cheatLabel, cheatTitle, seat, sessionOver, roundLabel, leaveLabel, leaveTitle } from '../table.js';
 
 const GAME = 'blackjack';
 const PAYS = { 1.5: '3 TO 2', 2: '2 TO 1', 1.2: '6 TO 5', 1: '1 TO 1' };
@@ -207,8 +207,8 @@ export default {
       });
       const charges = (type, label) => (s.charges[type] > 0 || can(type) ? a(`${label} (${s.charges[type]})`, { type }) : null);
       const peek = () => s.charges.peek > 0 ? charges('peek', 'Peek') :
-        can('peek') && fp.canCheat?.('peek') ? a('Peek +' + fp.heatCost('peek') + ' Heat', { type: 'peek' },
-          { title: 'See the hole card. Peek charges are used first for free.' }) : null;
+        can('peek') && fp.canCheat?.('peek') ? a(cheatLabel(fp, 'peek', 'Peek'), { type: 'peek' },
+          { title: cheatTitle(fp, 'peek', 'See the hole card. Peek charges are used first, for free.') }) : null;
       const onTable = s.phase === 'bet' ? pending : s.hands.reduce((t, hd) => t + hd.bet, 0) + s.insurance;
 
       let buttons;
@@ -229,8 +229,8 @@ export default {
           a('Hit', { type: 'hit' }), a('Stand', { type: 'stand' }), a('Double', { type: 'double' }), a('Split', { type: 'split' }),
           s.rules.surrender ? a('Surrender', { type: 'surrender' }) : null,
           peek(), charges('burn', 'Burn'),
-          can('sleight') && fp.canCheat?.('sleight') ? a('Sleight +' + fp.heatCost('sleight') + ' Heat', { type: 'sleight' },
-            { title: 'Sleight of Hand · Replace your last card with the next card. Once per round. You can bust.' }) : null,
+          can('sleight') && fp.canCheat?.('sleight') ? a(cheatLabel(fp, 'sleight', 'Sleight'), { type: 'sleight' },
+            { title: cheatTitle(fp, 'sleight', 'Sleight of Hand: replace your last card with the next card. Once per round. You can bust.') }) : null,
         ];
       }
       if (fp.owns('strategy_card')) buttons.push(btn('Strategy Card', { class: 'wide', onclick: strategyCard }));

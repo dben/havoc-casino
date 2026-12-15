@@ -86,6 +86,17 @@ export function tableRail(fp, game, controls) {
     items);
 }
 
+/** "Kick +8 Heat" over a small "6% caught": the cheat's Heat after modifiers, then the chance you get pulled aside. */
+export function cheatLabel(fp, type, name) {
+  const risk = Math.round((fp.catchChance?.(type) ?? 0) * 100);
+  return h('span', { class: 'cheat-label' }, `${name} +${fp.heatCost(type)} Heat`,
+    risk ? h('small', { class: 'cheat-risk' }, `${risk}% caught`) : null);
+}
+export function cheatTitle(fp, type, text) {
+  const risk = Math.round((fp.catchChance?.(type) ?? 0) * 100);
+  return text + (risk ? ` ${risk}% chance someone sees it and Carmine wants a word after the round.` : ' Nobody is watching closely yet.');
+}
+
 /** "3 of 8 (cap 12)" */
 export const roundLabel = (s, inRound) => `${Math.min(s.rounds, s.roundsPlayed + (inRound ? 1 : 0))} of ${s.rounds}`;
 

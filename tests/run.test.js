@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { createRng } from '../src/core/rng.js';
 import { generateMap, minTablesOnPaths, isTable, GAMES, ROWS } from '../src/run/map.js';
 import { createRun } from '../src/run/run.js';
-import { ENGINES, nodeMinimum, compTier, rollRewards, HEAT, clockLabel, rowClock } from '../src/run/economy.js';
+import { ENGINES, nodeMinimum, compTier, rollRewards, HEAT, CAUGHT, clockLabel, rowClock } from '../src/run/economy.js';
 import { ITEM_BY_ID } from '../src/content/items/index.js';
 import { playRun } from '../tools/sim/run-bot.js';
 import { BOUNTY_PAY } from '../src/content/bounties.js';
@@ -851,23 +851,70 @@ describe('live table decisions', () => {
     expect(t.roundsPlayed).toBe(2);
   });
 
-  it('offers four different destinations and never guarantees red or black', () => {
+  it('bumps to the same pocket or a neighbor with 50/15/15/10/10 odds, rescuing red or black at most half the time', () => {
     const s = table('roulette').state.session;
+    const { BUMP_ODDS, BET_BY_ID, wheelNeighbors, apply } = ENGINES.roulette;
+    expect(BUMP_ODDS).toEqual([50, 15, 15, 10, 10]);
+    let typical = 0;
     for (const { pocket } of s.wheel) {
-      const options = ENGINES.roulette.wheelNeighbors(s, pocket, 2);
-      expect(new Set(options).size).toBe(4);
+      const options = [pocket, ...wheelNeighbors(s, pocket, 2)];
+      expect(new Set(options).size).toBe(5);
       for (const color of ['red', 'black']) {
-        expect(options.every((p) => ENGINES.roulette.BET_BY_ID[color].numbers.includes(p))).toBe(false);
+        const numbers = BET_BY_ID[color].numbers;
+        if (numbers.includes(pocket)) continue;
+        const rescue = options.reduce((t, p, i) => t + (numbers.includes(p) ? BUMP_ODDS[i] : 0), 0);
+        expect(rescue).toBeLessThanOrEqual(50);
+        if (rescue === 30) typical++;
       }
-      for (const option of options) {
+      for (const [k, option] of options.entries()) {
         const t = structuredClone(s);
         t.phase = 'review';
         t.pendingSpin = { start: t.bankroll + t.minimum, pocket };
         t.lastBets = [{ id: 'black', amount: t.minimum }];
-        const rng = { stream: () => ({ pick: (pockets) => pockets[options.indexOf(option)] }) };
-        expect(ENGINES.roulette.apply(t, { type: 'bump' }, { rng })[0].pocket).toBe(option);
+        const rng = { stream: () => ({ weighted: (w) => { expect(w).toEqual(BUMP_ODDS); return k; } }) };
+        expect(apply(t, { type: 'bump' }, { rng })[0].pocket).toBe(option);
       }
     }
+    // Away from the green pockets, neighbors alternate colors: next door rescues, two over doesn't.
+    expect(typical).toBeGreaterThan(30);
+  });
+
+  it('can get you pulled aside below 100 Heat, more likely the hotter you are', () => {
+    const r = table('slots');
+    const s = r.state.session;
+    r.state.run.heat = 0;
+    expect(r.ctl.catchChance('kick')).toBe(0);
+    r.state.run.heat = 50;
+    expect(r.ctl.catchChance('kick')).toBeCloseTo((58 - CAUGHT.from) * CAUGHT.perPoint);
+    r.state.run.heat = 90;
+    expect(r.ctl.catchChance('kick')).toBeGreaterThan(0.15);
+    r.state.run.heat = 30;
+    const per = CAUGHT.perPoint;
+    CAUGHT.perPoint = 1; // certain
+    try {
+      r.ctl.act('slots', { type: 'pull', lineBet: s.unit, review: true });
+      const kicked = r.ctl.act('slots', { type: 'kick' });
+      expect(kicked.log.some((e) => e.source === 'Caught')).toBe(true);
+      expect(kicked.over).toBe(false); // the pull still waits for Collect
+      const done = r.ctl.act('slots', { type: 'collect' });
+      expect(done.over).toBe(true);
+      expect(done.summary.office).toBe(true);
+    } finally {
+      CAUGHT.perPoint = per;
+    }
+    r.collect();
+    expect(r.state.screen).toBe('office');
+    expect(r.state.office.caught).toBe(true);
+    expect(r.state.run.caught).toBe(false);
+    const o = r.state.office.session;
+    while (o.phase !== 'over') r.officeAct({ type: 'call' });
+    expect(r.state.run.heat).toBe(38); // pulled aside below 40: Carmine adds no Heat
+  });
+
+  it('never rolls a catch for free Peek charges', () => {
+    const r = table('blackjack', ['peek']);
+    r.state.run.heat = 90;
+    expect(r.ctl.catchChance('peek')).toBe(0);
   });
 
   it('keeps a pocket for free and tracks actual comp, bounty, fee, rope and item dollars', () => {

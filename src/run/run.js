@@ -24,7 +24,7 @@ import * as inbetween from '../games/inbetween/engine.js';
 import { MOODS, moodFor, takeHomeOptions, createWalkOut, record, judgeRound, walkOutChanceWithNudges, ROUND_RULES } from './walkout.js';
 import {
   ENGINES, HOUSES, START_BANKROLL, CREDIT_LINE, ACTS, ROPES, VIG, BOSSES, rowMinimum, nodeMinimum, nodeMaximum, seatFee,
-  SESSION, BOSS_SESSION, BOSS_RULES, CHEAT_HEAT, RATING_AT, RATINGS, PICKS, compTier, rollRewards, bossCharms, pickItem, randomPocket,
+  SESSION, BOSS_SESSION, BOSS_RULES, CHEAT_HEAT, CAUGHT, RATING_AT, RATINGS, PICKS, compTier, rollRewards, bossCharms, pickItem, randomPocket,
   shopStock, itemPrice, drinkPrice, REMOVE_PRICE, REROLL_PRICE, BAR, TRIM_SYMBOLS, CHARGED, upgradable,
   BOOTH, CAGE, CHARM_SLOTS, ACTIVE_SLOTS, LIMITED, HEAT, HEAT_DECAY, BIG_WIN, COUNTING_JUMP, heatState, rowClock, ACT_MINUTES, OFFICE_MARKER, milestoneList, icarusLine,
 } from './economy.js';
@@ -511,6 +511,12 @@ export function createRun(storage = globalThis.localStorage ?? null) {
    * at 74, so a cheat must fit under the clamp in full: otherwise its Heat would be
    * thrown away and cheating would become free.
    */
+  /** Chance this cheat gets you pulled aside, from the Heat you'd be at after paying it. */
+  function catchChance(type) {
+    if (!cheatCost(type)) return 0;
+    const after = Math.min(owns('mirror_shades') ? HEAT.marked - 1 : HEAT.office, S.run.heat + heatCost(type));
+    return Math.min(1, Math.max(0, (after - CAUGHT.from) * CAUGHT.perPoint));
+  }
   function canCheat(type) {
     if (!S.session?.cheats) return false;
     if (!owns('mirror_shades')) return S.run.heat < HEAT.office;
@@ -558,6 +564,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     const cost = cheatCost(action.type);
     const shownCost = cost && heatCost(action.type);
     if (cost && !canCheat(action.type)) fail('Too much Heat to cheat again');
+    const caughtOdds = catchChance(action.type);
     const skip = rollFizzle(game, log);
     const events = ENGINES[game].apply(s, action, envFor(game, log, skip));
     endEffects();
@@ -567,6 +574,11 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     if (cost) {
       S.stats.cheats = (S.stats.cheats ?? 0) + 1;
       log.push({ type: 'note', text: '+' + shownCost + ' Heat', source: action.type[0].toUpperCase() + action.type.slice(1) });
+      // Rolled on its own stream after the action, so the cheat's result never depends on it.
+      if (!S.run.caught && rng.stream('heat').next() < caughtOdds) {
+        S.run.caught = true;
+        log.push({ type: 'note', text: 'Someone saw that. Carmine wants a word after this round', source: 'Caught' });
+      }
     }
     recordCredits(S.node, log);
     S.run.heat = heatBefore;
@@ -599,7 +611,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
       log.push({ type: 'note', text: `${formatMoney(BOUNTY_PAY * S.node.minimum)} at the end of the session`, source: 'Bounty met' });
     }
 
-    const office = S.run.heat >= HEAT.office && !midRound(game);
+    const office = (S.run.heat >= HEAT.office || S.run.caught) && !midRound(game);
     let summary = null;
     if (ENGINES[game].isOver(s) || office) summary = finishSession();
     save();
@@ -627,7 +639,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     n.result = {
       fee: n.fee, credits: n.credits ?? {}, bossName: n.type === 'boss' ? boss().name : null,
       game: s.game, net: s.net, rounds: s.roundsPlayed, action: s.action, tier, rating: RATINGS[tier], bounty,
-      office: S.run.heat >= HEAT.office, boss: n.type === 'boss', beaten: n.type === 'boss' && s.net > 0,
+      office: S.run.heat >= HEAT.office || !!S.run.caught, boss: n.type === 'boss', beaten: n.type === 'boss' && s.net > 0,
       broke: s.bankroll < n.minimum, errand,
     };
     S.session = null;
@@ -964,9 +976,10 @@ export function createRun(storage = globalThis.localStorage ?? null) {
 
   /** Heat 100 outside a table: off to the Back Office, then back to `returnTo`. */
   function officeCheck(returnTo) {
-    if (S.run.heat < HEAT.office || S.office || S.session) return;
+    if ((S.run.heat < HEAT.office && !S.run.caught) || S.office || S.session) return;
     S.office = {
       returnTo,
+      caught: !!S.run.caught && S.run.heat < HEAT.office,
       session: inbetween.createSession({ bankroll: S.bankroll, extraPasses: owns('stans_medal') ? 1 : 0 }, { rng }),
       lastEvents: [],
       taken: [],
@@ -974,6 +987,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
       penalty: null,
     };
     S.stats.offices++;
+    S.run.caught = false;
     S.screen = 'office';
     save();
   }
@@ -987,7 +1001,8 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     if (inbetween.isOver(o.session)) {
       // Lost, with Cheat items: Carmine wants one of them, or a marker for a quarter of what you walked in with.
       if (!o.session.won && cheats().length) o.penalty = { marker: Math.max(1, Math.ceil((o.entry ?? S.bankroll) * OFFICE_MARKER)), paid: null };
-      S.run.heat = HEAT.afterOffice;
+      // Pulled aside below 40 Heat? Carmine doesn't add any.
+      S.run.heat = Math.min(S.run.heat, HEAT.afterOffice);
     }
     save();
     return events;
@@ -1436,7 +1451,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     table: (game) => tableLimits(game),
     owns,
     item: (id) => S.items.find((e) => e.id === id),
-    canCheat, heatCost, tableProgress,
+    canCheat, heatCost, catchChance, tableProgress,
     canLeave: (s) => s.roundsPlayed >= s.minRounds,
     machines: () => (S.node ? mapNode(S.node.id)?.machines ?? [] : []),
     canSwitch: () => !!S.session && S.session.game === 'slots' && S.session.phase === 'bet' && S.session.roundsPlayed === 0 && !S.session.freeSpins,

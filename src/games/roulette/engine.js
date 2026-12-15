@@ -103,6 +103,13 @@ export function spinWeights(s, env) {
   return weights;
 }
 
+/**
+ * Bump: where the ball ends up, in percent. Stays, one pocket either way, two either way
+ * (the order of [pocket, ...wheelNeighbors(s, pocket, 2)]). Neighbors alternate colors,
+ * so a lost red or black bet is rescued 30% of the time.
+ */
+export const BUMP_ODDS = [50, 15, 15, 10, 10];
+
 /** Wheel neighbors of a pocket (left and right). */
 export function wheelNeighbors(s, pocket, span = 1) {
   const i = s.wheel.findIndex((p) => p.pocket === pocket);
@@ -213,7 +220,9 @@ export function apply(s, action, env) {
     let { pocket, start } = s.pendingSpin;
     if (action.type === 'bump') {
       if (!s.cheats || s.bumped) throw new Error('Bump unavailable');
-      pocket = env.rng.stream('cheats').pick(wheelNeighbors(s, pocket, 2));
+      // Usually stays put. Next door is likelier than two over (BUMP_ODDS).
+      const options = [pocket, ...wheelNeighbors(s, pocket, 2)];
+      pocket = options[env.rng.stream('cheats').weighted(BUMP_ODDS)];
       s.bumped = true;
     }
     delete s.pendingSpin;

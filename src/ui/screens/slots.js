@@ -6,7 +6,7 @@ import { asset } from '../../assets/assets.js';
 import { MACHINES, machinePaytable, stripCounts, gridFromStops, evaluateGrid, lineBetOptions, defaultLines, FREE_SPINS } from '../../games/slots/engine.js';
 import { createReels, buildStrip, spinGrid } from '../../games/slots/reels.js';
 import { createRng } from '../../core/rng.js';
-import { tableRail, seat, sessionOver, roundLabel, leaveLabel, leaveTitle } from '../table.js';
+import { tableRail, cheatLabel, cheatTitle, seat, sessionOver, roundLabel, leaveLabel, leaveTitle } from '../table.js';
 
 const GAME = 'slots';
 const LOOK = {
@@ -237,6 +237,22 @@ export default {
       return act({ type: 'pull', review: pause && fp.canCheat?.('kick'), lineBet: s.freeSpins > 0 ? s.lineBet : lineBet, ...(hold.length ? { hold } : {}) });
     }
 
+    /** Collect the waiting pull, then pull again at the same bet. Both results stay in the message. */
+    function collectAndSpin() {
+      if (s?.phase !== 'adjust') return undefined;
+      const r = fp.act(GAME, { type: 'collect' });
+      const first = result(r);
+      if (r.over) {
+        msg = first;
+        finished(r.summary);
+        return draw();
+      }
+      fixBet();
+      spin();
+      msg = { ...msg, text: first.text + ' ' + msg.text, receipt: [...(first.receipt ?? []), ...(msg.receipt ?? [])] };
+      return draw();
+    }
+
     function switchMachine(id) {
       if (!fp.canSwitch()) {
         msg = { text: fp.mode === 'run' ? 'You can only switch machines before your first pull.' : 'Finish this pull first.' };
@@ -299,6 +315,8 @@ export default {
             key('HOLD', '#3fd8d8', { note: `${s.charges.hold} left`, disabled: !canHold, on: holdMode, title: 'Hold reels for the next pull',
               onclick: () => { holdMode = !holdMode; held = new Set(); msg = { text: holdMode ? 'Click the reels to hold, then spin.' : 'Hold cancelled.' }; draw(); } }),
             key('NUDGE', '#3fd8d8', { note: `${s.charges.nudge} left`, disabled: !nudging, on: nudging, title: 'After a pull, use the arrows on a reel' }),
+            // Lights up while a pull waits for Kick, Nudge or Collect: take the pay and pull again.
+            key('COLLECT & SPIN', '#ff8a1e', { lit: adjust, disabled: !adjust, title: 'Collect this pull, then pull again at the same bet', onclick: collectAndSpin }),
             key(adjust ? 'COLLECT' : free ? 'FREE SPIN' : 'SPIN', '#3ccf4e', { big: true, lit: true, disabled: !(betting || adjust), onclick: spin })),
           h('div', { class: 'cab-tray' })),
         h('button', { class: 'cab-lever', html: LEVER, title: adjust ? 'Collect' : 'Pull', onclick: spin }));
@@ -314,8 +332,8 @@ export default {
         h('div', {}, h('span', { class: 'label' }, 'Net: '), money(s.net)),
         s.cheats ? h('div', { class: 'col' },
           h('b', {}, 'Heat ' + fp.state.run.heat),
-          s.phase === 'adjust' ? btn('Kick +' + fp.heatCost('kick') + ' Heat', {
-            title: 'Shift one or two random reels by one stop. Repeat until you collect or hit the Heat cap.',
+          s.phase === 'adjust' ? btn(cheatLabel(fp, 'kick', 'Kick'), {
+            title: cheatTitle(fp, 'kick', 'Shift one or two random reels by one stop. Repeat until you collect or hit the Heat cap.'),
             disabled: !fp.canCheat('kick'), onclick: () => act({ type: 'kick' }),
           }) : h('label', { title: 'Pause after each pull to decide whether to kick the machine.' },
             h('input', { type: 'checkbox', checked: pause, onchange: (e) => { pause = e.target.checked; } }), ' Pause for kicks'),
