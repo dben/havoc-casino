@@ -49,6 +49,8 @@ P1 shortened the sessions, lowered the comp thresholds, retuned cash rewards and
 | Expert | ~20% | 19.16% | 21.8% | 8.1 | 90 | 126 |
 | Cheater | — | 12.12% | 71.4% | 17.6 | 79 | 117 |
 
+**Seed spread.** On other seed sets the same code gives Skilled 13.96% and Expert 17.6% (`ALT-0` to `ALT-2499`), and Skilled 15.0% and Expert 15.7% in the generated tables below ("havoc" seeds, 1,000 nights). Pooled, Skilled is about 14.5% and Expert about 18%: the Expert's lead is real but only 2–4 points, and smaller than the `PACE` run alone suggests.
+
 Settings: Bump 60/10/10/10/10, caught at 0.15% per point of Heat above 20 (costs the table's winnings, bounty, comps and a 10% fine), Act 3 rope 35%, cash rewards 2–6× the minimum. Skilled skips cheats over 5% catch risk, the Expert accepts up to 12%.
 
 **How we got here.** The first P1 numbers (Random 0.44%, Casual 5.68%, Skilled 14.32%, Expert 25.8%) rested on a Bump with four equal destinations, which rescued about half of all lost even-money bets, and on no catch risk.
