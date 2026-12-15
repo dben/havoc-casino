@@ -122,7 +122,7 @@ Machines start with Spin only. Rig items add controls with charges per session:
 
 Nudge and Hold turn slots into a light puzzle on the right build.
 
-**At Sal's Walk Out** ([02](02-run-structure.md)) Nudge and Hold work too, with one session's charges for the whole attempt. A nudge is worth a lot there because any paying line wins the round. Measured chance an exit pull wins:
+**At Sal's Walk Out** ([02](02-run-structure.md)) Nudge and Hold work too, with one session's charges for the whole attempt. Nudge is capped at 1 per attempt (Lever Arm and upgrades don't add more there), because any paying line wins the round, so a nudge is worth a lot. Measured chance an exit pull wins:
 
 | Grid | No nudge | With a nudge |
 |------|----------|--------------|

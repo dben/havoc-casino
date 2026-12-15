@@ -544,6 +544,15 @@ describe("run: Sal's Walk Out", () => {
     }
   });
 
+  it('caps exit nudges at one, however many the rig has', () => {
+    const run = onFloor('WALK-10');
+    run.state.bankroll = 260000;
+    run.state.items.push({ id: 'nudge', state: {} }, { id: 'lever_arm', state: {} });
+    run.scram();
+    run.walkRound('slots');
+    expect(run.state.walkout.slots.charges.nudge).toBe(1);
+  });
+
   it('Hold keeps reels from the last exit pull, and survives a save', () => {
     const mem = new Map();
     const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };

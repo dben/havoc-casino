@@ -45,7 +45,7 @@
 
 - **Favors** aren't built.
 - **Archetypes.** The run uses The Regular only; the Ex-Dealer and Nonna Rosa need their run hooks.
-- **Walk Out slots.** Nudge and Hold now work at the exit (one session's charges per attempt). A nudge lifts an exit pull from about 44% to 77% on 3×3 and from 25% to 65% on wider grids, so a Lever Arm build (3+ nudges) gets out of Annoyed or Sore almost every time. Bots barely change (Skilled 11.6% → 12.1%, Expert 11.9% → 13.0% of nights won), but they rarely carry Lever Arm. Watch it in playtests. If it's too strong, cap exit nudges at 1, or make a nudged win replay instead of counting. Without controls, wider grids still exit worse than 3×3.
+- **Walk Out slots.** Nudge and Hold work at the exit (one session's charges per attempt), with Nudge capped at 1 per attempt for now. A nudge lifts an exit pull from about 44% to 77% on 3×3 and from 25% to 65% on wider grids; uncapped, a Lever Arm build (3+ nudges) got out of Annoyed or Sore almost every time. Playtests should say whether the cap can rise, or whether a nudged win should replay instead. Without controls, wider grids still exit worse than 3×3.
 - **Sette e Mezzo** isn't built, so Act 2's Valentina plays roulette and Gaetano's dawn table is blackjack.
 
 ### Story

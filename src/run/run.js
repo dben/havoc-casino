@@ -32,6 +32,7 @@ import {
 const KEY = 'havoc:run:v2';
 // Chosen so Frankie's first blackjack hand is a natural.
 export const TUTORIAL_SEED = 'FRANKIE-12';
+export const WALK_NUDGES = 1; // most nudges a Walk Out's exit machine gets, whatever the rig has
 export const WALK_STAKE = 100; // nominal bet for Walk Out rounds; no money changes hands
 export const WALK_BETS = ['red', 'black', 'odd', 'even', 'low', 'high', 'dozen:1', 'dozen:2', 'dozen:3'];
 
@@ -1098,9 +1099,13 @@ export function createRun(storage = globalThis.localStorage ?? null) {
   /**
    * The exit machine: one slots session for the whole Walk Out, so Hold can keep reels from
    * the last exit pull and the rig's Nudge and Hold charges last the attempt, like one session.
-   * No money changes hands, so its bankroll and length are nominal.
+   * No money changes hands, so its bankroll and length are nominal. Nudges are capped at
+   * WALK_NUDGES: any paying line wins an exit round, so each nudge is worth about +33 points.
    */
-  const walkSlotsConfig = () => ({ ...configFor('slots', { walk: true }), bankroll: 1e9, rounds: 1e6, minRounds: 0 });
+  const walkSlotsConfig = () => {
+    const cfg = configFor('slots', { walk: true });
+    return { ...cfg, nudges: Math.min(WALK_NUDGES, cfg.nudges), bankroll: 1e9, rounds: 1e6, minRounds: 0 };
+  };
 
   /** The session the current Walk Out round is played on. */
   const walkSession = (w) => (w?.game === 'slots' ? w.slots : w?.session) ?? null;
