@@ -7,21 +7,25 @@ export const charms = [
   {
     id: 'rabbits_foot',
     name: "Rabbit's Foot",
-    text: 'First losing bet each session is refunded.',
+    text: 'First losing bet each session is refunded. At roulette: on the first spin that loses money, up to that loss.',
     game: 'any',
     family: 'charm',
     rarity: 'common',
     tags: ['any'],
     unlock: 'start',
+    // It offers the round's first losing bet once (`offered`); it is only spent (`used`)
+    // when the refund is paid. Roulette caps refunds at the spin's loss and pays nothing
+    // on a spin that broke even or won, so a hedge keeps the foot for a real loss.
     hooks: {
       'session:start': ({ self }) => {
         self.state.used = false;
+        self.state.offered = false;
       },
+      'round:start': ({ self }) => { self.state.offered = false; },
       'bet:lost': ({ self, bet, refund }) => {
-        if (!self.state.used && bet.amount > 0) {
-          refund(bet.amount, "Rabbit's Foot");
-          self.state.used = true;
-        }
+        if (self.state.used || self.state.offered || !(bet.amount > 0)) return;
+        self.state.offered = true;
+        refund(bet.amount, "Rabbit's Foot", () => { self.state.used = true; });
       },
     },
   },
@@ -48,7 +52,7 @@ export const charms = [
   {
     id: 'pinky_ring',
     name: 'Pinky Ring',
-    text: '+0.25 Mult on wins of 5× the table minimum or more.',
+    text: '+0.25 Mult on wins of 5× the table minimum or more (at roulette, the spin\'s winnings).',
     game: 'any',
     family: 'charm',
     rarity: 'common',
@@ -148,7 +152,7 @@ export const charms = [
   {
     id: 'loaded_dice',
     name: 'Loaded Dice',
-    text: '×1.5 Mult on wins of 10× the table minimum or more.',
+    text: '×1.5 Mult on wins of 10× the table minimum or more (at roulette, the spin\'s winnings).',
     game: 'any',
     family: 'charm',
     rarity: 'rare',

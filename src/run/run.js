@@ -68,6 +68,8 @@ export function newRunState(seed, { house = 'starter', tutorial = false } = {}) 
     office: null,
     walkout: null,
     turnBacks: 0,
+    // Set by a Turn Back: no Scram until another node is completed (survives act changes and reloads).
+    scramLock: false,
     seenEvents: [],
     shopUses: { remove: 0, reroll: 0 },
     safe: { amount: 0, at: null },
@@ -303,7 +305,9 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     return { busted: true };
   }
 
-  const canScram = () => !!S.map && !S.tutorial && ['map', 'actEnd'].includes(S.screen) && netWorth() >= house().price;
+  /** After a Turn Back, Sal won't see you again until you've finished another node. */
+  const scramLocked = () => !!S?.scramLock;
+  const canScram = () => !!S.map && !S.tutorial && ['map', 'actEnd'].includes(S.screen) && !scramLocked() && netWorth() >= house().price;
 
   function enter(id) {
     if (S.screen !== 'map') fail('Not on the map');
@@ -663,6 +667,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     if (n.id) {
       S.done.push(n.id);
       S.at = n.id;
+      S.scramLock = false;
     }
     S.node = null;
     S.screen = n.type === 'boss' ? 'actEnd' : 'map';
@@ -976,7 +981,8 @@ export function createRun(storage = globalThis.localStorage ?? null) {
       if (cash() < house().price) fail(`You need ${formatMoney(house().price)} in hand`);
     } else if (dawn) {
       if (!S.dawn?.mustWalk) fail('No Walk Out at dawn');
-    } else if (!canScram()) fail(`Scram needs a net worth of ${formatMoney(house().price)}`);
+    } else if (scramLocked()) fail('You just turned back: finish another node before you try Sal again');
+    else if (!canScram()) fail(`Scram needs a net worth of ${formatMoney(house().price)}`);
     const price = house().price;
     const worth = netWorth();
     if (door) return beginWalk(MOODS[0], { takeHome: worth, leave: 0, door });
@@ -1219,6 +1225,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     if (roundLive(w)) fail('Finish this round first');
     addHeat(15);
     S.turnBacks++;
+    S.scramLock = true;
     S.screen = w.from;
     S.walkout = null;
     save();
@@ -1278,6 +1285,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     const n = S.node;
     S.done.push(n.id);
     S.at = n.id;
+    S.scramLock = false;
     S.node = null;
     S.clock = ACTS * ACT_MINUTES;
     S.dawn = { beaten: n.result.beaten, net: n.result.net, repaid: 0, mustWalk: false, settled: false };
@@ -1406,6 +1414,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     choices,
     stuck,
     canScram,
+    scramLocked,
     setHouse,
     lightCandle,
     takeOffer,

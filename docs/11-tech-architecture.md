@@ -109,12 +109,13 @@ export const rabbitsFoot = {
   rarity: 'common',
   tags: ['any'],
   hooks: {
-    'session:start': ({ self }) => { self.state.used = false; },
+    'session:start': ({ self }) => { self.state.used = false; self.state.offered = false; },
+    'round:start': ({ self }) => { self.state.offered = false; },
     'bet:lost': ({ self, bet, refund }) => {
-      if (!self.state.used) {
-        refund(bet.amount, "Rabbit's Foot");
-        self.state.used = true;
-      }
+      if (self.state.used || self.state.offered) return;
+      self.state.offered = true;
+      // Spent only if the refund is actually paid (roulette may cap it to $0).
+      refund(bet.amount, "Rabbit's Foot", () => { self.state.used = true; });
     },
   },
 };
@@ -143,7 +144,7 @@ export const rabbitsFoot = {
 
 Handlers run in a stable order: character → charms (in slot order) → rig items → drinks/favors. The UI can show charms triggering in that order, Balatro-style.
 
-Every handler's context has `self` (the item, with its saved `state` and `params`), `run`, `table`, `rng` and `note(text, source)`. Result hooks add `refund(amount, source)`. When the engine's env carries a `log` array, payouts (with each item's flat, Mult and ×Mult), refunds and notes are recorded there; the table screens show them under the result.
+Every handler's context has `self` (the item, with its saved `state` and `params`), `run`, `table`, `rng` and `note(text, source)`. Result hooks add `refund(amount, source, onPaid?)` (gives back lost stake; `onPaid` runs only if it is paid, for one-use items; a negative amount is an extra loss) and `pay(amount, source)` (a real payout on a lost bet, like Neighbors). Roulette's bet context also carries `bet.designated`, true only on the layout's first positive straight-up (`designatedStraight` in `games/roulette/engine.js`), the one bet Neighbors pays on. Roulette queues refunds and pays them after the spin, together never more than the spin lost (`settleRefunds` in `games/shared/settle.js`); other games pay them at once. Roulette also splits payout handlers: its own items pay per winning bet, everything else once per winning spin (see [05](05-roulette.md#rounds-bets-and-triggers)). When the engine's env carries a `log` array, payouts (with each item's flat, Mult and ×Mult), refunds and notes are recorded there; the table screens show them under the result.
 
 Items that change a session before it starts (rules, Move charges, Shoe Cards, strips, lines) use `setup(config, self)` instead of a hook. It runs when you sit down, so those changes apply from the next session.
 

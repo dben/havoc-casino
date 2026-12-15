@@ -205,6 +205,15 @@ describe('dawn', () => {
     expect(run.state.walkout.final).toBe(true);
     expect(() => run.turnBack()).toThrow();
   });
+
+  it('a Turn Back lock never blocks the dawn Walk Out', () => {
+    const run = atDawn('DAWN-5', { bankroll: 300000, beaten: false });
+    run.state.scramLock = true;
+    run.settleDawn();
+    expect(run.state.dawn.mustWalk).toBe(true);
+    run.scram();
+    expect(run.state.walkout.final).toBe(true);
+  });
 });
 
 describe('High Water and feats', () => {

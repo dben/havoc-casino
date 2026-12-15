@@ -2,7 +2,7 @@
 // The ball is drawn from rng.stream('wheel') using each pocket's weight.
 
 import { createWheel, colorOf, RED, MAGNET_WEIGHT } from './wheel.js';
-import { settleWin, fireResult, fire } from '../shared/settle.js';
+import { settleParts, collectPayout, fireResult, settleRefunds, fire } from '../shared/settle.js';
 
 export const SESSION_DEFAULTS = { rounds: 8, minRounds: 4, maxRounds: 12 };
 export const DEFAULT_RULES = { laPartage: false, straightMaxShare: 0.02 };
@@ -43,6 +43,14 @@ function makeBets() {
 export const BETS = makeBets();
 export const BET_BY_ID = Object.fromEntries(BETS.map((b) => [b.id, b]));
 export const isInside = (bet) => INSIDE.has(bet.kind);
+
+/**
+ * Which payout handlers apply where. Roulette's own items (pocket mods, chips,
+ * Red Dress, Déjà Vu) are tied to a bet or pocket and pay on each winning bet.
+ * Everything else (any-game charms, drinks) pays once on the spin's net profit.
+ */
+export const isBetModifier = (owner) => owner?.game === 'roulette';
+export const isSpinModifier = (owner) => !isBetModifier(owner);
 
 /**
  * Table limits: a straight-up bet is capped at 2% of the table max. Other inside
@@ -104,6 +112,15 @@ export function wheelNeighbors(s, pocket, span = 1) {
   return out;
 }
 
+/**
+ * Index of the layout's designated straight-up bet: the first straight-up entry with
+ * a positive amount, in layout (placement) order, or -1. Chosen before the spin, so
+ * it never depends on the result. Neighbors pays only on this bet.
+ */
+export function designatedStraight(bets) {
+  return bets.findIndex((b) => BET_BY_ID[b.id]?.kind === 'straight' && b.amount > 0);
+}
+
 export const isOver = (s) => s.phase === 'over';
 
 /** Probability of each pocket from the current weights. */
@@ -150,6 +167,44 @@ export function legalActions(s) {
   return acts;
 }
 
+/**
+ * Generic bonuses (any-game charms, drinks) for a spin that made money. They fire once
+ * per spin, only when the net after losing bets, pushes and capped refunds is above $0.
+ * Applied per winning bet they let a covered wheel turn a sure loss into a sure profit
+ * (Sal's Pen on all 38 straight-ups).
+ *
+ * The bonus is worked out as if the generic pieces joined each winning bet's own
+ * pipeline. With multiple winners, a flat bonus gets only generic multipliers,
+ * so bet order cannot change the payout. Scale the bonus by net ÷ winnings. So a spin with no losing bets pays exactly
+ * what the single combined pipeline would, and a hedge gets the same rate on its
+ * net only. Neighbors' payouts count toward the net but don't earn bonuses.
+ */
+function spinBonus(s, env, { pocket, start, staked, net, winners }) {
+  // Items that read the bankroll (The Big Score, Comeback Kid) see it with the stakes
+  // down, as a single winning bet always has. `payout.base` (Pinky Ring, Loaded Dice)
+  // is the spin's base winnings before any item.
+  const after = s.bankroll;
+  s.bankroll = start - staked;
+  const spinBet = { id: 'spin', kind: 'spin', numbers: [], amount: staked, game: 'roulette' };
+  const gross = winners.reduce((a, w) => a + w.base, 0);
+  const p = collectPayout(env, gross, { session: s, pocket, bet: spinBet, label: 'Spin', scope: 'spin' }, isSpinModifier);
+  s.bankroll = after;
+  if (!p.sources.length) return 0;
+  const flat = p.flat.reduce((a, b) => a + b, 0);
+  const plus = p.plus.reduce((a, b) => a + b, 0);
+  const times = p.times.reduce((a, b) => a * b, 1);
+  let full = winners.length > 1 ? flat * (1 + plus) * times : 0;
+  let own = 0;
+  for (const w of winners) {
+    full += (w.subtotal + (winners.length === 1 ? flat : 0)) * (w.plus + plus) * w.times * times;
+    own += w.total;
+  }
+  const extra = Math.round(full) - own;
+  const bonus = own > 0 ? Math.round(extra * Math.min(1, net / own)) : 0;
+  env.log?.push({ type: 'payout', base: net, total: net + bonus, plus: 1 + plus, times, sources: p.sources, label: 'Spin' });
+  return bonus;
+}
+
 export function apply(s, action, env) {
   const events = [];
   if (s.phase !== 'bet') throw new Error('Session is over');
@@ -173,20 +228,25 @@ export function apply(s, action, env) {
 
   for (const b of action.bets) if (b.chip) s.charges[b.chip]--;
 
+  const picked = designatedStraight(action.bets);
   const weights = spinWeights(s, env);
   const pocket = s.wheel[env.rng.stream('wheel').weighted(weights)].pocket;
   fire(env, 'roulette:land', { session: s, pocket });
 
   const results = [];
-  for (const b of action.bets) {
+  const refunds = [];
+  const winners = []; // each winning bet's payout pieces, roulette items only
+  for (const [i, b] of action.bets.entries()) {
     const bet = BET_BY_ID[b.id];
-    const ctx = { session: s, pocket, bet: { ...b, kind: bet.kind, numbers: bet.numbers, game: 'roulette' }, label: b.id };
+    const ctx = { session: s, pocket, bet: { ...b, kind: bet.kind, numbers: bet.numbers, game: 'roulette', designated: i === picked }, label: b.id };
     // Items can make a bet count as covering the pocket, or hand an uncovered bet back
     // instead of losing it (Zero Tolerance). A returned bet is neither a win nor a loss.
     const check = { covered: bet.numbers.includes(pocket), push: false };
     fire(env, 'roulette:covers', { ...ctx, check });
     if (check.covered) {
-      const won = settleWin(env, b.amount * bet.pays, ctx);
+      const part = settleParts(env, b.amount * bet.pays, ctx, isBetModifier);
+      const won = part.total;
+      winners.push(part);
       s.bankroll += b.amount + won;
       results.push({ id: b.id, result: 'win', amount: won });
       fireResult(env, 'bet:won', ctx);
@@ -197,15 +257,25 @@ export function apply(s, action, env) {
       s.bankroll += Math.floor(b.amount / 2);
       results.push({ id: b.id, result: 'half', amount: -Math.ceil(b.amount / 2) });
     } else {
-      s.bankroll += fireResult(env, 'bet:lost', ctx);
+      // Payouts (Neighbors) and extra losses (Long Island) land now; refunds wait.
+      s.bankroll += fireResult(env, 'bet:lost', ctx, refunds);
       results.push({ id: b.id, result: 'lose', amount: -b.amount });
     }
   }
-  const net = s.bankroll - start;
+  // Refunds together can't lift the spin above $0, and a one-use refund (Rabbit's
+  // Foot) is only spent when the spin really lost: a hedge can't farm it.
+  if (refunds.length) s.bankroll += settleRefunds(env, refunds, Math.max(0, start - s.bankroll));
+  let net = s.bankroll - start;
+  let bonus = 0;
+  if (net > 0 && winners.length && env?.hooks) {
+    bonus = spinBonus(s, env, { pocket, start, staked, net, winners });
+    s.bankroll += bonus;
+    net += bonus;
+  }
   s.net += net;
   s.roundsPlayed++;
   s.history.push(pocket);
-  events.push({ type: 'spin', pocket, results, net });
+  events.push({ type: 'spin', pocket, results, net, bonus });
   fire(env, 'round:end', { session: s, net });
   s.phase = s.roundsPlayed >= s.rounds || s.bankroll < s.minimum ? 'over' : 'bet';
   return events;

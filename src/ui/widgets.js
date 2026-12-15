@@ -98,6 +98,7 @@ export function receiptLines(log = []) {
         if (src.kind === 'times') out.push(`${src.source} ×${src.amount} Mult`);
       }
     } else if (e.type === 'refund') out.push(`${e.source} refunds ${formatMoney(e.amount)}`);
+    else if (e.type === 'pay') out.push(`${e.source} pays ${formatMoney(e.amount)}`);
     else if (e.type === 'note') out.push(`${e.source}: ${e.text}`);
   }
   // The same effect on several bets reads as one line: "Lucky Penny +$25 (×4)".

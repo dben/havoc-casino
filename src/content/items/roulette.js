@@ -101,15 +101,17 @@ export const rouletteItems = [
   {
     id: 'neighbors',
     name: 'Neighbors',
-    text: 'A straight-up bet also pays 1:1 when the ball lands right next to its number on the wheel.',
+    text: 'The first straight-up bet you place each spin (marked NB) also pays 1:1 when the ball lands right next to its number on the wheel.',
     game: 'roulette',
     family: 'charm',
     rarity: 'uncommon',
     tags: ['roulette'],
     unlock: 'start',
     hooks: {
-      'bet:lost': ({ bet, pocket, session, refund }) => {
-        if (bet.kind === 'straight' && wheelNeighbors(session, bet.numbers[0]).includes(pocket)) refund(bet.amount * 2, 'Neighbors');
+      // A real payout (stake back plus 1:1), not a refund: never capped. Only the
+      // designated straight-up (first placed) counts, or covering the wheel is a sure profit.
+      'bet:lost': ({ bet, pocket, session, pay }) => {
+        if (bet.designated && bet.kind === 'straight' && wheelNeighbors(session, bet.numbers[0]).includes(pocket)) pay(bet.amount * 2, 'Neighbors');
       },
     },
   },
@@ -150,7 +152,7 @@ export const rouletteItems = [
   {
     id: 'rubber_chip',
     name: 'Rubber Chip',
-    text: 'Chip, 2 per session. If the bet it sits on loses, refund half.',
+    text: 'Chip, 2 per session. If the bet it sits on loses, refund half. Refunds never take a spin above $0.',
     game: 'roulette',
     family: 'chip',
     rarity: 'common',
@@ -230,7 +232,7 @@ export const rouletteItems = [
   {
     id: 'copper_pocket',
     name: 'Copper Pocket',
-    text: 'Pocket mod. When the ball lands here, losing bets refund half.',
+    text: 'Pocket mod. When the ball lands here, losing bets refund half. Refunds never take a spin above $0.',
     game: 'roulette',
     family: 'pocket',
     rarity: 'common',

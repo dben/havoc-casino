@@ -4,7 +4,7 @@
 import { h } from '../dom.js';
 import { btn, chip, CHIP_COLORS, chipRack, chipValues, statusPanel, heatBar, money, receiptLines, tableMessage, itemList } from '../widgets.js';
 import { layoutRows, colorOf } from '../../games/roulette/wheel.js';
-import { BET_BY_ID, betLimit, validateBets, spinWeights } from '../../games/roulette/engine.js';
+import { BET_BY_ID, betLimit, validateBets, spinWeights, designatedStraight, wheelNeighbors } from '../../games/roulette/engine.js';
 import { seat, sessionOver, tableItems, roundLabel, leaveLabel, leaveTitle } from '../table.js';
 
 const GAME = 'roulette';
@@ -126,6 +126,15 @@ export default {
       return [...by.values()];
     }
     const total = () => placed.reduce((t, p) => t + p.amount, 0);
+    /** With Neighbors owned: the straight-up the engine will designate for this layout. */
+    function neighborsPick(owned) {
+      if (!s || !owned.some((it) => it.id === 'neighbors')) return null;
+      const layout = bets().filter((b) => b.amount > 0); // exactly what spin() sends
+      const i = designatedStraight(layout);
+      if (i < 0) return null;
+      const pocket = BET_BY_ID[layout[i].id].numbers[0];
+      return { pocket, sides: wheelNeighbors(s, pocket) };
+    }
     const chipsUsed = (c) => bets().filter((b) => b.chip === c).length;
 
     function place(id) {
@@ -203,6 +212,11 @@ export default {
       }
       const hers = fp.dealer()?.state?.pocket;
       if (hers !== undefined) mark(hers, 'VAL');
+      const nb = neighborsPick(owned);
+      if (nb) {
+        mark(nb.pocket, 'NB');
+        for (const p of nb.sides) mark(p, 'nb');
+      }
       const merged = new Map(bets().map((b) => [b.id, b]));
 
       const cell = (zz) => {
@@ -265,6 +279,10 @@ export default {
         if (s.rules.laPartage) lines.push('La Partage');
         const hers = fp.dealer()?.state?.pocket;
         if (hers !== undefined) lines.push(`Valentina's number: ${hers}. It pays nothing.`);
+        if (owned.some((it) => it.id === 'neighbors')) {
+          const nb = neighborsPick(owned);
+          lines.unshift(nb ? `Neighbors: ${nb.pocket} (pays 1:1 on ${nb.sides.join(', ')})` : 'Neighbors: first straight-up bet');
+        }
       }
       return h('div', { class: 'abs bevel-in rl-board', style: { left: '20px', width: '228px' } },
         h('div', { class: 'small label' }, `WHEEL · AMERICAN${owned.some((it) => it.family === 'pocket') ? ' · RIGGED' : ''}`),

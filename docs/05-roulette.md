@@ -58,7 +58,7 @@ Math check (American wheel, one Level 1 magnet): chance becomes 12/382 = 3.14%, 
 |-----|--------|--------|
 | Magnet | Common | +2 weight on one pocket (stacks to 5) |
 | Gold Leaf | Common | Pocket pays +1 Mult on straight bets |
-| Copper Pocket | Common | When the ball lands here, losing bets refund half |
+| Copper Pocket | Common | When the ball lands here, losing bets refund half (refunds never take a spin above $0) |
 | Lucky Charm Pocket | Uncommon | When the ball lands here, every winning bet gets +$ equal to the table minimum |
 | Twin Pocket | Uncommon | Adds a duplicate of a chosen number elsewhere on the wheel |
 | Painted Zero | Uncommon | 0 counts as the color of your largest outside bet |
@@ -78,7 +78,7 @@ Chips are roulette's equivalent of blackjack Moves: you own a set, each with use
 | Chip | Uses | Effect |
 |------|------|--------|
 | Sticky Chip | 2 | If this bet loses, it stays on the layout for the next spin |
-| Rubber Chip | 2 | If this bet loses, refund half |
+| Rubber Chip | 2 | If this bet loses, refund half (refunds never take a spin above $0) |
 | Golden Chip | 1 | If this bet wins, ×2 Mult |
 | Silver Chip | 3 | If this bet wins, +$ equal to the table minimum |
 | Split Chip | 2 | Straight bet also counts as covering both wheel neighbors, paid at 11:1 |
@@ -103,32 +103,33 @@ Every roulette table has a hidden **croupier signature**: a sector of 5–9 neig
 
 ## Rounds, bets and triggers
 
-> **Status: proposal.** Only the Zero Tolerance change is built. Sketched after the design review. Numbers below are for a $1,000 table with equal bets of 1 unit unless noted.
+> **Status: partly built.** Built: Zero Tolerance, generic payout bonuses on the spin (a version of rule 3) and the refund cap (rule 4). The rest is a proposal. Numbers below are for a $1,000 table with equal bets of 1 unit unless noted.
 
-One spin settles several bets at once, so "a win" can mean a winning bet or a winning spin. M3 doesn't separate the two consistently, and hedged layouts (a bet and its opposite) exploit the gap.
+One spin settles several bets at once, so "a win" can mean a winning bet or a winning spin. M3 didn't separate the two consistently, and hedged layouts (a bet and its opposite) exploited the gap.
 
-### How M3 works today
+### How it works now
 
 | Trigger | Counts | Items |
 |---------|--------|-------|
 | Streaks | The spin's net (won if > $0) | Grandma's Rosary, Hot Hand |
-| "Winning round" | Any winning bet, even if the spin lost money overall | Lucky Penny, Velvet Glove, Troll Doll, Four-Leaf Clover |
-| Losing bet | Each losing bet separately | Rabbit's Foot, Cheap Cigar, Copper Pocket |
-| Winning bet | Each winning bet separately | Lucky Charm Pocket, Red Dress, Gold Leaf, chips, Mults |
+| Generic payout bonuses | Once per spin, only if the spin's net is above $0 (details below) | Any-game charms (Sal's Pen, Gold Cufflinks, Lucky Penny, Velvet Glove, Troll Doll, Four-Leaf Clover, Pinky Ring, Loaded Dice, The Big Score, Comeback Kid, Diamond Cufflinks, Black Pearl) and drinks (Martini, Long Island) |
+| Winning bet | Each winning bet separately | Roulette's own items: Lucky Charm Pocket, Red Dress, Gold Leaf, Déjà Vu, chips |
+| Refunds | Each losing bet can earn them, but together they never take the spin above $0 | Rabbit's Foot, Whiskey Sour, Copper Pocket, Rubber Chip |
+| Losing bet, no money | Each losing bet separately | Cheap Cigar |
+| Real payout on a lost bet | Paid in full, never capped | Neighbors |
 | Comps | Every chip on the layout | — |
 
-Troll Doll and Four-Leaf Clover trigger once per spin but then apply their Mult to every winning bet that spin, so wide layouts multiply them.
-
-### What breaks
+### What broke
 
 | Layout | Item | Result |
 |--------|------|--------|
 | Red + Black | Zero Tolerance (before the fix) | $0 on 36 pockets, +2 units on 0 and 00. A +5.3% edge with no way to lose. **Fixed:** green now returns outside bets, so the hedge is $0 everywhere |
-| Red + Black | Rabbit's Foot | The losing side is refunded, so the first spin of every session pays +1 unit on 36 of 38 pockets. At max bet that's up to 50 table minimums |
-| Red + Black | Lucky Penny, Velvet Glove | Counts as a winning round on 36 of 38 pockets at no risk. Velvet Glove also adds +1 Heat per spin |
-| 10 straight-ups at the minimum | Cheap Cigar | About −9.7 Heat per spin for the cost of the house edge on 10 units |
-| Every bet that covers 17 | Lucky Charm Pocket | +1 table minimum per covering bet when 17 hits |
-| Red + Black | Comps | Gold comps with almost no variance. Costs the same edge per dollar as any bet, so this one is minor |
+| Red + Black, plus 0 and 00 | Rabbit's Foot | The losing side was refunded: $10,000 Red + $10,000 Black + $500 each on 0 and 00 made a sure $7,000–$9,000 on the first spin of every session. **Fixed** by the refund cap |
+| Red + Black | Lucky Penny, Velvet Glove | Counted as a winning round on 36 of 38 pockets at no risk; Velvet Glove also added +1 Heat per spin. **Fixed:** they need a spin that made money |
+| All 38 straight-ups; three dozens + 0 + 00 | Sal's Pen | +0.1 Mult on each winning bet made a covered wheel a sure profit. **Fixed:** generic bonuses pay on the spin's net |
+| 10 straight-ups at the minimum | Cheap Cigar | About −9.7 Heat per spin for the cost of the house edge on 10 units. Open |
+| Every bet that covers 17 | Lucky Charm Pocket | +1 table minimum per covering bet when 17 hits. Open |
+| Red + Black | Comps | Gold comps with almost no variance. Costs the same edge per dollar as any bet, so this one is minor. Open |
 
 ### Proposed rules
 
@@ -149,19 +150,30 @@ Troll Doll and Four-Leaf Clover trigger once per spin but then apply their Mult 
 
 | Item | Today | Proposed |
 |------|-------|----------|
-| Rabbit's Foot | First losing bet each session is refunded | First losing round each session: refund that round's loss |
+| Rabbit's Foot | ~~First losing bet each session is refunded~~ | **Built (narrower than first proposed):** the first spin each session that loses money gets its first losing bet back, up to that spin's loss. Not the whole loss |
 | Cheap Cigar | −1 Heat per losing bet | −1 Heat per losing round |
-| Lucky Penny, Velvet Glove | Any winning bet makes it a winning round | Winning round = base net > $0 |
-| Troll Doll | +1 Mult on every winning bet of the first spin with a win | +1 Mult on the first winning round's net |
-| Four-Leaf Clover | ×1.5 on every winning bet of every third spin with a win | ×1.5 on every third winning round's net |
+| Lucky Penny, Velvet Glove | Any winning bet makes it a winning round | **Built:** winning round = spin's net > $0 (after roulette's own items) |
+| Troll Doll | +1 Mult on every winning bet of the first spin with a win | **Built:** first spin with net > $0, on that net |
+| Four-Leaf Clover | ×1.5 on every winning bet of every third spin with a win | **Built:** every third spin with net > $0, on that net |
 | Grandma's Rosary | ×1.5 on each winning bet of the next spin with a win | ×1.5 on the next winning round's net |
 | Lucky Charm Pocket | +1 table minimum per winning bet when the ball lands here | +2 table minimums, once, when the ball lands here and the round wins |
-| Copper Pocket | Refunds half of each losing bet | Same, under rule 4 |
+| Copper Pocket | Refunds half of each losing bet | **Built:** same, under rule 4 (also Rubber Chip) |
 | Zero Tolerance | ~~0 and 00 count as wins for outside bets~~ | **Built:** 0 and 00 return outside bets instead of losing them |
 
 **Zero Tolerance (built).** On 0 and 00, outside bets are returned. That makes outside bets a 0% edge on their own; with Red Dress, Red reaches about +7%, a two-item combo in the "strong late build" band. A returned bet is neither a win nor a loss, so it doesn't fire win or loss triggers (Rabbit's Foot, Cheap Cigar, streaks), and in the Walk Out a green spin still replays. Valentina's pocket returns nothing. If the combo proves too strong, the fallback is to keep the win but apply it only to your largest outside bet.
 
-Unchanged: per-bet Mults and flats (Red Dress, Gold Leaf, Déjà Vu, Pinky Ring, Loaded Dice, chips), Neighbors, and the streak charms, which already use the spin's net.
+**Generic bonuses on the spin's net (built).** Sal's Pen (+0.1 Mult on every win) made $1,000 on all 38 straight-ups a sure +$1,500, and three $12,000 dozens plus $1,000 each on 0 and 00 a sure profit too. Now only roulette's own items (pocket mods, chips, Red Dress, Déjà Vu) pay per winning bet. Every other payout modifier fires once per spin, and only when the spin's net is above $0. That net is after losing bets, pushes, capped refunds and Neighbors.
+
+- **How much it pays.** With one winning bet, flat bonuses and multipliers combine as before. With several winners, each bet keeps its own multipliers and the flat bonus receives only the generic multipliers once. This keeps the payout independent of placement order. The bonus scales down in proportion to the share of winnings left after losses.
+- **Pinky Ring and Loaded Dice** look at the spin's base winnings (every winning bet at its plain odds, before any item), not at one bet. For a single bet that's the same as before.
+- **The Big Score** looks at the whole layout's stake against your bankroll before the spin.
+- **Neighbors** counts toward the net but earns no generic bonus, as before.
+
+**Refund cap (built, rule 4).** Refunds are queued while the bets settle and paid after. Together they never pay more than the spin lost before refunds, so they can't make a spin profitable. Refunds every loss gets (Rubber Chip, Copper Pocket) go first. One-use refunds (Rabbit's Foot, Whiskey Sour) fill what's left and are spent only if they pay something, so an even, pushed or winning spin keeps them for a real loss. Rabbit's Foot still refunds at most the first losing bet of that spin, so a wide losing layout gets one bet back, not the wheel. Extra losses (Long Island) and real payouts (Neighbors) aren't refunds and aren't capped. Blackjack and slots pay refunds at once, as before.
+
+**Neighbors: one designated straight-up (built).** Neighbors used to pay every losing straight-up next to the pocket, so $1,000 on all 38 straight-ups was a sure +$2,000 (one direct hit, two neighbor payouts). Now only one bet per spin is eligible: the first straight-up with a positive amount in layout order, which is the order you placed the bets. It is fixed before the spin and never depends on the result, so you choose it by placing it first. Covering the wheel now nets $0 when the ball lands next to that number and −$2,000 otherwise. Removing, undoing or clearing that bet moves the designation to the next straight-up still on the layout; Repeat Bet keeps the old order. If the same bet appears twice in a layout, only the first entry counts. When you own Neighbors, the layout marks the designated number **NB** and its two wheel neighbors **nb**, and the wheel panel names them.
+
+Unchanged: the streak charms, which already use the spin's net.
 
 ### Checking it
 

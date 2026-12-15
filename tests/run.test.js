@@ -39,6 +39,13 @@ function enterType(run, type, { game, minRow = 2 } = {}) {
   return target;
 }
 
+/** Finish one more node (in and out of the Bar), as a Turn Back requires before the next Scram. */
+function passNode(run) {
+  enterType(run, 'bar');
+  run.leaveNode();
+  expect(run.state.screen).toBe('map');
+}
+
 /** Play the current table session to the end with flat minimum bets. */
 function playOut(run) {
   const s = run.state.session;
@@ -512,8 +519,83 @@ describe("run: Sal's Walk Out", () => {
     run.turnBack();
     expect(run.state.run.heat).toBe(15);
     expect(run.state.screen).toBe('map');
+    passNode(run);
     run.scram();
     expect(run.state.walkout.mood).toBe('sore');
+  });
+
+  it('a Turn Back locks Scram until another node is finished', () => {
+    const run = onFloor('WALK-LOCK-1');
+    run.state.bankroll = 260000;
+    run.scram();
+    run.turnBack();
+    expect(run.scramLocked()).toBe(true);
+    expect(run.canScram()).toBe(false);
+    expect(() => run.scram()).toThrow(/turned back/);
+    expect(() => run.scram({ takeHome: 260000 })).toThrow(/turned back/);
+    expect(run.state.screen).toBe('map');
+    expect(run.state.run.heat).toBe(15); // refused retries cost nothing extra
+    passNode(run);
+    expect(run.scramLocked()).toBe(false);
+    expect(run.canScram()).toBe(true);
+    run.scram();
+    expect(run.state.walkout.phase).toBe('play');
+  });
+
+  it('Mirror Shades no longer allow back-to-back Turn Backs', () => {
+    const run = onFloor('WALK-LOCK-2');
+    run.state.bankroll = 260000;
+    run.state.items.push({ id: 'mirror_shades', state: {} });
+    run.scram();
+    run.turnBack();
+    expect(() => run.scram()).toThrow(/turned back/);
+    expect(run.state.turnBacks).toBe(1);
+  });
+
+  it('cancelling the take-home choice is free and does not lock Scram', () => {
+    const run = onFloor('WALK-LOCK-3');
+    run.state.bankroll = 750000;
+    run.scram();
+    run.walkCancel();
+    expect(run.scramLocked()).toBe(false);
+    expect(run.state.turnBacks).toBe(0);
+    run.scram();
+    expect(run.state.walkout.phase).toBe('choose');
+  });
+
+  it('the lock survives a reload', () => {
+    const storage = memoryStorage();
+    const run = onFloor('WALK-LOCK-4', {}, storage);
+    run.state.bankroll = 260000;
+    run.scram();
+    run.turnBack();
+    const again = createRun(storage);
+    expect(again.scramLocked()).toBe(true);
+    expect(() => again.scram()).toThrow(/turned back/);
+    passNode(again);
+    again.scram();
+    expect(again.state.walkout.mood).toBe('sore');
+  });
+
+  it('the lock carries past the rope into the next act until a node is finished', () => {
+    const run = onFloor('WALK-LOCK-5');
+    const S = run.state;
+    S.bankroll = 1000000; // over the Act 2 rope and the house price
+    S.node = null;
+    S.screen = 'actEnd';
+    expect(run.canScram()).toBe(true);
+    run.scram();
+    if (run.state.walkout.phase === 'choose') run.walkChoose(run.state.walkout.options[0].amount);
+    run.turnBack();
+    expect(run.state.screen).toBe('actEnd');
+    expect(run.canScram()).toBe(false);
+    run.rope();
+    expect(run.state.run.act).toBe(2);
+    expect(run.state.screen).toBe('map');
+    expect(run.canScram()).toBe(false);
+    expect(() => run.scram()).toThrow(/turned back/);
+    passNode(run);
+    expect(run.canScram()).toBe(true);
   });
 
   it('the House Key counts one win and is used up', () => {
@@ -535,6 +617,7 @@ describe("run: Sal's Walk Out", () => {
     expect(run.state.walkout.takeHome).toBe(450000);
     expect(run.state.walkout.pen).toBe(true);
     run.turnBack();
+    passNode(run);
     run.scram();
     // The pen cancels the Turn Back: the plain bands come back, with a choice.
     expect(run.state.walkout.options.map((o) => [o.amount, o.mood.id])).toEqual([[375000, 'annoyed'], [450000, 'sore']]);
@@ -578,6 +661,7 @@ describe("run: Sal's Walk Out", () => {
     run.scram({ takeHome: 375000 });
     run.turnBack();
     expect(run.netWorth()).toBe(750000);
+    passNode(run);
     expect(() => run.scram({ takeHome: 200000 })).toThrow(/Take home/);
   });
 

@@ -36,10 +36,12 @@ export function createHookBus() {
     /**
      * Fire a hook. Each handler gets the shared ctx plus `self`, the owner.
      * Returns the list of owners that ran, so the UI can show items triggering.
+     * `only(owner)`, when given, skips handlers whose owner it rejects.
      */
-    fire(name, ctx) {
+    fire(name, ctx, only) {
       const ran = [];
       for (const h of handlers.get(name) ?? []) {
+        if (only && !only(h.owner)) continue;
         h.fn({ ...ctx, self: h.owner });
         ran.push(h.owner);
       }

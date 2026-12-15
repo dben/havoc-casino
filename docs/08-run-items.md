@@ -44,15 +44,15 @@ Items carry tags so charms can reference them and so the UI can filter:
 
 The full target is 150+ charms (see [09](09-meta-progression.md)). The tables list every charm built in M3 with its built numbers (`src/content/charms.js` and `src/content/items/`), plus planned charms marked †. When a number here and the code disagree, the code is right and this doc is stale.
 
-"Per bet", "per winning bet" and "per round" mean different things at roulette, where one spin settles several bets. See [05](05-roulette.md#rounds-bets-and-triggers).
+"Per bet", "per winning bet" and "per round" mean different things at roulette, where one spin settles several bets. There, any-game charms and drinks that change payouts fire once per spin, and only when the spin made money. Refunds together never take a spin above $0. See [05](05-roulette.md#rounds-bets-and-triggers).
 
 ### Any game
 
 | Charm | Rarity | Effect |
 |-------|--------|--------|
-| Rabbit's Foot | Common | First losing bet each session is refunded |
+| Rabbit's Foot | Common | First losing bet each session is refunded. Roulette: on the first spin that loses money, its first losing bet, up to that spin's loss |
 | Lucky Penny | Common | Each winning round gets +$ equal to an eighth of the table minimum |
-| Pinky Ring | Common | +0.25 Mult on wins of 5× table minimum or more |
+| Pinky Ring | Common | +0.25 Mult on wins of 5× table minimum or more. Roulette: the spin's base winnings, once per spin that made money |
 | Troll Doll | Common | +1 Mult on the first winning round of each session |
 | Gold Cufflinks | Common | +0.1 Mult on every win |
 | Players Club Card | Common | Seat fees halved |
@@ -66,7 +66,7 @@ The full target is 150+ charms (see [09](09-meta-progression.md)). The tables li
 | Hot Hand | Uncommon | +0.1 Mult per winning round in a row, resets on a loss |
 | Comeback Kid | Uncommon | While bankroll is below the act's starting amount, +0.3 Mult |
 | Mirror Shades | Rare | Heat never goes above 74 |
-| Loaded Dice | Rare | ×1.5 Mult on wins of 10× table minimum or more |
+| Loaded Dice | Rare | ×1.5 Mult on wins of 10× table minimum or more. Roulette: the spin's base winnings, once per spin that made money |
 | Silver Dollar | Rare | +1 reward option after every table |
 | Velvet Glove | Rare | Each winning round gets +$ equal to a third of the table minimum (Cheat, +1 Heat each time) |
 | The Big Score | Rare | ×1.5 Mult on bets of 20%+ of your bankroll |
@@ -109,7 +109,7 @@ Offered as a choice of 1 of 3 after beating a boss.
 |-------|--------|--------|
 | Red Dress | Common | Red bets get +0.15 Mult |
 | Lucky 17 | Uncommon | 17 gets +2 weight on every wheel, like a free Magnet with no Heat |
-| Neighbors | Uncommon | Straight bets also pay 1:1 if the ball lands next to your number |
+| Neighbors | Uncommon | The first straight-up bet you place each spin also pays 1:1 if the ball lands next to its number |
 | Déjà Vu | Uncommon | Straight-up wins on last spin's number get ×3 Mult |
 | Zero Tolerance | Rare | On 0 and 00, outside bets are returned instead of lost |
 | The Physicist | Rare | Magnets give +3 weight per level instead of +2 |
@@ -138,7 +138,7 @@ Bought at the Bar and shops, found in Encounters. Use any time outside a resolvi
 | Espresso | $150 | +2 rounds this session (up to the hard cap) |
 | Club Soda | $150 | −10 Heat |
 | Martini | $300 | Next 3 wins get +1 Mult |
-| Whiskey Sour | $300 | Next loss is refunded |
+| Whiskey Sour | $300 | Next loss is refunded. Roulette: on the next spin that loses money, its first losing bet, up to that spin's loss |
 | Champagne | $500 | Next reward pick gets +1 option and +1 rarity tier |
 | Long Island | $400 | Next bet: ×3 Mult if it wins, lose double if it loses |
 | Bloody Mary | $250 | Recharge all Moves / Chips / Controls |
