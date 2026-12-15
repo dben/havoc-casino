@@ -911,6 +911,31 @@ describe('live table decisions', () => {
     expect(r.state.run.heat).toBe(38); // pulled aside below 40: Carmine adds no Heat
   });
 
+  it('takes back the table winnings, bounty and comps when you are caught', () => {
+    const r = table('blackjack');
+    const s = r.state.session;
+    const n = r.state.node;
+    n.bounty = { id: 'bj_streak', track: {}, met: true };
+    const start = r.state.bankroll;
+    s.shoe.splice(s.pos, 5, ...['10', '7', '10', '10', '5'].map((rank) => ({ rank, suit: 'C' })));
+    r.state.run.heat = 30;
+    const per = CAUGHT.perPoint;
+    CAUGHT.perPoint = 1;
+    let done;
+    try {
+      r.ctl.act('blackjack', { type: 'bet', amount: s.minimum * 5 });
+      r.ctl.act('blackjack', { type: 'peek' });
+      done = r.ctl.act('blackjack', { type: 'stand' });
+    } finally {
+      CAUGHT.perPoint = per;
+    }
+    expect(done.over).toBe(true);
+    expect(s.net).toBe(s.minimum * 5);
+    const fine = Math.floor(start * CAUGHT.fine / 10) * 10;
+    expect(done.summary).toMatchObject({ caught: true, office: true, confiscated: s.minimum * 5, fine, bounty: 0, tier: 0 });
+    expect(r.state.bankroll).toBe(start - fine);
+  });
+
   it('never rolls a catch for free Peek charges', () => {
     const r = table('blackjack', ['peek']);
     r.state.run.heat = 90;

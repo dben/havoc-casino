@@ -633,13 +633,21 @@ export function createRun(storage = globalThis.localStorage ?? null) {
       S.markers -= errand;
       delete S.effects.errand;
     }
-    const bounty = n.bounty?.met ? BOUNTY_PAY * n.minimum : 0;
+    // Caught cheating: the house takes back this table's winnings, voids the bounty and the comps,
+    // and a boss doesn't count as beaten. Then the Back Office, as at Heat 100.
+    const caught = !!S.run.caught;
+    const confiscated = caught ? Math.max(0, s.net - errand) : 0;
+    S.bankroll -= confiscated;
+    const fine = caught ? Math.floor(Math.max(0, S.bankroll) * CAUGHT.fine / 10) * 10 : 0;
+    S.bankroll -= fine;
+    const bounty = n.bounty?.met && !caught ? BOUNTY_PAY * n.minimum : 0;
     S.bankroll += bounty;
-    const { tier } = compStatus(s);
+    const tier = caught ? 0 : compStatus(s).tier;
     n.result = {
       fee: n.fee, credits: n.credits ?? {}, bossName: n.type === 'boss' ? boss().name : null,
       game: s.game, net: s.net, rounds: s.roundsPlayed, action: s.action, tier, rating: RATINGS[tier], bounty,
-      office: S.run.heat >= HEAT.office || !!S.run.caught, boss: n.type === 'boss', beaten: n.type === 'boss' && s.net > 0,
+      office: S.run.heat >= HEAT.office || caught, caught, confiscated, fine,
+      boss: n.type === 'boss', beaten: n.type === 'boss' && s.net > 0 && !caught,
       broke: s.bankroll < n.minimum, errand,
     };
     S.session = null;
@@ -650,6 +658,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     g.action += s.action;
     g.n++;
     S.stats.bounties += bounty;
+    if (confiscated) S.stats.confiscated = (S.stats.confiscated ?? 0) + confiscated;
     return { ...n.result };
   }
 

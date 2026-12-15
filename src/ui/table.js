@@ -31,7 +31,7 @@ export function sessionOver(ctx, summary, again) {
   if (fp.mode !== 'run') return summaryModal(summary, { again, leave: () => go('freeplay') });
   const sign = summary.net > 0 ? `Up ${money(summary.net)}` : summary.net < 0 ? `Down ${money(-summary.net)}` : 'Even';
   const fee = summary.fee ?? 0;
-  const profit = summary.net + summary.bounty - fee;
+  const profit = summary.net + summary.bounty - fee - (summary.confiscated ?? 0) - (summary.fine ?? 0);
   const credits = Object.entries(summary.credits ?? {});
   const boss = summary.bossName ?? 'the boss';
   const lines = [
@@ -45,6 +45,10 @@ export function sessionOver(ctx, summary, again) {
       credits.map(([name, amount]) => h('div', { class: 'row' },
         h('span', { class: 'grow' }, name), h('b', {}, (amount > 0 ? '+' : '') + money(amount))))) : null,
     summary.boss ? h('p', {}, summary.beaten ? 'You beat ' + boss + '.' : 'You fell short against ' + boss + '.') : null,
+    summary.caught ? h('p', { class: 'bevel-in paper' }, h('b', {}, 'Caught cheating. '),
+      (summary.confiscated ? 'The pit takes back your ' + money(summary.confiscated) + ' in winnings. ' : '') +
+      (summary.fine ? 'Gaetano fines you ' + money(summary.fine) + '. ' : '') +
+      'No bounty, no comps' + (summary.boss ? ', and the win doesn\'t count' : '') + '.') : null,
     summary.office ? h('p', {}, 'Two large men are waiting by the cage. Carmine wants a word.') : null,
   ];
   return modal(summary.boss ? (summary.bossName ?? 'Boss') + ' · Session over' : 'Session over', h('div', { class: 'col' }, lines),
