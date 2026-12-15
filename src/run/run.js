@@ -1235,6 +1235,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
       if (S.markers + gap > S.credit) fail('Gaetano won\'t cover that much');
       S.markers += gap;
       S.bankroll += gap;
+      S.stats.ropeLoans = (S.stats.ropeLoans ?? 0) + 1;
     }
     nextAct();
     return null;
@@ -1255,6 +1256,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     S.clock = (actNo() - 1) * ACT_MINUTES;
     S.seenEvents = S.seenEvents.filter((id) => !ENCOUNTER_BY_ID[id]?.acts);
     if (S.markers > S.credit) {
+      S.stats.collections = (S.stats.collections ?? 0) + 1;
       S.node = { id: null, type: 'encounter', event: 'collection', result: null };
       S.screen = 'encounter';
     } else S.screen = 'map';
