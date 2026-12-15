@@ -232,7 +232,7 @@ Reaching Heat 100 doesn't throw you out. (Since P1 a paid cheat can also get you
 
 It works like the rebel fleet in FTL: a punishment for pushing your luck (here, for cheating), hard, with nothing much to gain, but survivable.
 
-With P1's active cheats, the Back Office is where heavy cheating ends. A sim bot that cheats until Heat 99 reaches it on 78% of nights and wins less often than the Expert, which stops cheating with Heat to spare and passes on cheats with more than a 5% catch chance ([15](15-balance-report.md)).
+With P1's active cheats, the Back Office is where heavy cheating ends. A sim bot that cheats until Heat 99 reaches it on 71% of nights and wins 12%, less than the Expert (19%), which stops cheating with Heat to spare and passes on cheats with more than a 12% catch chance ([15](15-balance-report.md)).
 
 - **Game:** In-Between (see [07](07-more-games.md)). Win 5 calls before losing 2. Your rig and charms don't apply.
 - **Every lost call costs cash:** 15% of your bankroll, win or lose overall.

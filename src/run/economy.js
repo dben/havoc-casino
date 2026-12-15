@@ -246,10 +246,10 @@ export const CHEAT_HEAT = { peek: 5, sleight: 15, kick: 8, bump: 18 };
 /**
  * Getting caught: each paid cheat at or above `from` Heat (counting its own cost) has
  * (Heat − from) × perPoint chance to send you to the Back Office after the round.
- * About 2.5% at Heat 30, 7.5% at 50, 13.5% at 74, 20% at 100. Caught, you lose the table's
+ * About 1.5% at Heat 30, 4.5% at 50, 8% at 74, 12% at 100. Caught, you lose the table's
  * winnings, its bounty and comps, and pay Gaetano `fine` of the bankroll you leave with.
  */
-export const CAUGHT = { from: 20, perPoint: 0.0025, fine: 0.1 };
+export const CAUGHT = { from: 20, perPoint: 0.0015, fine: 0.1 };
 export const HEAT_DECAY = 2;
 /** Losing to Carmine with Cheat items: give one up, or owe Gaetano this share of the bankroll you walked in with. */
 export const OFFICE_MARKER = 0.25;

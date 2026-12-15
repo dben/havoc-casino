@@ -218,11 +218,11 @@ Route choice, reward picks, shop purchases, bet sizing, blackjack actions and mo
 | Random | < 1% | ~1% | ~3% |
 | Casual | ~5% | ~8% | ~15% |
 | Skilled | ~15% | ~25% | ~50% |
-| Expert | ~25% | ~35% | ~65% |
+| Expert | ~20% | ~35% | ~65% |
 
-P1 raised the no-unlock targets for Casual, Skilled and Expert from about 2%, 10% and 15%. P1 measured, no unlocks, 2,500 nights each: Random 0.40%, Casual 4.04%, Skilled 12.56%, Expert 14.68% (Expert was 25.8% before Bump was weighted and getting caught was added) ([15](15-balance-report.md)).
+P1 raised the no-unlock targets for Casual, Skilled and Expert from about 2%, 10% and 15% (Expert first to 25%, then 20%). P1 measured, no unlocks, 2,500 nights each: Random 0.24%, Casual 5.08%, Skilled 14.88%, Expert 19.16% ([15](15-balance-report.md)).
 
-**Cheating bots (P1).** Bots decide from what a player can see. Each style keeps a Heat budget and stops cheating past it: Casual 25, Skilled 48, Expert 74 for Bump and 32 for Sleight and Kick. Bots Bump a losing roulette spin when a neighbor within two pockets would cover a bet. The Expert also uses Sleight on a hard 14–16, kicks a dead pull at $1,000+ machines, and bets 20% of its bankroll (instead of 5%) on an even-money spin while a Bump is still available, because that bet is strongly in its favor. Careful styles (Skilled, Expert) also read the catch chance on the button and skip a cheat above 5%; Casual and Random ignore it. A fifth style, **Cheater**, plays like the Expert but spends Heat up to 99. It ignores the catch chance too. It isn't a balance target: it measures how often heavy cheating ends in the Back Office.
+**Cheating bots (P1).** Bots decide from what a player can see. Each style keeps a Heat budget and stops cheating past it: Casual 25, Skilled 48, Expert 74 for Bump and 32 for Sleight and Kick. Bots Bump a losing roulette spin when a neighbor within two pockets would cover a bet. The Expert also uses Sleight on a hard 14–16, kicks a dead pull at $1,000+ machines, and bets 20% of its bankroll (instead of 5%) on an even-money spin while a Bump is still available, because that bet is strongly in its favor. Careful styles read the catch chance on the button: Skilled skips a cheat above 5%, the Expert accepts up to 12% (it's the riskier player). Casual and Random ignore it. A fifth style, **Cheater**, plays like the Expert but spends Heat up to 99. It ignores the catch chance too. It isn't a balance target: it measures how often heavy cheating ends in the Back Office.
 
 **Acceptance check:** Skilled should win at least 5× as often as Random and reach about one act farther on average. If a game shows little gap between Casual and Skilled, it doesn't offer enough real decisions and needs design work.
 

@@ -887,7 +887,7 @@ describe('live table decisions', () => {
     r.state.run.heat = 50;
     expect(r.ctl.catchChance('kick')).toBeCloseTo((58 - CAUGHT.from) * CAUGHT.perPoint);
     r.state.run.heat = 90;
-    expect(r.ctl.catchChance('kick')).toBeGreaterThan(0.15);
+    expect(r.ctl.catchChance('kick')).toBeCloseTo((98 - CAUGHT.from) * CAUGHT.perPoint);
     r.state.run.heat = 30;
     const per = CAUGHT.perPoint;
     CAUGHT.perPoint = 1; // certain

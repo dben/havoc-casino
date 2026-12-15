@@ -7,7 +7,7 @@
 //   casual   Casual table play, flat minimum bets, wanders the map at random, never scrams
 //   skilled  Basic strategy / Skilled bots, bets ~5% of bankroll, prefers tables, scrams when it can
 //   bold     Skilled play, bets ~15% of bankroll
-//   expert   Expert bots (counting, best nudges), bets ~8% of bankroll, scrams when it can
+//   expert   Expert bots (counting, best nudges), bets ~5% of bankroll, cheats at up to 12% catch risk, scrams when it can
 
 import { handValue } from '../../src/games/blackjack/cards.js';
 import { createRng } from '../../src/core/rng.js';
@@ -102,7 +102,8 @@ export const RUN_STYLES = {
   casual: { bot: 'casual', share: 0, scram: 0 },
   skilled: { bot: 'skilled', share: 0.05, scram: 1, careful: true },
   bold: { bot: 'skilled', share: 0.15, scram: 1, careful: true },
-  expert: { bot: 'expert', share: 0.05, scram: 1, careful: true },
+  // The Expert takes more risk with cheats than Skilled: up to a 12% catch chance.
+  expert: { bot: 'expert', share: 0.05, scram: 1, careful: true, maxCatch: 0.12 },
   // Expert play that cheats right up to the Back Office line. Not a balance target: it
   // measures what heavy cheating buys and how often it ends in the Back Office.
   cheater: { bot: 'expert', share: 0.05, scram: 1, careful: true, heatBudget: 99, maxCatch: 1 },
