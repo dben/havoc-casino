@@ -12,14 +12,14 @@ Full runs (map, rewards, win rate per tier) need the run layer from M2. This rep
 
 | Area | Finding | Change |
 |------|---------|--------|
-| Blackjack | Basic strategy loses about 0.6% per hand, as expected. Casual (hit to 16) loses about 5.8%. A counting Expert wins about 0.4% of money wagered over a long shoe | None. Counting is useless in an 8-hand session with a fresh shoe, so the Count Book needs a shoe that persists between visits to be worth buying (open question) |
+| Blackjack | Basic strategy loses about 0.6% per hand, as expected. Casual (hit to 16) loses about 5.8%. A counting Expert wins about 0.4% of money wagered over a long shoe, but almost nothing in 8-hand sessions with a fresh shoe | **Pit shoe:** one shoe per act, shared by every blackjack table and moved on by other players between visits. The Expert now wins about 0.5%, about 0.8% when it only sits down at +1, and about 1.8% adding Lazy Dealer (90% penetration). The Count Book shows the pit count on the map |
 | Roulette | The base wheel measures 5.26%. One Level 1 Magnet turns its straight-up bet into about +13%, but the 2% straight-up cap keeps the stake small | None |
 | Slots pays | The pay table in the old docs returned only 35% on 3×3 | Pays raised about 3×: 3×3 is now 89.4%, 4×3 91.7%, 5×3 97.9%, 3×4 92.0%. Table in [06](06-slots.md) |
 | Slots free spins | "3+ Scatters anywhere" triggered far more often on wider grids (137% RTP at 5×3 before the pays change) | Scatters count on the first three reels only |
 | Slots machines | Lucky Sevens returned 105% and Fruit Stand 129% | Strips retuned: both now sit near 89%. Fruit Stand loses its Wild |
 | Nudge | Nudge 3 per session is worth +34% for Skilled and +74% for Expert, far past the "strong late build" band of +10–25% in [03](03-economy.md) | Nudge starts at 1 charge per session (+1 per upgrade). Nudge 1 measures about +4% Skilled, +22% Expert. Hold 2 stays: about +1% Skilled, +4% Expert |
 | In-Between | "Win 5 calls before losing 2" with only Call Between gives even perfect play about a 3.5% chance | Added **Call Outside** (the third card lands outside the pair; a card matching either post loses both calls). Same format, now about 41% careless and 57% optimal |
-| Walk Out | Unrigged, the best round odds are 47.4% (roulette even money) and 46–48% (blackjack, pushes replayed). Every mood is a few points below the docs' "at 50%" column | None. The docs' columns stay as the reference for a lightly rigged player |
+| Walk Out | Unrigged, the best round odds were 47.4% (roulette even money) and 46–48% (blackjack, pushes replayed), so every mood sat a few points below the docs' "at 50%" column | **Sal's rules:** ties go to the player, 0 and 00 replay unless covered, any slot win counts. Rounds are now 50–52%: Casual matches the 50% column and Skilled gets out of Annoyed about 72% of the time |
 
 ## Engine notes
 
@@ -51,6 +51,28 @@ Target: about 0.6% with basic strategy (Skilled). Negative edge means the bot wi
 | casual | −$46 | $277 | 38.3% |
 | skilled | −$3 | $320 | 45.0% |
 | expert | −$3 | $337 | 45.5% |
+
+### Blackjack: the pit shoe across a night (150,000 table visits)
+
+| Shoe | Bot | Player edge per $ | Net per visit | Visits played | Hands per session |
+|---|---|---|---|---|---|
+| Fresh shoe every visit (old) | casual | -5.74% | −$46 | 100% | 8.0 |
+| Fresh shoe every visit (old) | skilled | -0.64% | −$6 | 100% | 8.0 |
+| Fresh shoe every visit (old) | expert | -0.44% | −$4 | 100% | 7.4 |
+| Pit shoe | casual | -5.73% | −$46 | 100% | 8.0 |
+| Pit shoe | skilled | -0.49% | −$4 | 100% | 8.0 |
+| Pit shoe | expert | 0.46% | $6 | 100% | 6.5 |
+| Pit shoe, sits down only at +1 | casual | -5.58% | −$45 | 100% | 8.0 |
+| Pit shoe, sits down only at +1 | skilled | -0.58% | −$5 | 100% | 8.0 |
+| Pit shoe, sits down only at +1 | expert | 0.79% | $5 | 21% | 7.8 |
+| Pit shoe, 90% penetration (Lazy Dealer) | casual | -5.57% | −$45 | 100% | 8.0 |
+| Pit shoe, 90% penetration (Lazy Dealer) | skilled | -0.54% | −$5 | 100% | 8.0 |
+| Pit shoe, 90% penetration (Lazy Dealer) | expert | 0.73% | $11 | 100% | 6.4 |
+| Pit shoe, 90%, sits down only at +1 | casual | -5.70% | −$46 | 100% | 8.0 |
+| Pit shoe, 90%, sits down only at +1 | skilled | -0.72% | −$6 | 100% | 8.0 |
+| Pit shoe, 90%, sits down only at +1 | expert | 1.84% | $13 | 23% | 7.7 |
+
+One 6-deck shoe per act, shared by every blackjack table. Other players are dealt 40 cards between visits. Expert counts (Hi-Lo), spreads 1–8 units, leaves at a true count of −1 after hand 4 and, where noted, only sits down at +1 or better. Skipped visits count as $0.
 
 ### Roulette: edge per $ wagered (1,000,000 spins)
 
@@ -132,47 +154,47 @@ Charges are per session. Skilled takes any nudge that helps; Expert saves nudges
 
 Target: about 30% careless, 50%+ careful. Casual never passes and makes whichever call covers more ranks.
 
-### Walk Out: chance to win one round (200,000 rounds per game)
+### Walk Out: chance to win one round, strict → Sal's rules (200,000 rounds per game)
 
 | Bot | Blackjack | Roulette | Slots |
 |---|---|---|---|
-| random | 33.3% | 9.0% | 27.6% |
-| casual | 45.6% | 47.4% | 26.2% |
-| skilled | 47.5% | 47.3% | 27.4% |
-| expert | 47.5% | 47.3% | 26.8% |
+| random | 33.3% → **37.4%** | 8.9% → **9.3%** | 26.7% → **42.2%** |
+| casual | 45.7% → **50.9%** | 47.5% → **50.2%** | 26.6% → **41.9%** |
+| skilled | 47.4% → **52.1%** | 47.4% → **50.1%** | 26.8% → **42.2%** |
+| expert | 47.6% → **52.3%** | 47.3% → **49.9%** | 26.6% → **42.1%** |
 
-Blackjack pushes replay. Roulette is one spin on a single bet. A slot pull wins if it returns at least the bet.
+Strict: pushes replay, a slot pull must return the bet. Sal's rules: ties go to the player, 0 and 00 replay unless your bet covers them, any slot win counts. Roulette is one spin on a single bet.
 
-### Walk Out: chance to get out, by Sal's mood (100,000 attempts)
+### Walk Out: chance to get out under Sal's rules, by mood (100,000 attempts)
 
 | Mood | Format | Bot | Simulated | Formula |
 |---|---|---|---|---|
-| Annoyed | W2 L3 | random | 22.6% | 23.3% |
-| Sore | W3 L3 | random | 8.2% | 8.6% |
-| Furious | W3 L2 | random | 4.0% | 4.2% |
-| Calls upstairs | W4 L2 | random | 1.1% | 1.2% |
-| Calls Gaetano | W5 L2 | random | 0.3% | 0.3% |
-| Annoyed | W2 L3 | casual | 65.0% | 64.7% |
-| Sore | W3 L3 | casual | 44.9% | 45.1% |
-| Furious | W3 L2 | casual | 27.3% | 27.4% |
-| Calls upstairs | W4 L2 | casual | 15.7% | 15.7% |
-| Calls Gaetano | W5 L2 | casual | 8.5% | 8.7% |
-| Annoyed | W2 L3 | skilled | 64.8% | 64.9% |
-| Sore | W3 L3 | skilled | 45.4% | 45.3% |
-| Furious | W3 L2 | skilled | 27.6% | 27.6% |
-| Calls upstairs | W4 L2 | skilled | 15.8% | 15.8% |
-| Calls Gaetano | W5 L2 | skilled | 8.9% | 8.8% |
-| Annoyed | W2 L3 | expert | 65.1% | 65.0% |
-| Sore | W3 L3 | expert | 45.6% | 45.4% |
-| Furious | W3 L2 | expert | 27.7% | 27.7% |
-| Calls upstairs | W4 L2 | expert | 15.6% | 15.8% |
-| Calls Gaetano | W5 L2 | expert | 8.7% | 8.8% |
+| Annoyed | W2 L3 | random | 34.1% | 34.2% |
+| Sore | W3 L3 | random | 15.8% | 15.9% |
+| Furious | W3 L2 | random | 8.0% | 8.1% |
+| Calls upstairs | W4 L2 | random | 3.0% | 3.0% |
+| Calls Gaetano | W5 L2 | random | 1.0% | 1.0% |
+| Annoyed | W2 L3 | casual | 68.8% | 69.0% |
+| Sore | W3 L3 | casual | 50.0% | 50.4% |
+| Furious | W3 L2 | casual | 31.0% | 31.5% |
+| Calls upstairs | W4 L2 | casual | 18.7% | 19.0% |
+| Calls Gaetano | W5 L2 | casual | 11.0% | 11.1% |
+| Annoyed | W2 L3 | skilled | 71.7% | 71.8% |
+| Sore | W3 L3 | skilled | 53.9% | 53.9% |
+| Furious | W3 L2 | skilled | 34.6% | 34.4% |
+| Calls upstairs | W4 L2 | skilled | 21.4% | 21.5% |
+| Calls Gaetano | W5 L2 | skilled | 13.0% | 13.0% |
+| Annoyed | W2 L3 | expert | 72.2% | 72.1% |
+| Sore | W3 L3 | expert | 54.2% | 54.3% |
+| Furious | W3 L2 | expert | 34.6% | 34.8% |
+| Calls upstairs | W4 L2 | expert | 21.4% | 21.8% |
+| Calls Gaetano | W5 L2 | expert | 13.4% | 13.2% |
 | Annoyed | W2 L3 | docs at 50% / 60% | 69% | 82% |
 | Sore | W3 L3 | docs at 50% / 60% | 50% | 68% |
 | Furious | W3 L2 | docs at 50% / 60% | 31% | 48% |
 | Calls upstairs | W4 L2 | docs at 50% / 60% | 19% | 34% |
 | Calls Gaetano | W5 L2 | docs at 50% / 60% | 11% | 23% |
 
-Random picks a game at random each round, Casual always plays roulette, Skilled and Expert play their best game. The base games have no edge for the player, so these are the unrigged odds.
+Random picks a game at random each round, Casual always plays roulette, Skilled and Expert play their best game. No rig: these are the odds before items.
 
 <!-- sim:end -->

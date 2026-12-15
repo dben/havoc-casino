@@ -112,7 +112,9 @@ The last two are rare and late, meant to feel outrageous.
 
 ## Card counting
 
-- **Count Book** (Black Book node): shows a Hi-Lo running count and true count on the HUD.
+- **The pit shoe.** Each act's pit runs one 6-deck shoe, shared by every blackjack table on that act's map. It reshuffles at the cut card or a new act, not when you sit down. While you're elsewhere, other players are dealt from it (about 40 cards per map row), so the count drifts between your visits. Tables whose quirks change the deck count or penetration deal from their own fresh shoe.
+- **Count Book** (Black Book node): shows a Hi-Lo running count and true count on the HUD, and the pit's true count on the map, so you can pick when to sit down at blackjack.
+- **What counting is worth** (M0 sim, [15](15-balance-report.md)): with a fresh shoe every visit it barely helps. With the pit shoe, a counter who spreads 1–8 units and leaves cold shoes after hand 4 wins about 0.5% of money wagered. Sitting down only at a true count of +1 or better raises that to about 0.8%, and about 1.8% with Lazy Dealer's 90% penetration. Basic strategy alone still loses about 0.6%. Counting is a modest, steady edge; the rig is still what carries a run.
 - Count changes include Shoe Cards using their face value.
 - Raising your bet sharply between hands adds Heat (see [03](03-economy.md)). Counting works, but gets you watched.
 - Penetration matters: charms like "Lazy Dealer" deepen penetration.

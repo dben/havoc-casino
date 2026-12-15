@@ -9,7 +9,7 @@ import { createWheel } from '../src/games/roulette/wheel.js';
 import * as sl from '../src/games/slots/engine.js';
 import * as ib from '../src/games/inbetween/engine.js';
 import { solve } from '../src/games/inbetween/policies.js';
-import { walkOutChance, moodFor, createWalkOut, record } from '../src/run/walkout.js';
+import { walkOutChance, moodFor, createWalkOut, record, judgeRound, STRICT_RULES } from '../src/run/walkout.js';
 import * as sim from '../tools/sim/lib.js';
 
 const card = (rank, suit = 'S') => ({ rank, suit });
@@ -87,6 +87,32 @@ describe('blackjack engine', () => {
     bj.apply(s, { type: 'bet', amount: 100 }, env);
     bj.apply(s, { type: 'stand' }, env);
     expect(s.bankroll).toBe(10150); // 20 beats a dealer bust: $100 win + $50 Lucky Penny
+  });
+
+  it('deals from the pit shoe across sessions, and other players move it on', () => {
+    const env = { rng: createRng('pit') };
+    let pit = bj.createPitShoe(env);
+    const bot = createRng('b').stream('bot');
+    const s = bj.createSession({ bankroll: 10000, minimum: 100, shoe: pit }, env);
+    while (!bj.isOver(s)) bj.apply(s, bjBots.skilled(s, bj.legalActions(s), bot), env);
+    pit = bj.takeShoe(s);
+    expect(pit.pos).toBeGreaterThan(20);
+    const before = pit.pos;
+    bj.burnCards(pit, 40, env);
+    expect(pit.pos).toBe(before + 40);
+    const next = bj.createSession({ bankroll: 10000, minimum: 100, shoe: pit }, env);
+    expect(next.pos).toBe(pit.pos);
+    expect(next.count.running).toBe(pit.count.running);
+    // A table with other rules deals from its own fresh shoe.
+    expect(bj.createSession({ bankroll: 10000, minimum: 100, shoe: pit, rules: { decks: 8 } }, env).pos).toBe(0);
+  });
+
+  it('the counting bot leaves a cold shoe once it may', () => {
+    const env = { rng: createRng('cold') };
+    const s = bj.createSession({ bankroll: 10000, minimum: 100 }, env);
+    s.roundsPlayed = 4;
+    s.count.running = -30;
+    expect(bjBots.expert(s, bj.legalActions(s))).toEqual({ type: 'colorUp' });
   });
 
   it('knows basic strategy', () => {
@@ -221,6 +247,19 @@ describe("Sal's Walk Out", () => {
     expect(moodFor(600000, 250000).id).toBe('furious');
     expect(moodFor(300000, 250000, 1).id).toBe('sore');
     expect(moodFor(5e6, 250000).id).toBe('gaetano');
+  });
+
+  it("judges rounds by Sal's rules", () => {
+    const settle = (net) => [{ type: 'settle', net }];
+    expect(judgeRound('blackjack', settle(0))).toBe('win');
+    expect(judgeRound('blackjack', settle(0), STRICT_RULES)).toBe('replay');
+    const spin = (pocket, won) => [{ type: 'spin', pocket, net: won ? 100 : -100, results: [{ result: won ? 'win' : 'lose' }] }];
+    expect(judgeRound('roulette', spin('00', false))).toBe('replay');
+    expect(judgeRound('roulette', spin(0, true))).toBe('win');
+    expect(judgeRound('roulette', spin(0, false), STRICT_RULES)).toBe('loss');
+    const pull = [{ type: 'settle', wins: [{ pays: 1 }], net: -20 }];
+    expect(judgeRound('slots', pull)).toBe('win');
+    expect(judgeRound('slots', pull, STRICT_RULES)).toBe('loss');
   });
 
   it('ends on W wins or L losses', () => {

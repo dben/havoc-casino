@@ -117,10 +117,12 @@ export const policies = {
     return strategyAction(s, legal);
   },
 
-  /** Basic strategy plus Hi-Lo counting: bet spread, index plays, insurance at +3. */
+  /** Basic strategy plus Hi-Lo counting: bet spread, index plays, insurance at +3, leaves cold shoes. */
   expert(s, legal) {
     const tc = trueCount(s);
     if (s.phase === 'bet') {
+      // Leave a cold shoe as soon as the session allows it.
+      if (tc <= -1 && has(legal, 'colorUp')) return { type: 'colorUp' };
       const units = Math.max(1, Math.min(8, Math.floor(1 + 2 * (tc - 1))));
       const bets = legal.filter((a) => a.type === 'bet');
       return bets.filter((a) => a.amount <= units * s.minimum).pop() ?? bets[0];
@@ -129,3 +131,11 @@ export const policies = {
     return expertPlay(s, legal);
   },
 };
+
+/**
+ * Whether a bot sits down at a blackjack table given the pit shoe's count
+ * (shown on the map once the Count Book is owned). Only the Expert counts.
+ */
+export function wantsToSit(bot, pit) {
+  return bot !== 'expert' || trueCount(pit) >= 1;
+}

@@ -57,6 +57,26 @@ if (only === 'all' || only === 'blackjack') {
   )));
 }
 
+if (only === 'all' || only === 'blackjack') {
+  const V = n(150_000);
+  const rows = [];
+  for (const [label, o] of [
+    ['Fresh shoe every visit (old)', { shoe: 'fresh' }],
+    ['Pit shoe', {}],
+    ['Pit shoe, sits down only at +1', { route: true }],
+    ['Pit shoe, 90% penetration (Lazy Dealer)', { penetration: 0.9 }],
+    ['Pit shoe, 90%, sits down only at +1', { route: true, penetration: 0.9 }],
+  ]) {
+    for (const b of ['casual', 'skilled', 'expert']) {
+      const r = sim.blackjackPit(b, V, { ...o, seed });
+      rows.push([label, b, pct(-r.edgePerAction), money(r.netPerVisit), pct(r.played, 0), r.handsPerSession.toFixed(1)]);
+    }
+  }
+  section(`Blackjack: the pit shoe across a night (${V.toLocaleString()} table visits)`, timed(() => table(
+    ['Shoe', 'Bot', 'Player edge per $', 'Net per visit', 'Visits played', 'Hands per session'], rows,
+  )) + '\n\nOne 6-deck shoe per act, shared by every blackjack table. Other players are dealt 40 cards between visits. Expert counts (Hi-Lo), spreads 1–8 units, leaves at a true count of −1 after hand 4 and, where noted, only sits down at +1 or better. Skipped visits count as $0.');
+}
+
 if (only === 'all' || only === 'roulette') {
   const N = n(1_000_000);
   const rows = [];
@@ -116,23 +136,25 @@ if (only === 'all' || only === 'inbetween') {
 if (only === 'all' || only === 'walkout') {
   const R = n(200_000);
   const odds = {};
-  section(`Walk Out: chance to win one round (${R.toLocaleString()} rounds per game)`, timed(() => table(
-    ['Bot', 'Blackjack', 'Roulette', 'Slots'],
-    sim.BOTS.map((b) => {
-      odds[b] = sim.walkOutRoundOdds(b, R, seed);
-      return [b, pct(odds[b].blackjack, 1), pct(odds[b].roulette, 1), pct(odds[b].slots, 1)];
-    }),
-  )) + '\n\nBlackjack pushes replay. Roulette is one spin on a single bet. A slot pull wins if it returns at least the bet.');
-
-  const A = n(100_000);
   const rows = [];
   for (const b of sim.BOTS) {
-    for (const r of sim.walkOut(b, A, odds[b], seed)) rows.push([r.mood, `W${r.wins} L${r.losses}`, b, pct(r.success, 1), pct(r.formula, 1)]);
+    const strict = sim.walkOutRoundOdds(b, R, { seed, rules: sim.STRICT_RULES });
+    odds[b] = sim.walkOutRoundOdds(b, R, { seed });
+    rows.push([b, ...['blackjack', 'roulette', 'slots'].map((g) => `${pct(strict[g], 1)} → **${pct(odds[b][g], 1)}**`)]);
   }
-  rows.push(...sim.MOODS.map((m) => [m.name, `W${m.wins} L${m.losses}`, 'docs at 50% / 60%', pct(sim.walkOutChance(0.5, m.wins, m.losses), 0), pct(sim.walkOutChance(0.6, m.wins, m.losses), 0)]));
-  section(`Walk Out: chance to get out, by Sal's mood (${A.toLocaleString()} attempts)`, timed(() => table(
-    ['Mood', 'Format', 'Bot', 'Simulated', 'Formula'], rows,
-  )) + '\n\nRandom picks a game at random each round, Casual always plays roulette, Skilled and Expert play their best game. The base games have no edge for the player, so these are the unrigged odds.');
+  section(`Walk Out: chance to win one round, strict → Sal's rules (${R.toLocaleString()} rounds per game)`, timed(() => table(
+    ['Bot', 'Blackjack', 'Roulette', 'Slots'], rows,
+  )) + "\n\nStrict: pushes replay, a slot pull must return the bet. Sal's rules: ties go to the player, 0 and 00 replay unless your bet covers them, any slot win counts. Roulette is one spin on a single bet.");
+
+  const A = n(100_000);
+  const moods = [];
+  for (const b of sim.BOTS) {
+    for (const r of sim.walkOut(b, A, odds[b], { seed })) moods.push([r.mood, `W${r.wins} L${r.losses}`, b, pct(r.success, 1), pct(r.formula, 1)]);
+  }
+  moods.push(...sim.MOODS.map((m) => [m.name, `W${m.wins} L${m.losses}`, 'docs at 50% / 60%', pct(sim.walkOutChance(0.5, m.wins, m.losses), 0), pct(sim.walkOutChance(0.6, m.wins, m.losses), 0)]));
+  section(`Walk Out: chance to get out under Sal's rules, by mood (${A.toLocaleString()} attempts)`, timed(() => table(
+    ['Mood', 'Format', 'Bot', 'Simulated', 'Formula'], moods,
+  )) + '\n\nRandom picks a game at random each round, Casual always plays roulette, Skilled and Expert play their best game. No rig: these are the odds before items.');
 }
 
 if (reportPath) {

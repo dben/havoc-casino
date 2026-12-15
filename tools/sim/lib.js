@@ -6,13 +6,13 @@ import * as bj from '../../src/games/blackjack/engine.js';
 import * as rl from '../../src/games/roulette/engine.js';
 import * as sl from '../../src/games/slots/engine.js';
 import * as ib from '../../src/games/inbetween/engine.js';
-import { policies as bjBots } from '../../src/games/blackjack/policies.js';
+import { policies as bjBots, wantsToSit } from '../../src/games/blackjack/policies.js';
 import { policies as rlBots } from '../../src/games/roulette/policies.js';
 import { policies as slBots } from '../../src/games/slots/policies.js';
 import { policies as ibBots, solve as solveInBetween } from '../../src/games/inbetween/policies.js';
 import { createWheel, MAGNET_WEIGHT } from '../../src/games/roulette/wheel.js';
 import { buildStrip, createReels } from '../../src/games/slots/reels.js';
-import { MOODS, walkOutChance, createWalkOut, record } from '../../src/run/walkout.js';
+import { MOODS, walkOutChance, createWalkOut, record, judgeRound, ROUND_RULES, STRICT_RULES } from '../../src/run/walkout.js';
 
 export const BOTS = ['random', 'casual', 'skilled', 'expert'];
 const BIG = 1e12;
@@ -63,6 +63,36 @@ export function blackjackSessions(bot, sessions, seed = 'sim') {
     nets.push(s.net);
   }
   return { sessions, ...stats(nets), profitable: nets.filter((n) => n > 0).length / sessions };
+}
+
+/**
+ * The pit shoe across a night: each table visit is an 8-hand session; between
+ * visits other players are dealt `burn` cards. `route`: the bot may skip a visit
+ * when the count is bad (the table is still there; the shoe keeps moving).
+ * Measures money per opportunity, so skipping counts as a $0 visit.
+ */
+export function blackjackPit(bot, visits, { shoe = 'pit', burn = 40, route = false, penetration = 0.75, seed = 'sim' } = {}) {
+  const rng = createRng(`${seed}:pit:${bot}:${shoe}:${route}:${burn}:${penetration}`);
+  const env = { rng };
+  const stream = rng.stream('bot');
+  const rules = { ...bj.DEFAULT_RULES, penetration };
+  let pit = bj.createPitShoe(env, rules);
+  let net = 0;
+  let action = 0;
+  let played = 0;
+  let hands = 0;
+  for (let i = 0; i < visits; i++) {
+    if (shoe === 'pit') bj.burnCards(pit, burn, env);
+    if (route && !wantsToSit(bot, pit)) continue;
+    const s = bj.createSession({ bankroll: 10000, minimum: MIN, rules, shoe: shoe === 'pit' ? pit : null }, env);
+    while (!bj.isOver(s)) playRound(bj, bjBots[bot], s, env, stream);
+    if (shoe === 'pit') pit = bj.takeShoe(s);
+    net += s.net;
+    action += s.action;
+    hands += s.roundsPlayed;
+    played++;
+  }
+  return { visits, played: played / visits, netPerVisit: net / visits, edgePerAction: -net / action, handsPerSession: hands / Math.max(1, played) };
 }
 
 // ---------- Roulette ----------
@@ -134,48 +164,50 @@ export const inBetweenOptimal = (rules = {}) => {
 // ---------- Walk Out ----------
 
 /**
- * One Walk Out round per game, as the docs define it: one blackjack hand (pushes replay),
- * one roulette spin on a single bet (won if it pays), one slot pull (won if it returns the bet).
+ * One Walk Out round per game, judged by the round rules in src/run/walkout.js:
+ * one blackjack hand, one roulette spin on a single bet, one slot pull. Replays loop.
  */
-function walkOutGames(bot, seed) {
-  const rng = createRng(`${seed}:wo:${bot}`);
+function walkOutGames(bot, seed, rules, sample = 'odds') {
+  const rng = createRng(`${seed}:wo:${sample}:${bot}`);
   const env = { rng };
   const stream = rng.stream('bot');
   const bjs = bj.createSession({ bankroll: BIG, minimum: MIN, rounds: Infinity, minRounds: Infinity }, env);
   const rls = rl.createSession({ bankroll: BIG, minimum: MIN, rounds: Infinity, minRounds: Infinity });
-  const sls = sl.createSession({ bankroll: BIG, minimum: 25, minRounds: Infinity, rounds: Infinity }, env);
+  // Every bot plays the same machine: a machine's hit rate depends on its symbol order.
+  const strips = createReels(createRng(`${seed}:wo-machine`).stream('machine'), 3, buildStrip(sl.MACHINES.standard.counts));
+  const sls = sl.createSession({ bankroll: BIG, minimum: 25, minRounds: Infinity, rounds: Infinity, strips }, env);
+  const until = (fn) => {
+    for (;;) {
+      const r = fn();
+      if (r !== 'replay') return r === 'win';
+    }
+  };
   return {
-    blackjack() {
-      for (;;) {
-        const before = bjs.net;
-        // Walk Out hands are always the table minimum; the bot only plays the hand.
-        bj.apply(bjs, { type: 'bet', amount: MIN }, env);
-        while (bjs.phase !== 'bet') bj.apply(bjs, bjBots[bot](bjs, bj.legalActions(bjs), stream), env);
-        const d = bjs.net - before;
-        if (d !== 0) return d > 0;
-      }
-    },
-    roulette() {
+    blackjack: () => until(() => {
+      // Walk Out hands are always the table minimum; the bot only plays the hand.
+      const events = bj.apply(bjs, { type: 'bet', amount: MIN }, env);
+      while (bjs.phase !== 'bet') events.push(...bj.apply(bjs, bjBots[bot](bjs, bj.legalActions(bjs), stream), env));
+      return judgeRound('blackjack', events, rules);
+    }),
+    roulette: () => until(() => {
       const a = rlBots[bot](rls, rl.legalActions(rls), stream);
       const bets = a.type === 'spin' ? [a.bets[0]] : [{ id: 'red', amount: MIN }];
-      const before = rls.net;
-      rl.apply(rls, { type: 'spin', bets }, env);
-      return rls.net - before > 0;
-    },
-    slots() {
-      const before = sls.net;
-      do sl.apply(sls, slBots[bot](sls, sl.legalActions(sls), stream), env);
+      return judgeRound('roulette', rl.apply(rls, { type: 'spin', bets }, env), rules);
+    }),
+    slots: () => until(() => {
+      const events = [];
+      do events.push(...sl.apply(sls, slBots[bot](sls, sl.legalActions(sls), stream), env));
       while (sls.phase === 'adjust');
       // Free spins awarded on a Walk Out pull don't extend the round.
       sls.freeSpins = 0;
-      return sls.net - before >= 0;
-    },
+      return judgeRound('slots', events, rules);
+    }),
   };
 }
 
 /** Per-round win chance of each game for a bot. */
-export function walkOutRoundOdds(bot, rounds, seed = 'sim') {
-  const games = walkOutGames(bot, seed);
+export function walkOutRoundOdds(bot, rounds, { seed = 'sim', rules = ROUND_RULES } = {}) {
+  const games = walkOutGames(bot, seed, rules);
   const out = {};
   for (const [name, play] of Object.entries(games)) {
     let w = 0;
@@ -189,8 +221,8 @@ export function walkOutRoundOdds(bot, rounds, seed = 'sim') {
  * Walk Out success per mood. Random picks a game at random each round, Casual always
  * plays roulette, Skilled and Expert play the game with the best odds for them.
  */
-export function walkOut(bot, attempts, odds, seed = 'sim') {
-  const games = walkOutGames(bot, `${seed}:play`);
+export function walkOut(bot, attempts, odds, { seed = 'sim', rules = ROUND_RULES } = {}) {
+  const games = walkOutGames(bot, seed, rules, 'play');
   const pick = createRng(`${seed}:wo-pick:${bot}`).stream('pick');
   const names = Object.keys(games);
   const best = names.reduce((a, b) => (odds[b] > odds[a] ? b : a));
@@ -207,4 +239,4 @@ export function walkOut(bot, attempts, odds, seed = 'sim') {
   });
 }
 
-export { MOODS, walkOutChance };
+export { MOODS, walkOutChance, ROUND_RULES, STRICT_RULES };

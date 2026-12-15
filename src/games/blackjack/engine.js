@@ -27,8 +27,10 @@ export const SESSION_DEFAULTS = { rounds: 8, minRounds: 4, maxRounds: 12 };
 const HI_LO = { 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 0, 8: 0, 9: 0, 10: -1, J: -1, Q: -1, K: -1, A: -1 };
 
 /**
- * @param {object} config { bankroll, minimum, maximum, rules?, rounds?, minRounds?, maxRounds? }
+ * @param {object} config { bankroll, minimum, maximum, rules?, rounds?, minRounds?, maxRounds?, shoe? }
  *   rounds: Infinity gives an endless session (the sim's edge test).
+ *   shoe: the act's pit shoe (see createPitShoe). Tables whose deck count or
+ *   penetration differ from it deal from their own fresh shoe.
  */
 export function createSession(config, env) {
   const s = {
@@ -53,14 +55,56 @@ export function createSession(config, env) {
     insurance: 0,
     lastBet: 0,
   };
-  shuffle(s, env);
+  const pit = config.shoe;
+  if (pit && pit.decks === s.rules.decks && pit.penetration === s.rules.penetration) {
+    s.shoe = pit.shoe;
+    s.pos = pit.pos;
+    s.cut = pit.cut;
+    s.count = { ...pit.count };
+    s.pit = true;
+  } else {
+    shuffle(s, env);
+  }
   return s;
 }
 
+// ---------- The pit shoe ----------
+// One shoe per act, shared by every blackjack table in the pit. It keeps going
+// between your visits (other players are dealt from it), so the count carries
+// over and choosing when to sit down is part of counting.
+
+export function createPitShoe(env, rules = DEFAULT_RULES) {
+  const pit = { decks: rules.decks, penetration: rules.penetration, shoe: [], pos: 0, cut: 0, count: { running: 0, shuffles: 0 } };
+  shuffle(pit, env);
+  return pit;
+}
+
+/** The shoe as it stands after a session, to store back on the run. */
+export function takeShoe(s) {
+  return { decks: s.rules.decks, penetration: s.rules.penetration, shoe: s.shoe, pos: s.pos, cut: s.cut, count: { ...s.count } };
+}
+
+/** Other players are dealt n cards while you're away (all seen, so they count). */
+export function burnCards(pit, n, env) {
+  for (let i = 0; i < n; i++) {
+    if (pit.pos >= pit.cut) shuffle(pit, env);
+    pit.count.running += HI_LO[pit.shoe[pit.pos++].rank];
+  }
+  return pit;
+}
+
+/** Hi-Lo true count for a pit shoe or a session. */
+export function trueCount(s) {
+  const decksLeft = Math.max(0.5, (s.shoe.length - s.pos) / 52);
+  return s.count.running / decksLeft;
+}
+
 function shuffle(s, env) {
-  s.shoe = createShoe(env.rng.stream('shoe'), s.rules.decks);
+  const decks = s.rules?.decks ?? s.decks;
+  const penetration = s.rules?.penetration ?? s.penetration;
+  s.shoe = createShoe(env.rng.stream('shoe'), decks);
   s.pos = 0;
-  s.cut = Math.floor(s.shoe.length * s.rules.penetration);
+  s.cut = Math.floor(s.shoe.length * penetration);
   s.count.running = 0;
   s.count.shuffles++;
 }
@@ -72,11 +116,6 @@ function draw(s, env, faceUp = true) {
   return card;
 }
 
-/** Hi-Lo true count (running count per deck remaining). */
-export function trueCount(s) {
-  const decksLeft = Math.max(0.5, (s.shoe.length - s.pos) / 52);
-  return s.count.running / decksLeft;
-}
 
 export const isOver = (s) => s.phase === 'over';
 

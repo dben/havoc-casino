@@ -9,6 +9,42 @@ export const MOODS = [
   { id: 'gaetano', name: 'Calls Gaetano', upTo: Infinity, wins: 5, losses: 2, extra: 'gaetanoDeals' },
 ];
 
+/**
+ * Round rules. Sal is a sport about it: without them the best unrigged round is
+ * about 47%, which put every mood a few points under the odds in docs/02.
+ *   tiesGoToPlayer: a blackjack push counts as a win
+ *   greenReplays:   a roulette spin landing on 0 or 00 replays, unless your bet covers it
+ *   anySlotWin:     a slot pull wins if any line pays or it triggers free spins
+ */
+export const ROUND_RULES = { tiesGoToPlayer: true, greenReplays: true, anySlotWin: true };
+export const STRICT_RULES = { tiesGoToPlayer: false, greenReplays: false, anySlotWin: false };
+
+/**
+ * Judge one Walk Out round from the engine's events: 'win', 'loss' or 'replay'.
+ * Blackjack: the settle event. Roulette: the spin event. Slots: the pull's events.
+ */
+export function judgeRound(game, events, rules = ROUND_RULES) {
+  if (game === 'blackjack') {
+    const { net } = events.find((e) => e.type === 'settle');
+    if (net > 0) return 'win';
+    if (net < 0) return 'loss';
+    return rules.tiesGoToPlayer ? 'win' : 'replay';
+  }
+  if (game === 'roulette') {
+    const spin = events.find((e) => e.type === 'spin');
+    const covered = spin.results.some((r) => r.result === 'win');
+    const green = spin.pocket === 0 || spin.pocket === '00';
+    if (rules.greenReplays && green && !covered) return 'replay';
+    return spin.net > 0 ? 'win' : 'loss';
+  }
+  if (game === 'slots') {
+    const settle = events.find((e) => e.type === 'settle');
+    if (rules.anySlotWin) return settle.wins.length > 0 || events.some((e) => e.type === 'freeSpins') ? 'win' : 'loss';
+    return settle.net >= 0 ? 'win' : 'loss';
+  }
+  throw new Error(`No Walk Out rules for ${game}`);
+}
+
 /** Sal's mood from net worth over the house price; each earlier Turn Back makes him one step worse. */
 export function moodFor(netWorth, housePrice, turnBacks = 0) {
   const ratio = netWorth / housePrice;

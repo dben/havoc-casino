@@ -224,7 +224,8 @@ Nobody walks out with that much money unnoticed. Sal, the pit boss who has watch
 The Walk Out is a short, all-or-nothing contest with fixed rules:
 
 - **Format:** win W rounds before you lose L rounds. No money changes hands during the Walk Out; your whole stack rides on the result.
-- **A round:** you pick the game each round. One blackjack hand (pushes replay), or one roulette spin on a single bet (the round is won if it pays), or one slot pull (won if it returns at least the bet). Your rig and charms work as usual.
+- **A round:** you pick the game each round. One blackjack hand, one roulette spin on a single bet (won if it pays), or one slot pull. Your rig and charms work as usual.
+- **Sal's rules:** he's a sport about it. Ties at blackjack go to you, a spin landing on 0 or 00 replays unless your bet covers it, and any paying slot line (or free spins) wins the pull. Unrigged, that puts each game at about 50% a round (blackjack about 52% with basic strategy), so the "at 50%" column below is what a player with no rig gets.
 - **Get W wins:** you walk out with everything. Win.
 - **Take L losses:** Sal cuts you off. The run ends (Cut Off) and the money is gone.
 - **Turn Back** (the reverse scram): between any two rounds you can give up the attempt and go back to the floor with your money. Costs +15 Heat, wins so far are lost, and Sal's mood is one step worse next time. You can try again at a later node boundary.
