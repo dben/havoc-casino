@@ -59,12 +59,14 @@ New games bring their own rig item file.
 ### Drinks and Favors
 
 - **Files:** `drinks.js`, `favors.js`
-- Favors also declare their `cost` (what Gaetano asks later) as a scheduled event.
+- Built in M2: a drink is `{ id, name, text, price, use(ctx), hooks? }`. `use` runs when you drink it; `hooks` stay live while `self.state` (the run's `effects[id]`) exists, and the drink ends itself by setting `done`.
+- Favors also declare their `cost` (what Gaetano asks later) as a scheduled event. Not built yet.
 
 ### Table quirks and bounties
 
 - **Files:** `quirks.js`, `bounties.js`, each tagged by game and act.
 - Quirks change rules through the same hooks as items. Bounties are a condition plus a reward tier.
+- Built in M2: a quirk is `{ id, name, text, game, harsh?, params?, setup?, hooks? }`; `setup(config)` changes rules at sit-down, `hooks` work like an item's. Harsh quirks go to High Roller tables. A bounty is `{ id, game, text, check(track, events, session) }` and pays 10× the minimum.
 - Cheap content: a new quirk or bounty is usually a few lines.
 
 ### Games
@@ -105,6 +107,7 @@ Registering a game adds it to the map's game weights, the Walk Out game picker, 
 
 - **File:** `encounters.js`
 - An encounter is text, 2–4 choices, and outcomes (cash, items, Heat, Respect, a scheduled follow-up).
+- Built in M2: each choice gets an `api` (`cash`, `heat`, `give`, `drink`, `pick`, `marker`, `roll`, `cheats`, `remove`, `owns`, `money`, `effect`, `bankroll`, `minimum`), listed at the top of `encounters.js`. A choice can carry `costFn` to show its price. Gaetano's Offers (`offers.js`) use the same api.
 - Tag by act and minimum corruption stage. Optional per-stage text variants.
 - Cheapest content in the game to write. Aim for steady additions.
 

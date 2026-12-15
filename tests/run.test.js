@@ -1,0 +1,571 @@
+import { describe, it, expect } from 'vitest';
+import { createRng } from '../src/core/rng.js';
+import { generateMap, minTablesOnPaths, isTable, GAMES, ROWS } from '../src/run/map.js';
+import { createRun } from '../src/run/run.js';
+import { ENGINES, nodeMinimum, compTier, rollRewards, HEAT, clockLabel, rowClock } from '../src/run/economy.js';
+import { ITEM_BY_ID } from '../src/content/items/index.js';
+import { playRun } from '../tools/sim/run-bot.js';
+
+function memoryStorage() {
+  const data = new Map();
+  return { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, String(v)), removeItem: (k) => data.delete(k) };
+}
+
+/** A run on the floor, Offer taken. */
+function onFloor(seed = 'TEST-1', opts = {}, storage = null) {
+  const run = createRun(storage);
+  run.start(seed, opts);
+  run.lightCandle();
+  run.takeOffer(run.state.offers.find((o) => o !== 'wheel_remembers') ?? run.state.offers[0]);
+  run.state.bankroll = 10000;
+  run.state.run.heat = 0;
+  run.state.markers = 0;
+  run.toFloor();
+  return run;
+}
+
+/** Put the run on the map just below a node of a type, then enter it. */
+function enterType(run, type, { game, minRow = 2 } = {}) {
+  const S = run.state;
+  const nodes = Object.values(S.map.nodes);
+  const target = nodes.find((n) => n.type === type && (!game || n.game === game) && n.row >= minRow);
+  if (!target) return null;
+  const parent = nodes.find((n) => n.next.includes(target.id));
+  S.at = parent?.id ?? null;
+  S.screen = 'map';
+  S.node = null;
+  run.enter(target.id);
+  return target;
+}
+
+/** Play the current table session to the end with flat minimum bets. */
+function playOut(run) {
+  const s = run.state.session;
+  const game = s.game;
+  let r;
+  do {
+    const ses = run.state.session;
+    const legal = ENGINES[game].legalActions(ses).filter((a) => a.type !== 'colorUp');
+    let action;
+    if (game === 'blackjack') action = ses.phase === 'bet' ? { type: 'bet', amount: ses.minimum } : ses.phase === 'insurance' ? { type: 'decline' } : { type: 'stand' };
+    else if (game === 'roulette') action = { type: 'spin', bets: [{ id: 'red', amount: ses.minimum }] };
+    else action = ses.phase === 'adjust' ? { type: 'collect' } : legal.find((a) => a.type === 'pull' && !a.hold);
+    r = run.ctl.act(game, action);
+  } while (!r.over);
+  return r.summary;
+}
+
+describe('act map', () => {
+  const maps = Array.from({ length: 150 }, (_, i) => generateMap(createRng(`MAP-${i}`).stream('map')));
+
+  it('has fixed rows: tables first, the Booth on row 5, the Bar on row 10, then the boss', () => {
+    for (const m of maps) {
+      for (const n of Object.values(m.nodes)) {
+        if (n.row === 1) expect(n.type).toBe('table');
+        if (n.row === 5) expect(n.type).toBe('booth');
+        if (n.row === ROWS) expect(n.type).toBe('bar');
+        if (n.row === ROWS) expect(n.next).toEqual([m.boss]);
+      }
+      expect(m.nodes[m.boss].type).toBe('boss');
+    }
+  });
+
+  it('keeps the constraints: 4+ tables per path, each game twice, no High Roller before row 4', () => {
+    for (const m of maps) {
+      expect(minTablesOnPaths(m)).toBeGreaterThanOrEqual(4);
+      const tables = Object.values(m.nodes).filter(isTable);
+      for (const g of GAMES) expect(tables.filter((n) => n.game === g).length).toBeGreaterThanOrEqual(2);
+      for (const n of Object.values(m.nodes)) if (n.type === 'highroller') expect(n.row).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it('never repeats a Bar, Shop or Booth back to back, and siblings differ outside the fixed rows', () => {
+    for (const m of maps) {
+      for (const n of Object.values(m.nodes)) {
+        const kids = n.next.map((id) => m.nodes[id]);
+        if (['bar', 'shop', 'booth'].includes(n.type)) for (const k of kids) expect(k.type).not.toBe(n.type);
+        for (let i = 0; i < kids.length; i++) {
+          for (let j = i + 1; j < kids.length; j++) {
+            const a = kids[i];
+            const b = kids[j];
+            if (a.type === b.type && a.row !== 5 && a.row !== ROWS) expect(isTable(a) && a.game !== b.game).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it('has no crossing edges and offers 1–3 choices per node', () => {
+    for (const m of maps) {
+      const edges = [];
+      for (const n of Object.values(m.nodes)) {
+        if (n.type !== 'boss' && n.row < ROWS) {
+          expect(n.next.length).toBeGreaterThanOrEqual(1);
+          expect(n.next.length).toBeLessThanOrEqual(3);
+          for (const c of n.next) edges.push([n.row, n.col, m.nodes[c].col]);
+        }
+      }
+      for (const [r, a, b] of edges) {
+        for (const [r2, c, d] of edges) if (r === r2) expect((a < c && b > d) || (a > c && b < d)).toBe(false);
+      }
+      expect(m.start.length).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('gives every table a quirk of its game and every regular table a bounty', () => {
+    for (const m of maps) {
+      for (const n of Object.values(m.nodes).filter(isTable)) {
+        expect(n.quirk.id).toBeTruthy();
+        if (n.type === 'table') expect(n.bounty).toBeTruthy();
+        if (n.game === 'slots') expect(n.machines.length).toBeGreaterThanOrEqual(2);
+      }
+    }
+  });
+
+  it('is the same map for the same seed', () => {
+    const a = generateMap(createRng('SAME').stream('map'));
+    const b = generateMap(createRng('SAME').stream('map'));
+    expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+  });
+});
+
+describe('economy', () => {
+  it('sets Act 1 minimums by row, slots at 25%, High Roller ×3, the boss at 10% of bankroll', () => {
+    expect(nodeMinimum({ type: 'table', row: 2, game: 'blackjack' })).toBe(100);
+    expect(nodeMinimum({ type: 'table', row: 5, game: 'roulette' })).toBe(250);
+    expect(nodeMinimum({ type: 'table', row: 8, game: 'slots' })).toBe(125);
+    expect(nodeMinimum({ type: 'highroller', row: 4, game: 'blackjack' })).toBe(750);
+    expect(nodeMinimum({ type: 'boss', row: 11 }, 8000)).toBe(1000);
+    expect(nodeMinimum({ type: 'boss', row: 11 }, 42000)).toBe(4200);
+  });
+
+  it('rates comps by action against the minimum', () => {
+    expect(compTier(900, 100)).toBe(0);
+    expect(compTier(1000, 100)).toBe(1);
+    expect(compTier(2500, 100)).toBe(2);
+    expect(compTier(6000, 100)).toBe(3);
+  });
+
+  it('rolls the right number of reward options, without duplicates or owned items', () => {
+    const stream = createRng('R').stream('rewards');
+    for (let tier = 0; tier < 4; tier++) {
+      for (let i = 0; i < 50; i++) {
+        const opts = rollRewards(stream, { game: 'blackjack', tier, minimum: 100, owned: new Set(['peek']) });
+        expect(opts.length).toBe([2, 3, 3, 4][tier]);
+        const ids = opts.filter((o) => o.kind === 'item').map((o) => o.id);
+        expect(new Set(ids).size).toBe(ids.length);
+        expect(ids).not.toContain('peek');
+        for (const id of ids) expect(['blackjack', 'any']).toContain(ITEM_BY_ID[id].game);
+      }
+    }
+  });
+
+  it('runs the clock from 8 PM to the boss at 11 PM', () => {
+    expect(clockLabel(rowClock(1))).toBe('8:00 PM');
+    expect(clockLabel(rowClock(10))).toBe('10:42 PM');
+    expect(clockLabel(rowClock(11))).toBe('11:00 PM');
+    expect(clockLabel(-15)).toBe('7:45 PM');
+  });
+});
+
+describe('run: start', () => {
+  it('starts at the shrine with a generated sucker and three different offers', () => {
+    const run = createRun(null);
+    run.start('START-1');
+    const S = run.state;
+    expect(S.screen).toBe('shrine');
+    expect(S.sucker.name).toMatch(/ /);
+    expect(new Set(S.offers).size).toBe(3);
+    expect(S.bankroll).toBe(10000);
+  });
+
+  it('applies an Offer, then draws the map', () => {
+    const run = createRun(null);
+    run.start('START-2');
+    run.lightCandle();
+    expect(() => run.toFloor()).toThrow();
+    S_offer(run, 'trust_me');
+    expect(run.state.bankroll).toBeGreaterThanOrEqual(5000);
+    expect(run.state.bankroll).toBeLessThanOrEqual(20000);
+    run.toFloor();
+    expect(run.state.screen).toBe('map');
+    expect(run.choices().length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('The Wheel Remembers puts two Magnets on the chosen number', () => {
+    const run = createRun(null);
+    run.start('START-3');
+    run.lightCandle();
+    S_offer(run, 'wheel_remembers', 23);
+    expect(run.state.items[0]).toMatchObject({ id: 'magnet', params: { pocket: 23, level: 2 } });
+  });
+});
+
+/** Force an offer into the draw (tests only). */
+function S_offer(run, id, choice) {
+  run.state.offers = [id, ...run.state.offers.filter((o) => o !== id)].slice(0, 3);
+  return run.takeOffer(id, choice);
+}
+
+describe('run: tables', () => {
+  it('charges the seat fee, uses the row minimum and the session caps', () => {
+    const run = onFloor('TABLE-1');
+    const c = run.choices()[0];
+    const before = run.state.bankroll;
+    run.enter(c.id);
+    const s = run.state.session;
+    expect(run.state.screen).toBe('table');
+    expect(s.minimum).toBe(nodeMinimum(c.node));
+    expect(run.state.bankroll).toBe(before - c.fee);
+    expect(s.minRounds).toBe(c.node.game === 'slots' ? 10 : 4);
+    expect(s.rounds).toBe(c.node.game === 'slots' ? 20 : 8);
+  });
+
+  it('makes you play the seat rounds before you color up', () => {
+    const run = onFloor('TABLE-2');
+    enterType(run, 'table', { game: 'roulette', minRow: 1 });
+    expect(() => run.ctl.leave('roulette')).toThrow(/color up/);
+    for (let i = 0; i < 4; i++) run.ctl.act('roulette', { type: 'spin', bets: [{ id: 'red', amount: run.state.session.minimum }] });
+    const summary = run.ctl.leave('roulette');
+    expect(summary.rounds).toBe(4);
+  });
+
+  it('pays comps as a reward pick after the session', () => {
+    const run = onFloor('TABLE-3');
+    enterType(run, 'table', { game: 'blackjack', minRow: 1 });
+    const summary = playOut(run);
+    expect(summary.rating).toBeDefined();
+    run.collect();
+    expect(run.state.screen).toBe('reward');
+    const n = run.state.node;
+    expect(n.rewards.length).toBe([2, 3, 3, 4][n.result.tier]);
+    const cash = n.rewards.findIndex((o) => o.kind === 'cash');
+    const before = run.state.bankroll;
+    if (cash >= 0) {
+      run.takeReward(cash);
+      expect(run.state.bankroll).toBe(before + n.rewards[cash].amount);
+    } else {
+      const count = run.state.items.length;
+      run.takeReward(0);
+      expect(run.state.items.length).toBe(count + 1);
+    }
+    expect(run.state.screen).toBe('map');
+    expect(run.state.done).toContain(n.id);
+  });
+
+  it('lets slot banks switch machines only before the first pull', () => {
+    const run = onFloor('TABLE-4');
+    const node = enterType(run, 'table', { game: 'slots', minRow: 1 });
+    const other = node.machines[1];
+    run.ctl.switchMachine(other);
+    expect(run.state.session.machine).toBe(other);
+    run.ctl.act('slots', { type: 'pull', lineBet: run.state.session.unit });
+    if (run.state.session.phase === 'adjust') run.ctl.act('slots', { type: 'collect' });
+    expect(() => run.ctl.switchMachine(node.machines[0])).toThrow();
+  });
+
+  it('adds Heat for a bet jump at blackjack', () => {
+    const run = onFloor('TABLE-5');
+    enterType(run, 'table', { game: 'blackjack', minRow: 1 });
+    const act = (a) => run.ctl.act('blackjack', a);
+    const finishHand = () => {
+      while (run.state.session && run.state.session.phase !== 'bet' && run.state.session.phase !== 'over') {
+        act(run.state.session.phase === 'insurance' ? { type: 'decline' } : { type: 'stand' });
+      }
+    };
+    const min = run.state.session.minimum;
+    act({ type: 'bet', amount: min });
+    finishHand();
+    const heat = run.state.run.heat;
+    const r = act({ type: 'bet', amount: min * 10 });
+    expect(run.state.run.heat).toBeGreaterThanOrEqual(heat + 2);
+    expect(r.log.some((e) => e.source === 'Bet jump')).toBe(true);
+  });
+
+  it('pays a met bounty at the end of the session', () => {
+    const run = onFloor('TABLE-6');
+    enterType(run, 'table', { game: 'roulette', minRow: 1 });
+    run.state.node.bounty = { id: 'rl_straight', met: true, track: {} };
+    const summary = playOut(run);
+    expect(summary.bounty).toBe(10 * run.state.node.minimum);
+  });
+});
+
+describe('run: Heat and the Back Office', () => {
+  it('sends you to the Back Office when Heat hits 100 after a round', () => {
+    const run = onFloor('HEAT-1');
+    run.state.items.push({ id: 'magnet', params: { pocket: 17, level: 1 }, state: {} });
+    enterType(run, 'table', { game: 'roulette', minRow: 1 });
+    run.state.run.heat = 99;
+    run.state.node.minimum = 1; // any win counts as a big win (+3 Heat)
+    let r;
+    do r = run.ctl.act('roulette', { type: 'spin', bets: [{ id: 'red', amount: run.state.session.minimum }] });
+    while (!r.over);
+    expect(r.summary.office).toBe(true);
+    run.collect();
+    expect(run.state.screen).toBe('office');
+    expect(run.state.office.returnTo).toBe('reward');
+  });
+
+  it('takes every Cheat item if you lose to Carmine, and Heat drops to 40 either way', () => {
+    const run = onFloor('HEAT-2');
+    run.state.items.push({ id: 'magnet', params: { pocket: 17, level: 1 }, state: {} }, { id: 'rabbits_foot', state: {} });
+    run.state.run.heat = 100;
+    run.state.drinks = [];
+    // Reaching Heat 100 on the map sends you in.
+    run.state.screen = 'bar';
+    run.state.node = { id: Object.keys(run.state.map.nodes)[0], type: 'bar', drinks: [], stan: [], tuned: false, trimmed: false };
+    run.leaveNode();
+    expect(run.state.screen).toBe('office');
+    const s = run.state.office.session;
+    while (s.phase !== 'over') run.officeAct({ type: 'call' });
+    expect(run.state.run.heat).toBe(HEAT.afterOffice);
+    if (!s.won) {
+      expect(run.state.items.map((e) => e.id)).toEqual(['rabbits_foot']);
+      expect(run.state.office.taken).toEqual(['magnet']);
+    }
+    expect(run.state.bankroll).toBe(s.bankroll);
+    run.leaveOffice();
+    expect(run.state.screen).toBe('map');
+  });
+
+  it('drops Heat 2 per node moved', () => {
+    const run = onFloor('HEAT-3');
+    run.state.run.heat = 20;
+    run.enter(run.choices()[0].id);
+    expect(run.state.run.heat).toBe(18);
+  });
+});
+
+describe('run: nodes', () => {
+  it('Stan sells drinks, cools Heat, trims reels and tunes items', () => {
+    const run = onFloor('BAR-1');
+    run.state.items.push({ id: 'peek', state: {} });
+    run.state.run.heat = 30;
+    enterType(run, 'bar', { minRow: 2 });
+    const n = run.state.node;
+    run.barDrink(n.drinks[0]);
+    expect(run.state.drinks).toEqual([n.drinks[0]]);
+    run.coolOff();
+    expect(run.state.run.heat).toBe(13); // −2 for the move, −15 at the bar
+    run.trim('lemon');
+    expect(run.state.trims).toEqual({ lemon: -1 });
+    expect(() => run.trim('cherry')).toThrow();
+    run.tuneUp(run.state.items.findIndex((e) => e.id === 'peek'));
+    expect(run.state.items.find((e) => e.id === 'peek').up).toBe(1);
+    run.leaveNode();
+    expect(run.state.screen).toBe('map');
+  });
+
+  it('a tuned Move gets its charges twice', () => {
+    const run = onFloor('BAR-2');
+    run.state.items.push({ id: 'peek', state: {}, up: 1 });
+    enterType(run, 'table', { game: 'blackjack', minRow: 1 });
+    expect(run.state.session.charges.peek).toBe(4);
+  });
+
+  it('the Gift Shop sells, removes and rerolls', () => {
+    const run = onFloor('SHOP-1');
+    run.state.bankroll = 50000;
+    if (!enterType(run, 'shop')) return;
+    const st = run.state.node.stock;
+    expect(st.items.length).toBe(6);
+    expect(st.drinks.length).toBe(2);
+    run.buyItem(0);
+    expect(run.state.items.map((e) => e.id)).toContain(st.items[0].id);
+    run.sellBack(0);
+    expect(run.state.items.length).toBe(0);
+    expect(run.removePrice()).toBe(750);
+    run.reroll();
+    expect(run.rerollPrice()).toBe(300);
+  });
+
+  it("Gaetano's Booth lends up to the credit line and clears Heat", () => {
+    const run = onFloor('BOOTH-1');
+    enterType(run, 'booth', { minRow: 5 });
+    run.borrow(5000);
+    run.borrow(5000);
+    expect(() => run.borrow(1000)).toThrow(/credit/);
+    expect(run.state.markers).toBe(10000);
+    expect(run.netWorth()).toBe(run.state.bankroll - 10000);
+    run.repay(2500);
+    expect(run.state.markers).toBe(7500);
+    run.state.run.heat = 60;
+    run.clearHeat();
+    expect(run.state.run.heat).toBe(0);
+  });
+
+  it('runs an encounter choice once', () => {
+    const run = onFloor('EVENT-1');
+    enterType(run, 'encounter');
+    const text = run.choose(run.state.node.event === 'old_lady' ? 2 : run.state.node.event === 'lost_chip' ? 1 : 0);
+    expect(typeof text).toBe('string');
+    expect(() => run.choose(0)).toThrow();
+    run.leaveNode();
+  });
+
+  it('forces a Security Sweep at Marked Heat', () => {
+    const run = onFloor('EVENT-2');
+    run.state.run.heat = 80;
+    enterType(run, 'encounter');
+    expect(run.state.node.event).toBe('security');
+  });
+});
+
+describe('run: drinks', () => {
+  it('Espresso adds two rounds, up to the cap', () => {
+    const run = onFloor('DRINK-1');
+    enterType(run, 'table', { game: 'roulette', minRow: 1 });
+    run.state.drinks = ['espresso', 'espresso', 'espresso'];
+    run.drink(0);
+    run.drink(0);
+    expect(run.state.session.rounds).toBe(12);
+    expect(() => run.drink(0)).toThrow(/cap/);
+  });
+
+  it('Whiskey Sour refunds the next losing bet', () => {
+    const run = onFloor('DRINK-2');
+    enterType(run, 'table', { game: 'roulette', minRow: 1 });
+    run.state.drinks = ['whiskey_sour'];
+    run.drink(0);
+    let r;
+    const amount = run.state.session.minimum;
+    do r = run.ctl.act('roulette', { type: 'spin', bets: [{ id: 'red', amount }] });
+    while (!r.log.some((e) => e.type === 'refund') && !r.over);
+    expect(r.log.find((e) => e.type === 'refund')).toMatchObject({ amount, source: 'Whiskey Sour' });
+    expect(run.state.effects.whiskey_sour).toBeUndefined();
+  });
+
+  it("can't be drunk mid-round, and a table drink needs a table", () => {
+    const run = onFloor('DRINK-3');
+    run.state.drinks = ['espresso', 'club_soda'];
+    expect(() => run.drink(0)).toThrow(/table/);
+    run.state.run.heat = 15;
+    run.drink(1);
+    expect(run.state.run.heat).toBe(5);
+  });
+});
+
+describe("run: Sal's Walk Out", () => {
+  it('opens Scram at the house price and resolves the attempt', () => {
+    const run = onFloor('WALK-1', { house: 'test' });
+    expect(run.canScram()).toBe(false);
+    run.state.bankroll = 25000;
+    expect(run.canScram()).toBe(true);
+    run.scram();
+    const w = run.state.walkout;
+    expect(w.mood).toBe('annoyed');
+    expect(w.need).toBe(2);
+    while (run.state.screen === 'walkout') run.walkRound('roulette', 'red');
+    expect(['scrammed', 'cutOff']).toContain(run.state.ending.id);
+  });
+
+  it('Turn Back costs 15 Heat and makes Sal one step worse', () => {
+    const run = onFloor('WALK-2', { house: 'test' });
+    run.state.bankroll = 25000;
+    run.scram();
+    run.turnBack();
+    expect(run.state.run.heat).toBe(15);
+    expect(run.state.screen).toBe('map');
+    run.scram();
+    expect(run.state.walkout.mood).toBe('sore');
+  });
+
+  it('the House Key counts one win and is used up', () => {
+    const run = onFloor('WALK-3', { house: 'test' });
+    run.state.bankroll = 25000;
+    run.state.items.push({ id: 'house_key', state: {} });
+    run.scram();
+    expect(run.state.walkout.wins).toBe(1);
+    expect(run.owns('house_key')).toBe(false);
+  });
+
+  it('plays a blackjack hand through decisions', () => {
+    const run = onFloor('WALK-4', { house: 'test' });
+    run.state.bankroll = 25000;
+    run.scram();
+    let r = run.walkRound('blackjack');
+    while (!r.result) r = run.walkAct(run.state.walkout.session.phase === 'insurance' ? { type: 'decline' } : { type: 'stand' });
+    expect(['win', 'loss', 'replay']).toContain(r.result);
+    expect(run.state.walkout?.history.length ?? 1).toBeGreaterThan(0);
+  });
+});
+
+describe('run: losing and the end of the act', () => {
+  it('offers a marker when you can afford nothing ahead, then busts you', () => {
+    const run = onFloor('BUST-1');
+    run.state.bankroll = 10; // the cheapest seat in row 1 is a $25 slot bank plus its $25 fee
+    const st = run.stuck();
+    expect(st.lend).toBeGreaterThan(0);
+    run.state.markers = run.state.credit;
+    expect(run.stuck()).toEqual({ busted: true });
+    run.end('busted');
+    expect(run.state.screen).toBe('end');
+    expect(run.active()).toBe(false);
+  });
+
+  it('Sal plays eight hands with his rules, and the rope follows', () => {
+    const run = onFloor('BOSS-1');
+    run.state.bankroll = 20000;
+    enterType(run, 'boss', { minRow: 11 });
+    const s = run.state.session;
+    expect(s.minimum).toBe(2000);
+    expect(s.rules.hitSoft17).toBe(true);
+    expect(s.minRounds).toBe(8);
+    expect(run.state.bankroll).toBe(20000); // no seat fee
+    const summary = playOut(run);
+    expect(summary.boss).toBe(true);
+    run.collect();
+    run.takeReward(null);
+    if (run.state.node?.stage === 'boss') run.takeReward(0);
+    expect(run.state.screen).toBe('actEnd');
+    run.state.bankroll = 30000;
+    run.rope();
+    expect(run.state.ending.id).toBe('act1');
+  });
+});
+
+describe('run: save and resume', () => {
+  it('resumes mid-session and plays on exactly as if never closed', () => {
+    const storage = memoryStorage();
+    const a = onFloor('SAVE-1', {}, storage);
+    enterType(a, 'table', { game: 'blackjack', minRow: 1 });
+    const min = a.state.session.minimum;
+    a.ctl.act('blackjack', { type: 'bet', amount: min });
+    const snapshot = storage.getItem('havoc:run:v1');
+
+    const b = createRun(storage);
+    expect(b.state.screen).toBe('table');
+    expect(b.state.session.hands.length).toBe(1);
+
+    const c = createRun({ getItem: () => snapshot, setItem: () => {}, removeItem: () => {} });
+    const play = (run) => {
+      const out = [];
+      for (let i = 0; i < 6 && run.state.session; i++) {
+        const s = run.state.session;
+        const action = s.phase === 'bet' ? { type: 'bet', amount: min } : s.phase === 'insurance' ? { type: 'decline' } : { type: 'hit' };
+        out.push(JSON.stringify(run.ctl.act('blackjack', action).events));
+      }
+      return out;
+    };
+    expect(play(b)).toEqual(play(c));
+  });
+
+  it('abandons a night', () => {
+    const storage = memoryStorage();
+    const run = onFloor('SAVE-2', {}, storage);
+    run.abandon();
+    expect(createRun(storage).state).toBeNull();
+  });
+});
+
+describe('run: whole nights', () => {
+  it('bots play full Act 1 nights to an ending without errors', () => {
+    for (const style of ['casual', 'skilled', 'bold']) {
+      for (let i = 0; i < 6; i++) {
+        const r = playRun(`NIGHT-${style}-${i}`, { style, house: i % 2 ? 'test' : 'starter' });
+        expect(['act1', 'rope', 'busted', 'scrammed', 'cutOff']).toContain(r.ending);
+      }
+    }
+  });
+});

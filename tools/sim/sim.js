@@ -2,12 +2,13 @@
 // Balance simulator CLI. Prints markdown tables.
 //
 //   npm run sim                         every report, default sample sizes
-//   npm run sim -- --game blackjack     one game (blackjack, roulette, slots, inbetween, walkout, items)
+//   npm run sim -- --game blackjack     one game (blackjack, roulette, slots, inbetween, walkout, items, run)
 //   npm run sim -- --scale 0.1          quicker, noisier
 //   npm run sim -- --report docs/15-balance-report.md   also write the results into that doc
 
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 import * as sim from './lib.js';
+import { playRun, RUN_STYLES } from './run-bot.js';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -169,6 +170,55 @@ if (only === 'all' || only === 'items') {
   section(`Items: return added per $ wagered (${R.toLocaleString()} rounds each, same cards with and without)`, timed(() => table(
     ['Item', 'Game', 'Bet', 'Return without', 'Added'], rows,
   )) + '\n\nTables at $100, slots at $25 a pull. Skilled play at blackjack, Red at roulette, plain pulls at slots.');
+}
+
+if (only === 'all' || only === 'run') {
+  const N = n(2_000);
+  const ENDINGS = ['act1', 'rope', 'busted', 'scrammed', 'cutOff'];
+  const rows = [];
+  const money2 = [];
+  section(`Whole nights: Act 1 by bot style (${N.toLocaleString()} nights each)`, timed(() => {
+  for (const house of ['starter', 'test']) {
+    for (const style of Object.keys(RUN_STYLES)) {
+      const src = { tableNet: 0, rewardCash: 0, bounties: 0, fees: 0 };
+      const counts = Object.fromEntries(ENDINGS.map((e) => [e, 0]));
+      const worth = [];
+      let rounds = 0;
+      for (let i = 0; i < N; i++) {
+        const r = playRun(`${seed}:${house}:${style}:${i}`, { style, house });
+        counts[r.ending] = (counts[r.ending] ?? 0) + 1;
+        worth.push(r.netWorth);
+        rounds += r.rounds;
+        for (const k of Object.keys(src)) src[k] += r.stats[k] / N;
+      }
+      if (house === 'starter') money2.push([style, money(src.tableNet), money(src.rewardCash), money(src.bounties), money(-src.fees)]);
+      worth.sort((a, b) => a - b);
+      const q = (p) => money(worth[Math.min(N - 1, Math.floor(N * p))]);
+      rows.push([house === 'test' ? 'Test ($20k)' : 'Starter ($250k)', style, ...ENDINGS.map((e) => pct(counts[e] / N, 0)), q(0.1), q(0.5), q(0.9), (rounds / N).toFixed(0)]);
+    }
+  }
+  return table(
+    ['House', 'Bot', 'Past the rope', 'Rope refused', 'Busted', 'Scrammed', 'Cut Off', 'Net worth p10', 'Median', 'p90', 'Rounds'], rows,
+  );
+  }) + '\n\nStyles (tools/sim/run-bot.js): casual plays Casual bots at flat minimums and wanders the map; skilled plays Skilled bots at about 5% of bankroll, prefers tables and scrams when it can; bold is skilled at about 15%. All take the first reward offered. The rope into Act 2 is 10% of the house price.');
+  section('Whole nights: where the money comes from (Starter house, mean per night)', table(
+    ['Bot', 'Table play', 'Cash rewards', 'Bounties', 'Seat fees'], money2,
+  ));
+  const M = n(1_000);
+  const edge = [];
+  for (const style of Object.keys(RUN_STYLES)) {
+    for (const skip of [false, true]) {
+      let net = 0; let wagered = 0; let items = 0;
+      for (let i = 0; i < M; i++) {
+        const r = playRun(`${seed}:edge:${style}:${i}`, { style, skipRewards: skip });
+        net += r.stats.tableNet; wagered += r.stats.wagered; items += r.items;
+      }
+      edge.push([style, skip ? 'Skipped' : 'First offered', (items / M).toFixed(1), pct(net / wagered, 1)]);
+    }
+  }
+  section(`Whole nights: table return with and without reward items (Starter house, ${M.toLocaleString()} nights each)`, table(
+    ['Bot', 'Rewards', 'Items at the end', 'Table net per $ wagered'], edge,
+  ) + '\n\nSkipped: the bot passes on every reward and takes Introductions as its Offer, so it plays the bare casino plus its Offer.');
 }
 
 if (reportPath) {

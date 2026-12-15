@@ -12,7 +12,7 @@ Play blackjack, roulette and slots across a branching map, rig each game with ca
 
 - **M0, done:** blackjack, roulette, slots and In-Between engines, Sal's Walk Out, and a balance simulator with four bot skill levels. Results are in [docs/15-balance-report.md](docs/15-balance-report.md).
 - **M1, built:** blackjack, roulette and slots are playable in free play, with 10 items per game, blunder warnings and the Strategy Card. Open it from the title screen or **Night → Free Play**.
-- The shrine, floor, bar and back office screens are still layout previews. The run itself is M2 ([docs/12-roadmap.md](docs/12-roadmap.md)).
+- **M2, built:** a full Act 1 night. Start one with **New Night** on the title screen or **Night → New Night**. Pick the $20k Test House on the Shrine to reach Sal's Walk Out quickly. What's left out is listed in [docs/12-roadmap.md](docs/12-roadmap.md).
 
 ## Run it
 
@@ -24,7 +24,7 @@ npm install
 npm run dev
 ```
 
-Open the printed URL. Use the console bar at the bottom to move between screens. **Options** switches the corruption stage (0, 1, and a stage 5 preview). Add `?stage=5` to the URL to start there.
+Open the printed URL. Use the console bar at the bottom to move between screens (Drinks replaces Tables during a run). **Options** switches the corruption stage (0, 1, and a stage 5 preview). Add `?stage=5` to the URL to start there.
 
 ```bash
 npm test
@@ -34,7 +34,7 @@ npm test
 npm run build
 ```
 
-Balance simulator (about 90 seconds; `--scale 0.1` for a quick pass, `--game slots` for one game):
+Balance simulator (about 7 minutes; `--scale 0.1` for a quick pass, `--game slots` for one game, `--game run` for whole nights):
 
 ```bash
 npm run sim

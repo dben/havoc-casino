@@ -59,6 +59,18 @@ Each milestone ends with something playable. M0–M4 together make the **MVP**. 
 
 **Done when:** a full Act 1 run takes ~20 minutes and feels like a roguelite.
 
+**Status: built, waiting on playtests.** **Night → New Night** starts a run: Shrine (house and seed), Gaetano's Offer, then a 10-row Act 1 map with tables, High Rollers, Encounters, the Bar, Gift Shop and Booth, and Sal at the top. Tables have quirks, bounties, seat fees, session caps and comps; Heat builds to the Back Office; Sal's Walk Out and Turn Back work from any map node. The run saves after every action, mid-hand included. Bots play about 80 rounds a night ([15](15-balance-report.md)), which should land near 20 minutes for a person.
+
+Simplified or left out:
+
+- No Cage and no Favors.
+- The Regular is the only archetype in runs.
+- 7 encounters (the plan said 5) plus the Security Sweep.
+- Walk Out slots collect on their own (no nudges).
+- Past the rope the night ends on an "Act 1 cleared" screen; vig and Collection wait for Act 2.
+- Free play still lets you leave before the seat minimum.
+- The Test House ($20k) on the Shrine is for testing the Walk Out and goes away in M3.
+
 ## M3 — Full run and tutorial
 
 - Acts 2 and 3, Velvet Ropes, Countess Valentina, Gaetano's table at dawn

@@ -1,0 +1,188 @@
+// Act maps (docs/02-run-structure.md, "Map generation"). No DOM.
+//
+// A 7-column, 10-row grid. Six paths climb from row 1, each step moving to the
+// same column or a neighbor, never crossing an earlier edge. Nodes no path
+// reaches are dropped. Row 1 is tables only, row 5 is Gaetano's Booth and
+// row 10 is Stan's Bar; the boss sits above row 10. Other rows are weighted.
+//
+// A node: { id, row, col, type, next: [ids], game?, quirk?, bounty?, machines? }
+
+import { quirks } from '../content/quirks.js';
+import { bounties } from '../content/bounties.js';
+import { ITEM_BY_ID, layerOf } from '../content/items/index.js';
+
+export const COLS = 7;
+export const ROWS = 10;
+export const PATHS = 6;
+export const GAMES = ['blackjack', 'roulette', 'slots'];
+
+/** Type weights for unfixed rows. The Cage (5) arrives with the next set of node types. */
+export const WEIGHTS = { table: 45, encounter: 20, highroller: 10, bar: 9, shop: 8, booth: 3 };
+const FIXED = { 1: 'table', 5: 'booth', 10: 'bar' };
+const REST = new Set(['bar', 'shop', 'booth']);
+const TABLES = new Set(['table', 'highroller']);
+const HIGH_ROLLER_FROM = 4;
+
+export const isTable = (node) => TABLES.has(node.type);
+
+/** Game weights: 1 each, +0.15 per owned rig item for that game, up to +0.6. */
+export function gameWeights(items = []) {
+  return GAMES.map((g) => {
+    const rig = items.filter((e) => ITEM_BY_ID[e.id]?.game === g && layerOf(ITEM_BY_ID[e.id]) === 'rig').length;
+    return 1 + Math.min(0.6, rig * 0.15);
+  });
+}
+
+/** Lay out the paths: returns { nodes, edges } with nodes keyed "row:col". */
+function layout(stream) {
+  const nodes = new Map();
+  const edges = new Set();
+  const edgeList = [];
+  const ensure = (row, col) => {
+    const id = `${row}:${col}`;
+    if (!nodes.has(id)) nodes.set(id, { id, row, col, next: [] });
+    return nodes.get(id);
+  };
+  const crosses = (row, c, d) => edgeList.some(([r, a, b]) => r === row && ((a < c && b > d) || (a > c && b < d)));
+
+  let firstStart = -1;
+  for (let p = 0; p < PATHS; p++) {
+    let col = stream.int(COLS);
+    // The first two paths start apart, so row 1 always offers a choice.
+    if (p === 1) while (col === firstStart) col = stream.int(COLS);
+    if (p === 0) firstStart = col;
+    ensure(1, col);
+    for (let row = 1; row < ROWS; row++) {
+      const options = stream.shuffle([col - 1, col, col + 1].filter((c) => c >= 0 && c < COLS));
+      // Straight up never crosses, so there's always a legal step.
+      const nextCol = options.find((c) => !crosses(row, col, c)) ?? col;
+      const key = `${row}:${col}>${nextCol}`;
+      if (!edges.has(key)) {
+        edges.add(key);
+        edgeList.push([row, col, nextCol]);
+        ensure(row, col).next.push(`${row + 1}:${nextCol}`);
+        ensure(row + 1, nextCol);
+      }
+      col = nextCol;
+    }
+  }
+  for (const n of nodes.values()) n.next.sort((a, b) => Number(a.split(':')[1]) - Number(b.split(':')[1]));
+  return nodes;
+}
+
+function parentsOf(nodes) {
+  const parents = new Map([...nodes.keys()].map((id) => [id, []]));
+  for (const n of nodes.values()) for (const c of n.next) parents.get(c).push(n.id);
+  return parents;
+}
+
+/** Fewest tables on any path from a row-1 node to the top. */
+export function minTablesOnPaths(map) {
+  const memo = new Map();
+  const walk = (id) => {
+    if (memo.has(id)) return memo.get(id);
+    const n = map.nodes[id];
+    const here = isTable(n) ? 1 : 0;
+    const kids = n.next.filter((c) => c !== map.boss);
+    const v = here + (kids.length ? Math.min(...kids.map(walk)) : 0);
+    memo.set(id, v);
+    return v;
+  };
+  return Math.min(...map.start.map(walk));
+}
+
+function assignTypes(nodes, stream, items) {
+  const parents = parentsOf(nodes);
+  const weightsByGame = gameWeights(items);
+  const ordered = [...nodes.values()].sort((a, b) => a.row - b.row || a.col - b.col);
+  for (const n of ordered) {
+    delete n.type;
+    delete n.game;
+  }
+  for (const n of ordered) {
+    // Row 1 counts as one family, so the first choice mixes games.
+    const family = n.row === 1 ? ordered.filter((m) => m.row === 1).map((m) => m.id) : parents.get(n.id).flatMap((p) => nodes.get(p).next);
+    const sibs = [...new Set(family)].filter((id) => id !== n.id).map((id) => nodes.get(id)).filter((s) => s.type);
+    let type = FIXED[n.row];
+    if (!type) {
+      const banned = new Set();
+      if (n.row < HIGH_ROLLER_FROM) banned.add('highroller');
+      for (const p of parents.get(n.id)) if (REST.has(nodes.get(p).type)) banned.add(nodes.get(p).type);
+      if (FIXED[n.row + 1] && REST.has(FIXED[n.row + 1])) banned.add(FIXED[n.row + 1]);
+      for (const s of sibs) if (!TABLES.has(s.type)) banned.add(s.type);
+      const types = Object.keys(WEIGHTS).filter((t) => !banned.has(t));
+      type = types[stream.weighted(types.map((t) => WEIGHTS[t]))];
+    }
+    n.type = type;
+    if (TABLES.has(type)) {
+      const taken = new Set(sibs.filter((s) => s.type === type).map((s) => s.game));
+      const games = GAMES.filter((g) => !taken.has(g));
+      const pool = games.length ? games : GAMES;
+      n.game = pool[stream.weighted(pool.map((g) => weightsByGame[GAMES.indexOf(g)]))];
+    }
+  }
+}
+
+/** Quirks, bounties and slot machines for table nodes. */
+function decorate(map, stream) {
+  for (const n of Object.values(map.nodes)) {
+    if (!isTable(n)) continue;
+    const pool = quirks.filter((q) => q.game === n.game && (n.type === 'highroller' ? q.harsh : !q.harsh));
+    const q = stream.pick(pool);
+    n.quirk = { id: q.id };
+    if (q.id === 'worn_wheel') n.quirk.params = { pocket: stream.pick([0, '00', ...Array.from({ length: 36 }, (_, i) => i + 1)]) };
+    if (n.type === 'table') n.bounty = stream.pick(bounties.filter((b) => b.game === n.game)).id;
+    if (n.game === 'slots') n.machines = stream.shuffle(['luckySevens', 'fruitStand', 'standard']).slice(0, 2 + stream.int(2));
+  }
+}
+
+/**
+ * Generate an act map from the 'map' RNG stream.
+ * @param {object} stream  rng.stream('map')
+ * @param {object} opts    { act, items } items: owned entries, for game weights
+ */
+export function generateMap(stream, { act = 1, items = [] } = {}) {
+  for (let attempt = 0; attempt < 200; attempt++) {
+    const nodes = layout(stream);
+    // A few tries at the types on this layout before laying out again.
+    for (let t = 0; t < 5; t++) {
+      assignTypes(nodes, stream, items);
+      const map = toMap(nodes, act);
+      if (valid(map)) {
+        decorate(map, stream);
+        return map;
+      }
+    }
+  }
+  throw new Error('Could not generate a valid map');
+}
+
+function toMap(nodes, act) {
+  const out = {};
+  for (const n of nodes.values()) out[n.id] = { ...n, next: n.next.slice() };
+  const boss = 'boss';
+  for (const n of Object.values(out)) if (n.row === ROWS) n.next = [boss];
+  out[boss] = { id: boss, row: ROWS + 1, col: Math.floor(COLS / 2), type: 'boss', game: 'blackjack', next: [] };
+  const start = Object.values(out).filter((n) => n.row === 1).sort((a, b) => a.col - b.col).map((n) => n.id);
+  return { act, nodes: out, start, boss };
+}
+
+/** Constraints: at least 4 tables on every path, each base game at least twice. */
+export function valid(map) {
+  if (minTablesOnPaths(map) < 4) return false;
+  const tables = Object.values(map.nodes).filter((n) => isTable(n));
+  return GAMES.every((g) => tables.filter((n) => n.game === g).length >= 2);
+}
+
+/** Every node reachable from `id` (or from the start row). */
+export function reachable(map, ids = map.start) {
+  const seen = new Set();
+  const stack = [...ids];
+  while (stack.length) {
+    const id = stack.pop();
+    if (seen.has(id)) continue;
+    seen.add(id);
+    stack.push(...map.nodes[id].next);
+  }
+  return seen;
+}

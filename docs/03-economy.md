@@ -4,6 +4,8 @@
 > - **MVP:** everything in this doc at tier 1 stakes: bankroll, minimums, seat fees, payout pipeline, comps, markers, Heat, the Cage, shops.
 > - **Later:** tier stake multipliers, Family-branch credit and vig modifiers, Terms that change the numbers.
 > - **Expands via:** all values live in one tuning file so they can change without code changes. See [14](14-expansion-points.md).
+>
+> **Built in M2 (Act 1):** bankroll, minimums, seat fees, session caps, comps, rewards, markers, Heat and its thresholds, the Bar, Gift Shop and Booth. Numbers live in `src/run/economy.js`. Not built yet: the Cage, Favors, vig (it applies at act changes, and Act 2 doesn't exist yet), Collection.
 
 ## In-run resources
 
@@ -20,7 +22,7 @@ All money is whole dollars stored as integers. No floats.
 
 ## Stakes curve (tier 1)
 
-Table minimums for each band of rows. Maximum bet is 50× the minimum at tables and 20× the minimum at slots.
+Table minimums for each band of rows. Maximum bet is 50× the row's table minimum. M2 uses the same cap at slots (200× the slots minimum); the earlier plan of 20× the slots minimum is an open question in [13](13-open-questions.md).
 
 | Act | Rows 1–3 | Rows 4–6 | Rows 7–10 | Boss |
 |-----|----------|----------|-----------|------|

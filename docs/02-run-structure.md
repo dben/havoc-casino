@@ -5,6 +5,8 @@
 > - **Later:** tiers 2–4, Act 4 (the Penthouse), Repeat Offenders, alternate bosses, extra node types (Pawn Shop, Wedding Chapel, Rooftop, Lounge).
 > - **Expands via:** node types, bosses, table quirks, bounties, house tiers. See [14](14-expansion-points.md).
 
+> **Built in M2 (Act 1):** the Shrine (house choice, seed), Gaetano's Offer, the Act 1 map, tables with quirks and bounties, High Roller tables, Encounters, the Bar, Gift Shop, Booth, Heat and the Back Office, Sal at the boss table, the Velvet Rope, Sal's Walk Out and Turn Back, and the ending screen. The run uses The Regular and one generated sucker. Not built yet: the Cage, Favors, the tutorial, Acts 2–3, milestones. A **Test House** ($20k) on the Shrine makes the Walk Out reachable for testing.
+
 ## Overview of a run
 
 1. **A new sucker.** Each run generates a fresh person who is hopelessly underwater: name, job, the house they lost, one line of how it happened. You pick their archetype (character) and house tier. Only collection progress and meta unlocks carry over.
@@ -113,7 +115,7 @@ A table node is a session with a required minimum, an optional middle, and a har
 
 **Why the caps:** the map has a fixed number of nodes and every session has a hard cap, so a run has a bounded number of rounds (roughly 300 at most). A lucky early build can't grind a cheap table for hours; it has to keep moving up the map, where minimums rise.
 
-Each table also rolls a **table quirk** from a pool, shown on the map when hovered. Examples: "Dealer hits soft 17", "No double after split", "La Partage", "Hot machine (+5% RTP)", "Rookie dealer (shows hole card 10% of the time)".
+Each table also rolls a **table quirk** from a pool, shown on the map when hovered (M2 has 5 per game in `src/content/quirks.js`). Examples: "Dealer hits soft 17", "No double after split", "La Partage", "Hot machine (+5% RTP)", "Rookie dealer (shows hole card 10% of the time)".
 
 ### High Roller tables (elites)
 
@@ -167,7 +169,7 @@ Modeled on Slay the Spire's approach, with rules tuned for a casino.
 | High Roller | 10 (rows 4+) |
 | The Bar | 9 |
 | Gift Shop | 8 |
-| The Cage | 5 |
+| The Cage | 5 (not in M2) |
 | Gaetano's Booth | 3 |
 
 ### Constraints
@@ -176,6 +178,8 @@ Modeled on Slay the Spire's approach, with rules tuned for a casino.
 - Each path has at least 4 table nodes.
 - Each base game appears at least twice per act.
 - Two nodes branching from the same parent must differ in type (or in game, if both are tables).
+- Row 1 counts as one family, so the first choice mixes games.
+- M2 also keeps Bars, Shops and Booths off the row just below a fixed row of the same type (row 4 has no Booth, row 9 no Bar).
 
 ### Game weighting
 

@@ -6,8 +6,7 @@ import { asset } from '../../assets/assets.js';
 import { MACHINES, machinePaytable, stripCounts, gridFromStops, evaluateGrid, lineBetOptions, defaultLines, FREE_SPINS } from '../../games/slots/engine.js';
 import { createReels, buildStrip, spinGrid } from '../../games/slots/reels.js';
 import { createRng } from '../../core/rng.js';
-import { SLOT_MACHINES } from '../../play/freeplay.js';
-import { seat, summaryModal, tableItems, roundLabel, leaveLabel } from '../table.js';
+import { seat, sessionOver, tableItems, roundLabel, leaveLabel, leaveTitle } from '../table.js';
 
 const GAME = 'slots';
 const LOOK = {
@@ -145,7 +144,8 @@ function neighbor(machineId, x, onclick) {
 export default {
   id: 'slots',
   title: 'Slots — Free Play',
-  render({ fp, refresh, go }) {
+  render(ctx) {
+    const { fp, refresh, go } = ctx;
     const root = h('div', { class: 'screen', style: { background: '#000' } });
     let s = null;
     let lineBet = 0;
@@ -174,10 +174,7 @@ export default {
     }
 
     function finished(summary) {
-      dialog = summaryModal(summary, {
-        again: () => { dialog = null; lastWins = null; paid = 0; sitDown(); draw(); },
-        leave: () => go('freeplay'),
-      });
+      dialog = sessionOver(ctx, summary, () => { dialog = null; lastWins = null; paid = 0; sitDown(); draw(); });
     }
 
     function result(r) {
@@ -227,12 +224,11 @@ export default {
     }
 
     function switchMachine(id) {
-      if (fp.midRound(GAME)) {
-        msg = { text: 'Finish this pull first.' };
+      if (!fp.canSwitch()) {
+        msg = { text: fp.mode === 'run' ? 'You can only switch machines before your first pull.' : 'Finish this pull first.' };
         return draw();
       }
-      fp.leave(GAME);
-      fp.set({ machine: id });
+      fp.switchMachine(id);
       lastWins = null;
       paid = 0;
       sitDown();
@@ -283,7 +279,7 @@ export default {
             led('WINNER PAID', String(paid), 5)),
           h('div', { class: 'cab-warning' }, 'MALFUNCTION VOIDS ALL PAYS AND PLAYS'),
           h('div', { class: 'cab-deck' },
-            key(leaveLabel(s).toUpperCase(), '#e8e8e8', { disabled: !betting || free, onclick: () => { finished(fp.leave(GAME)); draw(); } }),
+            key(leaveLabel(s).toUpperCase(), '#e8e8e8', { disabled: !betting || free || !fp.canLeave(s), title: leaveTitle(fp, s), onclick: () => { finished(fp.leave(GAME)); draw(); } }),
             key('BET ONE', '#ffd23a', { disabled: !betting || free, onclick: () => { lineBet = opts[(opts.indexOf(lineBet) + 1) % opts.length]; draw(); } }),
             key('BET MAX', '#ffd23a', { disabled: !betting || free, onclick: () => { lineBet = opts[opts.length - 1]; draw(); } }),
             key('HOLD', '#3fd8d8', { note: `${s.charges.hold} left`, disabled: !canHold, on: holdMode, title: 'Hold reels for the next pull',
@@ -309,12 +305,12 @@ export default {
     }
 
     function draw() {
-      const others = SLOT_MACHINES.filter((m) => m !== (s?.machine ?? fp.state.machine));
+      const others = fp.machines().filter((m) => m !== (s?.machine ?? fp.state.machine));
       root.replaceChildren(
         h('div', { class: 'slot-floor', style: { backgroundImage: `url(${asset('bg.lobby')})` } }),
         h('div', { class: 'safe' },
-          neighbor(others[0], -356, () => switchMachine(others[0])),
-          neighbor(others[1], 696, () => switchMachine(others[1])),
+          others[0] ? neighbor(others[0], -356, () => switchMachine(others[0])) : null,
+          others[1] ? neighbor(others[1], 696, () => switchMachine(others[1])) : null,
           s ? cabinet() : null),
         s ? sessionPanel() : null,
         h('div', { class: 'abs', style: { left: '4px', bottom: '4px' } }, itemList(tableItems(fp, GAME))),

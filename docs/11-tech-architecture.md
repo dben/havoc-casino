@@ -47,12 +47,10 @@ src/
   themes/
     stage-0.css           ✓ one theme file per corruption stage (1 and 5 also present)
   run/
-    map.js                  act map generation
-    nodes.js                node handlers (table, bar, shop, ...)
-    economy.js              minimums, ropes, markers, comps
-    heat.js
+    run.js                ✓ the run: state, every action, table controller, saved after every action
+    map.js                ✓ Act 1 map generation, validation, quirk/bounty/machine decoration
+    economy.js            ✓ minimums, fees, session caps, comps, rewards, shop prices, Heat, clock
     walkout.js            ✓ Sal's Walk Out: moods, odds, rounds
-    rewards.js
   games/
     blackjack/cards.js    ✓ deck, shoe, hand values
     roulette/wheel.js     ✓ pockets, weights, spin
@@ -62,12 +60,16 @@ src/
     blackjack/advice.js   ✓ blunder warnings and the Strategy Card chart
     shared/settle.js      ✓ payout pipeline, result hooks and the item log for every engine
   content/
-    charms.js             ✓ any-game charms (3 so far)
+    charms.js             ✓ any-game charms, run charms (comps, fees, Heat), Sal's prizes, Stan's aids
     items/                ✓ per-game items (10 each) and index.js: lookup, hook bus per game
-    archetypes.js         ✓ (MVP 3)
+    archetypes.js         ✓ (MVP 3; the run uses The Regular so far)
     suckers.js            ✓ random sucker generator
-    shoe-cards.js, wheel-mods.js, reel-symbols.js, abilities.js, drinks.js,
-    favors.js, encounters.js, bosses.js, feats.js, black-book.js, ...
+    quirks.js             ✓ table quirks (5 per game, 2 of them harsh for High Rollers)
+    bounties.js           ✓ table bounties (3 per game)
+    drinks.js             ✓ 7 drinks, 3 slots
+    encounters.js         ✓ 7 encounters plus the Security Sweep
+    offers.js             ✓ Gaetano's Offers
+    favors.js, bosses.js, feats.js, black-book.js, ...
   meta/
     profile.js              collection, Clout, Respect, corruption, tier progress
   ui/
@@ -75,13 +77,15 @@ src/
     widgets.js            ✓ buttons, plaques, cards, chips, slot symbols, dialogs, item receipts
     table.js              ✓ shared table plumbing: sitting down, session-over dialog
     settings.js           ✓ player settings (blunder warnings)
-    screens/              ✓ blackjack, roulette, slots and freeplay play for real; title, shrine,
-                            floor, bar, office are layout previews
+    screens/              ✓ title, freeplay, blackjack, roulette, slots, run (dispatches by run screen)
+    run/                  ✓ run screens: start (shrine, offer, act end, ending), map, nodes
+                            (reward, encounter, bar, shop, booth), office (Back Office, Walk Out)
     styles/base.css       ✓ frame, console bar, thin bevels, felt, plaques
     styles/slots.css      ✓ slot cabinet (chrome, glass, reels, meters, button deck)
+    styles/run.css        ✓ map, cards, pips, Walk Out felt, ending
 tools/
   art/                    ✓ image generation scripts, prompts, pipeline notes
-  sim/                    ✓ balance simulator (Node): lib.js runners, sim.js CLI
+  sim/                    ✓ balance simulator (Node): lib.js runners, run-bot.js whole nights, sim.js CLI
 tests/                    ✓ Vitest unit tests
 docs/
 ```
@@ -89,7 +93,7 @@ docs/
 ## RNG
 
 - Use a small, fast seeded PRNG (e.g. `sfc32` or `mulberry32`) written in `core/rng.js`.
-- **Named streams** derived from the run seed: `map`, `shoe`, `wheel`, `reels`, `rewards`, `shops`, `encounters`, `ai`.
+- **Named streams** derived from the run seed. The run uses `map`, `sucker`, `offer`, `events`, `shop`, `rewards`, `heat`, `quirks`, `walkout` and `inbetween`, plus each game's own (`shoe`, `wheel`, `reels`).
   - Shopping or picking a different reward won't change the next shuffle. This is how Slay the Spire keeps seeds fair and makes daily runs comparable.
 - Seeds display as short codes (e.g. `GAE-7Q2K`) so runs can be shared.
 
@@ -135,6 +139,7 @@ export const rabbitsFoot = {
 | `bet:won`, `bet:lost`, `bet:push` | Bet results |
 | `heat:change`, `marker:change` | Resource changes |
 | `shop:stock`, `reward:options` | Shop and reward generation |
+| `run:seatFee`, `run:comp`, `run:reward`, `run:heat`, `run:move` | Built in M2. Fired by the run on owned items: change a seat fee, a comp rating, the number of reward picks, a Heat gain, Heat decay per move |
 
 Handlers run in a stable order: character → charms (in slot order) → rig items → drinks/favors. The UI can show charms triggering in that order, Balatro-style.
 
@@ -154,8 +159,25 @@ Items that change a session before it starts (rules, Move charges, Shoe Cards, s
 - Run state saves **after every action** (each bet, hit, spin, pull, purchase, map move), including the RNG stream positions and any in-progress round. Closing the tab and coming back resumes exactly where you left off, mid-hand if needed.
 - There's one save slot per run and no way to load an earlier state, so reloading can't change an outcome. Shoes are shuffled and reel stops drawn from the saved RNG state, so a reload deals the same cards.
 - Writes are small (one JSON blob, a few KB) and debounced to the end of each animation frame.
+- Built in M2: the run saves to `localStorage` key `havoc:run:v1` after every action. Free play keeps its own key.
 - Profile saves after every run and every unlock.
 - Export/import save as a text string (backup and moving between devices).
+
+## Table controller
+
+The table screens don't know whether they're in free play or a run. Both `src/play/freeplay.js` and `run.ctl` in `src/run/run.js` give them the same object:
+
+| Member | What it does |
+|--------|--------------|
+| `mode` | `'free'` or `'run'` |
+| `state`, `rng`, `env(game, log)` | Saved state, RNG streams, the hook env for the engine |
+| `session(game)`, `sit(game, opts)`, `act(game, action)`, `leave(game)` | Session lifecycle |
+| `table(game)` | Minimum, maximum, rules, quirk and bounty for the seat |
+| `canLeave(s)`, `midRound(s)`, `seatedAt()` | Leave rules (the run enforces the seat minimum) |
+| `bankroll()`, `owns(id)`, `item(id)` | Cash and owned items |
+| `machines()`, `canSwitch()`, `switchMachine(id)` | Slot cabinets on this node |
+| `dealer()` | Dealer plaque (Sal at the boss table) |
+| `collect()`, `result()` | Run only: end the session and go to rewards |
 
 ## Balance simulator
 

@@ -1,0 +1,120 @@
+// Table quirks (docs/02-run-structure.md, "Table sessions"). Each table on the map
+// rolls one. A quirk changes the session config in setup() and may add hook
+// handlers, registered on the 'quirk' layer. High Roller tables draw from the
+// harsh ones only.
+//
+//   id, name, text, game, harsh?, params?, setup?(config, self), hooks?
+
+import { timesMult } from '../core/payout.js';
+
+export const quirks = [
+  // ---------- Blackjack ----------
+  {
+    id: 'h17', name: 'Dealer hits soft 17', text: 'The dealer hits soft 17.', game: 'blackjack',
+    setup: (cfg) => { cfg.rules.hitSoft17 = true; },
+  },
+  {
+    id: 'das', name: 'Double after split', text: 'You can double after splitting.', game: 'blackjack',
+    setup: (cfg) => { cfg.rules.doubleAfterSplit = true; },
+  },
+  {
+    id: 'surrender', name: 'Late surrender', text: 'Surrender half your bet after the dealer checks for blackjack.', game: 'blackjack',
+    setup: (cfg) => { cfg.rules.surrender = true; },
+  },
+  {
+    id: 'rookie', name: 'Rookie dealer', text: 'Shows the hole card 10% of the time.', game: 'blackjack',
+    hooks: {
+      'bj:deal': ({ session, rng }) => {
+        if (rng.stream('quirks').next() < 0.1) session.holeShown = true;
+      },
+    },
+  },
+  {
+    id: 'six_five', name: 'Blackjack pays 6 to 5', text: 'Naturals pay 6 to 5.', game: 'blackjack', harsh: true,
+    setup: (cfg) => { cfg.rules.blackjackPays = 1.2; },
+  },
+  {
+    id: 'eye_bj', name: 'Eye in the sky', text: 'Every winning hand of 5× the minimum or more: +1 Heat.', game: 'blackjack', harsh: true,
+    hooks: {
+      'bet:won': ({ bet, table, run, note }) => {
+        if (bet.amount >= table.minimum * 5) {
+          run.heat += 1;
+          note('+1 Heat', 'Eye in the sky');
+        }
+      },
+    },
+  },
+
+  // ---------- Roulette ----------
+  {
+    id: 'la_partage', name: 'La Partage', text: 'Even-money bets lose only half on 0 or 00.', game: 'roulette',
+    setup: (cfg) => { cfg.rules.laPartage = true; },
+  },
+  {
+    id: 'tight_inside', name: 'Tight inside limits', text: 'Straight-up limit is 1% of the table max.', game: 'roulette',
+    setup: (cfg) => { cfg.rules.straightMaxShare = 0.01; },
+  },
+  {
+    id: 'worn_wheel', name: 'Worn wheel', text: 'One sector of five pockets lands a little more often.', game: 'roulette',
+    params: { pocket: 0 },
+    hooks: {
+      'roulette:weights': ({ self, weights, pockets }) => {
+        const i = pockets.indexOf(self.params.pocket);
+        if (i < 0) return;
+        for (let d = -2; d <= 2; d++) weights[(i + d + pockets.length) % pockets.length] += 2;
+      },
+    },
+  },
+  {
+    id: 'heavy_zeros', name: 'Heavy zeros', text: '0 and 00 land twice as often.', game: 'roulette', harsh: true,
+    hooks: {
+      'roulette:weights': ({ weights, pockets }) => {
+        for (const z of [0, '00']) {
+          const i = pockets.indexOf(z);
+          if (i >= 0) weights[i] *= 2;
+        }
+      },
+    },
+  },
+  {
+    id: 'eye_rl', name: 'Eye in the sky', text: 'Every straight-up win: +2 Heat.', game: 'roulette', harsh: true,
+    hooks: {
+      'bet:won': ({ bet, run, note }) => {
+        if (bet.kind === 'straight') {
+          run.heat += 2;
+          note('+2 Heat', 'Eye in the sky');
+        }
+      },
+    },
+  },
+
+  // ---------- Slots ----------
+  {
+    id: 'hot_machine', name: 'Hot machine', text: 'Wins pay ×1.1.', game: 'slots',
+    hooks: { 'payout:xmult': ({ payout }) => timesMult(payout, 1.1, 'Hot machine') },
+  },
+  {
+    id: 'extra_line', name: 'Extra payline', text: 'Adds the V line.', game: 'slots',
+    setup: (cfg) => { if (!cfg.extraLines.includes('v')) cfg.extraLines.push('v'); },
+  },
+  {
+    id: 'loose_wild', name: 'Loose wilds', text: '+1 Wild on every reel.', game: 'slots',
+    setup: (cfg) => { cfg.stripAdds.wild = (cfg.stripAdds.wild ?? 0) + 1; },
+  },
+  {
+    id: 'cold_machine', name: 'Cold machine', text: 'Wins pay ×0.85.', game: 'slots', harsh: true,
+    hooks: { 'payout:xmult': ({ payout }) => timesMult(payout, 0.85, 'Cold machine') },
+  },
+  {
+    id: 'lemon_heavy', name: 'Lemon-heavy reels', text: '+2 Lemons on every reel.', game: 'slots', harsh: true,
+    setup: (cfg) => { cfg.stripAdds.lemon = (cfg.stripAdds.lemon ?? 0) + 2; },
+  },
+];
+
+export const QUIRK_BY_ID = Object.fromEntries(quirks.map((q) => [q.id, q]));
+
+/** A quirk on a map node: { id, params }. Same shape as an owned item. */
+export function quirkInstance(entry) {
+  const def = QUIRK_BY_ID[entry.id];
+  return { ...def, params: { ...def.params, ...entry.params }, state: {} };
+}

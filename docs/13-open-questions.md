@@ -38,6 +38,13 @@
 
 ## Still open
 
+### M2 leftovers
+
+- **The Cage** and **Favors** aren't built. The Cage's map weight (5) is left out until it is.
+- **Archetypes.** The run uses The Regular only; the Ex-Dealer and Nonna Rosa need their run hooks.
+- **Walk Out slots** collect on their own: no nudges or holds in the exit round.
+- **Act 2** doesn't exist, so a night past the rope ends with an "Act 1 cleared" screen. Vig and Collection wait for act changes.
+
 ### Story
 
 - **Secret ending, long term.** What unique payoff does a Restoration get beyond the loop?
@@ -50,5 +57,7 @@ M0 answered the per-game questions ([15](15-balance-report.md)). Still open:
 - **Extra Reel rarity.** 5×3 returns about 98% before charms; check it again once multiplier items exist.
 - In-Between: whether 15% per lost call is the right sting (Skilled loses about 17% of bankroll on average).
 - Corruption thresholds against real play patterns.
-- Whole-run win rate per bot (needs M2).
+- **Act 1 bankroll.** Bots end Act 1 at a median of $18–22k against a $30k target, and 29–38% are refused at the rope ([15](15-balance-report.md)). Playtests should say whether that's too harsh for Act 1.
+- **Cash rewards.** They bring in more than table play. Shrink them, or roll them less often?
+- **Slots maximum.** M2 caps slots at the row's table maximum (200× the slots minimum). The older plan was 20× the slots minimum.
 - **Leaving early.** Free play lets you leave a table before the minimum number of rounds. The run keeps the minimum (Color Up after hand 4).

@@ -8,7 +8,7 @@ import { handValue, isBlackjack, SUIT_GLYPH } from '../../games/blackjack/cards.
 import { legalActions, validBet } from '../../games/blackjack/engine.js';
 import { blunder, strategyChart } from '../../games/blackjack/advice.js';
 import { archetypes } from '../../content/archetypes.js';
-import { seat, summaryModal, tableItems, roundLabel, leaveLabel } from '../table.js';
+import { seat, sessionOver, tableItems, roundLabel, leaveLabel, leaveTitle } from '../table.js';
 
 const GAME = 'blackjack';
 const PAYS = { 1.5: '3 TO 2', 2: '2 TO 1', 1.2: '6 TO 5', 1: '1 TO 1' };
@@ -54,7 +54,8 @@ function describe(s, events) {
 export default {
   id: 'blackjack',
   title: 'Blackjack — Free Play',
-  render({ fp, settings, refresh, go }) {
+  render(ctx) {
+    const { fp, settings, refresh, go } = ctx;
     const root = h('div', { class: 'screen', style: { background: 'var(--chrome-face)' } });
     let s = null; // the live session (or the finished one while its summary shows)
     let pending = 0; // the bet being built between hands
@@ -75,10 +76,7 @@ export default {
     }
 
     function finished(summary) {
-      dialog = summaryModal(summary, {
-        again: () => { dialog = null; sitDown(); draw(); },
-        leave: () => go('freeplay'),
-      });
+      dialog = sessionOver(ctx, summary, () => { dialog = null; sitDown(); draw(); });
     }
 
     function act(action, checked = false) {
@@ -129,7 +127,7 @@ export default {
       const inRound = s && (s.phase === 'insurance' || s.phase === 'play');
       const showHole = s && (!inRound || s.peeked || s.holeShown);
       const pays = PAYS[rules?.blackjackPays ?? 1.5] ?? `${rules.blackjackPays} TO 1`;
-      const ruleLine = [`Dealer ${rules?.hitSoft17 ? 'hits soft 17' : 'stands on all 17s'}`, rules?.charlie ? `${rules.charlie}-card Charlie wins` : null].filter(Boolean).join(' · ');
+      const ruleLine = [`Dealer ${rules?.hitSoft17 ? 'hits soft 17' : 'stands on all 17s'}`, rules?.charlie ? `${rules.charlie}-card Charlie wins` : null, rules?.penetration === 0 ? 'Reshuffles every hand' : null].filter(Boolean).join(' · ');
 
       const dealer = s?.dealer.length
         ? s.dealer.map((c, i) => (i === 1 && !showHole ? cardBack() : cardSVG(c, { class: i === 1 && inRound ? 'peeked' : '' })))
@@ -151,7 +149,7 @@ export default {
         h('div', { class: 'felt' }),
         h('div', { class: 'felt-rail' }),
         h('div', { class: 'abs', style: { right: '14px', top: '14px', transform: 'scale(0.75)', transformOrigin: 'top right' } },
-          plaque({ portrait: 'portrait.sal', name: 'Sal', sub: 'Pit boss · watching' })),
+          plaque(fp.dealer() ?? { portrait: 'portrait.sal', name: 'Sal', sub: 'Pit boss · watching' })),
         h('div', { class: 'abs', style: { left: '50%', width: '640px', marginLeft: '-320px', top: 0, bottom: 0 } },
           h('div', { class: 'abs', style: { inset: 0 }, html: `<svg width="640" height="600" xmlns="http://www.w3.org/2000/svg">
             <defs><path id="arc" d="M 90 150 Q 320 330 550 150"/></defs>
@@ -197,7 +195,7 @@ export default {
         buttons = [
           btn('Deal', { class: 'wide', disabled: !validBet(s, pending), onclick: () => act({ type: 'bet', amount: pending }) }),
           charges('burn', 'Burn'),
-          btn(leaveLabel(s), { class: 'wide', onclick: leave }),
+          btn(leaveLabel(s), { class: 'wide', onclick: leave, disabled: !fp.canLeave(s), title: leaveTitle(fp, s) }),
         ];
       } else if (s.phase === 'insurance') {
         buttons = [

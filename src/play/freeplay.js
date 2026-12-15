@@ -134,10 +134,26 @@ export function createFreePlay(storage = globalThis.localStorage ?? null) {
     return summary;
   }
 
+  /** Switch slot machines between pulls. */
+  function switchMachine(id) {
+    if (midRound('slots')) throw new Error('Finish this pull first');
+    leave('slots');
+    state.machine = id;
+    save();
+    return sit('slots');
+  }
+
   return {
+    mode: 'free',
     get state() { return state; },
     get rng() { return rng; },
     env,
+    table: (game) => tableFor(state, game),
+    canLeave: () => true,
+    machines: () => SLOT_MACHINES,
+    canSwitch: () => !midRound('slots'),
+    switchMachine,
+    dealer: () => null,
     session,
     sit,
     act,

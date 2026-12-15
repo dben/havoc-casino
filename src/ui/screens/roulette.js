@@ -5,7 +5,7 @@ import { h } from '../dom.js';
 import { btn, chip, CHIP_COLORS, chipRack, chipValues, statusPanel, heatBar, money, receiptLines, tableMessage, itemList } from '../widgets.js';
 import { layoutRows, colorOf } from '../../games/roulette/wheel.js';
 import { BET_BY_ID, betLimit, validateBets, spinWeights } from '../../games/roulette/engine.js';
-import { seat, summaryModal, tableItems, roundLabel, leaveLabel } from '../table.js';
+import { seat, sessionOver, tableItems, roundLabel, leaveLabel, leaveTitle } from '../table.js';
 
 const GAME = 'roulette';
 const GX = 24; // zero column left
@@ -58,7 +58,8 @@ const pocketLabel = (p) => `${p} ${{ red: 'Red', black: 'Black', green: 'Green' 
 export default {
   id: 'roulette',
   title: 'Roulette — Free Play',
-  render({ fp, refresh, go }) {
+  render(ctx) {
+    const { fp, refresh, go } = ctx;
     const root = h('div', { class: 'screen', style: { background: 'var(--chrome-face)' } });
     let s = null;
     let placed = []; // [{ id, amount, chip? }] in the order placed, for Undo
@@ -151,10 +152,7 @@ export default {
     }
 
     function finished(summary) {
-      dialog = summaryModal(summary, {
-        again: () => { dialog = null; landed = null; sitDown(); draw(); },
-        leave: () => go('freeplay'),
-      });
+      dialog = sessionOver(ctx, summary, () => { dialog = null; landed = null; sitDown(); draw(); });
     }
 
     // ---------- View ----------
@@ -279,7 +277,7 @@ export default {
             btn('Repeat Bet', { class: 'wide', disabled: !betting || !s.lastBets.length, onclick: repeat }),
             btn('Undo', { class: 'wide', disabled: !placed.length, onclick: () => { placed.pop(); draw(); } }),
             btn('Clear', { class: 'wide', disabled: !placed.length, onclick: () => { placed = []; armed = null; draw(); } }),
-            btn(leaveLabel(s), { class: 'wide', disabled: !betting, onclick: () => { finished(fp.leave(GAME)); draw(); } }),
+            btn(leaveLabel(s), { class: 'wide', disabled: !betting || !fp.canLeave(s), title: leaveTitle(fp, s), onclick: () => { finished(fp.leave(GAME)); draw(); } }),
           ]));
     }
 

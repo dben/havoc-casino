@@ -124,7 +124,7 @@ export function itemList(items, title = 'Items') {
     items.length
       ? items.map((it) => h('div', { class: 'item-row', title: `${FAMILY_LABEL[it.family] ?? ''}: ${it.text}` },
         h('span', { class: 'rarity-dot', style: { background: RARITY_COLOR[it.rarity] } }), it.name))
-      : h('div', { class: 'small' }, 'None. Pick some in Free Play.'));
+      : h('div', { class: 'small' }, 'None.'));
 }
 
 /** Left-hand status panel, like the late-90s casino games. */
