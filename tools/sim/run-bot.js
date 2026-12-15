@@ -220,7 +220,12 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
       }
       case 'walkout': {
         const w = s.walkout;
-        if (w.session && w.session.phase !== 'over' && w.game === 'blackjack') {
+        if (w.phase === 'choose') {
+          // Careful bots only care about getting out, so they carry the least; casual takes it all.
+          const opts = w.options;
+          const pick = st.randomPicks ? stream.pick(opts) : st.careful ? opts[0] : opts.at(-1);
+          run.walkChoose(pick.amount);
+        } else if (w.session && w.session.phase !== 'over' && w.game === 'blackjack') {
           const ses = w.session;
           run.walkAct(bjBots.skilled(ses, ENGINES.blackjack.legalActions(ses), stream));
         } else if (st.careful) {

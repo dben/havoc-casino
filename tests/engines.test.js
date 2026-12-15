@@ -9,7 +9,7 @@ import { createWheel } from '../src/games/roulette/wheel.js';
 import * as sl from '../src/games/slots/engine.js';
 import * as ib from '../src/games/inbetween/engine.js';
 import { solve } from '../src/games/inbetween/policies.js';
-import { walkOutChance, moodFor, createWalkOut, record, judgeRound, STRICT_RULES } from '../src/run/walkout.js';
+import { walkOutChance, moodFor, takeHomeOptions, createWalkOut, record, judgeRound, STRICT_RULES } from '../src/run/walkout.js';
 import * as sim from '../tools/sim/lib.js';
 
 const card = (rank, suit = 'S') => ({ rank, suit });
@@ -247,6 +247,21 @@ describe("Sal's Walk Out", () => {
     expect(moodFor(600000, 250000).id).toBe('furious');
     expect(moodFor(300000, 250000, 1).id).toBe('sore');
     expect(moodFor(5e6, 250000).id).toBe('gaetano');
+  });
+
+  it('includes the top of each band, so the edge is no $1 cliff', () => {
+    expect(moodFor(375000, 250000).id).toBe('annoyed');
+    expect(moodFor(375001, 250000).id).toBe('sore');
+    expect(moodFor(2e6, 250000).id).toBe('upstairs');
+  });
+
+  it('offers a take-home at the top of each lower band, then everything', () => {
+    expect(takeHomeOptions(260000, 250000).map((o) => o.amount)).toEqual([260000]);
+    const opts = takeHomeOptions(1e6, 250000);
+    expect(opts.map((o) => [o.amount, o.leave, o.mood.id])).toEqual([
+      [375000, 625000, 'annoyed'], [500000, 500000, 'sore'], [1e6, 0, 'furious'],
+    ]);
+    expect(takeHomeOptions(1e6, 250000, 1).map((o) => o.mood.id)).toEqual(['sore', 'furious', 'upstairs']);
   });
 
   it("judges rounds by Sal's rules", () => {

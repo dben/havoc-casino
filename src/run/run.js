@@ -22,7 +22,7 @@ import { generateSucker } from '../content/suckers.js';
 import { generateMap, tutorialMap, isTable } from './map.js';
 import * as inbetween from '../games/inbetween/engine.js';
 import { exactRtp } from '../games/slots/engine.js';
-import { MOODS, moodFor, createWalkOut, record, judgeRound, walkOutChance, ROUND_RULES } from './walkout.js';
+import { MOODS, moodFor, takeHomeOptions, createWalkOut, record, judgeRound, walkOutChance, ROUND_RULES } from './walkout.js';
 import {
   ENGINES, HOUSES, START_BANKROLL, CREDIT_LINE, ACTS, ROPES, VIG, BOSSES, rowMinimum, nodeMinimum, nodeMaximum, seatFee,
   SESSION, BOSS_SESSION, BOSS_RULES, RATINGS, PICKS, compTier, rollRewards, bossCharms, pickItem, randomPocket,
@@ -942,8 +942,13 @@ export function createRun(storage = globalThis.localStorage ?? null) {
   /**
    * Start Sal's Walk Out. From the map or the rope with a net worth at the house price;
    * at dawn after losing to Gaetano (no Turn Back); at the tutorial's door (Annoyed, on cash).
+   *
+   * Take-home: past the Annoyed band you choose how much to carry out, and Sal's mood follows
+   * that amount. With no `takeHome` and more than one option, this opens the choice
+   * (walkout.phase 'choose'); walkChoose() then starts the attempt. The rest is left with
+   * the casino only if you get out.
    */
-  function scram() {
+  function scram({ takeHome } = {}) {
     const door = S.screen === 'door';
     const dawn = S.screen === 'dawn';
     if (door) {
@@ -951,10 +956,54 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     } else if (dawn) {
       if (!S.dawn?.mustWalk) fail('No Walk Out at dawn');
     } else if (!canScram()) fail(`Scram needs a net worth of ${formatMoney(house().price)}`);
-    const mood = door ? MOODS[0] : moodFor(netWorth(), house().price, S.turnBacks);
+    const price = house().price;
+    const worth = netWorth();
+    if (door) return beginWalk(MOODS[0], { takeHome: worth, leave: 0, door });
+    if (takeHome === undefined) {
+      const options = takeHomeOptions(worth, price, S.turnBacks);
+      if (options.length > 1) {
+        S.walkout = { phase: 'choose', from: S.screen, final: dawn, netWorth: worth, options, disabled: [] };
+        S.screen = 'walkout';
+        save();
+        return;
+      }
+      takeHome = worth;
+    }
+    if (!Number.isInteger(takeHome) || takeHome < price || takeHome > worth) {
+      fail(`Take home between ${formatMoney(price)} and ${formatMoney(worth)}`);
+    }
+    return beginWalk(moodFor(takeHome, price, S.turnBacks), { takeHome, leave: worth - takeHome, final: dawn });
+  }
+
+  /** Pick how much to carry out from the take-home choice and face Sal. */
+  function walkChoose(takeHome) {
+    const w = S.walkout;
+    if (S.screen !== 'walkout' || w?.phase !== 'choose') fail('Nothing to choose');
+    S.screen = w.from;
+    S.walkout = null;
+    try {
+      return scram({ takeHome });
+    } catch (e) {
+      S.walkout = w;
+      S.screen = 'walkout';
+      throw e;
+    }
+  }
+
+  /** Step back from the take-home choice before any round: free, Sal hasn't started. */
+  function walkCancel() {
+    const w = S.walkout;
+    if (S.screen !== 'walkout' || w?.phase !== 'choose') fail('Nothing to cancel');
+    if (w.final) fail('No turning back now');
+    S.screen = w.from;
+    S.walkout = null;
+    save();
+  }
+
+  function beginWalk(mood, { takeHome, leave, door = false, final = false }) {
     const w = {
       ...createWalkOut(mood), from: S.screen, rules: { ...ROUND_RULES }, disabled: [], session: null, history: [], key: false,
-      final: door || dawn,
+      final: door || final, takeHome, leave,
     };
     if (mood.extra === 'quirk') w.rules.tiesGoToPlayer = false;
     const stream = rng.stream('walkout');
@@ -972,9 +1021,9 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     save();
   }
 
-  /** Rough per-round chance by game, for the odds on screen. */
-  function walkOdds() {
-    const out = { blackjack: S.walkout?.rules.tiesGoToPlayer === false ? 0.47 : 0.52, roulette: 0.5 };
+  /** Rough per-round chance by game, for the odds on screen. Furious Sal replays blackjack ties. */
+  function roundOdds(furious = false) {
+    const out = { blackjack: furious ? 0.47 : 0.52, roulette: 0.5 };
     try {
       const cfg = configFor('slots', { walk: true });
       const s = ENGINES.slots.createSession(cfg, { rng: createRng('odds') });
@@ -983,9 +1032,25 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     } catch {
       out.slots = 0.45;
     }
+    out.best = Math.max(out.blackjack, out.roulette, out.slots);
+    return out;
+  }
+
+  /**
+   * The odds on screen. During a Walk Out: per round by game, and overall from here.
+   * During the take-home choice: the overall chance for each option, in `options`.
+   */
+  function walkOdds() {
     const w = S.walkout;
-    const best = Math.max(out.blackjack, out.roulette, out.slots);
-    out.overall = w ? walkOutChance(best, w.need - w.wins, w.limit - w.losses) : null;
+    if (w?.phase === 'choose') {
+      const key = owns('house_key') ? 1 : 0;
+      const out = roundOdds();
+      out.options = w.options.map((o) => walkOutChance(roundOdds(o.mood.extra === 'quirk').best, o.mood.wins - key, o.mood.losses));
+      out.overall = null;
+      return out;
+    }
+    const out = roundOdds(w?.rules.tiesGoToPlayer === false);
+    out.overall = w ? walkOutChance(out.best, w.need - w.wins, w.limit - w.losses) : null;
     return out;
   }
 
@@ -1029,10 +1094,22 @@ export function createRun(storage = globalThis.localStorage ?? null) {
       w.history.push({ game: w.game, result });
       if (result !== 'replay') record(w, result);
       w.session.phase = 'over';
-      if (w.phase === 'over') end(w.result === 'out' ? 'scrammed' : 'cutOff');
+      if (w.phase === 'over') {
+        if (w.result === 'out') leaveBehind(w.leave);
+        end(w.result === 'out' ? 'scrammed' : 'cutOff');
+      }
     }
     save();
     return { events, log, result };
+  }
+
+  /** Getting out with less than you have: the rest stays with the casino, cash first, then the box. */
+  function leaveBehind(amount) {
+    if (!amount) return;
+    const fromCash = Math.min(S.bankroll, amount);
+    S.bankroll -= fromCash;
+    S.safe.amount -= amount - fromCash;
+    S.stats.leftBehind = amount;
   }
 
   function turnBack() {
@@ -1152,11 +1229,16 @@ export function createRun(storage = globalThis.localStorage ?? null) {
 
   function end(id) {
     const won = ['scrammed', 'dawnWin'].includes(id);
+    // Money left behind at the Walk Out takes the milestones above what you carried out with it.
+    const left = id === 'scrammed' ? S.walkout?.leave ?? 0 : 0;
+    const at = (m) => milestoneList(house().price).find((x) => x.id === m.id)?.at ?? 0;
+    const kept = (m) => won && !(left > 0 && at(m) > S.walkout.takeHome);
     const node = S.at ? mapNode(S.at) : null;
     S.ending = {
       id, won, bankroll: cash(), safe: S.safe.amount, markers: S.markers, netWorth: netWorth(), house: house().price,
       clock: S.clock, act: actNo(), rows: node?.row ?? 0, tutorial: S.tutorial,
-      milestones: S.milestones.map((m) => ({ ...m, awarded: won })),
+      milestones: S.milestones.map((m) => ({ ...m, awarded: kept(m) })),
+      leftBehind: left,
       feats: feats(id),
       mood: S.walkout?.mood ?? null,
     };
@@ -1250,6 +1332,8 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     leaveOffice,
     scram,
     walkOdds,
+    walkChoose,
+    walkCancel,
     walkRound,
     walkAct,
     turnBack,

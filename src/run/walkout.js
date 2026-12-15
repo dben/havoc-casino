@@ -45,11 +45,30 @@ export function judgeRound(game, events, rules = ROUND_RULES) {
   throw new Error(`No Walk Out rules for ${game}`);
 }
 
-/** Sal's mood from net worth over the house price; each earlier Turn Back makes him one step worse. */
+/** Index of Sal's mood for an amount, before Turn Backs. Each band includes its top: 1.5× is still Annoyed. */
+const moodIndex = (amount, housePrice) => {
+  const i = MOODS.findIndex((m) => amount <= housePrice * m.upTo);
+  return i < 0 ? MOODS.length - 1 : i;
+};
+
+/** Sal's mood from what you carry out over the house price; each earlier Turn Back makes him one step worse. */
 export function moodFor(netWorth, housePrice, turnBacks = 0) {
-  const ratio = netWorth / housePrice;
-  const base = MOODS.findIndex((m) => ratio < m.upTo);
-  return MOODS[Math.min(MOODS.length - 1, (base < 0 ? MOODS.length - 1 : base) + turnBacks)];
+  return MOODS[Math.min(MOODS.length - 1, moodIndex(netWorth, housePrice) + turnBacks)];
+}
+
+/**
+ * How much to carry out (docs/02-run-structure.md, "Take-home"). One option per mood at or
+ * below the one your net worth earns: the top of each lower band, then everything. The rest
+ * stays with the casino if you get out. Sorted from the smallest amount (easiest Sal) up.
+ */
+export function takeHomeOptions(netWorth, housePrice, turnBacks = 0) {
+  const top = moodIndex(netWorth, housePrice);
+  const out = [];
+  for (let i = 0; i <= top; i++) {
+    const amount = i === top ? netWorth : Math.floor(housePrice * MOODS[i].upTo);
+    out.push({ amount, leave: netWorth - amount, mood: moodFor(amount, housePrice, turnBacks) });
+  }
+  return out;
 }
 
 /** Chance to get W more wins before L more losses with per-round win chance p. */

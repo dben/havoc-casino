@@ -254,9 +254,9 @@ The Walk Out is a short, all-or-nothing contest with fixed rules:
 - **Turn Back** (the reverse scram): between any two rounds you can give up the attempt and go back to the floor with your money. Costs +15 Heat, wins so far are lost, and Sal's mood is one step worse next time. You can try again at a later node boundary.
 - **Odds on screen:** before you start and between rounds, the screen shows your estimated chance per round for each game (from your rig) and your overall chance of getting out.
 
-Sal gets harder the further over the house price you are:
+Sal gets harder the more you try to carry out (your take-home, below). Each band includes its top: exactly 1.5× is still Annoyed.
 
-| Net worth vs. house price | Sal's mood | Format | Chance at 50% per round | Chance at 60% per round | Extra |
+| Take-home vs. house price | Sal's mood | Format | Chance at 50% per round | Chance at 60% per round | Extra |
 |---------------------------|------------|--------|-------------------------|-------------------------|-------|
 | 1× – 1.5× | Annoyed | Win 2 before losing 3 | 69% | 82% | — |
 | 1.5× – 2× | Sore | Win 3 before losing 3 | 50% | 68% | — |
@@ -266,9 +266,26 @@ Sal gets harder the further over the house price you are:
 
 The format numbers are first guesses for the sim. The intent: leaving just over the line is a fair fight, leaving with a fortune is a legendary feat, and Turn Back makes every loss the player's own choice to push on.
 
+#### Take-home
+
+When your net worth is past the Annoyed band, scramming first asks how much you're trying to carry out. Sal's mood follows that amount, not your net worth.
+
+- **Options:** the top of each band below yours (1.5×, 2×, 4×, 8× the house price), plus everything. At $1.1M on a $250k house: $375k (Annoyed), $500k (Sore), $1M (Furious) or $1.1M (Calls upstairs).
+- **On screen:** each option shows Sal's mood, the format, your chance of getting out, the money left behind and the milestones it costs.
+- **Get out:** you leave with the take-home. The rest stays with the casino, taken from cash first, then the safe deposit box.
+- **Cut Off:** everything is gone, as before.
+- **Turn Back:** you keep every dollar. Sal's next mood follows your next take-home, one step worse per Turn Back.
+- **Not yet:** backing out of the choice before the first round is free. At dawn there's no backing out.
+- **Milestones:** leaving money behind forfeits every High Water milestone above your take-home. Taking everything keeps the usual rule.
+- **Tutorial door:** no choice. Sal is always Annoyed.
+
+Sal: "You came in here for a house. I'm offering you a house. Now you're telling me you want a swimming pool?"
+
+The choice removes the reason to burn money in shops before scramming: leaving it behind does the same thing in one step, and the player sees what it costs.
+
 ### Staying for milestones
 
-Players who keep playing chase **High Water** milestones. Each one is recorded the moment you reach it, but only awarded if you get out with the money (through the Walk Out or by beating Gaetano at dawn).
+Players who keep playing chase **High Water** milestones. Each one is recorded the moment you reach it, but only awarded if you get out with the money (through the Walk Out or by beating Gaetano at dawn). Money left behind at the Walk Out takes the milestones above your take-home with it.
 
 | Milestone | Reward |
 |-----------|--------|

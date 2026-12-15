@@ -16,6 +16,7 @@
 | Card counting | One pit shoe per act shared by every blackjack table, moved on between visits; the Count Book shows the pit count on the map | [04](04-blackjack.md) |
 | Walk Out rounds | Sal's rules: ties go to the player, green pockets replay unless covered, any slot win counts. Unrigged rounds are about 50% | [02](02-run-structure.md) |
 | Walk Out format | Win W before losing L, player picks the game, odds on screen. First version as written | [02](02-run-structure.md) |
+| Walk Out take-home | Past the Annoyed band, the player picks how much to carry out; Sal's mood follows it. The rest stays behind only on success, with the milestones above it. Bands include their top | [02](02-run-structure.md) |
 | Corruption | Winner +6, any loser +1 | [10](10-gaetano-and-story.md) |
 | House Key | Kept; rarer at higher tiers | [08](08-run-items.md) |
 | Tutorial | Frankie, $40k trailer, one 6-row act | [02](02-run-structure.md) |
@@ -44,7 +45,7 @@
 
 - **Favors** aren't built.
 - **Archetypes.** The run uses The Regular only; the Ex-Dealer and Nonna Rosa need their run hooks.
-- **Walk Out slots** collect on their own: no nudges or holds in the exit round.
+- **Walk Out slots** collect on their own: no nudges or holds in the exit round. Slots also win only about 42% of rounds against about 50–52% at the other games, and wider grids lose the 2-Cherry pay, so their hit rate falls to about 26%. An upgraded slots rig makes the exit harder. Options: let controls work at the exit, or judge an exit pull by a rule that doesn't get worse with grid size.
 - **Sette e Mezzo** isn't built, so Act 2's Valentina plays roulette and Gaetano's dawn table is blackjack.
 
 ### Story

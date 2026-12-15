@@ -481,6 +481,47 @@ describe("run: Sal's Walk Out", () => {
     expect(run.owns('house_key')).toBe(false);
   });
 
+  it('offers a take-home choice past the Annoyed band, and cancelling it is free', () => {
+    const run = onFloor('WALK-5');
+    run.state.bankroll = 750000;
+    run.scram();
+    const w = run.state.walkout;
+    expect(w.phase).toBe('choose');
+    expect(w.options.map((o) => [o.amount, o.mood.id])).toEqual([[375000, 'annoyed'], [500000, 'sore'], [750000, 'furious']]);
+    const odds = run.walkOdds();
+    expect(odds.options[0]).toBeGreaterThan(odds.options[2]);
+    run.walkCancel();
+    expect(run.state.screen).toBe('map');
+    expect(run.state.run.heat).toBe(0);
+  });
+
+  it('leaves the rest behind only on the way out, with the milestones above it', () => {
+    const run = onFloor('WALK-6');
+    run.state.bankroll = 750000;
+    run.scram();
+    run.walkChoose(375000);
+    const w = run.state.walkout;
+    expect(w.mood).toBe('annoyed');
+    expect(w.leave).toBe(375000);
+    expect(run.state.milestones.map((m) => m.id)).toContain('x2');
+    w.limit = 99; // never cut off: keep playing until out
+    while (run.state.screen === 'walkout') run.walkRound('roulette', 'red');
+    const e = run.state.ending;
+    expect(e.id).toBe('scrammed');
+    expect(e.netWorth).toBe(375000);
+    expect(e.leftBehind).toBe(375000);
+    expect(e.milestones.find((m) => m.id === 'x2').awarded).toBe(false);
+  });
+
+  it('a Turn Back after choosing keeps every dollar', () => {
+    const run = onFloor('WALK-7');
+    run.state.bankroll = 750000;
+    run.scram({ takeHome: 375000 });
+    run.turnBack();
+    expect(run.netWorth()).toBe(750000);
+    expect(() => run.scram({ takeHome: 200000 })).toThrow(/Take home/);
+  });
+
   it('plays a blackjack hand through decisions', () => {
     const run = onFloor('WALK-4');
     run.state.bankroll = 260000;

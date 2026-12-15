@@ -7,6 +7,7 @@ import { legalActions as ibLegal, callChance, isOver as ibOver, spread } from '.
 import { legalActions as bjLegal } from '../../games/blackjack/engine.js';
 import { handValue } from '../../games/blackjack/cards.js';
 import { MOODS } from '../../run/walkout.js';
+import { milestoneList } from '../../run/economy.js';
 import { WALK_BETS } from '../../run/run.js';
 
 const pip = (on, color) => h('div', { class: 'pip', style: { background: on ? color : '#444' } });
@@ -59,12 +60,51 @@ export function office(run, ui) {
 
 // ---------- Sal's Walk Out ----------
 
+/** Before the Walk Out: how much to carry past Sal. Less money, an easier Sal. */
+function takeHome(run, ui) {
+  const S = run.state;
+  const w = S.walkout;
+  const odds = run.walkOdds();
+  const house = run.house().price;
+  const ats = new Map(milestoneList(house).map((m) => [m.id, m.at]));
+  const lost = (amount) => S.milestones.filter((m) => (ats.get(m.id) ?? 0) > amount).map((m) => m.label);
+  const cell = (text, width, extra = {}) => h('span', { style: { width, ...extra } }, text);
+  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.lobby')})` } },
+    h('div', { class: 'dim' }),
+    h('div', { class: 'safe' },
+      h('div', { class: 'abs col', style: { left: '16px', top: '16px', width: '200px', alignItems: 'center' } },
+        plaque({ portrait: 'portrait.sal', name: 'Sal', sub: 'Pit boss' }),
+        h('div', { class: 'speech', style: { marginTop: '10px' } },
+          '"You came in here for a house. I\'m offering you a house. Now you\'re telling me you want a swimming pool?"')),
+      h('div', { class: 'abs panel bevel-out col', style: { left: '232px', width: '540px', top: '16px' } },
+        h('h3', {}, 'Take-home'),
+        h('div', { class: 'small' }, `Net worth ${money(w.netWorth)}, house ${money(house)}. Carry out less and Sal goes easier. Get out, and the rest stays with the casino. Get cut off, and it's all gone.`),
+        h('div', { class: 'row small', style: { fontWeight: 'bold' } },
+          cell('Take home', '110px'), cell('Sal', '110px'), cell('Format', '90px'), cell('Odds', '50px'), cell('Left behind', 'auto', { flex: '1 1 auto' })),
+        w.options.map((o, i) => {
+          const gone = lost(o.amount);
+          return h('div', { class: 'col bevel-in', style: { gap: '2px', padding: '4px' } },
+            h('div', { class: 'row' },
+              cell(h('b', {}, money(o.amount)), '110px'),
+              cell(o.mood.name, '110px'),
+              cell(`Win ${o.mood.wins}, lose ${o.mood.losses}`, '90px'),
+              cell(`~${pct(odds.options[i])}`, '50px'),
+              cell(o.leave ? money(o.leave) : '—', 'auto', { flex: '1 1 auto' }),
+              btn('Take', { onclick: ui.do(() => run.walkChoose(o.amount)) })),
+            gone.length && o.leave ? h('div', { class: 'small' }, `Milestones lost: ${gone.join(', ')}`) : null);
+        }),
+        h('div', { class: 'small' }, `Odds assume your best game each round: about ${pct(odds.blackjack)} at blackjack, ${pct(odds.roulette)} at roulette, ${pct(odds.slots)} at slots.`),
+        w.final ? h('div', { class: 'small' }, 'No turning back at dawn.')
+          : h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Not yet', { onclick: ui.do(() => run.walkCancel()), title: 'Back to the floor. Free until the first round.' })))));
+}
+
 const RESULT_TEXT = { win: 'Won', loss: 'Lost', replay: 'Replay' };
 const GAME = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots' };
 
 export function walkout(run, ui) {
   const S = run.state;
   const w = S.walkout;
+  if (w.phase === 'choose') return takeHome(run, ui);
   const mood = MOODS.find((m) => m.id === w.mood);
   const odds = run.walkOdds();
   const s = w.session;
@@ -111,7 +151,7 @@ export function walkout(run, ui) {
         h('div', { class: 'speech', style: { marginTop: '10px' } }, sal)),
       h('div', { class: 'abs panel bevel-out col', style: { left: '232px', width: '540px', top: '16px' } },
         h('h3', {}, "Sal's Walk Out"),
-        h('div', { class: 'small' }, `${mood.name}: win ${w.need} before you lose ${w.limit}. No money changes hands; your whole stack (${money(run.netWorth())}) rides on it. One round at a time, any game.`),
+        h('div', { class: 'small' }, `${mood.name}: win ${w.need} before you lose ${w.limit}. No money changes hands; your whole stack (${money(run.netWorth())}) rides on it. One round at a time, any game.${w.leave ? ` Get out and you take home ${money(w.takeHome)}; ${money(w.leave)} stays with the casino.` : ''}`),
         h('div', { class: 'small' }, [
           w.rules.tiesGoToPlayer ? 'Blackjack ties go to you.' : 'Sal is furious: blackjack ties replay.',
           '0 and 00 replay unless your bet covers them.', 'Any paying slot line wins.',
