@@ -45,13 +45,17 @@ You own a set of **Shoe Cards**: special cards shuffled into every blackjack sho
 
 ### Sample Shoe Cards
 
+Built in M3: Gilded Ace, Silver Ten, Lucky Seven, Iron Queen and Golden King, with the numbers below. The rest are planned.
+
 | Card | Rarity | Effect |
 |------|--------|--------|
-| Gilded Ace | Common | Ace. Winning hands containing it get +1 Mult |
+| Gilded Ace | Common | Ace. Winning hands containing it get +0.5 Mult |
 | Silver Ten | Common | Ten. Winning hands containing it get +$ equal to the table minimum |
 | Lucky Seven | Common | 7. Three 7s in a hand pays 7:1 |
+| Iron Queen | Common | Queen. A losing hand holding it refunds half the bet |
 | Marked Card | Common | A random 10-value card that is Marked |
 | Ghost Card | Uncommon | Worth 0. Lets you take a "free" card |
+| Golden King | Uncommon | King. Winning hands holding it get ×1.5 Mult |
 | Mirror | Uncommon | Copies the value of the dealer's up card |
 | Rubber Card | Uncommon | If it would bust you, it's discarded and you draw again. Once per shoe |
 | Joker | Rare | Wild. Counts as whatever value 1–11 gives your hand the best total |
@@ -64,7 +68,7 @@ Shoe Cards tagged **Cheat** (Marked Card, Dealer's Bane, Gaetano's Ace, Phantom 
 
 ### Shoe Card upgrades
 
-At the Bar you can **upgrade** one rig item. Upgraded Shoe Cards get a + version (Gilded Ace+ gives +2 Mult, Rubber Card+ works twice per shoe).
+At the Bar you can **upgrade** one rig item. Upgraded Shoe Cards get a + version (Gilded Ace+ gives +1 Mult, Rubber Card+ works twice per shoe).
 
 ### Enhancements (Balatro-style stickers)
 

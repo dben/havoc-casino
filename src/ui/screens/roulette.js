@@ -163,9 +163,10 @@ export default {
       const e = r.events.find((x) => x.type === 'spin');
       landed = e.pocket;
       const half = e.results.some((x) => x.result === 'half');
+      const pushed = e.results.some((x) => x.result === 'push');
       const net = e.net;
       msg = {
-        text: `${pocketLabel(e.pocket)}. ${net > 0 ? `You win ${money(net)}.` : net < 0 ? `You lose ${money(-net)}.` : 'Even.'}${half ? ' La Partage returns half on even-money bets.' : ''}`,
+        text: `${pocketLabel(e.pocket)}. ${net > 0 ? `You win ${money(net)}.` : net < 0 ? `You lose ${money(-net)}.` : 'Even.'}${half ? ' La Partage returns half on even-money bets.' : ''}${pushed ? ' Zero Tolerance returns your outside bets.' : ''}`,
         tone: net > 0 ? 'win' : net < 0 ? 'lose' : '',
         receipt: receiptLines(r.log),
       };

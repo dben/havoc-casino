@@ -93,6 +93,19 @@ export function ownedList(run, { onpick, pickLabel, filter } = {}) {
 }
 
 /** Bankroll, markers, net worth vs the house, Heat. */
+/** The next Velvet Rope, from the start of the act: what it takes and how far off you are. Cash plus the Cage count. */
+function ropeLine(run) {
+  const S = run.state;
+  const need = S.tutorial || !S.map ? 0 : run.ropeNeeded();
+  if (need <= 0) return null;
+  const have = run.cash() + (S.safe?.amount ?? 0);
+  const short = need - have;
+  return h('div', { class: 'row', title: 'The bouncer counts your cash and the Cage, not net worth. Markers count as cash.' },
+    h('span', { class: 'label grow' }, `Rope to Act ${S.run.act + 1}`),
+    h('b', {}, money(need)),
+    h('span', { class: 'small', style: { color: short > 0 ? '#a01010' : '#106010', marginLeft: '4px' } }, short > 0 ? `${money(short)} short` : 'clear'));
+}
+
 export function statusBlock(run) {
   const S = run.state;
   const hs = heatState(S.run.heat);
@@ -106,6 +119,7 @@ export function statusBlock(run) {
     h('div', { class: 'progress bevel-in', title: `${money(nw)} of ${money(house.price)}` },
       h('span', { style: { width: `${Math.max(0, Math.min(100, (nw / house.price) * 100))}%` } })),
     h('div', { class: 'small' }, `${house.name}: ${money(house.price)}`),
+    ropeLine(run),
     h('div', { class: 'row' }, h('span', { class: 'label grow' }, `Heat ${S.run.heat}`), h('span', { class: 'small' }, hs.name)),
     heatBar(S.run.heat));
 }

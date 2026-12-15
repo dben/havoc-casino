@@ -10,12 +10,16 @@
 | Run length | 30–90 minutes, saved after every action | [02](02-run-structure.md), [11](11-tech-architecture.md) |
 | Map | Fixed per act; each node leads to 1–3 next options | [02](02-run-structure.md) |
 | Carryover | None besides meta progress. Each run is a fresh sucker | [02](02-run-structure.md) |
-| Heat 100 | The Back Office with Carmine (mob boss early, devil later). In-Between; each lost call costs cash; losing strips all Cheat items. Never ends the run | [02](02-run-structure.md), [07](07-more-games.md) |
+| Heat 100 | The Back Office with Carmine (mob boss early, devil later). In-Between; each lost call costs cash; losing costs one Cheat item of your choice or a marker for 25% of your entry bankroll (was every Cheat item). Never ends the run | [02](02-run-structure.md), [07](07-more-games.md) |
 | In-Between calls (M0 sim) | Call Between or Call Outside; a card matching either post loses. Keeps the W5 L2 format playable (about 41% careless, 57% optimal) | [07](07-more-games.md), [15](15-balance-report.md) |
 | Slots tuning (M0 sim) | Pays raised about 3× for 88–90% RTP on 3×3; Scatters count on the first three reels; Nudge starts at 1 charge | [06](06-slots.md), [15](15-balance-report.md) |
 | Card counting | One pit shoe per act shared by every blackjack table, moved on between visits; the Count Book shows the pit count on the map | [04](04-blackjack.md) |
 | Walk Out rounds | Sal's rules: ties go to the player, green pockets replay unless covered, any slot win counts. Unrigged rounds are about 50% | [02](02-run-structure.md) |
 | Walk Out format | Win W before losing L, player picks the game, odds on screen. First version as written | [02](02-run-structure.md) |
+| Rope loans | Skip their first vig. Before this, any rope loan over $8k passed the $10k credit line once vig was added, so Collection followed automatically (14% of sim nights; 1% after) | [02](02-run-structure.md), [03](03-economy.md) |
+| Wilds | Wild Card (now rare) and the Loose wilds quirk add their Wild to the middle reel only. A Wild on every reel took a machine from 89% to about 150%, which was most of the late slots surplus, not stacked Mults | [06](06-slots.md), [08](08-run-items.md), [15](15-balance-report.md) |
+| Act 2–3 tuning (first round) | Sal's Pen +0.1 Mult plus one mood calmer at the Walk Out (was +0.25 Mult), Diamond Cufflinks ×1.25 (was ×1.5), Act 3 rope 40% (was 50%). Skilled wins about the same, more nights reach Act 3 | [02](02-run-structure.md), [08](08-run-items.md), [15](15-balance-report.md) |
+| Walk Out take-home | Past the Annoyed band, the player picks how much to carry out; Sal's mood follows it. The rest stays behind only on success, with the milestones above it. Bands include their top | [02](02-run-structure.md) |
 | Corruption | Winner +6, any loser +1 | [10](10-gaetano-and-story.md) |
 | House Key | Kept; rarer at higher tiers | [08](08-run-items.md) |
 | Tutorial | Frankie, $40k trailer, one 6-row act | [02](02-run-structure.md) |
@@ -34,6 +38,8 @@
 | Former players | Show up at the Bar, slots and encounters with lines that match their ending | [10](10-gaetano-and-story.md) |
 | Repeat Offenders | Special, hand-written, occasional. Post-MVP. The tutorial sucker is the first | [10](10-gaetano-and-story.md) |
 | Art | Flat retro. Late-90s PC casino layout. Teal and purple to hell across corruption stages. MVP art minimal and swappable | [01](01-vision.md), [11](11-tech-architecture.md) |
+| Beating a boss | Finish the boss session with the rounds' net above $0 (seat fee excluded). A loss means no boss charm; the rope still decides whether the night goes on | [02](02-run-structure.md) |
+| Zero Tolerance | 0 and 00 return outside bets instead of paying them, so a Red + Black hedge has no edge | [05](05-roulette.md#rounds-bets-and-triggers) |
 | Name | "Havoc Casino" stays as the working title | — |
 
 ## Still open
@@ -42,7 +48,7 @@
 
 - **Favors** aren't built.
 - **Archetypes.** The run uses The Regular only; the Ex-Dealer and Nonna Rosa need their run hooks.
-- **Walk Out slots** collect on their own: no nudges or holds in the exit round.
+- **Walk Out slots.** Nudge and Hold work at the exit (one session's charges per attempt), with Nudge capped at 1 per attempt for now. A nudge lifts an exit pull from about 44% to 77% on 3×3 and from 25% to 65% on wider grids; uncapped, a Lever Arm build (3+ nudges) got out of Annoyed or Sore almost every time. Playtests should say whether the cap can rise, or whether a nudged win should replay instead. Without controls, wider grids still exit worse than 3×3.
 - **Sette e Mezzo** isn't built, so Act 2's Valentina plays roulette and Gaetano's dawn table is blackjack.
 
 ### Story
@@ -56,9 +62,11 @@ M0 answered the per-game questions ([15](15-balance-report.md)). Still open:
 
 - **Extra Reel rarity.** 5×3 returns about 98% before charms; check it again once multiplier items exist.
 - In-Between: whether 15% per lost call is the right sting (Skilled loses about 17% of bankroll on average).
+- **The Back Office in real runs.** No bot reached Heat 100 in 4,000 sim nights: only Magnet and Velvet Glove are tagged Cheat, Magnets add Heat only when the ball lands on them, and bots cool off at the Booth. Most Heat comes from encounters, Turn Backs and big wins. A Cheat bot that keeps its Cheat items and lets Heat build would show how often the Back Office happens and what it costs.
 - Corruption thresholds against real play patterns.
-- **Ropes.** M3 set them at 8% of the house price into Act 2 and 50% into Act 3 (the plan said 10% and 40%). About a third of Skilled nights end at the first rope and about half at the second. Playtests should say whether the second one feels like a wall.
-- **Late slots.** Skilled bots return about 60% on action at slots in Acts 2–3, against about 21% at blackjack and roulette. Multiplier items stack (Sal's Pen is in most of those sessions; Wild Card sessions return over 100%). Win rates are on target, so M3 leaves it; M4 should look at the stack before more multipliers arrive.
+- **Ropes.** M3 set them at 8% of the house price into Act 2 and 50% into Act 3; the Act 2–3 tuning pass moved the second back to 40%. 30% of Skilled nights end refused at the first rope and 36% at the second ($100k on the Starter Home; it was 41% at $125k). Revisit the Act 3 rope after the slots multiplier fix, since slot returns are what carry bankrolls to it.
+- **Skilled below target.** After the Wild fix, Skilled wins 9.2% of nights (target about 10%) and Expert 10.1% (target about 15%). Next: the Act 3 rope, where 35–36% of Skilled nights still end. Slots return 7%, 25% and 30% by act, against 0–21% at the tables; watch Act 3.
 - **Casual wins too often.** 4.9% against a 2% target. Casual never scrams, so every one of those wins comes from beating Gaetano at dawn.
 - **Slots maximum.** M2 caps slots at the row's table maximum (200× the slots minimum). The older plan was 20× the slots minimum.
+- **Round-level triggers.** Proposed: a round's result is its base net, every item names a scope (per bet, round or session), refunds can't make a round profitable, and opposing even-money bets cancel for comps. Fixes hedged-layout exploits with Rabbit's Foot, Cheap Cigar and others (Zero Tolerance is already fixed). Needs an Optimizer bot to confirm. See [05](05-roulette.md#rounds-bets-and-triggers).
 - **Leaving early.** Free play lets you leave a table before the minimum number of rounds. The run keeps the minimum (Color Up after hand 4).

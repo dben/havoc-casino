@@ -40,32 +40,54 @@ Items carry tags so charms can reference them and so the UI can filter:
 - **Streak**: cares about consecutive wins or losses
 - **Comp**: interacts with comps and rewards
 
-## Charms (sample of ~40 for the starting pool)
+## Charms
 
-The full target is 150+ charms (see [09](09-meta-progression.md)).
+The full target is 150+ charms (see [09](09-meta-progression.md)). The tables list every charm built in M3 with its built numbers (`src/content/charms.js` and `src/content/items/`), plus planned charms marked †. When a number here and the code disagree, the code is right and this doc is stale.
+
+"Per bet", "per winning bet" and "per round" mean different things at roulette, where one spin settles several bets. See [05](05-roulette.md#rounds-bets-and-triggers).
 
 ### Any game
 
 | Charm | Rarity | Effect |
 |-------|--------|--------|
 | Rabbit's Foot | Common | First losing bet each session is refunded |
-| Lucky Penny | Common | Each winning round gets +$ equal to a quarter of the table minimum |
-| Pinky Ring | Common | +0.5 Mult on wins of 5× table minimum or more |
-| Comp Card | Common | Comp thresholds 20% lower |
-| Cheap Cigar | Common | −1 Heat whenever you lose a bet |
-| Grandma's Rosary | Uncommon | After 3 losses in a row, next win gets ×2 Mult |
-| Casino Matchbook | Uncommon | Shops have 1 extra item |
+| Lucky Penny | Common | Each winning round gets +$ equal to an eighth of the table minimum |
+| Pinky Ring | Common | +0.25 Mult on wins of 5× table minimum or more |
+| Troll Doll | Common | +1 Mult on the first winning round of each session |
+| Gold Cufflinks | Common | +0.1 Mult on every win |
+| Players Club Card | Common | Seat fees halved |
+| Cheap Cigar | Common | −1 Heat whenever a bet loses |
+| Four-Leaf Clover | Uncommon | Every third winning round gets ×1.5 Mult |
+| Whale Watch | Uncommon | Comps count your action ×1.5 |
+| Cool Head | Uncommon | Heat drops 5 per node moved, not 2 |
+| Grandma's Rosary | Uncommon | After 3 losing rounds in a row, the next win gets ×1.5 Mult |
+| Casino Matchbook | Uncommon | Gift Shops stock 1 extra charm |
 | Two-Dollar Watch | Uncommon | Sessions last 2 extra rounds (up to the hard cap) |
-| Hot Hand | Uncommon | +0.3 Mult per consecutive win, resets on loss |
-| Comeback Kid | Uncommon | While bankroll is below the act's starting amount, +1 Mult |
-| Velvet Gloves | Uncommon | Cheat items cost 1 less Heat |
+| Hot Hand | Uncommon | +0.1 Mult per winning round in a row, resets on a loss |
+| Comeback Kid | Uncommon | While bankroll is below the act's starting amount, +0.3 Mult |
 | Mirror Shades | Rare | Heat never goes above 74 |
-| The Rolex | Rare | Once per act, move to a neighboring node on the same row instead of moving up |
-| Counterfeit Chips | Rare | 10% of each bet is fake: if lost, you keep it (Cheat, +1 Heat per loss) |
-| Double or Nothing | Rare | Every 5th win is doubled, every 5th loss is doubled |
+| Loaded Dice | Rare | ×1.5 Mult on wins of 10× table minimum or more |
+| Silver Dollar | Rare | +1 reward option after every table |
+| Velvet Glove | Rare | Each winning round gets +$ equal to a third of the table minimum (Cheat, +1 Heat each time) |
 | The Big Score | Rare | ×1.5 Mult on bets of 20%+ of your bankroll |
-| Gaetano's Business Card | Made | Markers have no vig. Gaetano expects a Favor later |
-| Diamond Cufflinks | Legendary | ×2 Mult on all wins during the final 2 rows of each act |
+| The Rolex † | Rare | Once per act, move to a neighboring node on the same row instead of moving up |
+| Counterfeit Chips † | Rare | 10% of each bet is fake: if lost, you keep it (Cheat, +1 Heat per loss) |
+| Double or Nothing † | Rare | Every 5th win is doubled, every 5th loss is doubled |
+| Comp Card † | Common | Comp thresholds 20% lower |
+| Gaetano's Business Card † | Made | Markers have no vig. Gaetano expects a Favor later |
+
+### Boss charms
+
+Offered as a choice of 1 of 3 after beating a boss.
+
+| Charm | Rarity | Effect |
+|-------|--------|--------|
+| Sal's Pen | Legendary | +0.1 Mult on every win. Sal starts every Walk Out one mood calmer |
+| Pit Pass | Legendary | Heat gains are halved |
+| Comp King | Legendary | Comp ratings one tier higher, seat fees waived |
+| Diamond Cufflinks | Legendary | ×1.25 Mult on every win in the last 2 rows of each act |
+| Black Pearl | Legendary | ×1.5 Mult on every win at High Roller and boss tables |
+| The Countess's Ring | Legendary | Seat fees waived, and the Booth clears Heat for free |
 
 ### Blackjack
 
@@ -73,34 +95,39 @@ The full target is 150+ charms (see [09](09-meta-progression.md)).
 |-------|--------|--------|
 | Dealer's Friend | Common | Dealer shows hole card on 10% of hands |
 | Lazy Dealer | Common | Shoe penetration 90% |
+| White Flag | Common | Late surrender at every table: give up a hand for half the bet back |
 | Splitsville | Uncommon | Split hands that both win get ×2 Mult |
 | Natural Talent | Uncommon | Blackjacks pay 2:1 |
-| Card Mechanic | Rare | Draw an extra Move each session |
+| Soft Touch | Uncommon | Dealers stand on soft 17, Sal and Gaetano included |
+| Card Mechanic | Rare | +1 charge on every Move you own |
 | Five-Card Charlie | Rare | 5-card hands under 22 win automatically |
-| The Professor | Rare | Shows the best play including your rig and the true count |
+| The Professor † | Rare | Shows the best play including your rig and the true count |
 
 ### Roulette
 
 | Charm | Rarity | Effect |
 |-------|--------|--------|
-| Red Dress | Common | Red bets get +0.5 Mult |
-| Croupier's Wink | Common | Reveals the croupier's sector at each table |
-| Lucky 17 | Uncommon | 17 gets a free Magnet level |
+| Red Dress | Common | Red bets get +0.15 Mult |
+| Lucky 17 | Uncommon | 17 gets +2 weight on every wheel, like a free Magnet with no Heat |
 | Neighbors | Uncommon | Straight bets also pay 1:1 if the ball lands next to your number |
-| Zero Tolerance | Rare | Zero (and 00) count as wins for all outside bets |
+| Déjà Vu | Uncommon | Straight-up wins on last spin's number get ×3 Mult |
+| Zero Tolerance | Rare | On 0 and 00, outside bets are returned instead of lost |
 | The Physicist | Rare | Magnets give +3 weight per level instead of +2 |
+| Single Zero | Rare | 00 is taped over: the ball never lands there |
+| Croupier's Wink † | Common | Reveals the croupier's sector at each table |
 
 ### Slots
 
 | Charm | Rarity | Effect |
 |-------|--------|--------|
 | Coin Cup | Common | Each losing pull refunds 10% |
-| Loose Machine | Common | +2% RTP on all machines |
-| Fruit Salad | Uncommon | Cherries, Lemons and Clovers all count as the same symbol |
-| Wild Card | Uncommon | +1 Wild on every strip |
-| Jackpot Fever | Rare | Jackpot meter grows 3× faster |
+| Loose Machine | Common | Slot wins pay ×1.05 |
 | Lever Arm | Rare | +2 Nudge charges per session |
-| One-Armed Bandit | Legendary | Every pull with no win gives +1 Mult to the next pull, stacking |
+| Wild Card | Rare | +1 Wild on the middle reel |
+| Fruit Salad † | Uncommon | Cherries, Lemons and Clovers all count as the same symbol |
+| Jackpot Fever † | Rare | Jackpot meter grows 3× faster |
+
+Slots Mult items (Cherry Picker, Tenth Pull, One-Armed Bandit and others) are in [06](06-slots.md).
 
 ## Drinks (consumables)
 
@@ -162,7 +189,7 @@ After every table session you choose from:
 
 - A rig item for **that table's game** (most common)
 - A charm (about 1 in 4 picks)
-- Cash bonus (10–30× table minimum)
+- Cash bonus (1–4× table minimum; 10–30× before M3)
 - Skip (gain a small amount of Clout instead)
 
 ## Design rules for items

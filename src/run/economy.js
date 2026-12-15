@@ -20,7 +20,7 @@ export const START_BANKROLL = 10000;
 export const CREDIT_LINE = 10000; // × tier multiplier (tier 1 = ×1)
 export const ACTS = 3;
 /** The Velvet Rope into each act, as a share of the house price. */
-export const ROPES = { 2: 0.08, 3: 0.5 };
+export const ROPES = { 2: 0.08, 3: 0.4 };
 export const VIG = 0.25; // added to markers at the start of each new act
 
 export const ACT_NAMES = { 1: 'The Main Floor', 2: 'The High Limit Salon', 3: 'The Back Room' };
@@ -243,6 +243,8 @@ export const BOOTH = {
 
 export const HEAT = { watched: 25, backedOff: 50, marked: 75, office: 100, afterOffice: 40 };
 export const HEAT_DECAY = 2;
+/** Losing to Carmine with Cheat items: give one up, or owe Gaetano this share of the bankroll you walked in with. */
+export const OFFICE_MARKER = 0.25;
 export const BIG_WIN = 20; // a round won at 20× the table minimum: +3 Heat
 export const COUNTING_JUMP = 8; // a blackjack bet over 8× the last one: +2 Heat
 

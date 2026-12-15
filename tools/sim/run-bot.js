@@ -213,20 +213,43 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
       }
       case 'office': {
         const o = s.office.session;
-        if (o.phase === 'over') { run.leaveOffice(); break; }
+        if (o.phase === 'over') {
+          const pen = s.office.penalty;
+          if (pen && !pen.paid) {
+            // Careful bots keep their rig if Gaetano will carry the marker; the rest hand over the first Cheat item.
+            const item = s.items.findIndex((e) => ITEM_BY_ID[e.id]?.tags.includes('cheat'));
+            if (st.careful && s.markers + pen.marker <= s.credit) run.officePay({ marker: true });
+            else run.officePay({ item });
+            break;
+          }
+          run.leaveOffice();
+          break;
+        }
         const legal = ENGINES.blackjack && o.phase === 'decide' ? ['call', 'callOutside', 'pass'].filter((t) => (t !== 'pass' || o.passesLeft > 0)).map((type) => ({ type })) : [];
         run.officeAct(ibBots.skilled(o, legal));
         break;
       }
       case 'walkout': {
         const w = s.walkout;
-        if (w.session && w.session.phase !== 'over' && w.game === 'blackjack') {
+        if (w.phase === 'choose') {
+          // Careful bots only care about getting out, so they carry the least; casual takes it all.
+          const opts = w.options;
+          const pick = st.randomPicks ? stream.pick(opts) : st.careful ? opts[0] : opts.at(-1);
+          run.walkChoose(pick.amount);
+        } else if (w.game === 'slots' && w.slots?.phase === 'adjust') {
+          // An exit pull waiting on a nudge: careful bots nudge like Skilled, the rest collect.
+          const m = w.slots;
+          run.walkAct(st.careful ? slBots.skilled(m, ENGINES.slots.legalActions(m)) : { type: 'collect' });
+        } else if (w.session && w.session.phase !== 'over' && w.game === 'blackjack') {
           const ses = w.session;
           run.walkAct(bjBots.skilled(ses, ENGINES.blackjack.legalActions(ses), stream));
         } else if (st.careful) {
           const odds = run.walkOdds();
           const game = ['blackjack', 'roulette', 'slots'].reduce((a, b) => (odds[b] > odds[a] ? b : a));
-          run.walkRound(game, game === 'roulette' ? 'red' : undefined);
+          // Slots: hold whatever Skilled would hold on the exit machine.
+          const m = w.slots;
+          const hold = game === 'slots' && m?.grid ? slBots.skilled(m, ENGINES.slots.legalActions(m)).hold : undefined;
+          run.walkRound(game, game === 'roulette' ? 'red' : { hold });
         } else run.walkRound('blackjack');
         break;
       }

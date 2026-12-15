@@ -181,14 +181,18 @@ export function apply(s, action, env) {
   for (const b of action.bets) {
     const bet = BET_BY_ID[b.id];
     const ctx = { session: s, pocket, bet: { ...b, kind: bet.kind, numbers: bet.numbers, game: 'roulette' }, label: b.id };
-    // Items can make a bet count as covering the pocket (Zero Tolerance).
-    const check = { covered: bet.numbers.includes(pocket) };
+    // Items can make a bet count as covering the pocket, or hand an uncovered bet back
+    // instead of losing it (Zero Tolerance). A returned bet is neither a win nor a loss.
+    const check = { covered: bet.numbers.includes(pocket), push: false };
     fire(env, 'roulette:covers', { ...ctx, check });
     if (check.covered) {
       const won = settleWin(env, b.amount * bet.pays, ctx);
       s.bankroll += b.amount + won;
       results.push({ id: b.id, result: 'win', amount: won });
       fireResult(env, 'bet:won', ctx);
+    } else if (check.push) {
+      s.bankroll += b.amount;
+      results.push({ id: b.id, result: 'push', amount: 0 });
     } else if (s.rules.laPartage && bet.kind === 'even' && colorOf(pocket) === 'green') {
       s.bankroll += Math.floor(b.amount / 2);
       results.push({ id: b.id, result: 'half', amount: -Math.ceil(b.amount / 2) });

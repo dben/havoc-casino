@@ -45,6 +45,7 @@ Pays are × line bet and include the stake. Cherries also pay 1× for 2 from the
 - **Extra Row** adds a line, so it raises the cost per pull along with the chances to win.
 - Base return on a 3×3 should sit around 88–90%. Each grid size needs its own RTP check in the sim.
 - Measured (exact, base strip): 3×3 89.4%, 4×3 91.7%, 5×3 97.9%, 3×4 92.0%. Free spins count Scatters on the first three reels only, so a wider grid doesn't trigger them more often.
+- **Wilds are expensive.** On this paytable one extra Wild on every reel takes a 3×3 machine from 89% to about 150% (136% on Fruit Stand), and two take it past 200%. One extra Wild on the middle reel is about 106% (103% on Fruit Stand). Wild Card and the Loose wilds quirk add theirs to the middle reel only (the center reel on wider grids).
 
 ## Machines
 
@@ -98,12 +99,16 @@ Multipliers plug straight into the payout pipeline ([03](03-economy.md)).
 
 | Item | Type | Effect |
 |------|------|--------|
-| Cherry Picker | +Mult | +1 Mult on any line with Cherries |
-| Top Shelf | +Mult | +2 Mult on the top row line |
-| Hot Streak | +Mult | +0.5 Mult per consecutive winning pull (resets on a loss) |
-| Tenth Pull | ×Mult | Every 10th pull, ×5 Mult |
-| Last Call | ×Mult | Final 3 pulls of a session get ×2 Mult |
-| Full House | ×Mult | If 3+ lines win in one pull, ×3 Mult |
+| Cherry Picker | +Mult | +0.15 Mult on pulls that win on a Cherry line |
+| Bell Ringer | +Mult | +0.25 Mult on pulls that win on a Bell line |
+| Top Shelf | +Mult | +0.25 Mult on pulls where the top row wins |
+| Hot Streak | +Mult | +0.1 Mult per winning pull in a row (resets on a pull that pays nothing) |
+| One-Armed Bandit | +Mult | Each losing pull adds +0.05 Mult to the next pull that comes out ahead (rare) |
+| Tenth Pull | ×Mult | Every 10th paid pull of a session, ×2 Mult |
+| Full House | ×Mult | If 3+ lines win in one pull, ×1.5 Mult |
+| Last Call † | ×Mult | Final 3 pulls of a session get ×2 Mult |
+
+Numbers are the M3 values from `src/content/items/slots.js`, rescaled so one item adds about 3–10 points of return ([15](15-balance-report.md)). † is planned, not built.
 
 ## Player controls
 
@@ -117,6 +122,16 @@ Machines start with Spin only. Rig items add controls with charges per session:
 | Kick the Machine | 1 | Respin every reel that isn't part of a win (Cheat, +3 Heat) |
 
 Nudge and Hold turn slots into a light puzzle on the right build.
+
+**At Sal's Walk Out** ([02](02-run-structure.md)) Nudge and Hold work too, with one session's charges for the whole attempt. Nudge is capped at 1 per attempt (Lever Arm and upgrades don't add more there), because any paying line wins the round, so a nudge is worth a lot. Measured chance an exit pull wins:
+
+| Grid | No nudge | With a nudge |
+|------|----------|--------------|
+| 3×3 | 44% | 77% |
+| 4×3 | 25% | 65% |
+| 5×3 | 25% | 65% |
+
+Wider grids lose the 2-Cherry pay, so without controls they exit worse than 3×3.
 
 ## Session
 

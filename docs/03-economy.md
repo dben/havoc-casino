@@ -9,7 +9,7 @@
 >
 > **Built in M3:** Acts 2–3 minimums, vig, Collection, the Cage. Not built yet: Favors.
 >
-> **M3 tuning** (details in [15](15-balance-report.md)): cash rewards are 1–4× the table minimum (they were 10–30×), bounties pay 3× (they paid 10×), and the payout pipeline at slots works on the part of a pull's return above its stake, like the table games. The ropes are 8% and 50% of the house price.
+> **M3 tuning** (details in [15](15-balance-report.md)): cash rewards are 1–4× the table minimum (they were 10–30×), bounties pay 3× (they paid 10×), and the payout pipeline at slots works on the part of a pull's return above its stake, like the table games. The ropes are 8% and 40% of the house price (the Act 3 rope was 50% until the Act 2–3 tuning pass).
 
 ## In-run resources
 
@@ -90,6 +90,7 @@ base payout (game rules)
 - Losses have a matching pipeline (refunds, insurance effects).
 - At slots, pays are "for one" (stake included). Since M3 the pipeline applies only to the profit part, so a ×2 on a pull that returns $60 on a $50 stake adds $10, not $60.
 - The UI shows the pipeline as a short animated tally on big wins, Balatro-style.
+- Items fire per bet, per round or per session. A round's result is its net before item effects. Proposal and roulette details in [05](05-roulette.md#rounds-bets-and-triggers).
 
 ## Comps
 
@@ -121,7 +122,7 @@ This softens bad luck: a player who bet big and lost still walks away with a goo
 Gaetano lends money at his Booth, at Velvet Ropes, and in some encounters.
 
 - **Credit line**: starts at $10,000 × tier multiplier. Rises with Respect (see [10](10-gaetano-and-story.md)) and Black Book nodes.
-- **Vig**: 25% added to the balance at the start of each new act.
+- **Vig**: 25% added to the balance at the start of each new act. A marker taken at a Velvet Rope skips the vig at the act it opens.
 - **Repay** at any Booth or Cage, any amount.
 - **At dawn** the balance is deducted automatically.
 - Owing more than your credit line at an act start triggers a **Collection** encounter (lose a charm, take Heat, or run an errand for him).
@@ -157,7 +158,7 @@ Heat measures how much security is watching you.
 | 25–49 | Watched | Pit boss hovers. Cheat items have 10% chance to fizzle |
 | 50–74 | Backed Off | Table max halved. Blackjack tables may refuse you |
 | 75–99 | Marked | Security encounter at every Encounter node. Cheat fizzle 30% |
-| 100 | The Back Office | Play In-Between against Carmine. Each lost call costs 15% of bankroll; losing the game costs every Cheat item. Heat returns to 40 (see [02](02-run-structure.md)) |
+| 100 | The Back Office | Play In-Between against Carmine. Each lost call costs 15% of bankroll; losing the game costs one Cheat item of your choice, or a marker for 25% of the bankroll you walked in with. Heat returns to 40 (see [02](02-run-structure.md)) |
 
 Heat is the price for powerful cheat items. A build of all cheats wins big and burns hot; a clean build is slower and safer.
 

@@ -211,6 +211,7 @@ export function ending(run, ui, go) {
           stat('Bankroll', money(e.bankroll)),
           e.markers ? stat('Markers', `−${money(e.markers)}`) : null,
           stat('Net worth', `${money(e.netWorth)} of ${money(e.house)}`),
+          e.leftBehind ? stat('Left with the casino', money(e.leftBehind)) : null,
           stat('Got as far as', S.tutorial ? (['scrammed', 'short', 'cutOff'].includes(e.id) ? 'The door' : `Row ${e.rows} of ${S.map?.rows ?? 6}`) : where),
           stat('Rounds played', String(S.stats.rounds)),
           stat('Total wagered', money(S.stats.wagered)),

@@ -45,11 +45,36 @@ export function judgeRound(game, events, rules = ROUND_RULES) {
   throw new Error(`No Walk Out rules for ${game}`);
 }
 
-/** Sal's mood from net worth over the house price; each earlier Turn Back makes him one step worse. */
-export function moodFor(netWorth, housePrice, turnBacks = 0) {
-  const ratio = netWorth / housePrice;
-  const base = MOODS.findIndex((m) => ratio < m.upTo);
-  return MOODS[Math.min(MOODS.length - 1, (base < 0 ? MOODS.length - 1 : base) + turnBacks)];
+/** Index of Sal's mood for an amount, before Turn Backs. Each band includes its top: 1.5× is still Annoyed. */
+const moodIndex = (amount, housePrice) => {
+  const i = MOODS.findIndex((m) => amount <= housePrice * m.upTo);
+  return i < 0 ? MOODS.length - 1 : i;
+};
+
+/**
+ * Sal's mood from what you carry out over the house price, moved by `steps`: each earlier
+ * Turn Back is +1 (worse), Sal's Pen is -1 (calmer). Clamped to Annoyed and Calls Gaetano.
+ */
+export function moodFor(netWorth, housePrice, steps = 0) {
+  return MOODS[Math.max(0, Math.min(MOODS.length - 1, moodIndex(netWorth, housePrice) + steps))];
+}
+
+/**
+ * How much to carry out (docs/02-run-structure.md, "Take-home"). One option per mood at or
+ * below the one your net worth earns: the top of each lower band, then everything. The rest
+ * stays with the casino if you get out. Sorted from the smallest amount (easiest Sal) up.
+ */
+export function takeHomeOptions(netWorth, housePrice, steps = 0) {
+  const top = moodIndex(netWorth, housePrice);
+  const out = [];
+  for (let i = 0; i <= top; i++) {
+    const amount = i === top ? netWorth : Math.floor(housePrice * MOODS[i].upTo);
+    const option = { amount, leave: netWorth - amount, mood: moodFor(amount, housePrice, steps) };
+    // When steps clamp two amounts to the same mood, keep only the larger one.
+    if (out.at(-1)?.mood === option.mood) out.pop();
+    out.push(option);
+  }
+  return out;
 }
 
 /** Chance to get W more wins before L more losses with per-round win chance p. */
@@ -60,6 +85,28 @@ export function walkOutChance(p, winsNeeded, lossesLeft) {
   let total = 0;
   for (let k = 0; k < lossesLeft; k++) total += binom(winsNeeded - 1 + k, k) * p ** winsNeeded * (1 - p) ** k;
   return total;
+}
+
+/**
+ * Chance to get out playing the best game each round when slots can use a limited number of
+ * nudges. pOther: best non-slots round. slotBase: a slot pull wins as it lands. slotSaved: it
+ * lands losing but a nudge turns it into a win (spends the charge). Exact over (wins, losses, nudges).
+ */
+export function walkOutChanceWithNudges(pOther, slotBase, slotSaved, winsNeeded, lossesLeft, nudges) {
+  const memo = new Map();
+  const f = (w, l, n) => {
+    if (w <= 0) return 1;
+    if (l <= 0) return 0;
+    const key = `${w},${l},${n}`;
+    if (memo.has(key)) return memo.get(key);
+    const other = pOther * f(w - 1, l, n) + (1 - pOther) * f(w, l - 1, n);
+    const saved = n > 0 ? slotSaved : 0;
+    const slots = slotBase * f(w - 1, l, n) + saved * f(w - 1, l, n - 1) + (1 - slotBase - saved) * f(w, l - 1, n);
+    const v = Math.max(other, slots);
+    memo.set(key, v);
+    return v;
+  };
+  return f(winsNeeded, lossesLeft, nudges);
 }
 
 function binom(n, k) {

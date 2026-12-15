@@ -308,26 +308,70 @@ describe('run: Heat and the Back Office', () => {
     expect(run.state.office.returnTo).toBe('reward');
   });
 
-  it('takes every Cheat item if you lose to Carmine, and Heat drops to 40 either way', () => {
-    const run = onFloor('HEAT-2');
-    run.state.items.push({ id: 'magnet', params: { pocket: 17, level: 1 }, state: {} }, { id: 'rabbits_foot', state: {} });
+  /** Into the Back Office from the Bar, with a Magnet, a Velvet Glove and a Rabbit's Foot, then lose to Carmine. */
+  function loseToCarmine(seed) {
+    const run = onFloor(seed);
+    run.state.items.push(
+      { id: 'magnet', params: { pocket: 17, level: 1 }, state: {} },
+      { id: 'rabbits_foot', state: {} },
+      { id: 'velvet_glove', state: {} },
+    );
     run.state.run.heat = 100;
     run.state.drinks = [];
-    // Reaching Heat 100 on the map sends you in.
     run.state.screen = 'bar';
     run.state.node = { id: Object.keys(run.state.map.nodes)[0], type: 'bar', drinks: [], stan: [], tuned: false, trimmed: false };
     run.leaveNode();
     expect(run.state.screen).toBe('office');
     const s = run.state.office.session;
+    s.rules.losses = 1; // one lost call ends it
+    while (s.phase !== 'over') run.officeAct({ type: 'call' });
+    return run;
+  }
+
+  it('Heat drops to 40 after Carmine, win or lose', () => {
+    const run = onFloor('HEAT-2');
+    run.state.run.heat = 100;
+    run.state.screen = 'bar';
+    run.state.node = { id: Object.keys(run.state.map.nodes)[0], type: 'bar', drinks: [], stan: [], tuned: false, trimmed: false };
+    run.leaveNode();
+    const s = run.state.office.session;
     while (s.phase !== 'over') run.officeAct({ type: 'call' });
     expect(run.state.run.heat).toBe(HEAT.afterOffice);
-    if (!s.won) {
-      expect(run.state.items.map((e) => e.id)).toEqual(['rabbits_foot']);
-      expect(run.state.office.taken).toEqual(['magnet']);
-    }
     expect(run.state.bankroll).toBe(s.bankroll);
+    // No Cheat items: nothing more to give.
+    expect(run.state.office.penalty).toBe(null);
     run.leaveOffice();
     expect(run.state.screen).toBe('map');
+  });
+
+  it('losing to Carmine costs one Cheat item of your choice', () => {
+    for (let k = 0; ; k++) {
+      const run = loseToCarmine(`HEAT-4-${k}`);
+      if (run.state.office.session.won) continue;
+      expect(() => run.leaveOffice()).toThrow(/Cheat item or a marker/);
+      expect(() => run.officePay({ item: run.state.items.findIndex((e) => e.id === 'rabbits_foot') })).toThrow(/Cheat item/);
+      run.officePay({ item: run.state.items.findIndex((e) => e.id === 'velvet_glove') });
+      expect(run.state.items.map((e) => e.id)).toEqual(expect.arrayContaining(['magnet', 'rabbits_foot']));
+      expect(run.owns('velvet_glove')).toBe(false);
+      expect(run.state.office.taken).toEqual(['velvet_glove']);
+      expect(run.state.markers).toBe(0);
+      run.leaveOffice();
+      break;
+    }
+  });
+
+  it('or a marker for a quarter of the bankroll you walked in with', () => {
+    for (let k = 0; ; k++) {
+      const run = loseToCarmine(`HEAT-5-${k}`);
+      if (run.state.office.session.won) continue;
+      expect(run.state.office.penalty.marker).toBe(2500); // walked in with $10,000
+      run.officePay({ marker: true });
+      expect(run.state.markers).toBe(2500);
+      expect(run.owns('magnet') && run.owns('velvet_glove')).toBe(true);
+      expect(() => run.officePay({ marker: true })).toThrow(/isn't asking/);
+      run.leaveOffice();
+      break;
+    }
   });
 
   it('drops Heat 2 per node moved', () => {
@@ -479,6 +523,112 @@ describe("run: Sal's Walk Out", () => {
     run.scram();
     expect(run.state.walkout.wins).toBe(1);
     expect(run.owns('house_key')).toBe(false);
+  });
+
+  it("Sal's Pen starts the Walk Out one mood calmer, and offsets a Turn Back", () => {
+    const run = onFloor('WALK-PEN');
+    run.state.bankroll = 450000; // Sore without the pen
+    run.state.items.push({ id: 'sals_pen', state: {} });
+    run.scram();
+    // Both amounts clamp to Annoyed, so only the larger one is offered: no choice to make.
+    expect(run.state.walkout.mood).toBe('annoyed');
+    expect(run.state.walkout.takeHome).toBe(450000);
+    expect(run.state.walkout.pen).toBe(true);
+    run.turnBack();
+    run.scram();
+    // The pen cancels the Turn Back: the plain bands come back, with a choice.
+    expect(run.state.walkout.options.map((o) => [o.amount, o.mood.id])).toEqual([[375000, 'annoyed'], [450000, 'sore']]);
+  });
+
+  it('offers a take-home choice past the Annoyed band, and cancelling it is free', () => {
+    const run = onFloor('WALK-5');
+    run.state.bankroll = 750000;
+    run.scram();
+    const w = run.state.walkout;
+    expect(w.phase).toBe('choose');
+    expect(w.options.map((o) => [o.amount, o.mood.id])).toEqual([[375000, 'annoyed'], [500000, 'sore'], [750000, 'furious']]);
+    const odds = run.walkOdds();
+    expect(odds.options[0]).toBeGreaterThan(odds.options[2]);
+    run.walkCancel();
+    expect(run.state.screen).toBe('map');
+    expect(run.state.run.heat).toBe(0);
+  });
+
+  it('leaves the rest behind only on the way out, with the milestones above it', () => {
+    const run = onFloor('WALK-6');
+    run.state.bankroll = 750000;
+    run.scram();
+    run.walkChoose(375000);
+    const w = run.state.walkout;
+    expect(w.mood).toBe('annoyed');
+    expect(w.leave).toBe(375000);
+    expect(run.state.milestones.map((m) => m.id)).toContain('x2');
+    w.limit = 99; // never cut off: keep playing until out
+    while (run.state.screen === 'walkout') run.walkRound('roulette', 'red');
+    const e = run.state.ending;
+    expect(e.id).toBe('scrammed');
+    expect(e.netWorth).toBe(375000);
+    expect(e.leftBehind).toBe(375000);
+    expect(e.milestones.find((m) => m.id === 'x2').awarded).toBe(false);
+  });
+
+  it('a Turn Back after choosing keeps every dollar', () => {
+    const run = onFloor('WALK-7');
+    run.state.bankroll = 750000;
+    run.scram({ takeHome: 375000 });
+    run.turnBack();
+    expect(run.netWorth()).toBe(750000);
+    expect(() => run.scram({ takeHome: 200000 })).toThrow(/Take home/);
+  });
+
+  it('exit pulls use your Nudge, one session of charges for the whole Walk Out', () => {
+    const run = onFloor('WALK-8');
+    run.state.bankroll = 260000;
+    run.state.items.push({ id: 'nudge', state: {} });
+    run.scram();
+    expect(run.walkOdds().slotNudge).toBe(true);
+    let r = run.walkRound('slots');
+    expect(r.result).toBe(null); // waiting on a nudge or collect
+    expect(run.state.walkout.slots.phase).toBe('adjust');
+    expect(() => run.turnBack()).toThrow(/Finish/);
+    expect(() => run.walkRound('roulette', 'red')).toThrow(/Finish/);
+    r = run.walkAct({ type: 'nudge', reel: 0, dir: 1 });
+    expect(r.result).toBe(null);
+    r = run.walkAct({ type: 'collect' });
+    expect(['win', 'loss']).toContain(r.result);
+    if (run.state.screen === 'walkout') {
+      // The charge is spent: the next pull settles at once.
+      expect(run.state.walkout.slots.charges.nudge).toBe(0);
+      expect(['win', 'loss']).toContain(run.walkRound('slots').result);
+    }
+  });
+
+  it('caps exit nudges at one, however many the rig has', () => {
+    const run = onFloor('WALK-10');
+    run.state.bankroll = 260000;
+    run.state.items.push({ id: 'nudge', state: {} }, { id: 'lever_arm', state: {} });
+    run.scram();
+    run.walkRound('slots');
+    expect(run.state.walkout.slots.charges.nudge).toBe(1);
+  });
+
+  it('Hold keeps reels from the last exit pull, and survives a save', () => {
+    const mem = new Map();
+    const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
+    const run = onFloor('WALK-9', {}, storage);
+    run.state.bankroll = 260000;
+    run.state.items.push({ id: 'hold', state: {} });
+    run.scram();
+    run.state.walkout.limit = 99;
+    run.state.walkout.need = 99;
+    expect(() => run.walkRound('slots', { hold: [0] })).toThrow(/Hold/); // nothing to hold yet
+    run.walkRound('slots');
+    const again = createRun(storage); // reload mid-Walk Out
+    const before = again.state.walkout.slots.stops[0];
+    again.walkRound('slots', { hold: [0] });
+    expect(again.state.walkout.slots.stops[0]).toBe(before);
+    expect(again.state.walkout.slots.charges.hold).toBe(1);
+    expect(() => again.walkRound('slots', { hold: [0, 1, 2] })).toThrow(/free/);
   });
 
   it('plays a blackjack hand through decisions', () => {
