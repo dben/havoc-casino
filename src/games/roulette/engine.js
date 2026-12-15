@@ -161,6 +161,7 @@ export function validateBets(s, bets) {
  * describes it instead of listing every possible layout.
  */
 export function legalActions(s) {
+  if (s.phase === 'review') return [{ type: 'keep' }, { type: 'bump' }];
   if (s.phase !== 'bet') return [];
   const acts = [{ type: 'spin' }];
   if (s.roundsPlayed >= s.minRounds) acts.push({ type: 'colorUp' });
@@ -207,6 +208,17 @@ function spinBonus(s, env, { pocket, start, staked, net, winners }) {
 
 export function apply(s, action, env) {
   const events = [];
+  if (s.phase === 'review') {
+    if (!['bump', 'keep'].includes(action.type)) throw new Error('Resolve the pending spin first');
+    let { pocket, start } = s.pendingSpin;
+    if (action.type === 'bump') {
+      if (!s.cheats || s.bumped) throw new Error('Bump unavailable');
+      pocket = env.rng.stream('cheats').pick(wheelNeighbors(s, pocket, 2));
+      s.bumped = true;
+    }
+    delete s.pendingSpin;
+    return settleSpin(s, env, start, pocket);
+  }
   if (s.phase !== 'bet') throw new Error('Session is over');
   if (action.type === 'colorUp') {
     if (s.roundsPlayed < s.minRounds) throw new Error('Too early to color up');
@@ -228,15 +240,27 @@ export function apply(s, action, env) {
 
   for (const b of action.bets) if (b.chip) s.charges[b.chip]--;
 
-  const picked = designatedStraight(action.bets);
   const weights = spinWeights(s, env);
   const pocket = s.wheel[env.rng.stream('wheel').weighted(weights)].pocket;
+  // Interactive runs can inspect the result. Lock the paid layout and settle it exactly once.
+  if (s.cheats && action.review && !s.bumped) {
+    s.phase = 'review';
+    s.pendingSpin = { start, pocket };
+    return [{ type: 'land', pocket }];
+  }
+  return settleSpin(s, env, start, pocket);
+}
+
+function settleSpin(s, env, start, pocket) {
+  const events = [];
+  const staked = start - s.bankroll;
+  const picked = designatedStraight(s.lastBets);
   fire(env, 'roulette:land', { session: s, pocket });
 
   const results = [];
   const refunds = [];
   const winners = []; // each winning bet's payout pieces, roulette items only
-  for (const [i, b] of action.bets.entries()) {
+  for (const [i, b] of s.lastBets.entries()) {
     const bet = BET_BY_ID[b.id];
     const ctx = { session: s, pocket, bet: { ...b, kind: bet.kind, numbers: bet.numbers, game: 'roulette', designated: i === picked }, label: b.id };
     // Items can make a bet count as covering the pocket, or hand an uncovered bet back

@@ -175,14 +175,15 @@ export function legalActions(s) {
     }
     case 'insurance': {
       const acts = s.bankroll >= Math.floor(hand(s).bet / 2) ? [{ type: 'insure' }, { type: 'decline' }] : [{ type: 'decline' }];
-      if (s.charges.peek > 0 && !s.peeked) acts.push({ type: 'peek' });
+      if ((s.charges.peek > 0 || s.cheats) && !s.peeked && !s.holeShown) acts.push({ type: 'peek' });
       return acts;
     }
     case 'play': {
       const moves = [];
-      if (s.charges.peek > 0 && !s.peeked) moves.push({ type: 'peek' });
+      if ((s.charges.peek > 0 || s.cheats) && !s.peeked && !s.holeShown) moves.push({ type: 'peek' });
       if (s.charges.burn > 0) moves.push({ type: 'burn' });
       if (hand(s).splitAces) return [...(canSplit(s) ? [{ type: 'stand' }, { type: 'split' }] : [{ type: 'stand' }]), ...moves];
+      if (s.cheats && !s.swapped) moves.push({ type: 'sleight' });
       const acts = [{ type: 'hit' }, { type: 'stand' }];
       if (canDouble(s)) acts.push({ type: 'double' });
       if (canSplit(s)) acts.push({ type: 'split' });
@@ -211,7 +212,7 @@ export function apply(s, action, env) {
       deal(s, action.amount, env, events);
       break;
     case 'peek':
-      s.charges.peek--;
+      if (s.charges.peek > 0) s.charges.peek--;
       s.peeked = true;
       events.push({ type: 'peek', card: s.dealer[1] });
       break;
@@ -235,8 +236,13 @@ export function apply(s, action, env) {
       events.push({ type: action.type, amount: s.insurance });
       peek(s, env, events);
       break;
+    case 'sleight':
     case 'hit': {
       const h = hand(s);
+      if (action.type === 'sleight') {
+        s.swapped = true;
+        events.push({ type: 'sleight', card: h.cards.pop() });
+      }
       const card = draw(s, env);
       h.cards.push(card);
       events.push({ type: 'card', to: s.active, card });
@@ -310,6 +316,7 @@ function deal(s, amount, env, events) {
   s.lastBet = amount;
   s.insurance = 0;
   s.peeked = false;
+  s.swapped = false;
   s.holeShown = false;
   fire(env, 'round:start', { session: s });
   fire(env, 'bet:placed', { session: s, bet: { amount } });

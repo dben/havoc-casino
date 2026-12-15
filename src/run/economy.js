@@ -68,9 +68,9 @@ export const seatFee = (node, minimum) => (node.type === 'boss' ? 0 : minimum);
 // ---------- Sessions ----------
 
 export const SESSION = {
-  blackjack: { minRounds: 4, rounds: 8, maxRounds: 12 },
-  roulette: { minRounds: 4, rounds: 8, maxRounds: 12 },
-  slots: { minRounds: 10, rounds: 20, maxRounds: 30 },
+  blackjack: { minRounds: 3, rounds: 6, maxRounds: 12 },
+  roulette: { minRounds: 3, rounds: 5, maxRounds: 12 },
+  slots: { minRounds: 5, rounds: 10, maxRounds: 30 },
 };
 /** Bosses play all eight rounds. */
 export const BOSS_SESSION = { minRounds: 8, rounds: 8, maxRounds: 10 };
@@ -81,7 +81,7 @@ export const HARSH_CHANCE = { 1: 0, 2: 0.4, 3: 0.6 };
 // ---------- Comps and rewards ----------
 
 export const RATINGS = ['None', 'Bronze', 'Silver', 'Gold'];
-const RATING_AT = [0, 10, 25, 60];
+export const RATING_AT = [0, 5, 15, 35];
 export const PICKS = [2, 3, 3, 4];
 const ODDS = [
   [80, 18, 2, 0],
@@ -91,7 +91,7 @@ const ODDS = [
 ];
 export const RARITIES = ['common', 'uncommon', 'rare', 'legendary'];
 /** Cash rewards: this many table minimums (inclusive range). */
-export const CASH_REWARD = [1, 4];
+export const CASH_REWARD = [2, 5];
 
 /** Comp tier (0–3) from action vs. the node's minimum bet. */
 export function compTier(action, minimum) {
@@ -155,7 +155,7 @@ export function rollRewards(stream, opts) {
   let cash = false;
   for (let guard = 0; out.length < count && guard < 20; guard++) {
     const r = stream.next();
-    if (r < 0.15 && !cash) {
+    if (r < 0.13 && !cash) {
       cash = true;
       out.push({ kind: 'cash', amount: Math.round(((CASH_REWARD[0] + stream.int(CASH_REWARD[1] - CASH_REWARD[0] + 1)) * opts.minimum) / 10) * 10 });
     } else if (r < 0.4) {
@@ -242,6 +242,7 @@ export const BOOTH = {
 // ---------- Heat ----------
 
 export const HEAT = { watched: 25, backedOff: 50, marked: 75, office: 100, afterOffice: 40 };
+export const CHEAT_HEAT = { peek: 5, sleight: 15, kick: 8, bump: 18 };
 export const HEAT_DECAY = 2;
 /** Losing to Carmine with Cheat items: give one up, or owe Gaetano this share of the bankroll you walked in with. */
 export const OFFICE_MARKER = 0.25;

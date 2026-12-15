@@ -226,6 +226,7 @@ export function legalActions(s) {
   }
   if (s.phase === 'adjust') {
     const acts = [{ type: 'collect' }];
+    if (s.cheats) acts.push({ type: 'kick' });
     if (s.charges.nudge > 0) {
       for (let reel = 0; reel < s.reels.length; reel++) acts.push({ type: 'nudge', reel, dir: 1 }, { type: 'nudge', reel, dir: -1 });
     }
@@ -245,6 +246,20 @@ export function apply(s, action, env) {
     case 'pull':
       pull(s, action, env, events);
       break;
+    case 'kick': {
+      if (!s.cheats || s.phase !== 'adjust') throw new Error('Kick only before collecting');
+      const stream = env.rng.stream('cheats');
+      const indices = stream.shuffle(s.reels.map((_, i) => i)).slice(0, 1 + stream.int(2));
+      const moves = indices.map((reel) => {
+        const dir = stream.pick([-1, 1]);
+        const len = s.reels[reel].length;
+        s.stops[reel] = (s.stops[reel] + dir + len) % len;
+        return { reel, dir };
+      });
+      s.grid = gridFromStops(s.reels, s.stops, s.rows);
+      events.push({ type: 'kick', moves, grid: s.grid });
+      break;
+    }
     case 'nudge': {
       if (s.phase !== 'adjust' || s.charges.nudge <= 0) throw new Error('No nudges left');
       const len = s.reels[action.reel].length;
@@ -290,7 +305,7 @@ function pull(s, action, env, events) {
   events.push({ type: 'pull', grid: s.grid, held: hold, free });
   fire(env, 'slots:stop', { session: s });
 
-  if (s.charges.nudge > 0) s.phase = 'adjust';
+  if (s.charges.nudge > 0 || (s.cheats && action.review)) s.phase = 'adjust';
   else settle(s, env, events);
 }
 
