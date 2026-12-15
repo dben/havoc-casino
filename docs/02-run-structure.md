@@ -85,6 +85,8 @@ Between acts a bouncer checks your bankroll.
 
 Short of the rope? Gaetano offers a marker to cover the gap at a steep rate. Refuse and the night ends.
 
+The next rope shows in the night's status panel from the start of each act, with how far short you are (cash plus the Cage), so the check never comes as a surprise.
+
 In M3 the rope counts the safe deposit box along with your bankroll. Markers take 25% vig when the next act starts, and if they then pass the credit line, Carmine meets you at the top of the stairs (Collection: give up a charm, take +30 Heat, or let your next winning table pay down the markers). A marker taken at the rope skips that first vig, so a rope loan inside your credit line never brings Collection on its own. From the following act it pays vig like any marker.
 
 ## Node types
