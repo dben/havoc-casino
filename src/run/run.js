@@ -434,7 +434,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     if (!walk && !isBoss && owns('two_dollar_watch')) base.rounds = Math.min(caps.maxRounds, base.rounds + 2);
     if (game === 'blackjack') Object.assign(base, { rules: isBoss ? { ...BOSS_RULES } : {}, shoeCards: [], charges: {} });
     if (game === 'roulette') Object.assign(base, { rules: {}, chips: {} });
-    if (game === 'slots') Object.assign(base, { machine: walk ? 'standard' : S.node?.machine ?? 'standard', extraLines: [], stripAdds: { ...S.trims }, nudges: 0, holds: 0 });
+    if (game === 'slots') Object.assign(base, { machine: walk ? 'standard' : S.node?.machine ?? 'standard', extraLines: [], stripAdds: { ...S.trims }, middleAdds: {}, nudges: 0, holds: 0 });
     if (!walk) nodeQuirk()?.setup?.(base, nodeQuirk());
     for (const it of itemsFor(activeItems(), game)) {
       it.setup?.(base, it);

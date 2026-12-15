@@ -44,13 +44,13 @@ export const slotsItems = [
   {
     id: 'wild_card',
     name: 'Wild Card',
-    text: '+1 Wild on every strip.',
+    text: '+1 Wild on the middle reel.',
     game: 'slots',
     family: 'charm',
-    rarity: 'uncommon',
+    rarity: 'rare',
     tags: ['slots'],
     unlock: 'start',
-    setup: (cfg) => { cfg.stripAdds.wild = (cfg.stripAdds.wild ?? 0) + 1; },
+    setup: (cfg) => { cfg.middleAdds.wild = (cfg.middleAdds.wild ?? 0) + 1; },
   },
 
   // ---------- Multipliers ----------

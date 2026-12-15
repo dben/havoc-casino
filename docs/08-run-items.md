@@ -122,8 +122,8 @@ Offered as a choice of 1 of 3 after beating a boss.
 |-------|--------|--------|
 | Coin Cup | Common | Each losing pull refunds 10% |
 | Loose Machine | Common | Slot wins pay ×1.05 |
-| Wild Card | Uncommon | +1 Wild on every strip |
 | Lever Arm | Rare | +2 Nudge charges per session |
+| Wild Card | Rare | +1 Wild on the middle reel |
 | Fruit Salad † | Uncommon | Cherries, Lemons and Clovers all count as the same symbol |
 | Jackpot Fever † | Rare | Jackpot meter grows 3× faster |
 

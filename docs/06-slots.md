@@ -45,6 +45,7 @@ Pays are × line bet and include the stake. Cherries also pay 1× for 2 from the
 - **Extra Row** adds a line, so it raises the cost per pull along with the chances to win.
 - Base return on a 3×3 should sit around 88–90%. Each grid size needs its own RTP check in the sim.
 - Measured (exact, base strip): 3×3 89.4%, 4×3 91.7%, 5×3 97.9%, 3×4 92.0%. Free spins count Scatters on the first three reels only, so a wider grid doesn't trigger them more often.
+- **Wilds are expensive.** On this paytable one extra Wild on every reel takes a 3×3 machine from 89% to about 150% (136% on Fruit Stand), and two take it past 200%. One extra Wild on the middle reel is about 106% (103% on Fruit Stand). Wild Card and the Loose wilds quirk add theirs to the middle reel only (the center reel on wider grids).
 
 ## Machines
 

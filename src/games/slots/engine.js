@@ -146,9 +146,11 @@ export function machinePaytable(machine) {
 // ---------- Session ----------
 
 /**
- * @param {object} config { bankroll, minimum, machine?, reels?, rows?, extraLines?, stripAdds?, nudges?, holds?, rounds? }
+ * @param {object} config { bankroll, minimum, machine?, reels?, rows?, extraLines?, stripAdds?, middleAdds?, nudges?, holds?, rounds? }
  *   minimum is the slot node's minimum total bet.
- *   stripAdds: symbols added to (or, if negative, removed from) every strip, e.g. { wild: 1 }.
+ *   stripAdds: symbols added to (or, if negative, removed from) every strip, e.g. { lemon: 2 }.
+ *   middleAdds: symbols added to the middle reel only, e.g. { wild: 1 }. A Wild on every
+ *   reel took a 3x3 machine from 89% to about 150%; on the middle reel it's about 106%.
  */
 export function stripCounts(machine, adds = {}) {
   const counts = { ...machine.counts };
@@ -156,18 +158,29 @@ export function stripCounts(machine, adds = {}) {
   return counts;
 }
 
+/** Each reel's fixed ordering; the middle reel gets middleAdds on top of stripAdds. */
+function buildReels(stream, reelCount, machine, config) {
+  const reels = createReels(stream, reelCount, buildStrip(stripCounts(machine, config.stripAdds)));
+  const mid = config.middleAdds;
+  if (mid && Object.values(mid).some((n) => n)) {
+    const adds = { ...config.stripAdds };
+    for (const [sym, n] of Object.entries(mid)) adds[sym] = (adds[sym] ?? 0) + n;
+    reels[Math.floor(reelCount / 2)] = stream.shuffle(buildStrip(stripCounts(machine, adds)));
+  }
+  return reels;
+}
+
 export function createSession(config, env) {
   const machine = MACHINES[config.machine ?? 'standard'];
   const reelCount = config.reels ?? 3;
   const rows = config.rows ?? 3;
   const lines = defaultLines(reelCount, rows, config.extraLines);
-  const strip = buildStrip(stripCounts(machine, config.stripAdds));
   const unit = Math.max(1, Math.ceil(config.minimum / lines.length));
   return {
     game: 'slots',
     machine: config.machine ?? 'standard',
     paytable: machinePaytable(machine),
-    reels: config.strips ?? createReels(env.rng.stream('machine'), reelCount, strip),
+    reels: config.strips ?? buildReels(env.rng.stream('machine'), reelCount, machine, config),
     rows,
     lines,
     unit,

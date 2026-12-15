@@ -4,7 +4,7 @@ import * as bj from '../src/games/blackjack/engine.js';
 import * as rl from '../src/games/roulette/engine.js';
 import * as sl from '../src/games/slots/engine.js';
 import { blunder, strategyChart } from '../src/games/blackjack/advice.js';
-import { ITEMS, busFor } from '../src/content/items/index.js';
+import { ITEMS, ITEM_BY_ID, busFor } from '../src/content/items/index.js';
 import { createFreePlay } from '../src/play/freeplay.js';
 
 const card = (rank, suit = 'S') => ({ rank, suit });
@@ -200,9 +200,22 @@ describe('roulette in M1', () => {
 describe('slots in M1', () => {
   it('strip adds and pattern lines change the machine', () => {
     const env = { rng: createRng('m') };
-    const s = sl.createSession({ bankroll: 1000, minimum: 25, stripAdds: { wild: 1 }, extraLines: ['v'] }, env);
-    expect(s.reels[0].filter((x) => x === 'wild').length).toBe(2);
+    const s = sl.createSession({ bankroll: 1000, minimum: 25, stripAdds: { lemon: 2 }, extraLines: ['v'] }, env);
+    expect(s.reels[0].filter((x) => x === 'lemon').length).toBe(6);
     expect(s.lines.length).toBe(6);
+  });
+
+  it('Wild Card and Loose wilds add a Wild to the middle reel only', () => {
+    const wilds = (s) => s.reels.map((r) => r.filter((x) => x === 'wild').length);
+    const env = { rng: createRng('m') };
+    expect(wilds(sl.createSession({ bankroll: 1000, minimum: 25, middleAdds: { wild: 2 } }, env))).toEqual([1, 3, 1]);
+    expect(wilds(sl.createSession({ bankroll: 1000, minimum: 25, reels: 5, middleAdds: { wild: 1 } }, env))).toEqual([1, 1, 2, 1, 1]);
+    const cfg = { extraLines: [], stripAdds: {}, middleAdds: {} };
+    ITEM_BY_ID.wild_card.setup(cfg);
+    expect(cfg).toEqual({ extraLines: [], stripAdds: {}, middleAdds: { wild: 1 } });
+    // Close to the 89% bare machine: a Wild on every reel took it to about 150%.
+    const m = sl.createSession({ bankroll: 1000, minimum: 25, middleAdds: { wild: 1 } }, { rng: createRng('rtp') });
+    expect(sl.exactRtp(m.reels, 3, m.lines).rtp).toBeLessThan(1.12);
   });
 
   it('Tenth Pull doubles the profit on the 10th paid pull, Coin Cup refunds losses', () => {

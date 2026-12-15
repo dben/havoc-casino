@@ -76,7 +76,7 @@ export function createFreePlay(storage = globalThis.localStorage ?? null) {
     const base = { bankroll: state.bankroll, minimum: t.minimum, maximum: t.maximum };
     if (game === 'blackjack') Object.assign(base, { rules: {}, shoeCards: [], charges: {} });
     if (game === 'roulette') Object.assign(base, { rules: { laPartage: state.laPartage }, chips: {} });
-    if (game === 'slots') Object.assign(base, { machine: state.machine, extraLines: [], stripAdds: {}, nudges: 0, holds: 0 });
+    if (game === 'slots') Object.assign(base, { machine: state.machine, extraLines: [], stripAdds: {}, middleAdds: {}, nudges: 0, holds: 0 });
     for (const it of itemsFor(state.items, game)) it.setup?.(base, it);
     if (game === 'blackjack') {
       const rules = { ...blackjack.DEFAULT_RULES, ...base.rules };

@@ -98,8 +98,8 @@ export const quirks = [
     setup: (cfg) => { if (!cfg.extraLines.includes('v')) cfg.extraLines.push('v'); },
   },
   {
-    id: 'loose_wild', name: 'Loose wilds', text: '+1 Wild on every reel.', game: 'slots',
-    setup: (cfg) => { cfg.stripAdds.wild = (cfg.stripAdds.wild ?? 0) + 1; },
+    id: 'loose_wild', name: 'Loose wilds', text: '+1 Wild on the middle reel.', game: 'slots',
+    setup: (cfg) => { cfg.middleAdds.wild = (cfg.middleAdds.wild ?? 0) + 1; },
   },
   {
     id: 'cold_machine', name: 'Cold machine', text: 'Wins pay ×0.85.', game: 'slots', harsh: true,
