@@ -228,11 +228,11 @@ Slots always have the lowest minimum (25% of the row's table minimum), so they a
 
 ### The Back Office (Heat 100)
 
-Reaching Heat 100 doesn't throw you out. After the current round, two large men walk you to a back office. Gaetano doesn't come himself; he sends **Carmine**, his enforcer. Early on Carmine is a mob boss behind a desk. As the casino corrupts, he turns into something with horns (see [10](10-gaetano-and-story.md)).
+Reaching Heat 100 doesn't throw you out. (Since P1 a paid cheat can also get you caught below 100, see [03](03-economy.md#cheating-at-the-table).) After the current round, two large men walk you to a back office. Gaetano doesn't come himself; he sends **Carmine**, his enforcer. Early on Carmine is a mob boss behind a desk. As the casino corrupts, he turns into something with horns (see [10](10-gaetano-and-story.md)).
 
 It works like the rebel fleet in FTL: a punishment for pushing your luck (here, for cheating), hard, with nothing much to gain, but survivable.
 
-With P1's active cheats, the Back Office is where heavy cheating ends. A sim bot that cheats until Heat 99 reaches it on 60% of nights and wins less often than the Expert, which stops cheating with Heat to spare ([15](15-balance-report.md)).
+With P1's active cheats, the Back Office is where heavy cheating ends. A sim bot that cheats until Heat 99 reaches it on 78% of nights and wins less often than the Expert, which stops cheating with Heat to spare and passes on cheats with more than a 5% catch chance ([15](15-balance-report.md)).
 
 - **Game:** In-Between (see [07](07-more-games.md)). Win 5 calls before losing 2. Your rig and charms don't apply.
 - **Every lost call costs cash:** 15% of your bankroll, win or lose overall.

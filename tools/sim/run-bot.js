@@ -64,7 +64,8 @@ function carefulPick(run, options) {
 // Decide from public table information only. Save some Heat for later tables.
 function tableAction(run, s, legal, stream, st) {
   const expert = st.bot === 'expert';
-  const can = (type) => run.ctl.canCheat(type);
+  // Careful styles read the catch chance on the button and pass on risky cheats.
+  const can = (type) => run.ctl.canCheat(type) && (!st.careful || run.ctl.catchChance(type) <= (st.maxCatch ?? 0.05));
   // Heat each style is willing to carry before it stops cheating (the cheater style spends it all).
   const budget = st.heatBudget ?? (expert ? 74 : st.careful ? 48 : 25);
   const risk = run.state.run.heat < budget;
@@ -104,7 +105,7 @@ export const RUN_STYLES = {
   expert: { bot: 'expert', share: 0.05, scram: 1, careful: true },
   // Expert play that cheats right up to the Back Office line. Not a balance target: it
   // measures what heavy cheating buys and how often it ends in the Back Office.
-  cheater: { bot: 'expert', share: 0.05, scram: 1, careful: true, heatBudget: 99 },
+  cheater: { bot: 'expert', share: 0.05, scram: 1, careful: true, heatBudget: 99, maxCatch: 1 },
 };
 
 /** Resize a bot's chosen bet toward a share of the bankroll. */

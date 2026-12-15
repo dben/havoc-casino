@@ -93,7 +93,7 @@ docs/
 ## RNG
 
 - Use a small, fast seeded PRNG (e.g. `sfc32` or `mulberry32`) written in `core/rng.js`.
-- **Named streams** derived from the run seed. The run uses `map`, `sucker`, `offer`, `events`, `shop`, `rewards`, `heat`, `quirks`, `walkout`, `inbetween` and `cheats` (P1: Bump and Kick), plus each game's own (`shoe`, `wheel`, `reels`).
+- **Named streams** derived from the run seed. The run uses `map`, `sucker`, `offer`, `events`, `shop`, `rewards`, `heat`, `quirks`, `walkout`, `inbetween` and `cheats` (P1: Bump and Kick; the catch roll uses `heat`), plus each game's own (`shoe`, `wheel`, `reels`).
   - Shopping or picking a different reward won't change the next shuffle. This is how Slay the Spire keeps seeds fair and makes daily runs comparable.
 - Seeds display as short codes (e.g. `GAE-7Q2K`) so runs can be shared.
 
@@ -180,7 +180,7 @@ The table screens don't know whether they're in free play or a run. Both `src/pl
 | `machines()`, `canSwitch()`, `switchMachine(id)` | Slot cabinets on this node |
 | `dealer()` | Dealer plaque (Sal at the boss table) |
 | `collect()`, `result()` | Run only: end the session and go to rewards |
-| `canCheat(type)`, `heatCost(type)` | Run only (P1): whether a cheat fits under the Heat ceiling, and its Heat after modifiers |
+| `canCheat(type)`, `heatCost(type)`, `catchChance(type)` | Run only (P1): whether a cheat fits under the Heat ceiling, its Heat after modifiers, and the chance it gets you pulled aside |
 | `tableProgress()` | Run only (P1): the table rail's numbers: profit, comp rating and action to the next tier, bounty progress, distance to the rope or house |
 
 Pending decisions live in the session, so they save and reload like any other state: roulette's `review` phase holds `pendingSpin` until Keep or Bump, and slots' `adjust` phase holds the stopped reels until Collect. Engines only offer cheats when `session.cheats` is set, which the run does on every non-tutorial table; Free Play never sets it. Screens call `tableRail(fp, game, controls)` (`src/ui/table.js`) for the left column: in a run it adds the goals panel, in Free Play it returns the old controls and item list as one fragment.
@@ -220,9 +220,9 @@ Route choice, reward picks, shop purchases, bet sizing, blackjack actions and mo
 | Skilled | ~15% | ~25% | ~50% |
 | Expert | ~25% | ~35% | ~65% |
 
-P1 raised the no-unlock targets for Casual, Skilled and Expert from about 2%, 10% and 15%. P1 measured, no unlocks, 2,500 nights each: Random 0.44%, Casual 5.68%, Skilled 14.32%, Expert 25.8% ([15](15-balance-report.md)).
+P1 raised the no-unlock targets for Casual, Skilled and Expert from about 2%, 10% and 15%. P1 measured, no unlocks, 2,500 nights each: Random 0.40%, Casual 4.04%, Skilled 12.56%, Expert 14.68% (Expert was 25.8% before Bump was weighted and getting caught was added) ([15](15-balance-report.md)).
 
-**Cheating bots (P1).** Bots decide from what a player can see. Each style keeps a Heat budget and stops cheating past it: Casual 25, Skilled 48, Expert 74 for Bump and 32 for Sleight and Kick. Bots Bump a losing roulette spin when one of the four destinations would cover a bet. The Expert also uses Sleight on a hard 14–16, kicks a dead pull at $1,000+ machines, and bets 20% of its bankroll (instead of 5%) on an even-money spin while a Bump is still available, because that bet is strongly in its favor. A fifth style, **Cheater**, plays like the Expert but spends Heat up to 99. It isn't a balance target: it measures how often heavy cheating ends in the Back Office.
+**Cheating bots (P1).** Bots decide from what a player can see. Each style keeps a Heat budget and stops cheating past it: Casual 25, Skilled 48, Expert 74 for Bump and 32 for Sleight and Kick. Bots Bump a losing roulette spin when a neighbor within two pockets would cover a bet. The Expert also uses Sleight on a hard 14–16, kicks a dead pull at $1,000+ machines, and bets 20% of its bankroll (instead of 5%) on an even-money spin while a Bump is still available, because that bet is strongly in its favor. Careful styles (Skilled, Expert) also read the catch chance on the button and skip a cheat above 5%; Casual and Random ignore it. A fifth style, **Cheater**, plays like the Expert but spends Heat up to 99. It ignores the catch chance too. It isn't a balance target: it measures how often heavy cheating ends in the Back Office.
 
 **Acceptance check:** Skilled should win at least 5× as often as Random and reach about one act farther on average. If a game shows little gap between Casual and Skilled, it doesn't offer enough real decisions and needs design work.
 

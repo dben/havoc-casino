@@ -43,15 +43,20 @@ P1 shortened the sessions, lowered the comp thresholds, retuned cash rewards and
 
 | Bot | Target | Won | Back Office (nights) | Cheats per night | Median rounds, all nights | Median rounds, won nights |
 |-----|-------:|----:|---------------------:|-----------------:|--------------------------:|--------------------------:|
-| Random | < 1% | 0.44% | 15.2% | 7.9 | 30 | 70 |
-| Casual | ~5% | 5.68% | 0% | 2.9 | 72 | 144 |
-| Skilled | ~15% | 14.32% | 0% | 4.1 | 96 | 138 |
-| Expert | ~25% | 25.8% | 0.08% | 8.4 | 96 | 119 |
-| Cheater (1,000 nights) | — | 23.2% | 59.6% | 19.9 | 90 | 113 |
+| Random | < 1% | 0.40% | 39.7% | 7.6 | 30 | 70 |
+| Casual | ~5% | 4.04% | 5.1% | 2.8 | 68 | 143 |
+| Skilled | ~15% | 12.56% | 4.7% | 3.3 | 93 | 141 |
+| Expert | ~25% | 14.68% | 15.0% | 6.2 | 90 | 132 |
+| Cheater | — | 12.52% | 78.0% | 17.5 | 80 | 114 |
 
-Cheater plays like the Expert but cheats until Heat 99. It wins less often than the Expert and ends in the Back Office on most nights, so heavy cheating doesn't pay. Competent bots rarely see the Back Office because they stop cheating at a Heat budget ([11](11-tech-architecture.md#skill-levels)). That's bot policy as much as game design: see [13](13-open-questions.md).
+**How these moved.** Before the Bump and getting-caught changes, the same seeds gave Random 0.44%, Casual 5.68%, Skilled 14.32% and Expert 25.8%, with almost no Back Office visits for competent bots. Two changes account for the drop:
 
-These win rates match the handoff measurement from before the review fixes (0.48%, 5.68%, 14.32%, 25.88%). The Mirror Shades rule (a cheat must fit under 74) and the bots' per-cheat Heat checks moved Expert by less than 0.1 points.
+- **Bump odds (50/15/15/10/10).** A lost even-money bet is now rescued 30% of the time, not about 50%. With the catch roll switched off, Expert falls from 25.8% to 20.4% (1,000 nights) on Bump alone. Its edge was the old Bump plus a 20% stake on spins it could still bump.
+- **Getting caught.** Careful bots (Skilled, Expert) skip a cheat whose catch chance is over 5%. Expert ignoring the risk wins more (18.4%, Back Office on 33% of nights) than Expert reading it (14.7%, 15%). So cheating still pays more than the Back Office costs, even when you're caught often.
+
+Cheater, which cheats up to Heat 99 and ignores the risk, ends in the Back Office on 78% of nights and wins less than the Expert.
+
+Every bot is now below its P1 target. Retuning (the catch curve, Back Office cost, or the economy) is open in [13](13-open-questions.md).
 
 ### Rounds and estimated playtime
 
@@ -269,14 +274,14 @@ Tables at $100, slots at $25 a pull. Skilled play at blackjack, Red at roulette,
 
 | Bot | Won | Scrammed | Dawn win | Dawn short | Collected | Rope refused | Busted | Cut Off | Net worth p10 | Median | p90 | Rounds |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| random | 0.7% | 1% | 0% | 0% | 0% | 94% | 5% | 0% | −$5,156 | −$879 | $2,620 | 33 |
-| casual | 5.2% | 1% | 5% | 7% | 0% | 72% | 15% | 0% | −$3,641 | $8,325 | $128,516 | 77 |
-| skilled | 13.9% | 9% | 5% | 12% | 0% | 60% | 11% | 3% | −$336 | $37,447 | $270,573 | 95 |
-| bold | 17.0% | 14% | 3% | 9% | 0% | 62% | 8% | 4% | $152 | $21,675 | $307,568 | 89 |
-| expert | 26.4% | 21% | 6% | 10% | 0% | 51% | 7% | 5% | $2,954 | $67,625 | $321,610 | 98 |
-| cheater | 20.4% | 16% | 5% | 10% | 0% | 56% | 9% | 4% | $1,669 | $54,178 | $313,998 | 89 |
+| random | 0.8% | 1% | 0% | 0% | 0% | 94% | 5% | 0% | −$5,485 | −$894 | $2,903 | 32 |
+| casual | 3.5% | 1% | 3% | 6% | 0% | 75% | 15% | 0% | −$4,003 | $7,943 | $85,824 | 75 |
+| skilled | 11.5% | 7% | 5% | 9% | 0% | 65% | 12% | 2% | −$1,282 | $17,957 | $258,908 | 92 |
+| bold | 11.8% | 9% | 3% | 7% | 0% | 68% | 10% | 2% | −$403 | $9,300 | $273,533 | 85 |
+| expert | 13.3% | 8% | 5% | 9% | 0% | 64% | 12% | 2% | −$2,073 | $27,947 | $271,136 | 91 |
+| cheater | 11.9% | 9% | 3% | 9% | 0% | 66% | 11% | 3% | −$406 | $14,519 | $268,146 | 78 |
 
-Won is Scrammed plus Dawn win. Skilled wins 20× as often as Random.
+Won is Scrammed plus Dawn win. Skilled wins 14× as often as Random.
 
 Styles (tools/sim/run-bot.js): random picks everything at random and scrams half the times it can; casual plays Casual bots at flat minimums, wanders the map and never scrams; skilled plays Skilled bots at about 5% of bankroll, prefers friendly tables, scores rewards and Walk Out games, and scrams whenever it can; bold is skilled at about 15%; expert counts cards at blackjack. The ropes are 8% (Act 2) and 40% (Act 3) of the house price.
 
@@ -284,40 +289,40 @@ Styles (tools/sim/run-bot.js): random picks everything at random and scrams half
 
 | Bot | Ended in Act 1 | Act 2 | Act 3 | Mean act | High Water milestones per win |
 |---|---|---|---|---|---|
-| random | 92% | 8% | 0% | 1.08 | 0.9 |
-| casual | 44% | 44% | 13% | 1.69 | 0.2 |
-| skilled | 27% | 44% | 29% | 2.02 | 0.0 |
-| bold | 34% | 41% | 25% | 1.91 | 0.0 |
-| expert | 19% | 46% | 35% | 2.15 | 0.0 |
-| cheater | 21% | 50% | 28% | 2.07 | 0.1 |
+| random | 93% | 7% | 0% | 1.08 | 0.9 |
+| casual | 45% | 44% | 10% | 1.65 | 0.2 |
+| skilled | 29% | 48% | 23% | 1.94 | 0.0 |
+| bold | 38% | 42% | 19% | 1.81 | 0.1 |
+| expert | 26% | 50% | 24% | 1.98 | 0.0 |
+| cheater | 32% | 47% | 21% | 1.90 | 0.1 |
 
 ### Whole nights: where the money comes from (mean per night)
 
 | Bot | Table play | Cash rewards | Bounties | Seat fees | Vig |
 |---|---|---|---|---|---|
-| random | −$4,797 | $1,107 | $320 | −$1,975 | −$15 |
-| casual | $28,017 | $12,331 | $3,922 | −$12,237 | −$96 |
-| skilled | $52,898 | $32,286 | $9,054 | −$18,684 | −$153 |
-| bold | $64,643 | $28,965 | $7,266 | −$15,409 | −$121 |
-| expert | $97,699 | $36,264 | $9,281 | −$20,629 | −$166 |
-| cheater | $97,371 | $32,421 | $8,855 | −$18,943 | −$147 |
+| random | −$3,945 | $1,135 | $264 | −$1,866 | −$14 |
+| casual | $22,215 | $10,778 | $3,493 | −$10,931 | −$92 |
+| skilled | $40,545 | $29,531 | $7,545 | −$16,820 | −$128 |
+| bold | $41,143 | $25,959 | $5,632 | −$13,753 | −$86 |
+| expert | $47,202 | $29,726 | $7,186 | −$16,992 | −$172 |
+| cheater | $65,000 | $27,670 | $6,576 | −$15,859 | −$182 |
 
 ### Whole nights: Skilled table results by act and game
 
 | Act | Game | Sessions per night | Net per night | Return on action |
 |---|---|---|---|---|
-| Act 1 | Blackjack | 1.99 | $429 | 5.9% |
-| Act 2 | Blackjack | 1.32 | $4,187 | 15.5% |
-| Act 3 | Blackjack | 0.43 | $5,109 | 19.4% |
-| Act 1 | Blackjack (boss) | 1.00 | $1,194 | 10.1% |
-| Act 3 | Blackjack (boss) | 0.17 | $6,048 | 17.0% |
-| Act 1 | Roulette | 1.92 | $1,171 | 19.0% |
-| Act 2 | Roulette | 1.31 | $7,351 | 33.9% |
-| Act 3 | Roulette | 0.47 | $5,759 | 24.0% |
-| Act 2 | Roulette (boss) | 0.63 | $13,340 | 27.4% |
-| Act 1 | Slots | 2.00 | $155 | 8.6% |
-| Act 2 | Slots | 1.33 | $3,531 | 33.0% |
-| Act 3 | Slots | 0.47 | $4,625 | 41.9% |
+| Act 1 | Blackjack | 2.00 | $444 | 6.1% |
+| Act 2 | Blackjack | 1.31 | $4,108 | 15.4% |
+| Act 3 | Blackjack | 0.36 | $4,113 | 19.1% |
+| Act 1 | Blackjack (boss) | 1.00 | $1,189 | 10.2% |
+| Act 3 | Blackjack (boss) | 0.14 | $6,098 | 19.6% |
+| Act 1 | Roulette | 1.93 | $703 | 11.6% |
+| Act 2 | Roulette | 1.24 | $5,298 | 26.3% |
+| Act 3 | Roulette | 0.39 | $3,248 | 16.9% |
+| Act 2 | Roulette (boss) | 0.60 | $8,573 | 19.5% |
+| Act 1 | Slots | 2.00 | $174 | 9.7% |
+| Act 2 | Slots | 1.31 | $3,353 | 31.4% |
+| Act 3 | Slots | 0.38 | $3,246 | 37.6% |
 
 Return on action is net over everything wagered, items included.
 
@@ -325,10 +330,10 @@ Return on action is net over everything wagered, items included.
 
 | Bot | Rewards | Items at the end | Table net per $ wagered | Won |
 |---|---|---|---|---|
-| casual | Taken | 10.0 | 17.4% | 3.2% |
-| casual | Skipped | 0.7 | -1.9% | 0.0% |
-| skilled | Taken | 11.3 | 20.8% | 15.6% |
-| skilled | Skipped | 1.1 | 8.3% | 1.0% |
+| casual | Taken | 9.9 | 15.7% | 3.2% |
+| casual | Skipped | 0.7 | -2.2% | 0.0% |
+| skilled | Taken | 11.0 | 18.7% | 15.2% |
+| skilled | Skipped | 1.1 | 5.3% | 0.4% |
 
 Skipped: the bot passes on every reward and takes Introductions as its Offer, so it plays the bare casino plus its Offer.
 
