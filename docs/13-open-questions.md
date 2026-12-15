@@ -34,6 +34,7 @@
 | Former players | Show up at the Bar, slots and encounters with lines that match their ending | [10](10-gaetano-and-story.md) |
 | Repeat Offenders | Special, hand-written, occasional. Post-MVP. The tutorial sucker is the first | [10](10-gaetano-and-story.md) |
 | Art | Flat retro. Late-90s PC casino layout. Teal and purple to hell across corruption stages. MVP art minimal and swappable | [01](01-vision.md), [11](11-tech-architecture.md) |
+| Beating a boss | Finish the boss session with the rounds' net above $0 (seat fee excluded). A loss means no boss charm; the rope still decides whether the night goes on | [02](02-run-structure.md) |
 | Name | "Havoc Casino" stays as the working title | — |
 
 ## Still open
@@ -61,4 +62,5 @@ M0 answered the per-game questions ([15](15-balance-report.md)). Still open:
 - **Late slots.** Skilled bots return about 60% on action at slots in Acts 2–3, against about 21% at blackjack and roulette. Multiplier items stack (Sal's Pen is in most of those sessions; Wild Card sessions return over 100%). Win rates are on target, so M3 leaves it; M4 should look at the stack before more multipliers arrive.
 - **Casual wins too often.** 4.9% against a 2% target. Casual never scrams, so every one of those wins comes from beating Gaetano at dawn.
 - **Slots maximum.** M2 caps slots at the row's table maximum (200× the slots minimum). The older plan was 20× the slots minimum.
+- **Round-level triggers.** Proposed: a round's result is its base net, every item names a scope (per bet, round or session), refunds can't make a round profitable, and opposing even-money bets cancel for comps. Fixes hedged-layout exploits with Zero Tolerance, Rabbit's Foot, Cheap Cigar and others. Needs an Optimizer bot to confirm. See [05](05-roulette.md#rounds-bets-and-triggers).
 - **Leaving early.** Free play lets you leave a table before the minimum number of rounds. The run keeps the minimum (Color Up after hand 4).

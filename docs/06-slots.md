@@ -98,12 +98,16 @@ Multipliers plug straight into the payout pipeline ([03](03-economy.md)).
 
 | Item | Type | Effect |
 |------|------|--------|
-| Cherry Picker | +Mult | +1 Mult on any line with Cherries |
-| Top Shelf | +Mult | +2 Mult on the top row line |
-| Hot Streak | +Mult | +0.5 Mult per consecutive winning pull (resets on a loss) |
-| Tenth Pull | ×Mult | Every 10th pull, ×5 Mult |
-| Last Call | ×Mult | Final 3 pulls of a session get ×2 Mult |
-| Full House | ×Mult | If 3+ lines win in one pull, ×3 Mult |
+| Cherry Picker | +Mult | +0.15 Mult on pulls that win on a Cherry line |
+| Bell Ringer | +Mult | +0.25 Mult on pulls that win on a Bell line |
+| Top Shelf | +Mult | +0.25 Mult on pulls where the top row wins |
+| Hot Streak | +Mult | +0.1 Mult per winning pull in a row (resets on a pull that pays nothing) |
+| One-Armed Bandit | +Mult | Each losing pull adds +0.05 Mult to the next pull that comes out ahead (rare) |
+| Tenth Pull | ×Mult | Every 10th paid pull of a session, ×2 Mult |
+| Full House | ×Mult | If 3+ lines win in one pull, ×1.5 Mult |
+| Last Call † | ×Mult | Final 3 pulls of a session get ×2 Mult |
+
+Numbers are the M3 values from `src/content/items/slots.js`, rescaled so one item adds about 3–10 points of return ([15](15-balance-report.md)). † is planned, not built.
 
 ## Player controls
 

@@ -57,9 +57,10 @@ The first run on a new profile is a short, scripted night. It's replayable from 
 - Full strategy hints are on throughout. Stan hands over a free Strategy Card at the Bar.
 - The RNG is seeded to be generous with one guaranteed good moment, without guaranteeing the win.
 - If Frankie reaches row 6 under the house price, Gaetano offers a marker to cover the gap. That shows how debt works and how tempting it is.
+- **The door counts cash, not net worth.** Everywhere else, winning needs net worth (cash + deposits − markers) at the house price, and borrowing doesn't raise net worth. The tutorial door is the one exception: Frankie needs the price in hand, so a marker does get him out, and he leaves owing Gaetano.
 - Ending the tutorial opens the shrine hub.
 
-**As built (M3):** the map is fixed (`tutorialMap()` in `src/run/map.js`), the seed is `FRANKIE-12`, chosen so the first blackjack hand is a natural. Row 3 is Gaetano's Offer itself, and row 6 is **The Door**: walk out past Sal at Annoyed, take a marker for the gap, or go home without the trailer. Each screen shows a "How it works" note, and the basic-strategy play glows at blackjack. A finished tutorial sets `tutorialDone` in the profile; after that **New Night** goes to the Shrine. The shrine hub waits for M4.
+**As built (M3):** the map is fixed (`tutorialMap()` in `src/run/map.js`), the seed is `FRANKIE-12`, chosen so the first blackjack hand is a natural. Row 3 is Gaetano's Offer itself, and row 6 is **The Door**: walk out past Sal at Annoyed (always Annoyed, checked against cash), take a marker for the gap, or go home without the trailer. Each screen shows a "How it works" note, and the basic-strategy play glows at blackjack. A finished tutorial sets `tutorialDone` in the profile; after that **New Night** goes to the Shrine. The shrine hub waits for M4.
 
 ## Acts
 
@@ -141,6 +142,18 @@ A boss is a table with a personality, a special rule set, and a minimum bet tied
 | 4 | The Chairman | Dealer's choice | Rotates games every 3 rounds |
 
 In M3, Valentina names her pocket before each spin and shows it on the layout; half the time she picks a pocket one of your items has rigged. Bosses rotate from a pool once more are made; the list above is the starting set. Sal is also the exit boss when you scram (see Winning), and he remembers whether you beat him in Act 1. Beating a boss gives a boss charm (choose 1 of 3) and a large Clout bonus.
+
+**Beating a boss** means finishing the boss session ahead: the session's rounds net more than $0. The seat fee doesn't count against it. Bounties, comps and reward cash come after the result and don't change it.
+
+| Result | What happens |
+|--------|--------------|
+| Beaten (net > $0) | Normal reward pick, then a boss charm (choose 1 of 3) |
+| Not beaten (net ≤ $0) | Normal reward pick, no boss charm. The night goes on to the Velvet Rope as usual |
+| Gaetano at dawn, not beaten | Markers are repaid; at the house price, Sal stops you for a Walk Out with no Turn Back |
+
+Losing to Sal or Valentina doesn't end the night by itself; the rope does. A player who loses money to Sal but can still pay the rope moves on.
+
+**Running out mid-session.** A session ends after any round that leaves your bankroll below the cheapest round the table allows, even before the seat rounds are played. That's the table minimum, or at slots the minimum line bet times your active lines. This applies to boss tables too, where the minimum can be 10% of your entry bankroll. The session is scored as it stands (comps on the action so far, and at a boss, not beaten if net ≤ $0).
 
 ## Map generation
 

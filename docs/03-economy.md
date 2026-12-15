@@ -90,6 +90,7 @@ base payout (game rules)
 - Losses have a matching pipeline (refunds, insurance effects).
 - At slots, pays are "for one" (stake included). Since M3 the pipeline applies only to the profit part, so a ×2 on a pull that returns $60 on a $50 stake adds $10, not $60.
 - The UI shows the pipeline as a short animated tally on big wins, Balatro-style.
+- Items fire per bet, per round or per session. A round's result is its net before item effects. Proposal and roulette details in [05](05-roulette.md#rounds-bets-and-triggers).
 
 ## Comps
 
