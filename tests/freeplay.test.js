@@ -165,12 +165,24 @@ describe('roulette in M1', () => {
     expect(rl.spinWeights(s, env)[i]).toBe(16);
   });
 
-  it('Zero Tolerance pays outside bets on zero', () => {
+  it('Zero Tolerance returns outside bets on zero', () => {
     const env = envWith('roulette', ['zero_tolerance']);
     const s = rl.createSession({ bankroll: 10000, minimum: 100 });
     for (const p of s.wheel) p.weight = p.pocket === 0 ? 1 : 0;
-    rl.apply(s, { type: 'spin', bets: [{ id: 'red', amount: 100 }, { id: 'dozen:1', amount: 100 }, { id: 'straight:5', amount: 10 }] }, env);
-    expect(s.bankroll).toBe(10000 + 100 + 200 - 10);
+    const [e] = rl.apply(s, { type: 'spin', bets: [{ id: 'red', amount: 100 }, { id: 'dozen:1', amount: 100 }, { id: 'straight:5', amount: 10 }] }, env);
+    expect(s.bankroll).toBe(10000 - 10);
+    expect(e.results.map((r) => r.result)).toEqual(['push', 'push', 'lose']);
+  });
+
+  it('Zero Tolerance gives a Red + Black hedge no edge', () => {
+    const env = envWith('roulette', ['zero_tolerance', 'rabbits_foot', 'cheap_cigar']);
+    const s = rl.createSession({ bankroll: 10000, minimum: 100 });
+    for (const pocket of [0, '00']) {
+      for (const p of s.wheel) p.weight = p.pocket === pocket ? 1 : 0;
+      const before = s.bankroll;
+      rl.apply(s, { type: 'spin', bets: [{ id: 'red', amount: 100 }, { id: 'black', amount: 100 }] }, env);
+      expect(s.bankroll).toBe(before);
+    }
   });
 
   it('special chips need charges and do what they say', () => {

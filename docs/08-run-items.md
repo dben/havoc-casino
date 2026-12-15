@@ -111,7 +111,7 @@ Offered as a choice of 1 of 3 after beating a boss.
 | Lucky 17 | Uncommon | 17 gets +2 weight on every wheel, like a free Magnet with no Heat |
 | Neighbors | Uncommon | Straight bets also pay 1:1 if the ball lands next to your number |
 | Déjà Vu | Uncommon | Straight-up wins on last spin's number get ×3 Mult |
-| Zero Tolerance | Rare | 0 and 00 count as wins for every outside bet |
+| Zero Tolerance | Rare | On 0 and 00, outside bets are returned instead of lost |
 | The Physicist | Rare | Magnets give +3 weight per level instead of +2 |
 | Single Zero | Rare | 00 is taped over: the ball never lands there |
 | Croupier's Wink † | Common | Reveals the croupier's sector at each table |

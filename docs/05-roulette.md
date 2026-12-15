@@ -103,7 +103,7 @@ Every roulette table has a hidden **croupier signature**: a sector of 5–9 neig
 
 ## Rounds, bets and triggers
 
-> **Status: proposal, not built.** Sketched after the design review. Numbers below are for a $1,000 table with equal bets of 1 unit unless noted.
+> **Status: proposal.** Only the Zero Tolerance change is built. Sketched after the design review. Numbers below are for a $1,000 table with equal bets of 1 unit unless noted.
 
 One spin settles several bets at once, so "a win" can mean a winning bet or a winning spin. M3 doesn't separate the two consistently, and hedged layouts (a bet and its opposite) exploit the gap.
 
@@ -123,7 +123,7 @@ Troll Doll and Four-Leaf Clover trigger once per spin but then apply their Mult 
 
 | Layout | Item | Result |
 |--------|------|--------|
-| Red + Black | Zero Tolerance | $0 on 36 pockets, +2 units on 0 and 00. A +5.3% edge with no way to lose |
+| Red + Black | Zero Tolerance (before the fix) | $0 on 36 pockets, +2 units on 0 and 00. A +5.3% edge with no way to lose. **Fixed:** green now returns outside bets, so the hedge is $0 everywhere |
 | Red + Black | Rabbit's Foot | The losing side is refunded, so the first spin of every session pays +1 unit on 36 of 38 pockets. At max bet that's up to 50 table minimums |
 | Red + Black | Lucky Penny, Velvet Glove | Counts as a winning round on 36 of 38 pockets at no risk. Velvet Glove also adds +1 Heat per spin |
 | 10 straight-ups at the minimum | Cheap Cigar | About −9.7 Heat per spin for the cost of the house edge on 10 units |
@@ -157,9 +157,9 @@ Troll Doll and Four-Leaf Clover trigger once per spin but then apply their Mult 
 | Grandma's Rosary | ×1.5 on each winning bet of the next spin with a win | ×1.5 on the next winning round's net |
 | Lucky Charm Pocket | +1 table minimum per winning bet when the ball lands here | +2 table minimums, once, when the ball lands here and the round wins |
 | Copper Pocket | Refunds half of each losing bet | Same, under rule 4 |
-| Zero Tolerance | 0 and 00 count as wins for outside bets | 0 and 00 return outside bets instead of losing them |
+| Zero Tolerance | ~~0 and 00 count as wins for outside bets~~ | **Built:** 0 and 00 return outside bets instead of losing them |
 
-**Zero Tolerance, two options.** Returning outside bets on green (above) turns them into a 0% edge. That's strong on its own, and with Red Dress it reaches about +7% on Red, a two-item combo in the "strong late build" band. The other option keeps the win but applies it only to your largest outside bet, which reduces a hedge to $0 on every pocket. The return rule is simpler to explain and to show in the wheel view, so I'd start there.
+**Zero Tolerance (built).** On 0 and 00, outside bets are returned. That makes outside bets a 0% edge on their own; with Red Dress, Red reaches about +7%, a two-item combo in the "strong late build" band. A returned bet is neither a win nor a loss, so it doesn't fire win or loss triggers (Rabbit's Foot, Cheap Cigar, streaks), and in the Walk Out a green spin still replays. Valentina's pocket returns nothing. If the combo proves too strong, the fallback is to keep the win but apply it only to your largest outside bet.
 
 Unchanged: per-bet Mults and flats (Red Dress, Gold Leaf, Déjà Vu, Pinky Ring, Loaded Dice, chips), Neighbors, and the streak charms, which already use the spin's net.
 

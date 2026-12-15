@@ -415,7 +415,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
       state: {},
       hooks: {
         'roulette:land': ({ pocket: p, note }) => { if (hers(p)) note(`${p}: her number. Nothing pays.`, 'Countess Valentina'); },
-        'roulette:covers': ({ pocket: p, check }) => { if (hers(p)) check.covered = false; },
+        'roulette:covers': ({ pocket: p, check }) => { if (hers(p)) { check.covered = false; check.push = false; } },
       },
     };
   }

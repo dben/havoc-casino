@@ -116,17 +116,18 @@ export const rouletteItems = [
   {
     id: 'zero_tolerance',
     name: 'Zero Tolerance',
-    text: '0 and 00 count as wins for every outside bet.',
+    text: 'On 0 and 00, outside bets are returned instead of lost.',
     game: 'roulette',
     family: 'charm',
     rarity: 'rare',
     tags: ['roulette'],
     unlock: 'start',
     hooks: {
+      // A push, not a win: a win let Red + Black break even on 36 pockets and pay on green.
       'roulette:covers': ({ bet, pocket, check, note }) => {
         if (!check.covered && (pocket === 0 || pocket === '00') && OUTSIDE.has(bet.kind)) {
-          check.covered = true;
-          note(`${bet.id} wins on ${pocket}`, 'Zero Tolerance');
+          check.push = true;
+          note(`${bet.id} returned on ${pocket}`, 'Zero Tolerance');
         }
       },
     },
