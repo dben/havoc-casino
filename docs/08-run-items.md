@@ -65,7 +65,7 @@ The full target is 150+ charms (see [09](09-meta-progression.md)). The tables li
 | Two-Dollar Watch | Uncommon | Sessions last 2 extra rounds (up to the hard cap) |
 | Hot Hand | Uncommon | +0.1 Mult per winning round in a row, resets on a loss |
 | Comeback Kid | Uncommon | While bankroll is below the act's starting amount, +0.3 Mult |
-| Mirror Shades | Rare | Heat never goes above 74 |
+| Mirror Shades | Rare | Heat never goes above 74. Active cheats are allowed only when their full cost fits under 74 |
 | Loaded Dice | Rare | ×1.5 Mult on wins of 10× table minimum or more. Roulette: the spin's base winnings, once per spin that made money |
 | Silver Dollar | Rare | +1 reward option after every table |
 | Velvet Glove | Rare | Each winning round gets +$ equal to a third of the table minimum (Cheat, +1 Heat each time) |
@@ -83,7 +83,7 @@ Offered as a choice of 1 of 3 after beating a boss.
 | Charm | Rarity | Effect |
 |-------|--------|--------|
 | Sal's Pen | Legendary | +0.1 Mult on every win. Sal starts every Walk Out one mood calmer |
-| Pit Pass | Legendary | Heat gains are halved |
+| Pit Pass | Legendary | Heat gains are halved, active cheats included |
 | Comp King | Legendary | Comp ratings one tier higher, seat fees waived |
 | Diamond Cufflinks | Legendary | ×1.25 Mult on every win in the last 2 rows of each act |
 | Black Pearl | Legendary | ×1.5 Mult on every win at High Roller and boss tables |

@@ -9,6 +9,7 @@
 //   bold     Skilled play, bets ~15% of bankroll
 //   expert   Expert bots (counting, best nudges), bets ~8% of bankroll, scrams when it can
 
+import { handValue } from '../../src/games/blackjack/cards.js';
 import { createRng } from '../../src/core/rng.js';
 import { createRun } from '../../src/run/run.js';
 import { ENGINES } from '../../src/run/economy.js';
@@ -60,6 +61,40 @@ function carefulPick(run, options) {
   return { pick: best.i, replace: best.replace };
 }
 
+// Decide from public table information only. Save some Heat for later tables.
+function tableAction(run, s, legal, stream, st) {
+  const expert = st.bot === 'expert';
+  const can = (type) => run.ctl.canCheat(type);
+  // Heat each style is willing to carry before it stops cheating (the cheater style spends it all).
+  const budget = st.heatBudget ?? (expert ? 74 : st.careful ? 48 : 25);
+  const risk = run.state.run.heat < budget;
+  if (s.phase === 'review') {
+    const { pocket } = s.pendingSpin;
+    const covers = (p) => s.lastBets.some((b) => ENGINES.roulette.BET_BY_ID[b.id].numbers.includes(p));
+    const outs = ENGINES.roulette.wheelNeighbors(s, pocket, 2).filter(covers);
+    return { type: risk && can('bump') && !covers(pocket) && outs.length ? 'bump' : 'keep' };
+  }
+  // Free Peek charges are always allowed; paid cheats need room under the Heat ceiling.
+  const allowed = (a) => !['kick', 'sleight', 'peek'].includes(a.type) || (a.type === 'peek' && s.charges.peek > 0) || can(a.type);
+  const choices = legal.filter(allowed);
+  // While a bump can rescue a losing even-money spin, the expert raises the stake.
+  const protectedSpin = expert && risk && s.game === 'roulette' && !s.bumped && can('bump');
+  const action = sized(s.game, s, BOTS[s.game][st.bot](s, choices, stream), protectedSpin ? 0.20 : st.share);
+  if (risk && action.type === 'spin' && !s.bumped && can('bump')) action.review = true;
+  if (risk && expert && run.state.run.heat < (st.heatBudget ?? 32)) {
+    if (s.game === 'blackjack' && choices.some((a) => a.type === 'sleight')) {
+      const v = handValue(s.hands[s.active].cards);
+      if (!v.soft && v.total >= 14 && v.total <= 16) return { type: 'sleight' };
+    }
+    if (action.type === 'pull' && s.minimum >= 1000 && can('kick')) action.review = true;
+    if (action.type === 'collect') {
+      const e = ENGINES.slots.evaluateGrid(s.grid, s.lines, s.paytable);
+      if (!e.pays && e.scatters < 3 && can('kick')) return { type: 'kick' };
+    }
+  }
+  return action;
+}
+
 const BOTS = { blackjack: bjBots, roulette: rlBots, slots: slBots };
 export const RUN_STYLES = {
   random: { bot: 'random', share: 0, scram: 0.5, randomPicks: true },
@@ -67,6 +102,9 @@ export const RUN_STYLES = {
   skilled: { bot: 'skilled', share: 0.05, scram: 1, careful: true },
   bold: { bot: 'skilled', share: 0.15, scram: 1, careful: true },
   expert: { bot: 'expert', share: 0.05, scram: 1, careful: true },
+  // Expert play that cheats right up to the Back Office line. Not a balance target: it
+  // measures what heavy cheating buys and how often it ends in the Back Office.
+  cheater: { bot: 'expert', share: 0.05, scram: 1, careful: true, heatBudget: 99 },
 };
 
 /** Resize a bot's chosen bet toward a share of the bankroll. */
@@ -107,6 +145,9 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
   }
 
   let steps = 0;
+  // Decisions per game: settled rounds, plus table clicks that aren't rounds (cheats, keep, collect).
+  const byGame = {};
+  const decisions = {};
   for (; steps < 20000 && S().screen !== 'end'; steps++) {
     const s = S();
     if (trace && log.at(-1) !== s.screen) log.push(s.screen);
@@ -143,9 +184,10 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
         if (!ses) { run.collect(); break; }
         const engine = ENGINES[ses.game];
         const legal = engine.legalActions(ses);
-        let action = BOTS[ses.game][st.bot](ses, legal, stream);
-        action = sized(ses.game, ses, action, st.share);
+        const action = tableAction(run, ses, legal, stream, st);
         const r = run.ctl.act(ses.game, action);
+        decisions[ses.game] = (decisions[ses.game] ?? 0) + 1;
+        for (const e of r.events) if (e.type === 'settle' || e.type === 'spin') byGame[ses.game] = (byGame[ses.game] ?? 0) + 1;
         if (r.over) run.collect();
         break;
       }
@@ -279,6 +321,8 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
     heat: s.run.heat,
     items: s.items.length,
     steps,
+    byGame,
+    decisions,
     trace: trace ? log : undefined,
   };
 }

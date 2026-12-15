@@ -41,6 +41,10 @@
 | Beating a boss | Finish the boss session with the rounds' net above $0 (seat fee excluded). A loss means no boss charm; the rope still decides whether the night goes on | [02](02-run-structure.md) |
 | Zero Tolerance | 0 and 00 return outside bets instead of paying them, so a Red + Black hedge has no edge | [05](05-roulette.md#rounds-bets-and-triggers) |
 | Name | "Havoc Casino" stays as the working title | — |
+| Active cheats (P1) | Peek +5, Sleight of Hand +15 (once a round), Kick the Machine +8 (repeatable), Bump +18 (once a session, four equally likely pockets). Not in the tutorial or Free Play; Mirror Shades only allows a cheat whose full cost fits under 74 | [03](03-economy.md#cheating-at-the-table) |
+| Session lengths (P1) | Blackjack 3/6/12, roulette 3/5/12, slots 5/10/30, bosses 8/8/10 (seat/base/cap). Target night 35–50 minutes | [02](02-run-structure.md#table-sessions) |
+| Comps and cash rewards (P1) | Bronze 5×, Silver 15×, Gold 35× the minimum; cash rewards 2–5× the minimum at 13% per roll | [03](03-economy.md) |
+| Win rate targets (P1) | No unlocks: Random under 1%, Casual about 5%, Skilled about 15%, Expert about 25% | [11](11-tech-architecture.md), [15](15-balance-report.md) |
 
 ## Still open
 
@@ -62,11 +66,13 @@ M0 answered the per-game questions ([15](15-balance-report.md)). Still open:
 
 - **Extra Reel rarity.** 5×3 returns about 98% before charms; check it again once multiplier items exist.
 - In-Between: whether 15% per lost call is the right sting (Skilled loses about 17% of bankroll on average).
-- **The Back Office in real runs.** No bot reached Heat 100 in 4,000 sim nights: only Magnet and Velvet Glove are tagged Cheat, Magnets add Heat only when the ball lands on them, and bots cool off at the Booth. Most Heat comes from encounters, Turn Backs and big wins. A Cheat bot that keeps its Cheat items and lets Heat build would show how often the Back Office happens and what it costs.
+- **The Back Office in real runs.** With P1's active cheats, competent bots still almost never reach it (Expert 0.08% of nights, Casual and Skilled 0%), because each bot stops cheating at a Heat budget and every cost is shown before you pay it. The Cheater bot, which spends Heat up to 99, reaches it on 60% of nights and wins 23% against the Expert's 26%, so heavy cheating doesn't pay. That's probably right: the Back Office punishes greed, not normal play. Open: whether Heat should have some uncertainty (for example a chance of being pulled aside while Marked) so careful players feel it too. Playtests should say whether players stop short like the bots do.
+- **Bump's value.** On an even-money bet, a Bump turns a loss into a win about half the time, so a spin with a Bump in hand wins about 74% of the time. It's once per session and costs 18 Heat, but the Expert bets four times its usual stake on that spin. Watch whether players find and exploit it, and consider capping the bumped spin's stake.
+- **Kick at high stakes.** Kicks are repeatable, so a player with Heat to spare can kick a big pull until it pays. Heat (8 a kick, 4 with Pit Pass) and the Back Office are the only limits.
+- **Playtime.** The 35–50 minute target is estimated from simulated round counts, not timed with players (see [15](15-balance-report.md)). Time a few real nights.
 - Corruption thresholds against real play patterns.
 - **Ropes.** M3 set them at 8% of the house price into Act 2 and 50% into Act 3; the Act 2–3 tuning pass moved the second back to 40%. 30% of Skilled nights end refused at the first rope and 36% at the second ($100k on the Starter Home; it was 41% at $125k). Revisit the Act 3 rope after the slots multiplier fix, since slot returns are what carry bankrolls to it.
-- **Skilled below target.** After the Wild fix, Skilled wins 9.2% of nights (target about 10%) and Expert 10.1% (target about 15%). Next: the Act 3 rope, where 35–36% of Skilled nights still end. Slots return 7%, 25% and 30% by act, against 0–21% at the tables; watch Act 3.
-- **Casual wins too often.** 4.9% against a 2% target. Casual never scrams, so every one of those wins comes from beating Gaetano at dawn.
+- **Win rates after P1.** Random 0.44%, Casual 5.68%, Skilled 14.32%, Expert 25.8%, close to the P1 targets (under 1%, 5%, 15%, 25%). Kept for now. Casual's wins still come almost entirely from beating Gaetano at dawn, since it never scrams.
 - **Slots maximum.** M2 caps slots at the row's table maximum (200× the slots minimum). The older plan was 20× the slots minimum.
 - **Round-level triggers.** Proposed: a round's result is its base net, every item names a scope (per bet, round or session), refunds can't make a round profitable, and opposing even-money bets cancel for comps. Fixes hedged-layout exploits with Rabbit's Foot, Cheap Cigar and others. Built at roulette so far: Zero Tolerance, generic payout bonuses on the spin's net, and the refund cap (Rabbit's Foot, Whiskey Sour, Copper Pocket, Rubber Chip). Cheap Cigar, Lucky Charm Pocket and comps are still open. Needs an Optimizer bot to confirm. See [05](05-roulette.md#rounds-bets-and-triggers).
-- **Leaving early.** Free play lets you leave a table before the minimum number of rounds. The run keeps the minimum (Color Up after hand 4).
+- **Leaving early.** Free play lets you leave a table before the minimum number of rounds. The run keeps the minimum (Color Up after hand 3).

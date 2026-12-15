@@ -112,15 +112,20 @@ A table node is a session with a required minimum, an optional middle, and a har
 
 | Game | Seat (must play) | Base length | Hard cap |
 |------|------------------|-------------|----------|
-| Blackjack | 4 hands | 8 hands | 12 hands |
-| Roulette | 4 spins | 8 spins | 12 spins |
-| Slots | 10 pulls | 20 pulls | 30 pulls |
+| Blackjack | 3 hands | 6 hands | 12 hands |
+| Roulette | 3 spins | 5 spins | 12 spins |
+| Slots | 5 pulls | 10 pulls | 30 pulls |
+| Boss tables | 8 rounds | 8 rounds | 10 rounds |
+
+P1 shortened the sessions (they were 4/8/12 hands, 4/8/12 spins and 10/20/30 pulls) so a full night fits the 35–50 minute target. The tutorial keeps each engine's own defaults.
 
 - **Seat fee**: sitting down costs 1× the table minimum (dealer toke and house rake). Paid on entry, never refunded. Hopping between tables always costs something.
 - **Seat**: you must play the seat rounds. After that you can **Color Up** (leave) at any point.
 - **Base length**: when the session ends on its own. Items and drinks can add rounds, never past the hard cap.
 - **Table bounty**: each table shows one optional goal, such as "Win 3 hands in a row" or "Hit a straight-up number". Meeting it adds a bonus reward. Leaving early forfeits an unmet bounty.
 - **Rewards**: at the end you get comps based on how much you wagered (see [03](03-economy.md)), then pick 1 of 3 rewards. Leaving early means less action and usually a lower comp rating.
+- **The table rail** (P1): beside the controls, every run table shows the stop's profit so far (settled rounds plus an earned bounty, less the seat fee), the live comp rating and the action needed for the next tier, the bounty and its progress, and how far you are from the next Velvet Rope (or from the house price in the last act). The session summary adds the seat fee, the session profit and the dollars each item paid directly.
+- **Active cheats** (P1): every run table except the tutorial offers Peek and Sleight of Hand at blackjack, Bump at roulette and Kick the Machine at slots, each for Heat. Buttons show the Heat after modifiers. See [03](03-economy.md#cheating-at-the-table).
 
 **Why the caps:** the map has a fixed number of nodes and every session has a hard cap, so a run has a bounded number of rounds (roughly 300 at most). A lucky early build can't grind a cheap table for hours; it has to keep moving up the map, where minimums rise.
 
@@ -226,6 +231,8 @@ Slots always have the lowest minimum (25% of the row's table minimum), so they a
 Reaching Heat 100 doesn't throw you out. After the current round, two large men walk you to a back office. Gaetano doesn't come himself; he sends **Carmine**, his enforcer. Early on Carmine is a mob boss behind a desk. As the casino corrupts, he turns into something with horns (see [10](10-gaetano-and-story.md)).
 
 It works like the rebel fleet in FTL: a punishment for pushing your luck (here, for cheating), hard, with nothing much to gain, but survivable.
+
+With P1's active cheats, the Back Office is where heavy cheating ends. A sim bot that cheats until Heat 99 reaches it on 60% of nights and wins less often than the Expert, which stops cheating with Heat to spare ([15](15-balance-report.md)).
 
 - **Game:** In-Between (see [07](07-more-games.md)). Win 5 calls before losing 2. Your rig and charms don't apply.
 - **Every lost call costs cash:** 15% of your bankroll, win or lose overall.

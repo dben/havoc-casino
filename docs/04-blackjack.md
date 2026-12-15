@@ -88,7 +88,7 @@ Moves have charges that refill at the start of each blackjack session. You hold 
 
 | Move | Charges | Effect |
 |------|---------|--------|
-| Peek | 2 | See the dealer's hole card |
+| Peek | 2 | See the dealer's hole card. Without charges, Peek is still available in a run as a cheat for +5 Heat (P1) |
 | Burn | 2 | Discard the top card of the shoe |
 | Second Thoughts | 1 | Undo your last Hit |
 | Late Double | 1 | Double down on any total, any number of cards |
@@ -96,6 +96,8 @@ Moves have charges that refill at the start of each blackjack session. You hold 
 | Stack | 1 | Put one of your Shoe Cards on top of the shoe (Cheat, +3 Heat) |
 | Insurance Fraud | 1 | Insurance pays 4:1 this hand |
 | Walk Away | 1 | Surrender any hand at any point, lose half |
+
+**Active cheats (P1).** Without any Move, every run blackjack table offers Peek (+5 Heat, free while you have Peek charges) and **Sleight of Hand** (+15 Heat): once per round, replace the last card of the hand you're playing with the next card from the shoe. It counts as a hit for busting and Five-Card Charlie, never makes a natural blackjack (naturals are only checked on the deal), and isn't offered on split aces. A two-card hand can still double, split or surrender afterward. See [03](03-economy.md#cheating-at-the-table).
 
 ## Rule upgrades
 

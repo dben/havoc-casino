@@ -86,6 +86,8 @@ Chips are roulette's equivalent of blackjack Moves: you own a set, each with use
 | Lead Chip | 1 | This bet can't lose more than 25% (Cheat, +3 Heat) |
 | Late Chip | 1 | Place after the ball drops, before it lands (shows the sector) (Cheat, +5 Heat) |
 
+**Bump (P1 active cheat).** In a run, once per session, you can see where the ball lands before the spin settles, and either **Keep** it (free) or **Bump** it (+18 Heat) to one of the two pockets on either side on the wheel, each with a 1-in-4 chance. The layout is locked once you spin: you can't change bets, leave or drink while the result waits, and a reload shows the same pocket. Four destinations matter: on both wheels the pockets alternate colors, so a one-pocket bump would turn every losing red or black bet into a win. With two pockets each way, a losing even-money bet is rescued about half the time, and a straight-up bet only when its number is within two pockets. See [03](03-economy.md#cheating-at-the-table).
+
 ## Rule upgrades
 
 | Upgrade | Effect |

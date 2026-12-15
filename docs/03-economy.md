@@ -10,6 +10,8 @@
 > **Built in M3:** Acts 2–3 minimums, vig, Collection, the Cage. Not built yet: Favors.
 >
 > **M3 tuning** (details in [15](15-balance-report.md)): cash rewards are 1–4× the table minimum (they were 10–30×), bounties pay 3× (they paid 10×), and the payout pipeline at slots works on the part of a pull's return above its stake, like the table games. The ropes are 8% and 40% of the house price (the Act 3 rope was 50% until the Act 2–3 tuning pass).
+>
+> **P1 tuning:** shorter sessions ([02](02-run-structure.md#table-sessions)), comp tiers at 5×, 15× and 35× the minimum (were 10×, 25×, 60×), cash rewards 2–5× the minimum (were 1–4×) at 13% per eligible roll (was 15%), and active cheats with Heat costs (below).
 
 ## In-run resources
 
@@ -101,10 +103,14 @@ Casinos reward action regardless of results. So does this game.
 
 | Rating | Action vs. table minimum |
 |--------|--------------------------|
-| None | < 10× |
-| Bronze | ≥ 10× |
-| Silver | ≥ 25× |
-| Gold | ≥ 60× |
+| None | < 5× |
+| Bronze | ≥ 5× |
+| Silver | ≥ 15× |
+| Gold | ≥ 35× |
+
+The thresholds came down with the shorter P1 sessions (they were 10×, 25× and 60×). Whale Watch counts action at 1.5×; the table rail converts the next tier back into real dollars.
+
+Each reward roll has a 13% chance to be cash (at most one cash option per pick) worth 2–5× the table minimum, rounded to $10.
 
 Comp rating sets the reward choice quality:
 
@@ -139,6 +145,7 @@ Heat measures how much security is watching you.
 |--------|------|
 | Single win ≥ 20× table minimum | +3 |
 | Using an item tagged **Cheat** (per trigger) | +1 to +5 (listed on item) |
+| Active cheats at the table (P1) | +5 to +18, see below |
 | Betting more than 8× your previous bet in blackjack (looks like counting) | +2 |
 | Turning Back from Sal's Walk Out | +15 |
 | Certain encounter choices | varies |
@@ -161,6 +168,27 @@ Heat measures how much security is watching you.
 | 100 | The Back Office | Play In-Between against Carmine. Each lost call costs 15% of bankroll; losing the game costs one Cheat item of your choice, or a marker for 25% of the bankroll you walked in with. Heat returns to 40 (see [02](02-run-structure.md)) |
 
 Heat is the price for powerful cheat items. A build of all cheats wins big and burns hot; a clean build is slower and safer.
+
+### Cheating at the table
+
+Built in P1. Every run table offers four active cheats, paid in Heat rather than charges. They're off in the tutorial and in Free Play.
+
+| Cheat | Game | What it does | Heat | Limit |
+|-------|------|--------------|-----:|-------|
+| Peek | Blackjack | See the dealer's hole card | +5 | Once per round. Peek charges from items are spent first, for free |
+| Sleight of Hand | Blackjack | Replace your last card with the next card from the shoe. You can bust | +15 | Once per round |
+| Kick the Machine | Slots | After a pull, shift one or two different random reels by one stop, each up or down at random | +8 | Repeatable until you collect |
+| Bump | Roulette | After seeing where the ball lands, move it one or two pockets either way, picked at random | +18 | Once per session |
+
+Rules that keep them honest:
+
+- **Heat modifiers apply.** Pit Pass halves each cost; the button shows the cost after modifiers.
+- **Back Office.** A cheat is allowed while Heat is under 100, so the last one can carry you over. The Back Office starts after the round settles, as for any other Heat.
+- **Mirror Shades.** Heat is clamped at 74, so a cheat is only allowed if its full cost fits under the clamp. Otherwise a player at 73 could cheat forever, losing the Heat to the clamp.
+- **Bump has four destinations**, all equally likely. A one-pocket bump would always flip red to black, so bumping a lost even-money bet would be a sure win. With four, it rescues a lost even-money bet about half the time.
+- **Kick is not Nudge.** Nudge stays a precise, charge-based item control. Kick is random and costs Heat. Kicks never touch Nudge charges or the stake.
+- **Pending decisions survive a reload.** A spin waiting for Keep or Bump and a pull waiting for Kick or Collect are saved with the session. Cheat rolls use their own `cheats` RNG stream, so reloading can't change a bump or a kick.
+- **No machine hopping.** You can't switch machines while a pull is waiting to be collected.
 
 ## Seat fees
 
