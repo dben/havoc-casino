@@ -32,6 +32,8 @@ public/img/               ✓ game-ready art (bg/ 1366×768 JPEG, portraits/ 256
 art/source/               ✓ larger originals of generated art, for re-processing
 src/
   main.js                 ✓ scaled frame, console bar, router, corruption switch
+  play/
+    freeplay.js           ✓ free play: bankroll, owned items, one session per game, saved after every action
   core/
     rng.js                ✓ seeded PRNG, named streams, save/restore
     hooks.js              ✓ hook bus with layer ordering
@@ -57,10 +59,11 @@ src/
     slots/reels.js        ✓ strips and any-size grids
     <game>/engine.js      ✓ rules and resolution (contract in docs/14): blackjack, roulette, slots, inbetween
     <game>/policies.js    ✓ sim bots: Random, Casual, Skilled, Expert
-    <game>/view.js          table screen
-    shared/settle.js      ✓ payout pipeline and result hooks for every engine
+    blackjack/advice.js   ✓ blunder warnings and the Strategy Card chart
+    shared/settle.js      ✓ payout pipeline, result hooks and the item log for every engine
   content/
-    charms.js             ✓ (3 examples)
+    charms.js             ✓ any-game charms (3 so far)
+    items/                ✓ per-game items (10 each) and index.js: lookup, hook bus per game
     archetypes.js         ✓ (MVP 3)
     suckers.js            ✓ random sucker generator
     shoe-cards.js, wheel-mods.js, reel-symbols.js, abilities.js, drinks.js,
@@ -69,8 +72,11 @@ src/
     profile.js              collection, Clout, Respect, corruption, tier progress
   ui/
     dom.js                ✓ tiny h() helper
-    widgets.js            ✓ buttons, plaques, cards, chips, slot symbols
-    screens/              ✓ title, shrine, floor, blackjack, roulette, slots, bar, office (layout previews)
+    widgets.js            ✓ buttons, plaques, cards, chips, slot symbols, dialogs, item receipts
+    table.js              ✓ shared table plumbing: sitting down, session-over dialog
+    settings.js           ✓ player settings (blunder warnings)
+    screens/              ✓ blackjack, roulette, slots and freeplay play for real; title, shrine,
+                            floor, bar, office are layout previews
     styles/base.css       ✓ frame, console bar, thin bevels, felt, plaques
     styles/slots.css      ✓ slot cabinet (chrome, glass, reels, meters, button deck)
 tools/
@@ -99,11 +105,11 @@ export const rabbitsFoot = {
   rarity: 'common',
   tags: ['any'],
   hooks: {
-    'session:start': (ctx) => { ctx.itemState.used = false; },
-    'bet:lost': (ctx) => {
-      if (!ctx.itemState.used) {
-        ctx.refund(ctx.bet.amount);
-        ctx.itemState.used = true;
+    'session:start': ({ self }) => { self.state.used = false; },
+    'bet:lost': ({ self, bet, refund }) => {
+      if (!self.state.used) {
+        refund(bet.amount, "Rabbit's Foot");
+        self.state.used = true;
       }
     },
   },
@@ -121,7 +127,9 @@ export const rabbitsFoot = {
 | `bet:placed` | Any bet is confirmed |
 | `round:start`, `round:end` | Each hand / spin / pull |
 | `bj:deal`, `bj:card`, `bj:dealerReveal`, `bj:resolve` | Blackjack steps |
-| `roulette:weights`, `roulette:land` | Before weights are used; after the ball lands |
+| `roulette:mods`, `roulette:weights` | Each spin: change how mods work (The Physicist), then add pocket weights. The wheel panel calls these too, so they must only touch `ctx.weights` |
+| `roulette:covers` | Before a bet is settled: `ctx.check.covered` can turn a miss into a win (Zero Tolerance) |
+| `roulette:land` | After the ball lands |
 | `slots:strips`, `slots:stop`, `slots:lines` | Strip build, reel stop, line evaluation |
 | `payout:base`, `payout:flat`, `payout:mult`, `payout:xmult` | Payout pipeline stages |
 | `bet:won`, `bet:lost`, `bet:push` | Bet results |
@@ -129,6 +137,10 @@ export const rabbitsFoot = {
 | `shop:stock`, `reward:options` | Shop and reward generation |
 
 Handlers run in a stable order: character → charms (in slot order) → rig items → drinks/favors. The UI can show charms triggering in that order, Balatro-style.
+
+Every handler's context has `self` (the item, with its saved `state` and `params`), `run`, `table`, `rng` and `note(text, source)`. Result hooks add `refund(amount, source)`. When the engine's env carries a `log` array, payouts (with each item's flat, Mult and ×Mult), refunds and notes are recorded there; the table screens show them under the result.
+
+Items that change a session before it starts (rules, Move charges, Shoe Cards, strips, lines) use `setup(config, self)` instead of a hook. It runs when you sit down, so those changes apply from the next session.
 
 ## State
 

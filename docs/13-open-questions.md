@@ -50,3 +50,5 @@ M0 answered the per-game questions ([15](15-balance-report.md)). Still open:
 - In-Between: whether 15% per lost call is the right sting (Skilled loses about 17% of bankroll on average).
 - Corruption thresholds against real play patterns.
 - Whole-run win rate per bot (needs M2).
+- **Flat bonuses on slots.** Lucky Penny's +$25 lands on every winning pull. Slot machines pay on 35–50% of pulls, so on a $25 pull it adds 35–50 points of RTP, far more than it adds at a $100 blackjack table. Scale flat bonuses by bet size, or let slots pay a share of them.
+- **Leaving early.** Free play lets you leave a table before the minimum number of rounds. The run keeps the minimum (Color Up after hand 4).

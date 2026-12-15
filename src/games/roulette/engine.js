@@ -1,7 +1,7 @@
 // Roulette engine (docs/05-roulette.md). Same contract as the blackjack engine.
 // The ball is drawn from rng.stream('wheel') using each pocket's weight.
 
-import { createWheel, colorOf, RED } from './wheel.js';
+import { createWheel, colorOf, RED, MAGNET_WEIGHT } from './wheel.js';
 import { settleWin, fireResult, fire } from '../shared/settle.js';
 
 export const SESSION_DEFAULTS = { rounds: 8, minRounds: 4, maxRounds: 12 };
@@ -55,6 +55,10 @@ export function betLimit(s, bet) {
 
 // ---------- Session ----------
 
+/**
+ * @param {object} config { bankroll, minimum, maximum?, rules?, wheel?, rounds?, minRounds?, chips? }
+ *   chips: special chip uses for the session, e.g. { rubber: 2, golden: 1 }.
+ */
 export function createSession(config) {
   return {
     game: 'roulette',
@@ -71,7 +75,33 @@ export function createSession(config) {
     phase: 'bet',
     lastBets: [],
     history: [],
+    charges: { ...config.chips },
   };
+}
+
+/**
+ * This spin's pocket weights: the wheel's own weights, then rig items.
+ * 'roulette:mods' lets items change how other mods work (The Physicist, Hot Sector);
+ * 'roulette:weights' applies them. Handlers must only change ctx.weights,
+ * since the UI calls this to show the odds.
+ */
+export function spinWeights(s, env) {
+  const weights = s.wheel.map((p) => p.weight);
+  if (!env?.hooks) return weights;
+  const mods = { magnetWeight: MAGNET_WEIGHT, sectorBonus: 0 };
+  const pockets = s.wheel.map((p) => p.pocket);
+  fire(env, 'roulette:mods', { session: s, mods });
+  fire(env, 'roulette:weights', { session: s, weights, pockets, mods });
+  return weights;
+}
+
+/** Wheel neighbors of a pocket (left and right). */
+export function wheelNeighbors(s, pocket, span = 1) {
+  const i = s.wheel.findIndex((p) => p.pocket === pocket);
+  const n = s.wheel.length;
+  const out = [];
+  for (let d = 1; d <= span; d++) out.push(s.wheel[(i - d + n) % n].pocket, s.wheel[(i + d) % n].pocket);
+  return out;
 }
 
 export const isOver = (s) => s.phase === 'over';
@@ -101,6 +131,9 @@ export function validateBets(s, bets) {
     if (!isInside(bet) && amount < s.minimum) return `Outside bets need the table minimum (${id})`;
     total += amount;
   }
+  const used = {};
+  for (const { chip } of bets) if (chip) used[chip] = (used[chip] ?? 0) + 1;
+  for (const [chip, n] of Object.entries(used)) if (n > (s.charges?.[chip] ?? 0)) return `No ${chip} chips left`;
   if (total < s.minimum) return 'Below the table minimum';
   if (total > s.bankroll) return 'Not enough bankroll';
   return null;
@@ -138,17 +171,20 @@ export function apply(s, action, env) {
   fire(env, 'round:start', { session: s });
   for (const b of action.bets) fire(env, 'bet:placed', { session: s, bet: { ...b, game: 'roulette' } });
 
-  const ctx0 = { session: s };
-  fire(env, 'roulette:weights', ctx0);
-  const weights = s.wheel.map((p) => p.weight);
+  for (const b of action.bets) if (b.chip) s.charges[b.chip]--;
+
+  const weights = spinWeights(s, env);
   const pocket = s.wheel[env.rng.stream('wheel').weighted(weights)].pocket;
   fire(env, 'roulette:land', { session: s, pocket });
 
   const results = [];
   for (const b of action.bets) {
     const bet = BET_BY_ID[b.id];
-    const ctx = { session: s, pocket, bet: { ...b, kind: bet.kind, game: 'roulette' } };
-    if (bet.numbers.includes(pocket)) {
+    const ctx = { session: s, pocket, bet: { ...b, kind: bet.kind, numbers: bet.numbers, game: 'roulette' }, label: b.id };
+    // Items can make a bet count as covering the pocket (Zero Tolerance).
+    const check = { covered: bet.numbers.includes(pocket) };
+    fire(env, 'roulette:covers', { ...ctx, check });
+    if (check.covered) {
       const won = settleWin(env, b.amount * bet.pays, ctx);
       s.bankroll += b.amount + won;
       results.push({ id: b.id, result: 'win', amount: won });

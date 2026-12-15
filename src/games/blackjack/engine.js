@@ -20,6 +20,7 @@ export const DEFAULT_RULES = {
   surrender: false,
   insurance: true,
   penetration: 0.75,
+  charlie: 0, // 5 = five-card Charlie (5 cards without busting wins)
 };
 
 export const SESSION_DEFAULTS = { rounds: 8, minRounds: 4, maxRounds: 12 };
@@ -27,8 +28,10 @@ export const SESSION_DEFAULTS = { rounds: 8, minRounds: 4, maxRounds: 12 };
 const HI_LO = { 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 0, 8: 0, 9: 0, 10: -1, J: -1, Q: -1, K: -1, A: -1 };
 
 /**
- * @param {object} config { bankroll, minimum, maximum, rules?, rounds?, minRounds?, maxRounds?, shoe? }
+ * @param {object} config { bankroll, minimum, maximum, rules?, rounds?, minRounds?, maxRounds?, shoe?, shoeCards?, charges? }
  *   rounds: Infinity gives an endless session (the sim's edge test).
+ *   shoeCards: the player's Shoe Cards ({ rank, suit, sc }), shuffled into the top 40% of each new shoe.
+ *   charges: Move charges for the session, e.g. { peek: 2, burn: 2 }.
  *   shoe: the act's pit shoe (see createPitShoe). Tables whose deck count or
  *   penetration differ from it deal from their own fresh shoe.
  */
@@ -54,6 +57,10 @@ export function createSession(config, env) {
     dealer: [],
     insurance: 0,
     lastBet: 0,
+    shoeCards: config.shoeCards ?? [],
+    charges: { peek: 0, burn: 0, ...config.charges },
+    peeked: false, // Peek used this round
+    holeShown: false, // hole card face up this round (Dealer's Friend)
   };
   const pit = config.shoe;
   if (pit && pit.decks === s.rules.decks && pit.penetration === s.rules.penetration) {
@@ -62,6 +69,10 @@ export function createSession(config, env) {
     s.cut = pit.cut;
     s.count = { ...pit.count };
     s.pit = true;
+    if (s.shoeCards.length) {
+      s.shoe = s.shoe.slice();
+      insertShoeCards(s, env, s.pos);
+    }
   } else {
     shuffle(s, env);
   }
@@ -79,9 +90,18 @@ export function createPitShoe(env, rules = DEFAULT_RULES) {
   return pit;
 }
 
-/** The shoe as it stands after a session, to store back on the run. */
+/** The shoe as it stands after a session, to store back on the run. Your unseen Shoe Cards leave with you. */
 export function takeShoe(s) {
-  return { decks: s.rules.decks, penetration: s.rules.penetration, shoe: s.shoe, pos: s.pos, cut: s.cut, count: { ...s.count } };
+  const shoe = s.shoe.filter((c, i) => i < s.pos || !c.sc);
+  return { decks: s.rules.decks, penetration: s.rules.penetration, shoe, pos: s.pos, cut: Math.min(s.cut, shoe.length), count: { ...s.count } };
+}
+
+/** Shuffle the player's Shoe Cards into the next 40% of the shoe, starting at `from`. */
+function insertShoeCards(s, env, from = 0) {
+  const stream = env.rng.stream('shoe');
+  const span = Math.floor((s.shoe.length - from) * 0.4);
+  for (const card of s.shoeCards) s.shoe.splice(from + stream.int(span + 1), 0, { ...card });
+  if (from > 0) s.cut = Math.min(s.shoe.length, s.cut + s.shoeCards.length);
 }
 
 /** Other players are dealt n cards while you're away (all seen, so they count). */
@@ -104,6 +124,7 @@ function shuffle(s, env) {
   const penetration = s.rules?.penetration ?? s.penetration;
   s.shoe = createShoe(env.rng.stream('shoe'), decks);
   s.pos = 0;
+  if (s.shoeCards?.length) insertShoeCards(s, env);
   s.cut = Math.floor(s.shoe.length * penetration);
   s.count.running = 0;
   s.count.shuffles++;
@@ -119,11 +140,14 @@ function draw(s, env, faceUp = true) {
 
 export const isOver = (s) => s.phase === 'over';
 
-/** Bet ladder in table-minimum units, capped by the table max and bankroll. */
+/** Bet ladder in table-minimum units, capped by the table max and bankroll (what bots choose from). */
 export function betOptions(s) {
   const cap = Math.min(s.maximum, s.bankroll);
   return [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 50].map((u) => u * s.minimum).filter((a) => a <= cap);
 }
+
+/** Any whole-dollar bet from the table minimum up to the max (and your bankroll) is legal. */
+export const validBet = (s, amount) => Number.isInteger(amount) && amount >= s.minimum && amount <= Math.min(s.maximum, s.bankroll);
 
 const hand = (s) => s.hands[s.active];
 const pairValue = (c) => cardValue(c.rank);
@@ -146,17 +170,24 @@ export function legalActions(s) {
     case 'bet': {
       const acts = betOptions(s).map((amount) => ({ type: 'bet', amount }));
       if (s.roundsPlayed >= s.minRounds) acts.push({ type: 'colorUp' });
+      if (s.charges.burn > 0) acts.push({ type: 'burn' });
       return acts;
     }
-    case 'insurance':
-      return s.bankroll >= Math.floor(hand(s).bet / 2) ? [{ type: 'insure' }, { type: 'decline' }] : [{ type: 'decline' }];
+    case 'insurance': {
+      const acts = s.bankroll >= Math.floor(hand(s).bet / 2) ? [{ type: 'insure' }, { type: 'decline' }] : [{ type: 'decline' }];
+      if (s.charges.peek > 0 && !s.peeked) acts.push({ type: 'peek' });
+      return acts;
+    }
     case 'play': {
-      if (hand(s).splitAces) return canSplit(s) ? [{ type: 'stand' }, { type: 'split' }] : [{ type: 'stand' }];
+      const moves = [];
+      if (s.charges.peek > 0 && !s.peeked) moves.push({ type: 'peek' });
+      if (s.charges.burn > 0) moves.push({ type: 'burn' });
+      if (hand(s).splitAces) return [...(canSplit(s) ? [{ type: 'stand' }, { type: 'split' }] : [{ type: 'stand' }]), ...moves];
       const acts = [{ type: 'hit' }, { type: 'stand' }];
       if (canDouble(s)) acts.push({ type: 'double' });
       if (canSplit(s)) acts.push({ type: 'split' });
       if (s.rules.surrender && s.hands.length === 1 && hand(s).cards.length === 2) acts.push({ type: 'surrender' });
-      return acts;
+      return [...acts, ...moves];
     }
     default:
       return [];
@@ -166,7 +197,9 @@ export function legalActions(s) {
 export function apply(s, action, env) {
   const events = [];
   const legal = legalActions(s);
-  const ok = legal.some((a) => a.type === action.type && (a.amount === undefined || a.amount === action.amount));
+  const ok = action.type === 'bet'
+    ? s.phase === 'bet' && validBet(s, action.amount)
+    : legal.some((a) => a.type === action.type && (a.amount === undefined || a.amount === action.amount));
   if (!ok) throw new Error(`Illegal blackjack action ${JSON.stringify(action)} in phase ${s.phase}`);
 
   switch (action.type) {
@@ -177,6 +210,21 @@ export function apply(s, action, env) {
     case 'bet':
       deal(s, action.amount, env, events);
       break;
+    case 'peek':
+      s.charges.peek--;
+      s.peeked = true;
+      events.push({ type: 'peek', card: s.dealer[1] });
+      break;
+    case 'burn': {
+      s.charges.burn--;
+      if (s.phase === 'bet' && s.pos >= s.cut) {
+        shuffle(s, env);
+        events.push({ type: 'shuffle' });
+      }
+      const card = draw(s, env);
+      events.push({ type: 'burn', card });
+      break;
+    }
     case 'insure':
     case 'decline':
       if (action.type === 'insure') {
@@ -194,7 +242,9 @@ export function apply(s, action, env) {
       events.push({ type: 'card', to: s.active, card });
       fire(env, 'bj:card', { session: s, hand: h, card });
       const v = handValue(h.cards).total;
-      if (v >= 21) finishHand(s, env, events, v > 21 ? 'bust' : null);
+      if (v > 21) finishHand(s, env, events, 'bust');
+      else if (s.rules.charlie && h.cards.length >= s.rules.charlie) finishHand(s, env, events, 'charlie');
+      else if (v === 21) finishHand(s, env, events);
       break;
     }
     case 'stand':
@@ -259,6 +309,8 @@ function deal(s, amount, env, events) {
   s.action += amount;
   s.lastBet = amount;
   s.insurance = 0;
+  s.peeked = false;
+  s.holeShown = false;
   fire(env, 'round:start', { session: s });
   fire(env, 'bet:placed', { session: s, bet: { amount } });
   const p1 = draw(s, env);
@@ -339,9 +391,9 @@ function settle(s, env, events) {
   fire(env, 'bj:dealerReveal', { session: s });
   for (const h of s.hands) {
     const ctx = { session: s, hand: h, bet: { amount: h.bet, game: 'blackjack' } };
-    if (h.result === 'win' || h.result === 'blackjack') {
+    if (h.result === 'win' || h.result === 'blackjack' || h.result === 'charlie') {
       const base = h.result === 'blackjack' ? Math.floor(h.bet * s.rules.blackjackPays) : h.bet;
-      const won = settleWin(env, base, { ...ctx, kind: h.result });
+      const won = settleWin(env, base, { ...ctx, kind: h.result, label: s.hands.length > 1 ? `Hand ${s.hands.indexOf(h) + 1}` : 'Hand' });
       s.bankroll += h.bet + won;
       fireResult(env, 'bet:won', ctx);
     } else if (h.result === 'push') {

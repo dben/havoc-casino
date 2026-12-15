@@ -13,7 +13,10 @@ Every content entry has:
 | `rarity` | Common, Uncommon, Rare, Legendary, Made |
 | `tags` | Game, Cheat, Debt, Night, Streak, Comp |
 | `unlock` | `start`, a feat id, a Black Book node, a milestone, or a corruption stage |
+| `game`, `family` | `any`, `blackjack`, `roulette` or `slots`; and the item family (charm, Shoe Card, Move, pocket mod, chip, control, reel kit, multiplier) |
 | `hooks` | Handlers on the hook list in [11](11-tech-architecture.md) |
+| `setup` | Optional `setup(config, self)`: changes the session config when you sit down (rules, charges, Shoe Cards, strips, lines) |
+| `params` | Optional choices made when the item is gained, e.g. a pocket mod's `{ pocket, level }` |
 | `art` | Asset manifest id (optional; placeholder art is generated from rarity and name) |
 
 Checklist for any new entry:
@@ -33,6 +36,8 @@ Checklist for any new entry:
 - **Ideas pool:** any effect that changes a decision. Cross-game charms that reward owning more than one rig are the most valuable to add.
 
 ### Rig items
+
+M1 keeps each game's items in one file, `src/content/items/<game>.js`. Split a file by family (the table below) once it passes about 40 items.
 
 | Game | File | Typical hooks |
 |------|------|---------------|

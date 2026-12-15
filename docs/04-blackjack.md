@@ -28,7 +28,7 @@ Later acts and quirks worsen rules: dealer hits soft 17, blackjack pays 6:5, 8 d
 ## Session flow
 
 1. Sit down; table minimum, maximum, quirk and bounty shown.
-2. Place a bet each hand (chip tray with denominations based on the table minimum).
+2. Place a bet each hand: any amount from the table minimum to the max. Stack chips from the tray (denominations based on the table minimum) or use a preset: Min, 2×, 5×, 10%, 25%, All in.
 3. Optional: use a **Move** before or during the hand.
 4. Play the hand: Hit, Stand, Double, Split, (Surrender if unlocked).
 5. Resolve through the payout pipeline.
@@ -135,7 +135,7 @@ On by default, but light after the tutorial so the player keeps thinking.
 | Level | When | What it does |
 |-------|------|--------------|
 | Full hints | Tutorial only | Highlights the basic-strategy play every hand |
-| Blunder warning | Default after the tutorial | Speaks up only for clear mistakes (hitting a hard 18, standing on 8). Can be turned off in settings |
+| Blunder warning | Default after the tutorial | Speaks up only for clear mistakes: hitting or doubling a hard 17+, doubling a hard 12+, standing on a hard 11 or less, splitting 10s or 5s. You can still go ahead. Off in Options |
 | Strategy Card | Item: Stan gives one in the tutorial, the Gift Shop sells them | A pocket basic-strategy chart you can open any time, like the cards real casinos sell |
 | The Professor | Rare charm / late Black Book node | Best play including your rig and the true count |
 

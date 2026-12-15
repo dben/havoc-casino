@@ -13,13 +13,13 @@ export default {
           h('div', { class: 'neon-sub' }, 'One crazy night to win your house back'),
         ),
         h('div', { class: 'abs panel bevel-out col', style: { left: '300px', top: '396px', width: '200px' } },
-          btn('New Night', { class: 'wide', onclick: () => go('shrine') }),
+          btn('Free Play', { class: 'wide', onclick: () => go('freeplay') }),
+          btn('New Night (preview)', { class: 'wide', onclick: () => go('shrine') }),
           btn('Continue', { class: 'wide', disabled: true }),
-          btn('The Shrine', { class: 'wide', onclick: () => go('shrine') }),
           btn('Options', { class: 'wide', disabled: true }),
         )),
       h('div', { class: 'abs small', style: { right: '8px', bottom: '6px', color: '#fff', textShadow: '1px 1px 0 #000' } },
-        'v0.0.1 — layout preview'),
+        'v0.1.0 — free play tables'),
     );
   },
 };

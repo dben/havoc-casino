@@ -1,5 +1,5 @@
-// Charms: passive run items. Schema in docs/14-expansion-points.md.
-// A few examples to establish the pattern; the MVP pool is ~40.
+// Any-game charms: passive run items. Schema in docs/14-expansion-points.md.
+// Game-specific charms live with their game in src/content/items/.
 
 import { addFlat, addMult } from '../core/payout.js';
 
@@ -8,6 +8,8 @@ export const charms = [
     id: 'rabbits_foot',
     name: "Rabbit's Foot",
     text: 'First losing bet each session is refunded.',
+    game: 'any',
+    family: 'charm',
     rarity: 'common',
     tags: ['any'],
     unlock: 'start',
@@ -16,8 +18,8 @@ export const charms = [
         self.state.used = false;
       },
       'bet:lost': ({ self, bet, refund }) => {
-        if (!self.state.used) {
-          refund(bet.amount);
+        if (!self.state.used && bet.amount > 0) {
+          refund(bet.amount, "Rabbit's Foot");
           self.state.used = true;
         }
       },
@@ -27,6 +29,8 @@ export const charms = [
     id: 'lucky_penny',
     name: 'Lucky Penny',
     text: '+$25 × act on every win.',
+    game: 'any',
+    family: 'charm',
     rarity: 'common',
     tags: ['any'],
     unlock: 'start',
@@ -38,6 +42,8 @@ export const charms = [
     id: 'pinky_ring',
     name: 'Pinky Ring',
     text: '+0.5 Mult on wins of 5× the table minimum or more.',
+    game: 'any',
+    family: 'charm',
     rarity: 'common',
     tags: ['any'],
     unlock: 'start',

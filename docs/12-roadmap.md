@@ -44,6 +44,8 @@ Each milestone ends with something playable. M0–M4 together make the **MVP**. 
 
 **Done when:** each game is fun for 10 minutes on its own.
 
+**Status: built, waiting on playtests.** Free play (title screen, or Night → Free Play) seats you at any table with a bankroll, table minimum and items you choose, and saves after every action. Each game has 10 items wired through hooks, plus three any-game charms; the table screens show which items fired on each win or refund. Blackjack has blunder warnings (Options menu) and the Strategy Card. Whether each game holds up for 10 minutes needs people at the tables.
+
 ## M2 — One act
 
 - Map generation for Act 1 (fixed map, 1–3 choices per node)

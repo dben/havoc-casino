@@ -146,15 +146,22 @@ export function machinePaytable(machine) {
 // ---------- Session ----------
 
 /**
- * @param {object} config { bankroll, minimum, machine?, reels?, rows?, extraLines?, nudges?, holds?, rounds? }
+ * @param {object} config { bankroll, minimum, machine?, reels?, rows?, extraLines?, stripAdds?, nudges?, holds?, rounds? }
  *   minimum is the slot node's minimum total bet.
+ *   stripAdds: symbols added to (or, if negative, removed from) every strip, e.g. { wild: 1 }.
  */
+export function stripCounts(machine, adds = {}) {
+  const counts = { ...machine.counts };
+  for (const [sym, n] of Object.entries(adds)) counts[sym] = Math.max(0, (counts[sym] ?? 0) + n);
+  return counts;
+}
+
 export function createSession(config, env) {
   const machine = MACHINES[config.machine ?? 'standard'];
   const reelCount = config.reels ?? 3;
   const rows = config.rows ?? 3;
   const lines = defaultLines(reelCount, rows, config.extraLines);
-  const strip = buildStrip(machine.counts);
+  const strip = buildStrip(stripCounts(machine, config.stripAdds));
   return {
     game: 'slots',
     machine: config.machine ?? 'standard',
@@ -275,7 +282,7 @@ function pull(s, action, env, events) {
 function settle(s, env, events) {
   const e = evaluateGrid(s.grid, s.lines, s.paytable);
   fire(env, 'slots:lines', { session: s, evaluation: e });
-  const ctx = { session: s, evaluation: e, bet: { amount: s.pending.bet, game: 'slots' } };
+  const ctx = { session: s, evaluation: e, bet: { amount: s.pending.bet, game: 'slots' }, free: s.pending.free, label: 'Pull' };
   let won = 0;
   if (e.pays > 0) {
     won = settleWin(env, e.pays * s.lineBet, ctx);

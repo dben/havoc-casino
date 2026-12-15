@@ -3,6 +3,7 @@ import { h } from './dom.js';
 import { asset } from '../assets/assets.js';
 import { SUIT_GLYPH, isRed } from '../games/blackjack/cards.js';
 import { formatMoney } from '../core/money.js';
+import { ITEM_BY_ID, FAMILY_LABEL } from '../content/items/index.js';
 
 export const btn = (label, props = {}) => h('button', { class: `btn bevel-out ${props.class ?? ''}`, ...props }, label);
 
@@ -14,11 +15,17 @@ export function plaque({ portrait, name, sub }) {
   );
 }
 
-export function cardSVG(card) {
+/** A playing card. Shoe Cards (card.sc) get a gold frame and a star. */
+export function cardSVG(card, props = {}) {
   const color = isRed(card) ? '#c8102e' : '#111';
   const g = SUIT_GLYPH[card.suit];
+  const special = card.sc ? ITEM_BY_ID[card.sc] : null;
+  const frame = special
+    ? `<rect x="1.5" y="1.5" width="61" height="87" rx="5" fill="#fffbe6" stroke="#c89a1a" stroke-width="3"/>
+       <text x="32" y="84" text-anchor="middle" font-size="11" fill="#c89a1a">✦</text>`
+    : '<rect x="0.5" y="0.5" width="63" height="89" rx="5" fill="#fff" stroke="#333"/>';
   const svg = `<svg viewBox="0 0 64 90" width="64" height="90" xmlns="http://www.w3.org/2000/svg">
-    <rect x="0.5" y="0.5" width="63" height="89" rx="5" fill="#fff" stroke="#333"/>
+    ${frame}
     <text x="5" y="17" font-family="Georgia, serif" font-weight="bold" font-size="15" fill="${color}">${card.rank}</text>
     <text x="5" y="31" font-family="Arial" font-size="13" fill="${color}">${g}</text>
     <text x="32" y="58" text-anchor="middle" font-family="Arial" font-size="34" fill="${color}">${g}</text>
@@ -26,7 +33,7 @@ export function cardSVG(card) {
       <text x="5" y="17" font-family="Georgia, serif" font-weight="bold" font-size="15" fill="${color}">${card.rank}</text>
       <text x="5" y="31" font-family="Arial" font-size="13" fill="${color}">${g}</text>
     </g></svg>`;
-  return h('div', { class: 'card', html: svg });
+  return h('div', { class: `card ${props.class ?? ''}`, html: svg, title: special ? `${special.name}: ${special.text}` : null });
 }
 
 export function cardBack() {
@@ -44,8 +51,80 @@ export function chip(value, props = {}) {
   return h('div', { class: 'chip', style: { '--c': CHIP_COLORS[value] ?? '#b22' }, ...props }, label);
 }
 
-export function chipRack(values = [25, 100, 500, 1000, 5000]) {
-  return h('div', { class: 'chip-rack bevel-in', style: { background: 'var(--felt-dark)' } }, values.map((v) => chip(v)));
+export function chipRack(values = [25, 100, 500, 1000, 5000], { selected, onpick } = {}) {
+  return h('div', { class: 'chip-rack bevel-in', style: { background: 'var(--felt-dark)' } },
+    values.map((v) => chip(v, { class: `chip ${selected === v ? 'picked' : ''}`, onclick: onpick ? () => onpick(v) : null, title: onpick ? `${formatMoney(v)} chip` : null })));
+}
+
+/** Chip denominations for a table: from a quarter of the minimum up to the max. */
+export function chipValues(minimum, maximum) {
+  const vals = Object.keys(CHIP_COLORS).map(Number).filter((v) => v >= minimum / 4 && v <= maximum);
+  return vals.length ? vals : [minimum];
+}
+
+/** A small stack of chips showing an amount, with the amount underneath. */
+export function chipStack(amount, values = Object.keys(CHIP_COLORS).map(Number)) {
+  const parts = [];
+  let left = amount;
+  for (const v of [...values].sort((a, b) => b - a)) {
+    while (left >= v && parts.length < 6) {
+      parts.push(v);
+      left -= v;
+    }
+  }
+  return h('div', { class: 'chip-stack' },
+    parts.reverse().map((v, i) => chip(v, { style: { '--c': CHIP_COLORS[v] ?? '#b22', bottom: `${i * 4}px` } })),
+    amount ? h('div', { class: 'chip-stack-amt' }, formatMoney(amount)) : null);
+}
+
+/** A dialog over the current screen. buttons: [[label, onclick, props?], ...] */
+export function modal(title, body, buttons = [], props = {}) {
+  return h('div', { class: 'modal-back' },
+    h('div', { class: 'modal panel bevel-out col', style: props.style },
+      title ? h('h3', {}, title) : null,
+      body,
+      h('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '4px' } },
+        buttons.map(([label, onclick, p = {}]) => btn(label, { onclick, ...p })))));
+}
+
+/** One line per item effect from an engine log: payouts, refunds and notes. */
+export function receiptLines(log = []) {
+  const out = [];
+  for (const e of log) {
+    if (e.type === 'payout') {
+      for (const src of e.sources) {
+        if (src.kind === 'flat') out.push(`${src.source} +${formatMoney(src.amount)}`);
+        if (src.kind === 'plus') out.push(`${src.source} +${src.amount} Mult`);
+        if (src.kind === 'times') out.push(`${src.source} ×${src.amount} Mult`);
+      }
+    } else if (e.type === 'refund') out.push(`${e.source} refunds ${formatMoney(e.amount)}`);
+    else if (e.type === 'note') out.push(`${e.source}: ${e.text}`);
+  }
+  // The same effect on several bets reads as one line: "Lucky Penny +$25 (×4)".
+  const counts = new Map();
+  for (const line of out) counts.set(line, (counts.get(line) ?? 0) + 1);
+  return [...counts].map(([line, n]) => (n > 1 ? `${line} (×${n})` : line));
+}
+
+/** The message box on a table: main line plus item effects. */
+export function tableMessage(msg, props = {}) {
+  if (!msg) return null;
+  const lines = msg.receipt ?? [];
+  return h('div', { class: `abs speech table-msg ${msg.tone ?? ''}`, ...props },
+    h('div', {}, msg.text),
+    lines.length ? h('div', { class: 'receipt' }, lines.join(' · ')) : null);
+}
+
+export const RARITY_COLOR = { common: '#efe8d2', uncommon: '#2f7d4a', rare: '#2a6fd6', legendary: '#d9a400', made: '#8a1010' };
+
+/** Owned items for a game, as a short list with hover text. */
+export function itemList(items, title = 'Items') {
+  return h('div', { class: 'panel bevel-out col item-list' },
+    h('h3', {}, title),
+    items.length
+      ? items.map((it) => h('div', { class: 'item-row', title: `${FAMILY_LABEL[it.family] ?? ''}: ${it.text}` },
+        h('span', { class: 'rarity-dot', style: { background: RARITY_COLOR[it.rarity] } }), it.name))
+      : h('div', { class: 'small' }, 'None. Pick some in Free Play.'));
 }
 
 /** Left-hand status panel, like the late-90s casino games. */
