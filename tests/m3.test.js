@@ -79,6 +79,22 @@ describe('acts', () => {
     expect(short.state.ending.id).toBe('rope');
   });
 
+  it('a rope loan skips its first vig, so a full-credit loan brings no Collection', () => {
+    const run = onFloor('ACT-4');
+    Object.assign(run.state, { screen: 'actEnd', bankroll: 10000, markers: 0 });
+    run.rope({ borrowGap: true }); // $20k rope, $10k short: the whole credit line
+    expect(run.state.run.act).toBe(2);
+    expect(run.state.markers).toBe(10000);
+    expect(run.state.stats.vig).toBe(0);
+    expect(run.state.screen).toBe('map');
+    // Older markers still pay vig.
+    const old = onFloor('ACT-4b');
+    Object.assign(old.state, { screen: 'actEnd', bankroll: 16000, markers: 4000 });
+    old.rope({ borrowGap: true });
+    expect(old.state.markers).toBe(4000 + 1000 + 4000);
+    expect(old.state.stats.vig).toBe(1000);
+  });
+
   it('sends Carmine when markers pass the credit line at an act start', () => {
     const run = onFloor('ACT-3');
     run.state.markers = run.state.credit;

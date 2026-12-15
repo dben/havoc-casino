@@ -16,6 +16,7 @@
 | Card counting | One pit shoe per act shared by every blackjack table, moved on between visits; the Count Book shows the pit count on the map | [04](04-blackjack.md) |
 | Walk Out rounds | Sal's rules: ties go to the player, green pockets replay unless covered, any slot win counts. Unrigged rounds are about 50% | [02](02-run-structure.md) |
 | Walk Out format | Win W before losing L, player picks the game, odds on screen. First version as written | [02](02-run-structure.md) |
+| Rope loans | Skip their first vig. Before this, any rope loan over $8k passed the $10k credit line once vig was added, so Collection followed automatically (14% of sim nights; 1% after) | [02](02-run-structure.md), [03](03-economy.md) |
 | Walk Out take-home | Past the Annoyed band, the player picks how much to carry out; Sal's mood follows it. The rest stays behind only on success, with the milestones above it. Bands include their top | [02](02-run-structure.md) |
 | Corruption | Winner +6, any loser +1 | [10](10-gaetano-and-story.md) |
 | House Key | Kept; rarer at higher tiers | [08](08-run-items.md) |
@@ -61,7 +62,7 @@ M0 answered the per-game questions ([15](15-balance-report.md)). Still open:
 - In-Between: whether 15% per lost call is the right sting (Skilled loses about 17% of bankroll on average).
 - **The Back Office in real runs.** No bot reached Heat 100 in 4,000 sim nights: only Magnet and Velvet Glove are tagged Cheat, Magnets add Heat only when the ball lands on them, and bots cool off at the Booth. Most Heat comes from encounters, Turn Backs and big wins. A Cheat bot that keeps its Cheat items and lets Heat build would show how often the Back Office happens and what it costs.
 - Corruption thresholds against real play patterns.
-- **Ropes.** M3 set them at 8% of the house price into Act 2 and 50% into Act 3 (the plan said 10% and 40%). About a third of Skilled nights end at the first rope and about half at the second. Playtests should say whether the second one feels like a wall.
+- **Ropes.** M3 set them at 8% of the house price into Act 2 and 50% into Act 3 (the plan said 10% and 40%). About a third of Skilled nights end at the first rope and about half at the second. Playtests should say whether the second one feels like a wall. The sim says it is: 41% of Skilled nights end refused at the $125k Act 3 rope, which a $10k credit line can't bridge.
 - **Late slots.** Skilled bots return about 60% on action at slots in Acts 2–3, against about 21% at blackjack and roulette. Multiplier items stack (Sal's Pen is in most of those sessions; Wild Card sessions return over 100%). Win rates are on target, so M3 leaves it; M4 should look at the stack before more multipliers arrive.
 - **Casual wins too often.** 4.9% against a 2% target. Casual never scrams, so every one of those wins comes from beating Gaetano at dawn.
 - **Slots maximum.** M2 caps slots at the row's table maximum (200× the slots minimum). The older plan was 20× the slots minimum.

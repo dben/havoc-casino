@@ -122,7 +122,7 @@ This softens bad luck: a player who bet big and lost still walks away with a goo
 Gaetano lends money at his Booth, at Velvet Ropes, and in some encounters.
 
 - **Credit line**: starts at $10,000 × tier multiplier. Rises with Respect (see [10](10-gaetano-and-story.md)) and Black Book nodes.
-- **Vig**: 25% added to the balance at the start of each new act.
+- **Vig**: 25% added to the balance at the start of each new act. A marker taken at a Velvet Rope skips the vig at the act it opens.
 - **Repay** at any Booth or Cage, any amount.
 - **At dawn** the balance is deducted automatically.
 - Owing more than your credit line at an act start triggers a **Collection** encounter (lose a charm, take Heat, or run an errand for him).

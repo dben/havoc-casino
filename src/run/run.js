@@ -1237,15 +1237,19 @@ export function createRun(storage = globalThis.localStorage ?? null) {
       S.bankroll += gap;
       S.stats.ropeLoans = (S.stats.ropeLoans ?? 0) + 1;
     }
-    nextAct();
+    // A rope loan skips its first vig, so a loan inside the credit line can't bring Collection on its own.
+    nextAct({ graceFor: Math.max(0, gap) });
     return null;
   }
 
-  /** A new act: vig on markers, a new map and pit shoe, and Collection if you owe past your credit. */
-  function nextAct() {
+  /**
+   * A new act: vig on markers, a new map and pit shoe, and Collection if you owe past your credit.
+   * `graceFor`: markers taken at the rope just now, which skip this act's vig.
+   */
+  function nextAct({ graceFor = 0 } = {}) {
     S.acts.push({ act: actNo(), netWorth: netWorth(), clock: S.clock });
     S.run.act++;
-    const vig = Math.round(S.markers * VIG);
+    const vig = Math.round(Math.max(0, S.markers - graceFor) * VIG);
     S.markers += vig;
     S.stats.vig += vig;
     S.map = generateMap(rng.stream('map'), { act: actNo(), items: S.items });
