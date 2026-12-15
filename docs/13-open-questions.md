@@ -26,6 +26,7 @@
 | Slots grid | Start 3×3, grow to 8×5. 3-in-a-row always pays; 8 is the big one | [06](06-slots.md) |
 | Shoe Cards to the dealer | Keep, with Loyal available from the start | [04](04-blackjack.md) |
 | Strategy hints | Full in the tutorial, blunder warnings only after | [04](04-blackjack.md) |
+| Flat cash bonuses | Sized from the table minimum, not a fixed dollar amount, and paid once per round. Lucky Penny is a quarter of the minimum: about +10 points of return at minimum bets in every game, +2 at 5× the minimum | [08](08-run-items.md), [15](15-balance-report.md) |
 | Starting content | About a third unlocked; enhancements mostly locked; early runs feel like a real casino | [09](09-meta-progression.md) |
 | Archetypes | MVP ships 3 | [12](12-roadmap.md) |
 | Black Book vs. feats | Feats open content, tree opens options and small power | [09](09-meta-progression.md) |
@@ -50,5 +51,4 @@ M0 answered the per-game questions ([15](15-balance-report.md)). Still open:
 - In-Between: whether 15% per lost call is the right sting (Skilled loses about 17% of bankroll on average).
 - Corruption thresholds against real play patterns.
 - Whole-run win rate per bot (needs M2).
-- **Flat bonuses on slots.** Lucky Penny's +$25 lands on every winning pull. Slot machines pay on 35–50% of pulls, so on a $25 pull it adds 35–50 points of RTP, far more than it adds at a $100 blackjack table. Scale flat bonuses by bet size, or let slots pay a share of them.
 - **Leaving early.** Free play lets you leave a table before the minimum number of rounds. The run keeps the minimum (Color Up after hand 4).

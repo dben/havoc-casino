@@ -130,6 +130,27 @@ describe('strategy help', () => {
   });
 });
 
+describe('Lucky Penny', () => {
+  it('pays a quarter of the table minimum once per winning round', () => {
+    const env = envWith('roulette', ['lucky_penny']);
+    const s = rl.createSession({ bankroll: 10000, minimum: 100 });
+    for (const p of s.wheel) p.weight = p.pocket === 17 ? 1 : 0;
+    // Three winning bets on one spin: one bonus.
+    rl.apply(s, { type: 'spin', bets: [{ id: 'straight:17', amount: 10 }, { id: 'black', amount: 100 }, { id: 'odd', amount: 100 }] }, env);
+    expect(s.net).toBe(350 + 100 + 100 + 25);
+    rl.apply(s, { type: 'spin', bets: [{ id: 'black', amount: 100 }] }, env);
+    expect(s.net).toBe(575 + 100 + 25);
+  });
+
+  it('weighs the same on slots as at a table', () => {
+    const env = { ...envWith('slots', ['lucky_penny']), table: { minimum: 25 } };
+    const strips = [['seven'], ['seven'], ['seven']];
+    const s = sl.createSession({ bankroll: 1000, minimum: 25, strips }, env);
+    sl.apply(s, { type: 'pull', lineBet: 5 }, env);
+    expect(env.log.find((e) => e.type === 'payout').sources).toEqual([{ kind: 'flat', amount: 6, source: 'Lucky Penny' }]);
+  });
+});
+
 describe('roulette in M1', () => {
   it('weights come from hooks each spin and never pile up on the wheel', () => {
     const env = envWith('roulette', ['the_physicist', 'hot_sector', 'magnet'], 'w', { magnet: { pocket: 17, level: 2 } });

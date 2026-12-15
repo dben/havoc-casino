@@ -78,15 +78,15 @@ describe('blackjack engine', () => {
     expect(play(copy.s, { rng: restoreRng(copy.rng) })).toBe(play(s, env));
   });
 
-  it('runs wins through the payout pipeline (Lucky Penny: +$25 × act)', () => {
+  it('runs wins through the payout pipeline (Lucky Penny: +a quarter of the minimum)', () => {
     const hooks = createHookBus();
     hooks.register({ ...charms.find((c) => c.id === 'lucky_penny'), state: {} }, 'charm');
-    const env = { rng: createRng('rig'), hooks, run: { act: 2 } };
+    const env = { rng: createRng('rig'), hooks, run: { act: 2 }, table: { minimum: 200 } };
     const s = bj.createSession({ bankroll: 10000, minimum: 100 }, env);
     s.shoe = ['10', '9', 'K', '7', '10'].map((r) => card(r)).concat(s.shoe);
     bj.apply(s, { type: 'bet', amount: 100 }, env);
     bj.apply(s, { type: 'stand' }, env);
-    expect(s.bankroll).toBe(10150); // 20 beats a dealer bust: $100 win + $50 Lucky Penny
+    expect(s.bankroll).toBe(10150); // 20 beats a dealer bust: $100 win + $50 Lucky Penny (a quarter of $200)
   });
 
   it('deals from the pit shoe across sessions, and other players move it on', () => {

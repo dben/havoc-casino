@@ -28,14 +28,21 @@ export const charms = [
   {
     id: 'lucky_penny',
     name: 'Lucky Penny',
-    text: '+$25 × act on every win.',
+    text: 'Each winning round gets +$ equal to a quarter of the table minimum.',
     game: 'any',
     family: 'charm',
     rarity: 'common',
     tags: ['any'],
     unlock: 'start',
+    // Tied to the table minimum so it weighs the same at $25 slots and a $1,000 table,
+    // and paid once per round so covering many numbers or splitting doesn't multiply it.
     hooks: {
-      'payout:flat': ({ payout, run }) => addFlat(payout, 25 * run.act, 'Lucky Penny'),
+      'round:start': ({ self }) => { self.state.paid = false; },
+      'payout:flat': ({ self, payout, table }) => {
+        if (self.state.paid) return;
+        self.state.paid = true;
+        addFlat(payout, Math.max(1, Math.round(table.minimum / 4)), 'Lucky Penny');
+      },
     },
   },
   {

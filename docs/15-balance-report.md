@@ -19,6 +19,7 @@ Full runs (map, rewards, win rate per tier) need the run layer from M2. This rep
 | Slots machines | Lucky Sevens returned 105% and Fruit Stand 129% | Strips retuned: both now sit near 89%. Fruit Stand loses its Wild |
 | Nudge | Nudge 3 per session is worth +34% for Skilled and +74% for Expert, far past the "strong late build" band of +10–25% in [03](03-economy.md) | Nudge starts at 1 charge per session (+1 per upgrade). Nudge 1 measures about +4% Skilled, +22% Expert. Hold 2 stays: about +1% Skilled, +4% Expert |
 | In-Between | "Win 5 calls before losing 2" with only Call Between gives even perfect play about a 3.5% chance | Added **Call Outside** (the third card lands outside the pair; a card matching either post loses both calls). Same format, now about 41% careless and 57% optimal |
+| Lucky Penny (M1) | "+$25 × act on every win" added about 10 points of return at a $100 table but 45 on a $25 slot pull, and fell to about 2 points in Act 2 where tables start at $1,000. Roulette layouts collected it once per winning bet | **A quarter of the table minimum, once per winning round.** About +10 to +12 points at minimum bets in every game, +2 at 5× the minimum, the same in every act |
 | Walk Out | Unrigged, the best round odds were 47.4% (roulette even money) and 46–48% (blackjack, pushes replayed), so every mood sat a few points below the docs' "at 50%" column | **Sal's rules:** ties go to the player, 0 and 00 replay unless covered, any slot win counts. Rounds are now 50–52%: Casual matches the 50% column and Skilled gets out of Annoyed about 72% of the time |
 
 ## Engine notes
@@ -196,5 +197,21 @@ Strict: pushes replay, a slot pull must return the bet. Sal's rules: ties go to 
 | Calls Gaetano | W5 L2 | docs at 50% / 60% | 11% | 23% |
 
 Random picks a game at random each round, Casual always plays roulette, Skilled and Expert play their best game. No rig: these are the odds before items.
+
+### Items: return added per $ wagered (20,000 rounds each, same cards with and without)
+
+| Item | Game | Bet | Return without | Added |
+|---|---|---|---|---|
+| Lucky Penny | blackjack | 1× min | 99.3% | +9.8 pts |
+| Lucky Penny | blackjack | 5× min | 100.2% | +2.0 pts |
+| Lucky Penny | blackjack | 10× min | 99.6% | +1.0 pts |
+| Lucky Penny | roulette | 1× min | 93.8% | +11.7 pts |
+| Lucky Penny | roulette | 5× min | 93.9% | +2.3 pts |
+| Lucky Penny | roulette | 10× min | 93.9% | +1.2 pts |
+| Lucky Penny | slots | 1× min | 87.8% | +10.7 pts |
+| Lucky Penny | slots | 5× min | 88.7% | +2.2 pts |
+| Lucky Penny | slots | 10× min | 87.4% | +1.2 pts |
+
+Tables at $100, slots at $25 a pull. Skilled play at blackjack, Red at roulette, plain pulls at slots.
 
 <!-- sim:end -->

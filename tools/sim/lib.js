@@ -12,6 +12,7 @@ import { policies as slBots } from '../../src/games/slots/policies.js';
 import { policies as ibBots, solve as solveInBetween } from '../../src/games/inbetween/policies.js';
 import { createWheel, MAGNET_WEIGHT } from '../../src/games/roulette/wheel.js';
 import { buildStrip, createReels } from '../../src/games/slots/reels.js';
+import { busFor } from '../../src/content/items/index.js';
 import { MOODS, walkOutChance, createWalkOut, record, judgeRound, ROUND_RULES, STRICT_RULES } from '../../src/run/walkout.js';
 
 export const BOTS = ['random', 'casual', 'skilled', 'expert'];
@@ -240,3 +241,42 @@ export function walkOut(bot, attempts, odds, { seed = 'sim', rules = ROUND_RULES
 }
 
 export { MOODS, walkOutChance, ROUND_RULES, STRICT_RULES };
+
+// ---------- Items ----------
+
+const ITEM_TABLES = { blackjack: 100, roulette: 100, slots: 25 };
+
+/**
+ * What owning some items adds, in points of return per $ wagered. Plays the same
+ * rounds (same seed) with and without the items at a fixed bet of `units` × the
+ * table minimum: Skilled decisions at blackjack, Red at roulette, plain pulls at slots.
+ * `items` are owned entries ({ id, params? }), or a list of hook-bearing defs via `defs`.
+ */
+export function itemValue(game, items, { units = 1, rounds = 20000, seed = 'sim', act = 1 } = {}) {
+  const minimum = ITEM_TABLES[game];
+  const play = (owned) => {
+    const rng = createRng(`${seed}:item:${game}:${units}`);
+    const env = { rng, hooks: owned ? busFor(owned.map((it) => ({ ...it, state: {} })), game) : null, run: { act, heat: 0 }, table: { game, minimum } };
+    const stream = rng.stream('bot');
+    if (game === 'blackjack') {
+      const s = bj.createSession({ bankroll: BIG, minimum, maximum: minimum * 50, rounds: Infinity, minRounds: Infinity }, env);
+      for (let i = 0; i < rounds; i++) {
+        bj.apply(s, { type: 'bet', amount: minimum * units }, env);
+        while (s.phase !== 'bet') bj.apply(s, bjBots.skilled(s, bj.legalActions(s), stream), env);
+      }
+      return { net: s.net, action: s.action };
+    }
+    if (game === 'roulette') {
+      const s = rl.createSession({ bankroll: BIG, minimum, maximum: minimum * 50, rounds: Infinity, minRounds: Infinity });
+      for (let i = 0; i < rounds; i++) rl.apply(s, { type: 'spin', bets: [{ id: 'red', amount: minimum * units }] }, env);
+      return { net: s.net, action: s.action };
+    }
+    const strips = createReels(rng.stream('machine'), 3, buildStrip(sl.MACHINES.standard.counts));
+    const s = sl.createSession({ bankroll: BIG, minimum, rounds: Infinity, minRounds: Infinity, strips }, env);
+    for (let i = 0; i < rounds; i++) sl.apply(s, { type: 'pull', lineBet: s.unit * units }, env);
+    return { net: s.net, action: s.action };
+  };
+  const base = play(null);
+  const rigged = play(items);
+  return { base: 1 + base.net / base.action, rigged: 1 + rigged.net / rigged.action, added: (rigged.net - base.net) / rigged.action };
+}

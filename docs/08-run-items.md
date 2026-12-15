@@ -47,7 +47,7 @@ The full target is 150+ charms (see [09](09-meta-progression.md)).
 | Charm | Rarity | Effect |
 |-------|--------|--------|
 | Rabbit's Foot | Common | First losing bet each session is refunded |
-| Lucky Penny | Common | +$25 × act on every win |
+| Lucky Penny | Common | Each winning round gets +$ equal to a quarter of the table minimum |
 | Pinky Ring | Common | +0.5 Mult on wins of 5× table minimum or more |
 | Comp Card | Common | Comp thresholds 20% lower |
 | Cheap Cigar | Common | −1 Heat whenever you lose a bet |

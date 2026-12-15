@@ -34,6 +34,7 @@ Checklist for any new entry:
 - **File:** `src/content/charms.js`
 - **Hooks used most:** `bet:won`, `bet:lost`, `payout:*`, `session:start`, `round:end`
 - **Ideas pool:** any effect that changes a decision. Cross-game charms that reward owning more than one rig are the most valuable to add.
+- **Flat cash:** size it from `table.minimum`, never a fixed dollar amount, and pay it once per round. Slots minimums are a quarter of the table's and acts raise minimums 10× or more, so a fixed amount swings from overpowered to worthless. Check it with `npm run sim -- --game items`.
 
 ### Rig items
 

@@ -2,7 +2,7 @@
 // Balance simulator CLI. Prints markdown tables.
 //
 //   npm run sim                         every report, default sample sizes
-//   npm run sim -- --game blackjack     one game (blackjack, roulette, slots, inbetween, walkout)
+//   npm run sim -- --game blackjack     one game (blackjack, roulette, slots, inbetween, walkout, items)
 //   npm run sim -- --scale 0.1          quicker, noisier
 //   npm run sim -- --report docs/15-balance-report.md   also write the results into that doc
 
@@ -155,6 +155,20 @@ if (only === 'all' || only === 'walkout') {
   section(`Walk Out: chance to get out under Sal's rules, by mood (${A.toLocaleString()} attempts)`, timed(() => table(
     ['Mood', 'Format', 'Bot', 'Simulated', 'Formula'], moods,
   )) + '\n\nRandom picks a game at random each round, Casual always plays roulette, Skilled and Expert play their best game. No rig: these are the odds before items.');
+}
+
+if (only === 'all' || only === 'items') {
+  const R = n(20_000);
+  const rows = [];
+  for (const game of ['blackjack', 'roulette', 'slots']) {
+    for (const units of [1, 5, 10]) {
+      const r = sim.itemValue(game, [{ id: 'lucky_penny' }], { units, rounds: R, seed });
+      rows.push(['Lucky Penny', game, `${units}× min`, pct(r.base, 1), `+${(r.added * 100).toFixed(1)} pts`]);
+    }
+  }
+  section(`Items: return added per $ wagered (${R.toLocaleString()} rounds each, same cards with and without)`, timed(() => table(
+    ['Item', 'Game', 'Bet', 'Return without', 'Added'], rows,
+  )) + '\n\nTables at $100, slots at $25 a pull. Skilled play at blackjack, Red at roulette, plain pulls at slots.');
 }
 
 if (reportPath) {
