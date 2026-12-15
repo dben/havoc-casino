@@ -147,17 +147,22 @@ export const money = formatMoney;
 /** Slot symbols drawn in SVG (cheap, crisp, easy to restyle per stage). */
 export function symbolSVG(sym, size = 72) {
   const s = {
-    seven: `<text x="36" y="58" text-anchor="middle" font-family="'Arial Black', Impact" font-size="54" fill="#d81f26" stroke="#5a0000" stroke-width="2">7</text>`,
-    bar: `<rect x="8" y="24" width="56" height="24" rx="4" fill="#111"/><text x="36" y="42" text-anchor="middle" font-family="'Arial Black'" font-size="16" fill="#fff">BAR</text>`,
-    doublebar: `<rect x="8" y="10" width="56" height="22" rx="4" fill="#111"/><text x="36" y="27" text-anchor="middle" font-family="'Arial Black'" font-size="14" fill="#fff">BAR</text>
-      <rect x="8" y="40" width="56" height="22" rx="4" fill="#111"/><text x="36" y="57" text-anchor="middle" font-family="'Arial Black'" font-size="14" fill="#fff">BAR</text>`,
+    seven: `<path d="M10 9 Q21 6 34 10 T59 7 L64 17 Q42 43 40 64 L19 64 Q23 44 44 25 Q27 21 12 30Z" fill="#f42427" stroke="#570608" stroke-width="3"/>
+      <path d="M14 14 Q21 11 35 15 T58 12 M25 59 Q27 48 39 34" stroke="#ffca81" stroke-width="4" fill="none"/>`,
+    bar: `<rect x="8" y="24" width="56" height="24" rx="4" fill="#111"/><text x="36" y="42" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="16" fill="#fff">BAR</text>`,
+    doublebar: `<rect x="8" y="10" width="56" height="22" rx="4" fill="#111"/><text x="36" y="27" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#fff">BAR</text>
+      <rect x="8" y="40" width="56" height="22" rx="4" fill="#111"/><text x="36" y="57" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#fff">BAR</text>`,
     cherry: `<path d="M36 14 Q30 30 24 44 M36 14 Q42 30 48 46" stroke="#2c7a1e" stroke-width="3" fill="none"/>
       <path d="M36 14 q10 -6 16 2 q-8 4 -16 -2z" fill="#3aa02a"/>
       <circle cx="24" cy="50" r="11" fill="#d0142a" stroke="#600" stroke-width="2"/><circle cx="48" cy="52" r="11" fill="#d0142a" stroke="#600" stroke-width="2"/>
       <circle cx="20" cy="46" r="3" fill="#fff" opacity=".7"/><circle cx="44" cy="48" r="3" fill="#fff" opacity=".7"/>`,
-    lemon: `<ellipse cx="36" cy="38" rx="24" ry="17" fill="#f4d81c" stroke="#8a7400" stroke-width="2"/><circle cx="58" cy="38" r="3" fill="#c8ae10"/><ellipse cx="28" cy="32" rx="8" ry="4" fill="#fff6a0" opacity=".8"/>`,
+    lemon: `<g transform="rotate(-20 36 36)">
+      <path d="M33 22 Q28 5 12 7 Q17 24 33 22 M32 22 Q41 5 54 14 Q45 25 32 22" fill="#5cb137" stroke="#17390a" stroke-width="2"/>
+      <path d="M10 34 Q35 5 61 34 Q70 40 61 45 Q38 71 10 45 Q3 39 10 34Z" fill="#ffdf19" stroke="#694108" stroke-width="2.5"/>
+      <path d="M15 43 Q36 58 59 39 Q43 68 15 43" fill="#eda30a"/>
+      <ellipse cx="29" cy="30" rx="9" ry="3" fill="#fffbd4"/></g>`,
     bell: `<path d="M36 12 C22 14 20 30 18 46 L14 52 L58 52 L54 46 C52 30 50 14 36 12z" fill="#f0b820" stroke="#7a5600" stroke-width="2"/><circle cx="36" cy="57" r="5" fill="#c08a10" stroke="#7a5600" stroke-width="2"/><path d="M28 20 Q26 34 25 44" stroke="#fff3b0" stroke-width="3" fill="none"/>`,
-    wild: `<polygon points="36,8 44,28 66,28 48,41 55,62 36,49 17,62 24,41 6,28 28,28" fill="#7a2bb5" stroke="#2a0a40" stroke-width="2"/><text x="36" y="44" text-anchor="middle" font-family="'Arial Black'" font-size="12" fill="#fff">WILD</text>`,
+    wild: `<polygon points="36,8 44,28 66,28 48,41 55,62 36,49 17,62 24,41 6,28 28,28" fill="#7a2bb5" stroke="#2a0a40" stroke-width="2"/><text x="36" y="44" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="12" fill="#fff">WILD</text>`,
     scatter: `<circle cx="36" cy="36" r="24" fill="#e8c44a" stroke="#6a4a00" stroke-width="3"/><circle cx="36" cy="36" r="17" fill="none" stroke="#6a4a00" stroke-width="1.5"/><text x="36" y="45" text-anchor="middle" font-family="Georgia" font-weight="bold" font-size="24" fill="#6a4a00">G</text>`,
   }[sym];
   return `<svg viewBox="0 0 72 72" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;

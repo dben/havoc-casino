@@ -18,7 +18,7 @@ export default {
   id: 'freeplay',
   title: 'Free Play',
   render({ fp, go, refresh }) {
-    const root = h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.lobby')})` } });
+    const root = h('div', { class: 'screen fp-screen', style: { backgroundImage: `url(${asset('bg.lobby')})` } });
     let resetTo = fp.state.startBankroll;
 
     function itemRow(def) {
@@ -51,7 +51,7 @@ export default {
       const st = fp.state;
       const seat = fp.seatedAt();
       root.replaceChildren(
-        h('div', { class: 'abs panel bevel-out row fp-bar', style: { left: '8px', right: '8px', top: '8px', flexWrap: 'wrap' } },
+        h('div', { class: 'panel bevel-out row fp-bar' },
           h('span', { class: 'tag' }, 'FREE PLAY'),
           h('span', { class: 'label' }, 'Bankroll'),
           h('span', { class: 'field bevel-in', style: { minWidth: '80px' } }, money(fp.bankroll())),
@@ -67,12 +67,13 @@ export default {
           h('label', { class: 'row', style: { gap: '3px' } },
             h('input', { type: 'checkbox', checked: st.laPartage, onchange: (e) => { fp.set({ laPartage: e.target.checked }); draw(); } }), 'La Partage'),
         ),
-        h('div', { class: 'abs panel bevel-out col', style: { left: '8px', right: '8px', top: '50px', bottom: '8px' } },
-          h('div', { class: 'row small', style: { flexWrap: 'wrap' } },
-            h('b', {}, 'Any game:'),
-            ITEMS.filter((it) => it.game === 'any' && !it.tags.includes('run') && !it.tags.includes('stan')).map((def) => h('div', { class: 'bevel-in fp-col', style: { padding: '2px 6px', overflow: 'visible' } }, itemRow(def))),
+        h('div', { class: 'panel bevel-out col', style: { minHeight: 0 } },
+          h('div', { class: 'row small' },
+            h('b', {}, 'Any game'),
             h('span', { class: 'grow' }),
             h('span', {}, `Limits: ${money(tableFor(st, 'blackjack').minimum)}–${money(tableFor(st, 'blackjack').maximum)} · slots from ${money(tableFor(st, 'slots').minimum)} a pull`)),
+          h('div', { class: 'fp-shared fp-col bevel-in' },
+            ITEMS.filter((it) => it.game === 'any' && !it.tags.includes('run') && !it.tags.includes('stan')).map(itemRow)),
           h('div', { class: 'row grow', style: { alignItems: 'stretch', minHeight: 0 } }, ['blackjack', 'roulette', 'slots'].map(column)),
           h('div', { class: 'small' }, 'Items that change rules, charges, strips or lines apply from your next session. Free play keeps no score and adds no Heat penalties.'),
         ),
