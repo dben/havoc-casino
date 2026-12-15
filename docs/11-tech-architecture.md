@@ -159,7 +159,8 @@ Items that change a session before it starts (rules, Move charges, Shoe Cards, s
 - Run state saves **after every action** (each bet, hit, spin, pull, purchase, map move), including the RNG stream positions and any in-progress round. Closing the tab and coming back resumes exactly where you left off, mid-hand if needed.
 - There's one save slot per run and no way to load an earlier state, so reloading can't change an outcome. Shoes are shuffled and reel stops drawn from the saved RNG state, so a reload deals the same cards.
 - Writes are small (one JSON blob, a few KB) and debounced to the end of each animation frame.
-- Built in M2: the run saves to `localStorage` key `havoc:run:v1` after every action. Free play keeps its own key.
+- Built in M2: the run saves to `localStorage` after every action. Free play keeps its own key.
+- Built in M3: the run key is `havoc:run:v2` (version 2; older saves are dropped). The profile, so far only `{ tutorialDone }`, lives at `havoc:profile:v1` (`src/meta/profile.js`).
 - Profile saves after every run and every unlock.
 - Export/import save as a text string (backup and moving between devices).
 
@@ -213,6 +214,8 @@ Route choice, reward picks, shop purchases, bet sizing, blackjack actions and mo
 | Casual | ~2% | ~5% | ~15% |
 | Skilled | ~10% | ~25% | ~50% |
 | Expert | ~15% | ~35% | ~65% |
+
+M3 measured, no unlocks: Random 0.4%, Casual 4.9%, Skilled 11.5%, Expert 11.9% ([15](15-balance-report.md)).
 
 **Acceptance check:** Skilled should win at least 5× as often as Random and reach about one act farther on average. If a game shows little gap between Casual and Skilled, it doesn't offer enough real decisions and needs design work.
 

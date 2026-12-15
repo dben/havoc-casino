@@ -11,9 +11,12 @@
 //   api.roll()             a number in [0, 1) from the events stream
 //   api.cheats()           owned Cheat items (ids)
 //   api.remove(id)         lose an item
-//   api.bankroll, api.minimum, api.heatNow, api.name(id)
+//   api.charms(), api.rigs() owned charm / rig item ids (no Stan's aids or boss charms)
+//   api.effect(key, v)     set a run effect (e.g. 'errand')
+//   api.bankroll, api.minimum (the row's table minimum), api.act, api.heatNow, api.name(id)
 //
-// A choice may set cost (cash needed) or when(api) returning false to grey it out.
+// A choice may set cost (cash needed), costFn(api), or when(api) returning false to grey it out.
+// An encounter may set `acts` to appear only in those acts.
 
 export const encounters = [
   {
@@ -197,6 +200,252 @@ export const encounters = [
       },
     ],
   },
+  // ---------- M3 additions. `acts` limits an encounter to those acts. ----------
+  {
+    id: 'whale',
+    title: 'The Whale',
+    acts: [2, 3],
+    text: 'A big man in a gold watch has a stack of black chips and nobody to talk to. "Bet with me. Same number, same time. Brothers."',
+    choices: [
+      {
+        label: 'Ride along (10× min)',
+        costFn: (api) => api.minimum * 10,
+        run(api) {
+          const stake = api.minimum * 10;
+          if (api.roll() < 0.48) {
+            api.cash(stake);
+            api.heat(5);
+            return `Seventeen black. He hugs you in front of the cameras. +${api.money(stake)}, Heat +5.`;
+          }
+          api.cash(-stake);
+          return `Red again. "Next time, brother." −${api.money(stake)}.`;
+        },
+      },
+      {
+        label: 'Take his cigar',
+        when: (api) => !api.owns('cheap_cigar'),
+        run(api) {
+          api.give('cheap_cigar');
+          return 'He clips one for you. It smells like a tire fire and relaxes everybody. You get the Cheap Cigar.';
+        },
+      },
+      { label: 'Excuse yourself', run: () => '"Your loss, brother."' },
+    ],
+  },
+  {
+    id: 'pawn_broker',
+    title: 'The Man by the ATM',
+    text: 'A man in a windbreaker stands by the ATM with a roll of bills. "Need cash? I buy jewelry, watches, lucky charms. No questions."',
+    choices: [
+      {
+        label: 'Sell a charm (15× min)',
+        when: (api) => api.charms().length > 0,
+        run(api) {
+          const list = api.charms();
+          const id = list[Math.floor(api.roll() * list.length)];
+          api.remove(id);
+          api.cash(api.minimum * 15);
+          return `He picks the ${api.name(id)} out of your hand himself. +${api.money(api.minimum * 15)}.`;
+        },
+      },
+      {
+        label: 'Sell a rig item (8× min)',
+        when: (api) => api.rigs().length > 0,
+        run(api) {
+          const list = api.rigs();
+          const id = list[Math.floor(api.roll() * list.length)];
+          api.remove(id);
+          api.cash(api.minimum * 8);
+          return `"This? Sure." The ${api.name(id)} goes into his windbreaker. +${api.money(api.minimum * 8)}.`;
+        },
+      },
+      { label: 'Keep walking', run: () => 'He finds someone else to stand near.' },
+    ],
+  },
+  {
+    id: 'bachelor_party',
+    title: 'The Bachelor Party',
+    acts: [1, 2],
+    text: 'Eight men in matching T-shirts adopt you. The groom is asleep standing up. One of them hands you a glass.',
+    choices: [
+      {
+        label: 'Join the toast',
+        run(api) {
+          const ok = api.drink('champagne');
+          api.heat(5);
+          return ok ? 'Somebody hands you a bottle for later. You get Champagne. Heat +5 from the noise.' : 'You toast, but your pockets are full of drinks already. Heat +5.';
+        },
+      },
+      {
+        label: "Lift the groom's wallet",
+        run(api) {
+          api.cash(api.minimum * 8);
+          api.heat(15);
+          return `Easy. Too easy. +${api.money(api.minimum * 8)}, and the camera above the bar saw it. Heat +15.`;
+        },
+      },
+      { label: 'Slip away', run: () => 'They chant your name, which they made up.' },
+    ],
+  },
+  {
+    id: 'stan_note',
+    title: 'A Note on a Napkin',
+    text: 'A cocktail waitress drops off a napkin you didn\'t order. In neat handwriting: "Easy on the cheating. They\'ve noticed. — S."',
+    choices: [
+      {
+        label: 'Tip her (2× min)',
+        costFn: (api) => api.minimum * 2,
+        run(api) {
+          api.cash(-api.minimum * 2);
+          api.heat(-12);
+          return 'She takes the long way past the pit boss and tells him a story about you being a dentist. Heat −12.';
+        },
+      },
+      {
+        label: 'Ditch a Cheat item',
+        when: (api) => api.cheats().length > 0,
+        run(api) {
+          const list = api.cheats();
+          const id = list[Math.floor(api.roll() * list.length)];
+          api.remove(id);
+          api.heat(-25);
+          return `The ${api.name(id)} goes in the napkin, and the napkin goes in the trash. Heat −25.`;
+        },
+      },
+      { label: 'Fold it into your pocket', run: () => 'You keep the napkin. You don\'t keep the advice.' },
+    ],
+  },
+  {
+    id: 'creditor',
+    title: 'Someone You Owe',
+    text: 'Your brother-in-law spots you from across the floor. You owe him from the boat thing. He is walking very fast.',
+    choices: [
+      {
+        label: 'Pay him (5× min)',
+        costFn: (api) => api.minimum * 5,
+        run(api) {
+          api.cash(-api.minimum * 5);
+          return '"That\'s all of it? That\'s not all of it." He leaves anyway.';
+        },
+      },
+      {
+        label: 'Let him make a scene',
+        run(api) {
+          api.heat(12);
+          return 'He makes a scene. Two security guards learn your name. Heat +12.';
+        },
+      },
+      {
+        label: 'Hide behind a slot machine',
+        run(api) {
+          if (api.roll() < 0.5) return 'He walks right past you. Your knees hurt.';
+          api.cash(-api.minimum * 8);
+          return `He finds you. "Eight. Now." −${api.money(api.minimum * 8)}.`;
+        },
+      },
+    ],
+  },
+  {
+    id: 'gaetano_drink',
+    title: 'A Drink with Gaetano',
+    acts: [2, 3],
+    text: 'Gaetano waves you into a booth. Two glasses are already poured. "You\'re doing well. Let me help you do better. A gift, between friends."',
+    choices: [
+      {
+        label: 'Take the gift (a rare charm, on a marker)',
+        run(api) {
+          const id = api.pick({ rarity: 'rare', family: 'charm' });
+          const owed = api.minimum * 6;
+          if (id) api.give(id);
+          api.marker(owed);
+          return id
+            ? `He slides a box across the table. Inside is the ${api.name(id)}. "Pay me when you can." Marker +${api.money(owed)}.`
+            : `He has nothing you don't already own, but the marker is already written. Marker +${api.money(owed)}.`;
+        },
+      },
+      {
+        label: 'Ask him to call off security',
+        run(api) {
+          api.heat(-20);
+          api.marker(api.minimum * 3);
+          return `He makes one phone call. Heat −20. "Put it on your tab." Marker +${api.money(api.minimum * 3)}.`;
+        },
+      },
+      { label: 'Finish your drink and go', run: () => '"Another time. I\'m always here."' },
+    ],
+  },
+  {
+    id: 'dealer_break',
+    title: 'Dealer on Break',
+    text: 'A dealer on her smoke break recognizes you from her table. "You play like my uncle. He lost a car. Want a trick?"',
+    choices: [
+      {
+        label: 'Learn a trick (4× min)',
+        costFn: (api) => api.minimum * 4,
+        run(api) {
+          const fam = ['move', 'chip', 'control'][Math.floor(api.roll() * 3)];
+          const id = api.pick({ family: fam });
+          api.cash(-api.minimum * 4);
+          if (id) api.give(id);
+          return id ? `She shows you twice, slowly. You get ${api.name(id)}.` : 'She has nothing new to show you. She keeps the money for the lesson anyway.';
+        },
+      },
+      {
+        label: 'Buy her a coffee',
+        run(api) {
+          api.heat(-5);
+          return 'She tells the pit boss you\'re harmless. Heat −5.';
+        },
+      },
+      { label: 'Wave and keep moving', run: () => 'She waves back with the cigarette.' },
+    ],
+  },
+  {
+    id: 'fortune_teller',
+    title: 'The Fortune Teller',
+    acts: [3],
+    text: 'In a back corridor that wasn\'t there an hour ago, a woman with a deck of Italian cards sits behind a card table. "Cut the deck. Three times the minimum."',
+    choices: [
+      {
+        label: 'Cut the deck (3× min)',
+        costFn: (api) => api.minimum * 3,
+        run(api) {
+          api.cash(-api.minimum * 3);
+          if (api.roll() < 0.5) {
+            const id = api.pick({ rarity: 'rare' });
+            if (id) api.give(id);
+            return id ? `The King of Coins. "Lucky." She hands you the ${api.name(id)}.` : 'The King of Coins. She smiles, but has nothing left to give you.';
+          }
+          api.heat(10);
+          return 'The Fool. She laughs until a guard comes to see what\'s funny. Heat +10.';
+        },
+      },
+      { label: 'Back away', run: () => 'When you look back, the corridor is a wall again.' },
+    ],
+  },
+  {
+    id: 'blackout',
+    title: 'The Lights Go Out',
+    acts: [3],
+    text: 'Every light in the Back Room dies at once. In the dark, someone\'s chip rack is right in front of you.',
+    choices: [
+      {
+        label: 'Grab a handful',
+        run(api) {
+          api.cash(api.minimum * 10);
+          api.heat(20);
+          return `The lights come back. So do the cameras. +${api.money(api.minimum * 10)}, Heat +20.`;
+        },
+      },
+      {
+        label: 'Stand very still',
+        run(api) {
+          api.heat(-5);
+          return 'When the lights come on, you\'re the only one who didn\'t move. The pit boss nods at you. Heat −5.';
+        },
+      },
+    ],
+  },
 ];
 
 /** Forced at every Encounter node while Heat is 75 or more (Marked). */
@@ -238,4 +487,38 @@ export const securitySweep = {
   ],
 };
 
-export const ENCOUNTER_BY_ID = Object.fromEntries([...encounters, securitySweep].map((e) => [e.id, e]));
+/** At the start of an act, when markers are past your credit line (docs/03-economy.md, "Markers"). */
+export const collection = {
+  id: 'collection',
+  title: 'Collection',
+  portrait: 'portrait.carmine',
+  text: 'Carmine is waiting at the top of the stairs. "Gaetano says you owe more than he lends. He\'s a patient man. I\'m not. Pick one."',
+  choices: [
+    {
+      label: 'Give up a charm',
+      when: (api) => api.charms().length > 0,
+      run(api) {
+        const list = api.charms();
+        const id = list[Math.floor(api.roll() * list.length)];
+        api.remove(id);
+        return `He takes the ${api.name(id)} and puts it in his breast pocket. "That covers the interest."`;
+      },
+    },
+    {
+      label: 'Take the Heat (+30)',
+      run(api) {
+        api.heat(30);
+        return 'He tells security you\'re a person of interest. Heat +30.';
+      },
+    },
+    {
+      label: 'Run an errand',
+      run(api) {
+        api.effect('errand', true);
+        return 'Your next winning table goes straight to Gaetano: its winnings pay down your markers.';
+      },
+    },
+  ],
+};
+
+export const ENCOUNTER_BY_ID = Object.fromEntries([...encounters, securitySweep, collection].map((e) => [e.id, e]));

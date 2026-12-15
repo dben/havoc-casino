@@ -5,7 +5,9 @@
 > - **Later:** tiers 2–4, Act 4 (the Penthouse), Repeat Offenders, alternate bosses, extra node types (Pawn Shop, Wedding Chapel, Rooftop, Lounge).
 > - **Expands via:** node types, bosses, table quirks, bounties, house tiers. See [14](14-expansion-points.md).
 
-> **Built in M2 (Act 1):** the Shrine (house choice, seed), Gaetano's Offer, the Act 1 map, tables with quirks and bounties, High Roller tables, Encounters, the Bar, Gift Shop, Booth, Heat and the Back Office, Sal at the boss table, the Velvet Rope, Sal's Walk Out and Turn Back, and the ending screen. The run uses The Regular and one generated sucker. Not built yet: the Cage, Favors, the tutorial, Acts 2–3, milestones. A **Test House** ($20k) on the Shrine makes the Walk Out reachable for testing.
+> **Built in M2 (Act 1):** the Shrine (house choice, seed), Gaetano's Offer, the Act 1 map, tables with quirks and bounties, High Roller tables, Encounters, the Bar, Gift Shop, Booth, Heat and the Back Office, Sal at the boss table, the Velvet Rope, Sal's Walk Out and Turn Back, and the ending screen. The run uses The Regular and one generated sucker.
+>
+> **Built in M3:** Acts 2 and 3 with their own minimums, clock and backgrounds; ropes between acts; vig and Collection; the Cage; Countess Valentina and Gaetano's table; dawn; High Water milestones and the two burnout feats (recorded, not yet rewarded); the tutorial night. Not built yet: Favors, Sette e Mezzo. The M2 Test House is gone.
 
 ## Overview of a run
 
@@ -57,6 +59,8 @@ The first run on a new profile is a short, scripted night. It's replayable from 
 - If Frankie reaches row 6 under the house price, Gaetano offers a marker to cover the gap. That shows how debt works and how tempting it is.
 - Ending the tutorial opens the shrine hub.
 
+**As built (M3):** the map is fixed (`tutorialMap()` in `src/run/map.js`), the seed is `FRANKIE-12`, chosen so the first blackjack hand is a natural. Row 3 is Gaetano's Offer itself, and row 6 is **The Door**: walk out past Sal at Annoyed, take a marker for the gap, or go home without the trailer. Each screen shows a "How it works" note, and the basic-strategy play glows at blackjack. A finished tutorial sets `tutorialDone` in the profile; after that **New Night** goes to the Shrine. The shrine hub waits for M4.
+
 ## Acts
 
 | Act | Room | Clock | Vibe |
@@ -74,11 +78,13 @@ Between acts a bouncer checks your bankroll.
 
 | Rope | Default (tiers 1–3) | Tier 4 |
 |------|---------------------|--------|
-| Into Act 2 | 10% of target | 5% |
-| Into Act 3 | 40% of target | 20% |
+| Into Act 2 | 10% of target (M3: 8%) | 5% |
+| Into Act 3 | 40% of target (M3: 50%) | 20% |
 | Into Act 4 | — | 50% |
 
 Short of the rope? Gaetano offers a marker to cover the gap at a steep rate. Refuse and the night ends.
+
+In M3 the rope counts the safe deposit box along with your bankroll. Markers take 25% vig when the next act starts, and if they then pass the credit line, Carmine meets you at the top of the stairs (Collection: give up a charm, take +30 Heat, or let your next winning table pay down the markers).
 
 ## Node types
 
@@ -131,10 +137,10 @@ A boss is a table with a personality, a special rule set, and a minimum bet tied
 |-----|------|------|----------------|
 | 1 | Sal, the Pit Boss | Blackjack | Reshuffles every hand; hits soft 17 |
 | 2 | Countess Valentina | Roulette | Chooses one pocket each spin that pays nothing |
-| 3 | Gaetano | Sette e Mezzo | His game, his rules (see [07](07-more-games.md)) |
+| 3 | Gaetano | Sette e Mezzo | His game, his rules (see [07](07-more-games.md)). M3 stand-in: blackjack with Sal's rules, and each hand he holds one of your blackjack items so it does nothing |
 | 4 | The Chairman | Dealer's choice | Rotates games every 3 rounds |
 
-Bosses rotate from a pool once more are made; the list above is the starting set. Sal is also the exit boss when you scram (see Winning), and he remembers whether you beat him in Act 1. Beating a boss gives a boss charm (choose 1 of 3) and a large Clout bonus.
+In M3, Valentina names her pocket before each spin and shows it on the layout; half the time she picks a pocket one of your items has rigged. Bosses rotate from a pool once more are made; the list above is the starting set. Sal is also the exit boss when you scram (see Winning), and he remembers whether you beat him in Act 1. Beating a boss gives a boss charm (choose 1 of 3) and a large Clout bonus.
 
 ## Map generation
 
@@ -169,7 +175,7 @@ Modeled on Slay the Spire's approach, with rules tuned for a casino.
 | High Roller | 10 (rows 4+) |
 | The Bar | 9 |
 | Gift Shop | 8 |
-| The Cage | 5 (not in M2) |
+| The Cage | 5 |
 | Gaetano's Booth | 3 |
 
 ### Constraints
@@ -277,5 +283,7 @@ If you're still in the casino after Act 3 row 10, there's no more scramming. The
 - Markers are repaid automatically from your cash.
 - If net worth ≥ house price, you win. Surplus converts to bonus Clout, and milestones are awarded.
 - If cash can't cover the markers, the sucker is **Collected** (see [10](10-gaetano-and-story.md)) and earns a small Clout payout.
+
+As built in M3: markers come out of cash first, then the safe deposit box. Below the house price after that, the night ends at sunrise, short. At the price without beating Gaetano, Sal stops you at the door for a Walk Out with no Turn Back.
 
 Staying to dawn pays the most (boss charm, boss feats, Gaetano Respect), so scramming is always a real trade-off.

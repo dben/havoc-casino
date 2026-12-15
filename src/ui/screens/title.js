@@ -28,7 +28,7 @@ export default {
           btn('Free Play', { class: 'wide', onclick: () => go('freeplay') }),
           S?.ending ? btn('Last Night\'s Result', { class: 'wide', onclick: () => go('run') }) : null)),
       h('div', { class: 'abs small', style: { right: '8px', bottom: '6px', color: '#fff', textShadow: '1px 1px 0 #000' } },
-        'v0.2.0 — Act 1'));
+        'v0.3.0 — Full night'));
     return root;
   },
 };

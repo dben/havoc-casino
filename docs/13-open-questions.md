@@ -38,12 +38,12 @@
 
 ## Still open
 
-### M2 leftovers
+### M2 and M3 leftovers
 
-- **The Cage** and **Favors** aren't built. The Cage's map weight (5) is left out until it is.
+- **Favors** aren't built.
 - **Archetypes.** The run uses The Regular only; the Ex-Dealer and Nonna Rosa need their run hooks.
 - **Walk Out slots** collect on their own: no nudges or holds in the exit round.
-- **Act 2** doesn't exist, so a night past the rope ends with an "Act 1 cleared" screen. Vig and Collection wait for act changes.
+- **Sette e Mezzo** isn't built, so Act 2's Valentina plays roulette and Gaetano's dawn table is blackjack.
 
 ### Story
 
@@ -57,7 +57,8 @@ M0 answered the per-game questions ([15](15-balance-report.md)). Still open:
 - **Extra Reel rarity.** 5×3 returns about 98% before charms; check it again once multiplier items exist.
 - In-Between: whether 15% per lost call is the right sting (Skilled loses about 17% of bankroll on average).
 - Corruption thresholds against real play patterns.
-- **Act 1 bankroll.** Bots end Act 1 at a median of $18–22k against a $30k target, and 29–38% are refused at the rope ([15](15-balance-report.md)). Playtests should say whether that's too harsh for Act 1.
-- **Cash rewards.** They bring in more than table play. Shrink them, or roll them less often?
+- **Ropes.** M3 set them at 8% of the house price into Act 2 and 50% into Act 3 (the plan said 10% and 40%). About a third of Skilled nights end at the first rope and about half at the second. Playtests should say whether the second one feels like a wall.
+- **Late slots.** Skilled bots return about 60% on action at slots in Acts 2–3, against about 21% at blackjack and roulette. Multiplier items stack (Sal's Pen is in most of those sessions; Wild Card sessions return over 100%). Win rates are on target, so M3 leaves it; M4 should look at the stack before more multipliers arrive.
+- **Casual wins too often.** 4.9% against a 2% target. Casual never scrams, so every one of those wins comes from beating Gaetano at dawn.
 - **Slots maximum.** M2 caps slots at the row's table maximum (200× the slots minimum). The older plan was 20× the slots minimum.
 - **Leaving early.** Free play lets you leave a table before the minimum number of rounds. The run keeps the minimum (Color Up after hand 4).

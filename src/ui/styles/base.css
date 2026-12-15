@@ -324,3 +324,8 @@ button.btn.armed { background: #ffd700; box-shadow: inset 0 0 0 2px #000; }
 .fp-scroll { gap: 0; overflow-y: auto; min-height: 0; }
 .bet-presets { left: 150px; top: 456px; width: 126px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
 .bet-presets .btn { padding: 2px 0; min-height: 22px; font-size: 11px; }
+
+/* Frankie's night */
+.tutorial-tip { z-index: 20; border-color: #f2c14e; box-shadow: 0 0 0 2px #f2c14e88; }
+.tutorial-tip h3 { margin: 0; }
+button.hint { outline: 2px solid #f2c14e; outline-offset: -2px; background: #fff3c4; }

@@ -4,22 +4,24 @@
 // same column or a neighbor, never crossing an earlier edge. Nodes no path
 // reaches are dropped. Row 1 is tables only, row 5 is Gaetano's Booth and
 // row 10 is Stan's Bar; the boss sits above row 10. Other rows are weighted.
+// The tutorial night has its own fixed six-row map (tutorialMap).
 //
-// A node: { id, row, col, type, next: [ids], game?, quirk?, bounty?, machines? }
+// A node: { id, row, col, type, next: [ids], game?, quirk?, bounty?, machines?, minimum? }
 
 import { quirks } from '../content/quirks.js';
 import { bounties } from '../content/bounties.js';
 import { ITEM_BY_ID, layerOf } from '../content/items/index.js';
+import { BOSSES, HARSH_CHANCE } from './economy.js';
 
 export const COLS = 7;
 export const ROWS = 10;
 export const PATHS = 6;
 export const GAMES = ['blackjack', 'roulette', 'slots'];
 
-/** Type weights for unfixed rows. The Cage (5) arrives with the next set of node types. */
-export const WEIGHTS = { table: 45, encounter: 20, highroller: 10, bar: 9, shop: 8, booth: 3 };
+/** Type weights for unfixed rows. */
+export const WEIGHTS = { table: 45, encounter: 20, highroller: 10, bar: 9, shop: 8, cage: 5, booth: 3 };
 const FIXED = { 1: 'table', 5: 'booth', 10: 'bar' };
-const REST = new Set(['bar', 'shop', 'booth']);
+const REST = new Set(['bar', 'shop', 'booth', 'cage']);
 const TABLES = new Set(['table', 'highroller']);
 const HIGH_ROLLER_FROM = 4;
 
@@ -123,11 +125,13 @@ function assignTypes(nodes, stream, items) {
   }
 }
 
-/** Quirks, bounties and slot machines for table nodes. */
+/** Quirks, bounties and slot machines for table nodes. Later acts roll more harsh quirks. */
 function decorate(map, stream) {
+  const harshChance = HARSH_CHANCE[map.act] ?? 0;
   for (const n of Object.values(map.nodes)) {
     if (!isTable(n)) continue;
-    const pool = quirks.filter((q) => q.game === n.game && (n.type === 'highroller' ? q.harsh : !q.harsh));
+    const harsh = n.type === 'highroller' || (harshChance > 0 && stream.next() < harshChance);
+    const pool = quirks.filter((q) => q.game === n.game && (harsh ? q.harsh : !q.harsh));
     const q = stream.pick(pool);
     n.quirk = { id: q.id };
     if (q.id === 'worn_wheel') n.quirk.params = { pocket: stream.pick([0, '00', ...Array.from({ length: 36 }, (_, i) => i + 1)]) };
@@ -162,7 +166,7 @@ function toMap(nodes, act) {
   for (const n of nodes.values()) out[n.id] = { ...n, next: n.next.slice() };
   const boss = 'boss';
   for (const n of Object.values(out)) if (n.row === ROWS) n.next = [boss];
-  out[boss] = { id: boss, row: ROWS + 1, col: Math.floor(COLS / 2), type: 'boss', game: 'blackjack', next: [] };
+  out[boss] = { id: boss, row: ROWS + 1, col: Math.floor(COLS / 2), type: 'boss', game: (BOSSES[act] ?? BOSSES[1]).game, boss: (BOSSES[act] ?? BOSSES[1]).id, next: [] };
   const start = Object.values(out).filter((n) => n.row === 1).sort((a, b) => a.col - b.col).map((n) => n.id);
   return { act, nodes: out, start, boss };
 }
@@ -185,4 +189,27 @@ export function reachable(map, ids = map.start) {
     stack.push(...map.nodes[id].next);
   }
   return seen;
+}
+
+/**
+ * The tutorial night (docs/02-run-structure.md, "Tutorial night"): one path of six
+ * fixed nodes, each teaching one thing. Row 3 is Gaetano's Offer; row 6 is the Walk Out.
+ */
+export function tutorialMap() {
+  const col = Math.floor(COLS / 2);
+  const rows = [
+    { type: 'table', game: 'blackjack', minimum: 100, quirk: { id: 'das' }, bounty: 'bj_streak' },
+    { type: 'table', game: 'roulette', minimum: 100, quirk: { id: 'la_partage' } },
+    { type: 'offer' },
+    { type: 'table', game: 'slots', minimum: 25, quirk: { id: 'hot_machine' }, machines: ['standard', 'fruitStand'] },
+    { type: 'bar' },
+    { type: 'walkout' },
+  ];
+  const nodes = {};
+  rows.forEach((n, i) => {
+    const row = i + 1;
+    const id = `${row}:${col}`;
+    nodes[id] = { id, row, col, ...n, next: row < rows.length ? [`${row + 1}:${col}`] : [] };
+  });
+  return { act: 1, tutorial: true, rows: rows.length, nodes, start: [`1:${col}`], boss: null };
 }

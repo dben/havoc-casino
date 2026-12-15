@@ -69,7 +69,7 @@ Simplified or left out:
 - Walk Out slots collect on their own (no nudges).
 - Past the rope the night ends on an "Act 1 cleared" screen; vig and Collection wait for Act 2.
 - Free play still lets you leave before the seat minimum.
-- The Test House ($20k) on the Shrine is for testing the Walk Out and goes away in M3.
+- The Test House ($20k) on the Shrine was for testing the Walk Out. M3 removed it.
 
 ## M3 — Full run and tutorial
 
@@ -79,6 +79,28 @@ Simplified or left out:
 - Tutorial night (Frankie)
 
 **Done when:** tier 1 is winnable, the sim win-rate targets are close, and the Skilled bot clearly outperforms Random (see [11](11-tech-architecture.md)).
+
+**Status: built, waiting on playtests.** A night now runs 8 PM to 5 AM across three acts: the Main Floor (Sal, blackjack), the High Limit Salon (Countess Valentina, roulette) and the Back Room (Gaetano's table at dawn). Ropes stand between acts, markers take 25% vig at each act start, and Carmine comes to collect when they pass the credit line. The Cage holds a safe deposit box. High Water milestones are recorded at the peak and kept only on a win; Icarus and Flameout are tracked for M4. Frankie's tutorial is a fixed six-stop night on a $40k trailer.
+
+Sim results, Starter house, no unlocks ([15](15-balance-report.md)):
+
+| Bot | Target | Measured |
+|-----|--------|----------|
+| Random | under 1% | 0.4% |
+| Casual | about 2% | 4.9% |
+| Skilled | about 10% | 11.5% |
+| Expert | about 15% | 11.9% |
+
+Skilled wins 29× as often as Random and averages 1.83 acts against Random's 1.06.
+
+Simplified or left out:
+
+- 45 charms (26 any-game, 19 game-specific), 15 items per game, 16 encounters plus the Security Sweep and Collection.
+- Item slots: 6 charms, and 3 active items (Moves, Chips, Controls, Mults) per game. A full slot asks which item to swap out.
+- Favors still aren't built.
+- Act 2 has no Sette e Mezzo; Valentina plays roulette, and Gaetano plays blackjack until it exists.
+- Feats are recorded on the ending card only. Wax Wings and Ashes arrive with the Black Book in M4.
+- The tutorial profile flag (`havoc:profile:v1`) is the only thing saved between nights.
 
 ## M4 — Meta layer (MVP complete)
 

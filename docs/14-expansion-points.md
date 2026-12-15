@@ -66,7 +66,7 @@ New games bring their own rig item file.
 
 - **Files:** `quirks.js`, `bounties.js`, each tagged by game and act.
 - Quirks change rules through the same hooks as items. Bounties are a condition plus a reward tier.
-- Built in M2: a quirk is `{ id, name, text, game, harsh?, params?, setup?, hooks? }`; `setup(config)` changes rules at sit-down, `hooks` work like an item's. Harsh quirks go to High Roller tables. A bounty is `{ id, game, text, check(track, events, session) }` and pays 10× the minimum.
+- Built in M2: a quirk is `{ id, name, text, game, harsh?, params?, setup?, hooks? }`; `setup(config)` changes rules at sit-down, `hooks` work like an item's. Harsh quirks go to High Roller tables. A bounty is `{ id, game, text, check(track, events, session) }` and pays 3× the minimum (10× in M2). Since M3, harsh quirks also appear on regular tables in later acts (40% of tables in Act 2, 60% in Act 3).
 - Cheap content: a new quirk or bounty is usually a few lines.
 
 ### Games
@@ -108,6 +108,8 @@ Registering a game adds it to the map's game weights, the Walk Out game picker, 
 - **File:** `encounters.js`
 - An encounter is text, 2–4 choices, and outcomes (cash, items, Heat, Respect, a scheduled follow-up).
 - Built in M2: each choice gets an `api` (`cash`, `heat`, `give`, `drink`, `pick`, `marker`, `roll`, `cheats`, `remove`, `owns`, `money`, `effect`, `bankroll`, `minimum`), listed at the top of `encounters.js`. A choice can carry `costFn` to show its price. Gaetano's Offers (`offers.js`) use the same api.
+- Built in M3: the api adds `act`, `charms()` and `rigs()`, and `give` only gives when a slot is free. An encounter can set `acts: [2, 3]` to appear only in those acts, and `portrait` to show a character plaque (Collection uses Carmine's).
+- Built in M3: a boss is an entry in `BOSSES` (`src/run/economy.js`) with a game and portrait, plus a `bossPick` case in `src/run/run.js` that picks its per-round state (Valentina's pocket, Gaetano's held item) and the hooks that state registers. The table screens read it through `ctl.dealer()`.
 - Tag by act and minimum corruption stage. Optional per-stage text variants.
 - Cheapest content in the game to write. Aim for steady additions.
 

@@ -12,28 +12,46 @@ export const GAME_NAMES = { blackjack: 'Blackjack', roulette: 'Roulette', slots:
 
 export const HOUSES = [
   { id: 'starter', name: 'The Starter Home', price: 250000, tier: 1 },
-  // M2 testing: a house cheap enough to reach Sal's Walk Out in one act.
-  { id: 'test', name: 'Test House (M2)', price: 20000, tier: 1, test: true },
+  // The tutorial night's house. Not offered at the Shrine.
+  { id: 'trailer', name: 'A Single-Wide Trailer', price: 40000, tier: 1, hidden: true },
 ];
 
 export const START_BANKROLL = 10000;
 export const CREDIT_LINE = 10000; // × tier multiplier (tier 1 = ×1)
-export const ROPE_SHARE = 0.1; // into Act 2: 10% of the house price
+export const ACTS = 3;
+/** The Velvet Rope into each act, as a share of the house price. */
+export const ROPES = { 2: 0.08, 3: 0.5 };
+export const VIG = 0.25; // added to markers at the start of each new act
+
+export const ACT_NAMES = { 1: 'The Main Floor', 2: 'The High Limit Salon', 3: 'The Back Room' };
+export const ACT_BG = { 1: 'bg.lobby', 2: 'bg.highlimit', 3: 'bg.backroom' };
+
+/** Each act's boss. Sal also runs the Walk Out; Gaetano's table is dawn. */
+export const BOSSES = {
+  1: { id: 'sal', name: 'Sal', title: 'Sal, the Pit Boss', game: 'blackjack', portrait: 'portrait.sal', sub: 'Pit boss · Act 1 boss' },
+  2: { id: 'valentina', name: 'Countess Valentina', title: 'Countess Valentina', game: 'roulette', portrait: 'portrait.valentina', sub: 'High Limit Salon · Act 2 boss' },
+  3: { id: 'gaetano', name: 'Gaetano', title: "Gaetano's Table", game: 'blackjack', portrait: 'portrait.gaetano', sub: 'Dawn · His table, his rules' },
+};
 
 // ---------- Minimums ----------
 
-/** Act 1 table minimum by row. */
-export function rowMinimum(row) {
-  if (row <= 3) return 100;
-  if (row <= 6) return 250;
-  return 500;
+/** Table minimums by act for rows 1–3, 4–6 and 7–10 (docs/03-economy.md). */
+const ROW_MINIMUMS = { 1: [100, 250, 500], 2: [1000, 2500, 5000], 3: [5000, 7500, 10000] };
+export const BOSS_MINIMUM = { 1: 1000, 2: 10000, 3: 25000 };
+
+/** Table minimum by row and act. */
+export function rowMinimum(row, act = 1) {
+  const band = ROW_MINIMUMS[act] ?? ROW_MINIMUMS[1];
+  if (row <= 3) return band[0];
+  if (row <= 6) return band[1];
+  return band[2];
 }
-export const BOSS_MINIMUM = 1000;
 
 /** Minimum bet at a node: slots 25% of the row's table minimum, High Roller ×3, boss tied to bankroll. */
-export function nodeMinimum(node, bankroll = 0) {
-  if (node.type === 'boss') return Math.max(BOSS_MINIMUM, Math.round((bankroll * 0.1) / 100) * 100);
-  const base = rowMinimum(node.row) * (node.type === 'highroller' ? 3 : 1);
+export function nodeMinimum(node, bankroll = 0, act = 1) {
+  if (node.minimum) return node.minimum; // tutorial nodes set their own
+  if (node.type === 'boss') return Math.max(BOSS_MINIMUM[act] ?? BOSS_MINIMUM[1], Math.round((bankroll * 0.1) / 100) * 100);
+  const base = rowMinimum(node.row, act) * (node.type === 'highroller' ? 3 : 1);
   return node.game === 'slots' ? Math.round(base * 0.25) : base;
 }
 
@@ -54,9 +72,11 @@ export const SESSION = {
   roulette: { minRounds: 4, rounds: 8, maxRounds: 12 },
   slots: { minRounds: 10, rounds: 20, maxRounds: 30 },
 };
-/** Sal plays all eight hands. */
+/** Bosses play all eight rounds. */
 export const BOSS_SESSION = { minRounds: 8, rounds: 8, maxRounds: 10 };
 export const BOSS_RULES = { hitSoft17: true, penetration: 0 }; // penetration 0: reshuffles every hand
+/** Chance a regular table rolls a harsh quirk, by act. High Rollers always do. */
+export const HARSH_CHANCE = { 1: 0, 2: 0.4, 3: 0.6 };
 
 // ---------- Comps and rewards ----------
 
@@ -70,6 +90,8 @@ const ODDS = [
   [30, 40, 25, 5],
 ];
 export const RARITIES = ['common', 'uncommon', 'rare', 'legendary'];
+/** Cash rewards: this many table minimums (inclusive range). */
+export const CASH_REWARD = [1, 4];
 
 /** Comp tier (0–3) from action vs. the node's minimum bet. */
 export function compTier(action, minimum) {
@@ -135,7 +157,7 @@ export function rollRewards(stream, opts) {
     const r = stream.next();
     if (r < 0.15 && !cash) {
       cash = true;
-      out.push({ kind: 'cash', amount: Math.round(((10 + stream.int(21)) * opts.minimum) / 10) * 10 });
+      out.push({ kind: 'cash', amount: Math.round(((CASH_REWARD[0] + stream.int(CASH_REWARD[1] - CASH_REWARD[0] + 1)) * opts.minimum) / 10) * 10 });
     } else if (r < 0.4) {
       addItem(pickItem(stream, { rarity: rarity(), family: 'charm', game: 'any', exclude }));
     } else {
@@ -145,8 +167,8 @@ export function rollRewards(stream, opts) {
   return out;
 }
 
-/** Sal's boss charms: choose 1 of 3. */
-export const bossCharms = () => ITEMS.filter((it) => it.unlock === 'boss:sal').map((it) => it.id);
+/** A boss's charms: choose 1 of 3. */
+export const bossCharms = (boss = 'sal') => ITEMS.filter((it) => it.unlock === `boss:${boss}`).map((it) => it.id);
 
 // ---------- Shops ----------
 
@@ -163,12 +185,12 @@ export const drinkPrice = (id, act = 1) => Math.round((drinks.find((d) => d.id =
 export const REMOVE_PRICE = { base: 500, step: 250 };
 export const REROLL_PRICE = { base: 200, step: 100 };
 
-/** Gift Shop stock: 3 charms, one rig item per game, 2 drinks. */
-export function shopStock(stream, owned, { rarityOdds = ODDS[1] } = {}) {
+/** Gift Shop stock: 3 charms (+extra), one rig item per game, 2 drinks. */
+export function shopStock(stream, owned, { rarityOdds = ODDS[1], extra = 0 } = {}) {
   const exclude = new Set(owned);
   const rarity = () => RARITIES[stream.weighted(rarityOdds)];
   const items = [];
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 3 + extra; i++) {
     const id = pickItem(stream, { rarity: rarity(), family: 'charm', game: 'any', exclude });
     if (id) { exclude.add(id); items.push(id); }
   }
@@ -194,6 +216,11 @@ export const BAR = {
 };
 export const TRIM_SYMBOLS = ['cherry', 'lemon', 'bell', 'bar'];
 
+export const CHARM_SLOTS = 6;
+export const ACTIVE_SLOTS = 3; // Moves, Chips, Controls or slot Multipliers per game
+/** Families that share the per-game active slots. */
+export const LIMITED = new Set(['move', 'chip', 'control', 'mult']);
+
 /** Families whose setup grants charges: a Tune-Up runs the setup once more. */
 export const CHARGED = new Set(['move', 'chip', 'control']);
 export const upgradable = (entry) => {
@@ -202,6 +229,10 @@ export const upgradable = (entry) => {
 };
 
 // ---------- Gaetano's Booth ----------
+
+// ---------- The Cage ----------
+
+export const CAGE = { depositFee: 0.1, withdrawFee: 0.05 };
 
 export const BOOTH = {
   clearHeat: (act) => 1500 * act,
@@ -226,8 +257,21 @@ export function heatState(heat) {
 // ---------- Clock ----------
 
 export const ROW_MINUTES = 18;
-/** Minutes after 8 PM when you reach a row (the boss at 11 PM). */
-export const rowClock = (row) => (row - 1) * ROW_MINUTES;
+export const ACT_MINUTES = 180;
+/** Minutes after 8 PM when you reach a row of an act (each boss on the hour: 11 PM, 2 AM, 5 AM). */
+export const rowClock = (row, act = 1) => (act - 1) * ACT_MINUTES + (row - 1) * ROW_MINUTES;
+
+// ---------- High Water milestones (docs/02-run-structure.md) ----------
+
+/** Recorded when net worth first reaches them; awarded only if you get out with the money. */
+export function milestoneList(housePrice) {
+  return [
+    ...[2, 5, 10].map((x) => ({ id: `x${x}`, label: `${x}× the house price`, at: housePrice * x })),
+    ...[1e6, 2e6, 5e6, 1e7, 2.5e7].map((v) => ({ id: `m${v}`, label: `$${(v / 1e6).toLocaleString('en-US')} million`, at: v })),
+  ];
+}
+/** Icarus: reach this, then go Busted or Cut Off. */
+export const icarusLine = (housePrice) => Math.min(1e6, housePrice * 4);
 
 export function clockLabel(minutes) {
   const total = 20 * 60 + minutes;

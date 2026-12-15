@@ -12,7 +12,8 @@ Play blackjack, roulette and slots across a branching map, rig each game with ca
 
 - **M0, done:** blackjack, roulette, slots and In-Between engines, Sal's Walk Out, and a balance simulator with four bot skill levels. Results are in [docs/15-balance-report.md](docs/15-balance-report.md).
 - **M1, built:** blackjack, roulette and slots are playable in free play, with 10 items per game, blunder warnings and the Strategy Card. Open it from the title screen or **Night → Free Play**.
-- **M2, built:** a full Act 1 night. Start one with **New Night** on the title screen or **Night → New Night**. Pick the $20k Test House on the Shrine to reach Sal's Walk Out quickly. What's left out is listed in [docs/12-roadmap.md](docs/12-roadmap.md).
+- **M2, built:** a full Act 1 night.
+- **M3, built:** the whole night, from 8 PM to dawn: three acts, three bosses (Sal, Countess Valentina, Gaetano), the Cage, High Water milestones, and Frankie's tutorial night. **New Night** starts the tutorial the first time; replay it from **Night → Tutorial**. What's left out is listed in [docs/12-roadmap.md](docs/12-roadmap.md).
 
 ## Run it
 

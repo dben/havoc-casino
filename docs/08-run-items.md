@@ -6,6 +6,8 @@ Everything you collect during a single night. All of it is lost at dawn; the met
 > - **MVP:** about 40 charms (common to rare, few legendaries), about 15 rig items per game, 8 drinks, 3 favors, Stan's Bar with its 3 items, the Gift Shop, reward picks.
 > - **Later:** Made items (Respect 40), the full 150 charms, infernal items from corruption stage 3, more favors.
 > - **Expands via:** every item is a data entry plus hook handlers. See [14](14-expansion-points.md).
+>
+> **Built in M3:** 45 charms (26 any-game, 8 blackjack, 7 roulette, 4 slots; 6 of them boss charms), 15 items per game, 8 drinks. Charm slots (6) and active slots (3 per game) are enforced: a reward or purchase into a full slot asks which owned item to swap out, and an encounter gift that doesn't fit is skipped with a note. Most items were rescaled so one item adds about 3–10 points of return at minimum bets; the per-item numbers are in [15](15-balance-report.md). Favors aren't built.
 
 ## Item families
 
@@ -13,7 +15,7 @@ Everything you collect during a single night. All of it is lost at dawn; the met
 |--------|-------|----------------|
 | Charms | 6 (expandable to 8) | Passive, all games |
 | Rig items | Per game (Shoe ≤ 15 cards, Wheel ≤ 3 mods per pocket, Reels 15–30 stops) | One game each |
-| Moves / Chips / Controls | 3 per game | Active, charges per session |
+| Moves / Chips / Controls | 3 per game | Active, charges per session. In M3, slots Mults share these 3 slots |
 | Drinks | 3 | One use |
 | Favors | 1 | One use, from Gaetano |
 

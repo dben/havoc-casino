@@ -9,6 +9,7 @@
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 import * as sim from './lib.js';
 import { playRun, RUN_STYLES } from './run-bot.js';
+import { TUTORIAL_SEED } from '../../src/run/run.js';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -173,52 +174,83 @@ if (only === 'all' || only === 'items') {
 }
 
 if (only === 'all' || only === 'run') {
-  const N = n(2_000);
-  const ENDINGS = ['act1', 'rope', 'busted', 'scrammed', 'cutOff'];
+  const N = n(1_000);
+  const ENDINGS = ['scrammed', 'dawnWin', 'dawnShort', 'collected', 'rope', 'busted', 'cutOff'];
   const rows = [];
+  const reach = [];
   const money2 = [];
-  section(`Whole nights: Act 1 by bot style (${N.toLocaleString()} nights each)`, timed(() => {
-  for (const house of ['starter', 'test']) {
+  const games = {};
+  const won = {};
+  section(`Whole nights by bot style (Starter house, ${N.toLocaleString()} nights each)`, timed(() => {
     for (const style of Object.keys(RUN_STYLES)) {
-      const src = { tableNet: 0, rewardCash: 0, bounties: 0, fees: 0 };
+      const src = { tableNet: 0, rewardCash: 0, bounties: 0, fees: 0, vig: 0 };
       const counts = Object.fromEntries(ENDINGS.map((e) => [e, 0]));
+      const acts = [0, 0, 0, 0];
       const worth = [];
-      let rounds = 0;
+      let rounds = 0; let wins = 0; let milestones = 0;
       for (let i = 0; i < N; i++) {
-        const r = playRun(`${seed}:${house}:${style}:${i}`, { style, house });
+        const r = playRun(`${seed}:night:${style}:${i}`, { style });
         counts[r.ending] = (counts[r.ending] ?? 0) + 1;
+        acts[r.act] += 1;
+        if (r.won) { wins += 1; milestones += r.milestones; }
         worth.push(r.netWorth);
         rounds += r.rounds;
-        for (const k of Object.keys(src)) src[k] += r.stats[k] / N;
+        for (const k of Object.keys(src)) src[k] += (r.stats[k] ?? 0) / N;
+        if (style === 'skilled') {
+          for (const [k, v] of Object.entries(r.stats.byGame ?? {})) {
+            const g = games[k] ??= { net: 0, action: 0, n: 0 };
+            g.net += v.net; g.action += v.action; g.n += v.n;
+          }
+        }
       }
-      if (house === 'starter') money2.push([style, money(src.tableNet), money(src.rewardCash), money(src.bounties), money(-src.fees)]);
-      worth.sort((a, b) => a - b);
+      won[style] = wins / N;
+      money2.push([style, money(src.tableNet), money(src.rewardCash), money(src.bounties), money(-src.fees), money(-src.vig)]);
+      reach.push([style, pct(acts[1] / N, 0), pct(acts[2] / N, 0), pct(acts[3] / N, 0),
+        ((acts[1] + 2 * acts[2] + 3 * acts[3]) / N).toFixed(2), wins ? (milestones / wins).toFixed(1) : '–']);
+      worth.sort((x, y) => x - y);
       const q = (p) => money(worth[Math.min(N - 1, Math.floor(N * p))]);
-      rows.push([house === 'test' ? 'Test ($20k)' : 'Starter ($250k)', style, ...ENDINGS.map((e) => pct(counts[e] / N, 0)), q(0.1), q(0.5), q(0.9), (rounds / N).toFixed(0)]);
+      rows.push([style, pct(wins / N, 1), ...ENDINGS.map((e) => pct(counts[e] / N, 0)), q(0.1), q(0.5), q(0.9), (rounds / N).toFixed(0)]);
     }
-  }
-  return table(
-    ['House', 'Bot', 'Past the rope', 'Rope refused', 'Busted', 'Scrammed', 'Cut Off', 'Net worth p10', 'Median', 'p90', 'Rounds'], rows,
-  );
-  }) + '\n\nStyles (tools/sim/run-bot.js): casual plays Casual bots at flat minimums and wanders the map; skilled plays Skilled bots at about 5% of bankroll, prefers tables and scrams when it can; bold is skilled at about 15%. All take the first reward offered. The rope into Act 2 is 10% of the house price.');
-  section('Whole nights: where the money comes from (Starter house, mean per night)', table(
-    ['Bot', 'Table play', 'Cash rewards', 'Bounties', 'Seat fees'], money2,
+    return table(
+      ['Bot', 'Won', 'Scrammed', 'Dawn win', 'Dawn short', 'Collected', 'Rope refused', 'Busted', 'Cut Off', 'Net worth p10', 'Median', 'p90', 'Rounds'], rows,
+    );
+  }) + `\n\nWon is Scrammed plus Dawn win. Skilled wins ${won.random ? `${(won.skilled / won.random).toFixed(0)}×` : 'infinitely more often than'} as often as Random${won.random ? '' : ' (Random never won)'}.\n\nStyles (tools/sim/run-bot.js): random picks everything at random and scrams half the times it can; casual plays Casual bots at flat minimums, wanders the map and never scrams; skilled plays Skilled bots at about 5% of bankroll, prefers friendly tables, scores rewards and Walk Out games, and scrams whenever it can; bold is skilled at about 15%; expert counts cards at blackjack. The ropes are 8% (Act 2) and 50% (Act 3) of the house price.`);
+  section('Whole nights: how far they got', table(
+    ['Bot', 'Ended in Act 1', 'Act 2', 'Act 3', 'Mean act', 'High Water milestones per win'], reach,
   ));
-  const M = n(1_000);
+  section('Whole nights: where the money comes from (mean per night)', table(
+    ['Bot', 'Table play', 'Cash rewards', 'Bounties', 'Seat fees', 'Vig'], money2,
+  ));
+  const GAME = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots' };
+  const gameRows = Object.entries(games).sort(([x], [y]) => x.localeCompare(y)).map(([k, g]) => {
+    const [name, act] = k.split(/:(?=\d$)/);
+    const [game, boss] = name.split(':');
+    return [`Act ${act}`, `${GAME[game]}${boss ? ' (boss)' : ''}`, (g.n / N).toFixed(2), money(g.net / N), pct(g.net / g.action, 1)];
+  });
+  section('Whole nights: Skilled table results by act and game', table(
+    ['Act', 'Game', 'Sessions per night', 'Net per night', 'Return on action'], gameRows,
+  ) + '\n\nReturn on action is net over everything wagered, items included.');
+  const M = n(500);
   const edge = [];
-  for (const style of Object.keys(RUN_STYLES)) {
+  for (const style of ['casual', 'skilled']) {
     for (const skip of [false, true]) {
-      let net = 0; let wagered = 0; let items = 0;
+      let net = 0; let wagered = 0; let items = 0; let wins = 0;
       for (let i = 0; i < M; i++) {
         const r = playRun(`${seed}:edge:${style}:${i}`, { style, skipRewards: skip });
-        net += r.stats.tableNet; wagered += r.stats.wagered; items += r.items;
+        net += r.stats.tableNet; wagered += r.stats.wagered; items += r.items; wins += r.won ? 1 : 0;
       }
-      edge.push([style, skip ? 'Skipped' : 'First offered', (items / M).toFixed(1), pct(net / wagered, 1)]);
+      edge.push([style, skip ? 'Skipped' : 'Taken', (items / M).toFixed(1), pct(net / wagered, 1), pct(wins / M, 1)]);
     }
   }
-  section(`Whole nights: table return with and without reward items (Starter house, ${M.toLocaleString()} nights each)`, table(
-    ['Bot', 'Rewards', 'Items at the end', 'Table net per $ wagered'], edge,
+  section(`Whole nights: with and without rewards (${M.toLocaleString()} nights each)`, table(
+    ['Bot', 'Rewards', 'Items at the end', 'Table net per $ wagered', 'Won'], edge,
   ) + '\n\nSkipped: the bot passes on every reward and takes Introductions as its Offer, so it plays the bare casino plus its Offer.');
+  const tut = ['random', 'casual', 'skilled'].map((style) => {
+    const r = playRun(TUTORIAL_SEED, { style, tutorial: true });
+    return [style, r.ending, money(r.netWorth), String(r.rounds)];
+  });
+  section(`Tutorial night (seed "${TUTORIAL_SEED}")`, table(['Bot', 'Ending', 'Net worth', 'Rounds'], tut)
+    + '\n\nAt the door, Skilled goes home short rather than take a marker; the others take the marker and walk out.');
 }
 
 if (reportPath) {

@@ -88,14 +88,14 @@ export const rouletteItems = [
   {
     id: 'red_dress',
     name: 'Red Dress',
-    text: 'Red bets get +0.5 Mult.',
+    text: 'Red bets get +0.15 Mult.',
     game: 'roulette',
     family: 'charm',
     rarity: 'common',
     tags: ['roulette'],
     unlock: 'start',
     hooks: {
-      'payout:mult': ({ bet, payout }) => { if (bet.id === 'red') addMult(payout, 0.5, 'Red Dress'); },
+      'payout:mult': ({ bet, payout }) => { if (bet.id === 'red') addMult(payout, 0.15, 'Red Dress'); },
     },
   },
   {
@@ -176,6 +176,86 @@ export const rouletteItems = [
     setup: (cfg) => { cfg.chips.golden = (cfg.chips.golden ?? 0) + 1; },
     hooks: {
       'payout:xmult': ({ bet, payout }) => { if (bet.chip === 'golden') timesMult(payout, 2, 'Golden Chip'); },
+    },
+  },
+  // ---------- M3 additions ----------
+  {
+    id: 'lucky_17',
+    name: 'Lucky 17',
+    text: '17 gets +2 weight on every wheel, like a free Magnet with no Heat.',
+    game: 'roulette',
+    family: 'charm',
+    rarity: 'uncommon',
+    tags: ['roulette'],
+    unlock: 'start',
+    hooks: {
+      'roulette:weights': ({ weights, pockets, mods }) => {
+        const i = pockets.indexOf(17);
+        if (i >= 0) weights[i] += mods.magnetWeight;
+      },
+    },
+  },
+  {
+    id: 'single_zero',
+    name: 'Single Zero',
+    text: '00 is taped over: the ball never lands there.',
+    game: 'roulette',
+    family: 'charm',
+    rarity: 'rare',
+    tags: ['roulette'],
+    unlock: 'start',
+    hooks: {
+      'roulette:weights': ({ weights, pockets }) => {
+        const i = pockets.indexOf('00');
+        if (i >= 0) weights[i] = 0;
+      },
+    },
+  },
+  {
+    id: 'deja_vu',
+    name: 'Déjà Vu',
+    text: 'Straight-up wins on the number that hit last spin get ×3 Mult.',
+    game: 'roulette',
+    family: 'charm',
+    rarity: 'uncommon',
+    tags: ['roulette'],
+    unlock: 'start',
+    hooks: {
+      'payout:xmult': ({ session, bet, pocket, payout }) => {
+        if (bet.kind === 'straight' && session.history.length && session.history.at(-1) === pocket) timesMult(payout, 3, 'Déjà Vu');
+      },
+    },
+  },
+  {
+    id: 'copper_pocket',
+    name: 'Copper Pocket',
+    text: 'Pocket mod. When the ball lands here, losing bets refund half.',
+    game: 'roulette',
+    family: 'pocket',
+    rarity: 'common',
+    tags: ['roulette'],
+    unlock: 'start',
+    params: { pocket: 17 },
+    hooks: {
+      'bet:lost': ({ self, bet, pocket, refund }) => {
+        if (pocket === self.params.pocket) refund(Math.floor(bet.amount / 2), 'Copper Pocket');
+      },
+    },
+  },
+  {
+    id: 'silver_chip',
+    name: 'Silver Chip',
+    text: 'Chip, 3 per session. If the bet it sits on wins, +$ equal to the table minimum.',
+    game: 'roulette',
+    family: 'chip',
+    rarity: 'common',
+    tags: ['roulette'],
+    unlock: 'start',
+    chip: 'silver',
+    charges: 3,
+    setup: (cfg) => { cfg.chips.silver = (cfg.chips.silver ?? 0) + 3; },
+    hooks: {
+      'payout:flat': ({ bet, table, payout }) => { if (bet.chip === 'silver') addFlat(payout, table.minimum, 'Silver Chip'); },
     },
   },
 ];

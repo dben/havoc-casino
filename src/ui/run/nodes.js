@@ -1,12 +1,29 @@
-// Node screens: the reward pick, Encounters, Stan's Bar, the Gift Shop, Gaetano's Booth.
+// Node screens: the reward pick, Encounters, Stan's Bar, the Gift Shop, Gaetano's Booth, the Cage.
 import { h } from '../dom.js';
 import { btn, plaque, money } from '../widgets.js';
 import { asset } from '../../assets/assets.js';
 import { ITEM_BY_ID } from '../../content/items/index.js';
 import { ENCOUNTER_BY_ID } from '../../content/encounters.js';
 import { DRINK_BY_ID } from '../../content/drinks.js';
-import { RATINGS, itemPrice, drinkPrice, BAR, BOOTH, TRIM_SYMBOLS, upgradable, GAME_NAMES } from '../../run/economy.js';
-import { itemCard, ownedList, statusBlock, drinkRow } from './common.js';
+import { RATINGS, itemPrice, drinkPrice, BAR, BOOTH, CAGE, VIG, TRIM_SYMBOLS, upgradable, GAME_NAMES, ACT_BG } from '../../run/economy.js';
+import { itemCard, ownedList, statusBlock, drinkRow, tutorialTip } from './common.js';
+
+const actBg = (run) => asset(ACT_BG[run.state.run.act] ?? 'bg.lobby');
+
+/**
+ * "Take it" for an item. When its slots are full, pick an owned item to swap out.
+ * `take(replace)` performs the action.
+ */
+function takeItem(run, ui, id, label, take, { disabled = false } = {}) {
+  const clash = run.slotClash(id);
+  if (!clash) return btn(label, { class: 'wide', disabled, onclick: ui.do(() => take()) });
+  let replace = clash[0];
+  return h('div', { class: 'col', style: { gap: '2px' } },
+    h('div', { class: 'small', style: { color: '#a01010' } }, ITEM_BY_ID[id].family === 'charm' ? 'Charm slots full. Swap out:' : 'Slots for this game full. Swap out:'),
+    h('select', { onchange: (e) => { replace = Number(e.target.value); } },
+      clash.map((i) => h('option', { value: String(i) }, ITEM_BY_ID[run.state.items[i].id].name))),
+    btn(`${label} (swap)`, { class: 'wide', disabled, onclick: ui.do(() => take(replace)) }));
+}
 
 const SYMBOL_NAME = { cherry: 'Cherry', lemon: 'Lemon', bell: 'Bell', bar: 'Bar' };
 
@@ -27,26 +44,33 @@ export function reward(run, ui) {
   const n = S.node;
   const r = n.result;
   const boss = n.stage === 'boss';
+  const who = run.boss();
+  const take = (i) => (replace) => run.takeReward(i, { replace });
   const options = boss
-    ? n.bossCharms.map((id, i) => itemCard(id, { width: '190px', extra: btn('Take it', { class: 'wide', onclick: ui.do(() => run.takeReward(i)) }) }))
+    ? n.bossCharms.map((id, i) => itemCard(id, { width: '190px', extra: takeItem(run, ui, id, 'Take it', take(i)) }))
     : n.rewards.map((o, i) => (o.kind === 'item'
-      ? itemCard(o.id, { params: o.params, width: '170px', extra: btn('Take it', { class: 'wide', onclick: ui.do(() => run.takeReward(i)) }) })
+      ? itemCard(o.id, { params: o.params, width: '170px', extra: takeItem(run, ui, o.id, 'Take it', take(i)) })
       : h('div', { class: 'run-card bevel-in col', style: { width: '170px', borderTop: '5px solid #2f7d4a' } },
         h('b', {}, 'Cash bonus'),
         h('div', { class: 'small' }, 'From the pit, with compliments.'),
         h('div', { class: 'grow', style: { font: 'bold 22px Georgia, serif', textAlign: 'center', paddingTop: '14px' } }, money(o.amount)),
         btn('Take it', { class: 'wide', onclick: ui.do(() => run.takeReward(i)) }))));
   const sign = r.net > 0 ? `up ${money(r.net)}` : r.net < 0 ? `down ${money(-r.net)}` : 'even';
-  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.lobby')})` } },
+  const bossLine = {
+    sal: 'Sal slides something across the felt without looking at you. "Take one. Then get out of my pit."',
+    valentina: 'The Countess opens a velvet case. "You play like someone with nothing to lose. Choose something to lose next."',
+  };
+  return h('div', { class: 'screen', style: { backgroundImage: `url(${actBg(run)})` } },
     h('div', { class: 'dim' }),
     h('div', { class: 'safe' },
       h('div', { class: 'abs panel bevel-out col', style: { left: '8px', right: '206px', top: '8px' } },
-        h('h3', {}, boss ? "Sal's charm: choose 1" : `Comps: ${RATINGS[r.tier]}`),
+        h('h3', {}, boss ? `${who.name}'s charm: choose 1` : `Comps: ${RATINGS[r.tier]}`),
         h('div', {}, boss
-          ? 'Sal slides something across the felt without looking at you. "Take one. Then get out of my pit."'
+          ? bossLine[who.id] ?? bossLine.sal
           : `${GAME_NAMES[r.game]}: ${r.rounds} rounds, ${sign}. Action ${money(r.action)}.${r.bounty ? ` Bounty paid ${money(r.bounty)}.` : ''} Pick one.`),
         h('div', { class: 'row', style: { flexWrap: 'wrap', alignItems: 'stretch', gap: '8px', justifyContent: 'center', padding: '6px 0' } }, options),
         h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Skip', { onclick: ui.do(() => run.takeReward(null)) }))),
+      tutorialTip(run, 'reward'),
       sidePanel(run, ui)));
 }
 
@@ -56,14 +80,16 @@ export function encounter(run, ui) {
   const S = run.state;
   const ev = ENCOUNTER_BY_ID[S.node.event];
   const api = run.encounterApi();
-  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.lobby')})` } },
+  return h('div', { class: 'screen', style: { backgroundImage: `url(${actBg(run)})` } },
     h('div', { class: 'dim' }),
     h('div', { class: 'safe' },
-      h('div', { class: 'abs panel bevel-out col', style: { left: '60px', width: '480px', top: '60px' } },
+      ev.portrait ? h('div', { class: 'abs', style: { left: '60px', top: '60px' } }, plaque({ portrait: ev.portrait, name: 'Carmine', sub: "Gaetano's man" })) : null,
+      h('div', { class: 'abs panel bevel-out col', style: { left: ev.portrait ? '230px' : '60px', width: ev.portrait ? '360px' : '480px', top: '60px' } },
         h('h3', {}, ev.title),
         h('div', { class: 'bevel-in paper' }, ev.text),
         S.node.result
           ? [h('div', { class: 'speech' }, S.node.result),
+            S.node.note ? h('div', { class: 'small', style: { color: '#a01010' } }, S.node.note) : null,
             h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Continue', { onclick: ui.do(() => run.leaveNode()) }))]
           : h('div', { class: 'col', style: { gap: '4px' } }, ev.choices.map((c, i) => {
             const cost = c.cost ?? c.costFn?.(api) ?? 0;
@@ -90,7 +116,8 @@ export function bar(run, ui) {
       h('div', { class: 'abs col', style: { left: '12px', top: '12px', width: '170px', alignItems: 'center' } },
         plaque({ portrait: 'portrait.stan', name: 'S.TAN', sub: 'Bartender' }),
         h('div', { class: 'speech', style: { marginTop: '10px' } },
-          n.advice ?? '"Sooner or later, the house wins. If you\'re ahead, there\'s no shame in going home."'),
+          n.advice ?? (n.gift ? '"First time? Here. Keep this in your pocket at the blackjack tables. On the house."'
+            : '"Sooner or later, the house wins. If you\'re ahead, there\'s no shame in going home."')),
         btn('Ask for advice', { class: 'wide', onclick: ui.do(() => run.advice()) })),
       h('div', { class: 'abs panel bevel-out col', style: { left: '192px', right: '206px', top: '12px', gap: '3px' } },
         h('h3', {}, 'On the Menu'),
@@ -110,7 +137,9 @@ export function bar(run, ui) {
         n.stan.length ? h('h3', {}, "Stan's shelf") : null,
         n.stan.map((id) => rowItem(ITEM_BY_ID[id].name, ITEM_BY_ID[id].text, BAR.items[id],
           btn('Buy', { class: 'tiny', onclick: ui.do(() => run.buyStan(id)) }))),
+        n.gift ? h('div', { class: 'small' }, `Stan gave you the ${ITEM_BY_ID[n.gift].name}.`) : null,
         h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Back to the floor', { onclick: ui.do(() => run.leaveNode()) }))),
+      tutorialTip(run, 'bar'),
       sidePanel(run, ui)));
 }
 
@@ -121,7 +150,7 @@ export function shop(run, ui) {
   const st = S.node.stock;
   const full = S.drinks.length >= 3;
   let remove = 0;
-  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.lobby')})` } },
+  return h('div', { class: 'screen', style: { backgroundImage: `url(${actBg(run)})` } },
     h('div', { class: 'dim' }),
     h('div', { class: 'safe' },
       h('div', { class: 'abs panel bevel-out col', style: { left: '8px', right: '206px', top: '8px', bottom: '8px' } },
@@ -130,7 +159,7 @@ export function shop(run, ui) {
           st.items.map((it, i) => itemCard(it.id, {
             params: it.params, width: '184px',
             extra: it.sold ? h('div', { class: 'tag center' }, 'Sold')
-              : btn(`Buy ${money(itemPrice(it.id, S.run.act))}`, { class: 'wide', disabled: itemPrice(it.id, S.run.act) > S.bankroll, onclick: ui.do(() => run.buyItem(i)) }),
+              : takeItem(run, ui, it.id, `Buy ${money(itemPrice(it.id, S.run.act))}`, (replace) => run.buyItem(i, { replace }), { disabled: itemPrice(it.id, S.run.act) > S.bankroll }),
           })),
           st.drinks.map((d, i) => itemCard(d.id, {
             width: '184px',
@@ -155,7 +184,7 @@ export function shop(run, ui) {
 export function booth(run, ui) {
   const S = run.state;
   const room = S.credit - S.markers;
-  const clear = BOOTH.clearHeat(S.run.act);
+  const clear = run.owns('countess_ring') ? 0 : BOOTH.clearHeat(S.run.act);
   return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.highlimit')})` } },
     h('div', { class: 'safe' },
       h('div', { class: 'abs col', style: { left: '12px', top: '12px', width: '200px', alignItems: 'center' } },
@@ -166,7 +195,7 @@ export function booth(run, ui) {
         h('h3', {}, 'Markers'),
         h('div', { class: 'row' }, h('span', { class: 'label grow' }, 'You owe'), h('b', {}, money(S.markers))),
         h('div', { class: 'row' }, h('span', { class: 'label grow' }, 'Credit line'), h('b', {}, money(S.credit))),
-        h('div', { class: 'small' }, 'Markers take 25% vig at the start of each new act. Repay any amount here.'),
+        h('div', { class: 'small' }, `Markers take ${VIG * 100}% vig at the start of each new act. Owe more than your credit line then, and Carmine comes to collect. Repay any amount here or at the Cage.`),
         h('div', { class: 'row', style: { flexWrap: 'wrap' } }, h('span', { class: 'label' }, 'Borrow'),
           BOOTH.borrow.map((a) => btn(money(a), { disabled: a > room, onclick: ui.do(() => run.borrow(a)) }))),
         h('div', { class: 'row', style: { flexWrap: 'wrap' } }, h('span', { class: 'label' }, 'Repay'),
@@ -175,6 +204,37 @@ export function booth(run, ui) {
         h('h3', {}, 'A word with security'),
         h('div', { class: 'small' }, `Gaetano makes a call and your Heat goes to 0. ${money(clear)}.`),
         h('div', { class: 'row' }, btn(`Clear Heat (${money(clear)})`, { disabled: S.run.heat <= 0 || clear > S.bankroll, onclick: ui.do(() => run.clearHeat()) })),
+        h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Back to the floor', { onclick: ui.do(() => run.leaveNode()) }))),
+      sidePanel(run, ui)));
+}
+
+// ---------- The Cage ----------
+
+export function cage(run, ui) {
+  const S = run.state;
+  const n = S.node;
+  const canWithdraw = S.safe.amount > 0 && !n.deposited && S.safe.at !== n.id;
+  let amount = Math.floor(S.bankroll / 2 / 100) * 100;
+  let take = S.safe.amount;
+  const field = (value, set) => h('input', { type: 'number', min: '0', step: '100', value: String(value), style: { width: '110px' }, oninput: (e) => set(Number(e.target.value)) });
+  return h('div', { class: 'screen', style: { backgroundImage: `url(${actBg(run)})` } },
+    h('div', { class: 'dim' }),
+    h('div', { class: 'safe' },
+      h('div', { class: 'abs panel bevel-out col', style: { left: '60px', right: '206px', top: '40px' } },
+        h('h3', {}, 'The Cage'),
+        h('div', { class: 'bevel-in paper' }, 'A cashier behind brass bars counts out bills without looking at them. Money in a safe deposit box can\'t be bet or lost, and still counts toward the house and the Velvet Rope.'),
+        h('div', { class: 'row' }, h('span', { class: 'label grow' }, 'In the box'), h('b', {}, money(S.safe.amount))),
+        h('h3', {}, 'Deposit'),
+        h('div', { class: 'small' }, `${CAGE.depositFee * 100}% fee. You can only take it out at a different Cage.`),
+        h('div', { class: 'row' }, field(amount, (v) => { amount = v; }),
+          btn('Deposit', { disabled: S.bankroll <= 0, onclick: ui.do(() => `Deposited. The Cage kept ${money(run.deposit(amount))}.`, true) })),
+        h('h3', {}, 'Withdraw'),
+        h('div', { class: 'small' }, canWithdraw ? `${CAGE.withdrawFee * 100}% fee.` : S.safe.amount ? 'Not at the Cage where you made a deposit.' : 'The box is empty.'),
+        h('div', { class: 'row' }, field(take, (v) => { take = v; }),
+          btn('Withdraw', { disabled: !canWithdraw, onclick: ui.do(() => `Withdrawn. The Cage kept ${money(run.withdraw(take))}.`, true) })),
+        S.markers ? [h('h3', {}, 'Markers'),
+          h('div', { class: 'row' }, h('span', { class: 'small grow' }, `You owe Gaetano ${money(S.markers)}.`),
+            btn('Repay all', { disabled: S.bankroll <= 0, onclick: ui.do(() => run.repay(S.markers)) }))] : null,
         h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Back to the floor', { onclick: ui.do(() => run.leaveNode()) }))),
       sidePanel(run, ui)));
 }

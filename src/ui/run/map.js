@@ -3,17 +3,20 @@ import { h } from '../dom.js';
 import { btn, money, modal } from '../widgets.js';
 import { asset } from '../../assets/assets.js';
 import { COLS } from '../../run/map.js';
-import { rowClock, clockLabel } from '../../run/economy.js';
-import { NODE_COLOR, nodeIcon, nodeName, nodeLines, statusBlock, drinkRow, ownedList } from './common.js';
+import { rowClock, clockLabel, ACT_NAMES, ACT_BG } from '../../run/economy.js';
+import { NODE_COLOR, nodeIcon, nodeName, nodeLines, statusBlock, drinkRow, ownedList, tutorialTip } from './common.js';
 
 const W = 380;
 const H = 548;
 const x = (col) => 48 + col * ((W - 70) / (COLS - 1));
-const y = (row) => H - 22 - (row - 1) * ((H - 44) / 10);
+/** Rows spread over the map's height: 10 rows plus the boss, or the tutorial's six. */
+const yFor = (rows) => (row) => H - 22 - (row - 1) * ((H - 44) / Math.max(5, rows));
 
 function mapSVG(run, ui) {
   const S = run.state;
   const map = S.map;
+  const rows = map.rows ?? 10;
+  const y = yFor(map.boss ? rows : rows - 1);
   const next = new Set(run.choices().filter((c) => c.ok).map((c) => c.id));
   const nextAll = new Set(run.choices().map((c) => c.id));
   const done = new Set(S.done);
@@ -26,7 +29,7 @@ function mapSVG(run, ui) {
   };
   const svg = el('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}` });
   // Row times down the left edge.
-  for (let r = 1; r <= 11; r++) svg.append(el('text', { x: 2, y: y(r) + 4, class: 'map-time' }, clockLabel(rowClock(r)).replace(' PM', '')));
+  for (let r = 1; r <= rows + (map.boss ? 1 : 0); r++) svg.append(el('text', { x: 2, y: y(r) + 4, class: 'map-time' }, clockLabel(rowClock(r, map.act)).replace(/ [AP]M/, '')));
   for (const n of Object.values(map.nodes)) {
     for (const c of n.next) {
       const m = map.nodes[c];
@@ -64,27 +67,30 @@ export function floor(run, ui) {
   if (stuck?.lend) {
     dialog = modal("Gaetano's Booth sends a note", h('div', { class: 'col' },
       h('p', {}, '"I hear you\'re a little short. Nobody leaves my casino early on account of money."'),
-      h('p', { class: 'small' }, `Borrow ${money(stuck.lend)} on a marker. Markers take 25% vig at the start of each act.`)),
+      h('p', { class: 'small' }, `Borrow ${money(stuck.lend)} on a marker. Markers take 25% vig at the start of each new act.`)),
     [['Call it a night', ui.do(() => run.end('busted'))], [`Borrow ${money(stuck.lend)}`, ui.do(() => run.borrow(stuck.lend))]]);
   } else if (stuck?.busted) {
     dialog = modal('Busted', h('p', {}, 'You can\'t cover a seat at any table ahead, and Gaetano has stopped taking your markers.'),
       [['Walk out into the night', ui.do(() => run.end('busted'))]]);
   }
-  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.lobby')})` } },
+  const act = S.map.act;
+  const rows = S.map.rows ?? 10;
+  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset(ACT_BG[act] ?? 'bg.lobby')})` } },
     h('div', { class: 'safe' },
       h('div', { class: 'abs panel bevel-out col', style: { left: '8px', top: '8px', width: `${W + 8}px`, gap: '2px' } },
-        h('div', { class: 'row' }, h('span', { class: 'tag' }, 'ACT 1'), h('b', {}, 'The Main Floor'), h('span', { class: 'grow' }),
-          h('span', { class: 'small' }, S.at ? `Row ${S.map.nodes[S.at].row} of 10 cleared` : 'Pick a table to start')),
+        h('div', { class: 'row' }, h('span', { class: 'tag' }, S.tutorial ? 'TUTORIAL' : `ACT ${act}`), h('b', {}, S.tutorial ? "Frankie's Night" : ACT_NAMES[act]), h('span', { class: 'grow' }),
+          h('span', { class: 'small' }, S.at ? `Row ${S.map.nodes[S.at].row} of ${rows} cleared` : 'Pick a table to start')),
         h('div', { class: 'map-box bevel-in' }, mapSVG(run, ui))),
       h('div', { class: 'abs col', style: { left: `${W + 24}px`, right: '8px', top: '8px', bottom: '8px', gap: '6px' } },
         h('div', { class: 'panel bevel-out col' },
           h('h3', {}, 'Where to next?'),
           h('div', { class: 'col', style: { gap: '4px' } }, choices.map((c) => choiceCard(run, ui, c)))),
+        tutorialTip(run, 'map', {}, { inline: true }),
         h('div', { class: 'row', style: { alignItems: 'stretch', gap: '6px' } },
           h('div', { class: 'panel bevel-out col grow' },
             h('h3', {}, 'Tonight'),
             statusBlock(run),
-            btn(run.canScram() ? 'Scram' : `Scram at ${money(run.house().price)}`, {
+            S.tutorial ? null : btn(run.canScram() ? 'Scram' : `Scram at ${money(run.house().price)}`, {
               class: 'wide', disabled: !run.canScram(), onclick: ui.do(() => run.scram()),
               title: 'Try to leave with the money past Sal',
             })),

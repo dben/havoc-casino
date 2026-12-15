@@ -1,4 +1,4 @@
-# 15 — Balance report (M0–M2)
+# 15 — Balance report (M0–M3)
 
 Results from the balance simulator in `tools/sim/`. It drives the real game engines with the four bots from [11](11-tech-architecture.md): Random, Casual, Skilled, Expert. Regenerate the tables with:
 
@@ -6,7 +6,7 @@ Results from the balance simulator in `tools/sim/`. It drives the real game engi
 npm run sim -- --report docs/15-balance-report.md
 ```
 
-It covers the games on their own, the Back Office, the Walk Out and, since M2, whole Act 1 nights played by run bots (`tools/sim/run-bot.js`).
+It covers the games on their own, the Back Office, the Walk Out and whole nights played by run bots (`tools/sim/run-bot.js`): Act 1 only in M2, all three acts and the tutorial since M3.
 
 ## Findings and changes
 
@@ -19,15 +19,21 @@ It covers the games on their own, the Back Office, the Walk Out and, since M2, w
 | Slots machines | Lucky Sevens returned 105% and Fruit Stand 129% | Strips retuned: both now sit near 89%. Fruit Stand loses its Wild |
 | Nudge | Nudge 3 per session is worth +34% for Skilled and +74% for Expert, far past the "strong late build" band of +10–25% in [03](03-economy.md) | Nudge starts at 1 charge per session (+1 per upgrade). Nudge 1 measures about +4% Skilled, +22% Expert. Hold 2 stays: about +1% Skilled, +4% Expert |
 | In-Between | "Win 5 calls before losing 2" with only Call Between gives even perfect play about a 3.5% chance | Added **Call Outside** (the third card lands outside the pair; a card matching either post loses both calls). Same format, now about 41% careless and 57% optimal |
-| Lucky Penny (M1) | "+$25 × act on every win" added about 10 points of return at a $100 table but 45 on a $25 slot pull, and fell to about 2 points in Act 2 where tables start at $1,000. Roulette layouts collected it once per winning bet | **A quarter of the table minimum, once per winning round.** About +10 to +12 points at minimum bets in every game, +2 at 5× the minimum, the same in every act |
-| Act 1 nights (M2) | Bots end Act 1 with a median net worth of $18k (casual) to $22k (skilled), below the $30k target in [03](03-economy.md). 29–38% can't pay the $25k rope. Busted never happens: Gaetano's marker and the $25 slots keep everyone moving | None yet; waiting on playtests |
-| Reward cash (M2) | Cash rewards bring in $9–11k a night, more than table play for casual and skilled bots. Reward items turn the tables from a loss into a gain: casual goes from −2.5% to +10.8% per $ wagered, skilled from +1.4% to +15.5% | None yet. Candidates: smaller cash rewards (10–30× the minimum now), or fewer cash rolls |
+| Lucky Penny (M1) | "+$25 × act on every win" added about 10 points of return at a $100 table but 45 on a $25 slot pull, and fell to about 2 points in Act 2 where tables start at $1,000. Roulette layouts collected it once per winning bet | **A quarter of the table minimum, once per winning round.** About +10 to +12 points at minimum bets in every game, +2 at 5× the minimum, the same in every act. M3 halved it to an eighth |
+| Act 1 nights (M2) | Bots end Act 1 with a median net worth of $18k (casual) to $22k (skilled), below the $30k target in [03](03-economy.md). 29–38% can't pay the $25k rope. Busted never happens: Gaetano's marker and the $25 slots keep everyone moving | M3: the rope into Act 2 is 8% of the house price ($20k) |
+| Reward cash (M2) | Cash rewards bring in $9–11k a night, more than table play for casual and skilled bots. Reward items turn the tables from a loss into a gain: casual goes from −2.5% to +10.8% per $ wagered, skilled from +1.4% to +15.5% | M3: cash rewards are 1–4× the table minimum (were 10–30×), bounties 3× (were 10×) |
+| Unlimited items (M3) | With no slot limits, every bot that took every reward kept stacking charms, and win rates ran far past the targets | Charm slots (6) and active slots (3 per game) are enforced. The Skilled bot scores rewards and swaps out its weakest item when full |
+| Single items (M3) | Measured one at a time at minimum bets, several items added 10–57 points of return (Velvet Glove, Four-Leaf Clover, Tenth Pull ×5, Gilded Ace +1, Full House) | Rescaled so most items add 3–10 points: Lucky Penny an eighth of the minimum, Gilded Ace +0.5, Tenth Pull ×2, Four-Leaf ×1.5, Velvet Glove a third of the minimum, Sal's Pen +0.25, and others |
+| Slots pipeline (M3) | Slot pays include the stake, so a ×2 on a pull doubled the stake as well as the win, and slots Mults were worth about twice their table equivalents | The pipeline at slots applies to the part of a pull's return above its stake |
+| Ropes and acts (M3) | Once items were limited, the planned 10% rope into Act 2 stopped most nights at Act 1, and the 40% rope into Act 3 let too many weak bankrolls through to dawn | Ropes at 8% and 50%. Later acts roll harsh quirks on regular tables (40% in Act 2, 60% in Act 3) |
+| Win rates (M3) | No unlocks: Random 0.4%, Casual 4.9%, Skilled 11.5%, Expert 11.9%, against targets of under 1%, about 2%, about 10% and about 15%. Skilled wins 29× as often as Random and averages 1.83 acts to Random's 1.06 | Accepted for M3. Casual is high and Expert low; see [13](13-open-questions.md) |
+| Late slots (M3) | Skilled returns about 60% on action at slots in Acts 2–3, against about 21% at blackjack and roulette. Multipliers stack: Sal's Pen shows up in most of those sessions, and sessions with Wild Card return over 100% | None yet. Look at multiplier stacking in M4 before adding more |
 | Walk Out | Unrigged, the best round odds were 47.4% (roulette even money) and 46–48% (blackjack, pushes replayed), so every mood sat a few points below the docs' "at 50%" column | **Sal's rules:** ties go to the player, 0 and 00 replay unless covered, any slot win counts. Rounds are now 50–52%: Casual matches the 50% column and Skilled gets out of Annoyed about 72% of the time |
 
 ## Engine notes
 
 - Engines share one contract: `createSession(config, env)`, `legalActions(session)`, `apply(session, action, env)`, `isOver(session)`. `apply` updates the session in place and returns events. Sessions are plain data, so a session plus `rng.save()` is a complete save.
-- The payout pipeline works on winnings (profit) for table games. Slot pays are "for one": the amount returned, stake included.
+- The payout pipeline works on winnings (profit). Slot pays are "for one": the amount returned, stake included, and since M3 the pipeline applies only to the part above the stake.
 - Walk Out roulette is one spin on **a single bet**. With a full layout allowed, covering 35 numbers straight up would win the round 92% of the time.
 - Roulette inside bets other than straight-up are capped at the straight-up limit times the numbers covered, so a corner can't dodge the straight-up cap.
 
@@ -204,50 +210,90 @@ Random picks a game at random each round, Casual always plays roulette, Skilled 
 
 | Item | Game | Bet | Return without | Added |
 |---|---|---|---|---|
-| Lucky Penny | blackjack | 1× min | 99.3% | +9.8 pts |
-| Lucky Penny | blackjack | 5× min | 100.2% | +2.0 pts |
-| Lucky Penny | blackjack | 10× min | 99.6% | +1.0 pts |
-| Lucky Penny | roulette | 1× min | 93.8% | +11.7 pts |
-| Lucky Penny | roulette | 5× min | 93.9% | +2.3 pts |
-| Lucky Penny | roulette | 10× min | 93.9% | +1.2 pts |
-| Lucky Penny | slots | 1× min | 87.8% | +10.7 pts |
-| Lucky Penny | slots | 5× min | 88.7% | +2.2 pts |
-| Lucky Penny | slots | 10× min | 87.4% | +1.2 pts |
+| Lucky Penny | blackjack | 1× min | 99.3% | +5.1 pts |
+| Lucky Penny | blackjack | 5× min | 100.2% | +1.0 pts |
+| Lucky Penny | blackjack | 10× min | 99.6% | +0.5 pts |
+| Lucky Penny | roulette | 1× min | 93.8% | +6.1 pts |
+| Lucky Penny | roulette | 5× min | 93.9% | +1.2 pts |
+| Lucky Penny | roulette | 10× min | 93.9% | +0.6 pts |
+| Lucky Penny | slots | 1× min | 87.8% | +3.3 pts |
+| Lucky Penny | slots | 5× min | 88.7% | +0.7 pts |
+| Lucky Penny | slots | 10× min | 87.4% | +0.3 pts |
 
 Tables at $100, slots at $25 a pull. Skilled play at blackjack, Red at roulette, plain pulls at slots.
 
-### Whole nights: Act 1 by bot style (2,000 nights each)
+### Whole nights by bot style (Starter house, 1,000 nights each)
 
-| House | Bot | Past the rope | Rope refused | Busted | Scrammed | Cut Off | Net worth p10 | Median | p90 | Rounds |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Starter ($250k) | casual | 62% | 38% | 0% | 0% | 0% | $7,700 | $18,338 | $46,598 | 77 |
-| Starter ($250k) | skilled | 71% | 29% | 0% | 0% | 0% | $7,985 | $22,365 | $58,987 | 83 |
-| Starter ($250k) | bold | 60% | 38% | 0% | 1% | 0% | $4,404 | $20,260 | $75,845 | 81 |
-| Test ($20k) | casual | 100% | 0% | 0% | 0% | 0% | $7,062 | $18,072 | $46,390 | 76 |
-| Test ($20k) | skilled | 35% | 0% | 0% | 44% | 21% | $8,786 | $21,305 | $32,647 | 71 |
-| Test ($20k) | bold | 37% | 0% | 0% | 41% | 21% | $4,752 | $21,457 | $36,450 | 63 |
+| Bot | Won | Scrammed | Dawn win | Dawn short | Collected | Rope refused | Busted | Cut Off | Net worth p10 | Median | p90 | Rounds |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| random | 0.4% | 0% | 0% | 0% | 0% | 95% | 5% | 0% | −$5,929 | −$1,562 | $1,510 | 44 |
+| casual | 4.9% | 0% | 5% | 3% | 0% | 75% | 16% | 0% | −$5,605 | $7,741 | $100,432 | 117 |
+| skilled | 11.5% | 9% | 3% | 3% | 0% | 73% | 10% | 3% | −$1,832 | $16,995 | $271,168 | 138 |
+| bold | 9.8% | 9% | 1% | 1% | 0% | 76% | 9% | 4% | −$2,428 | $8,259 | $290,080 | 121 |
+| expert | 11.9% | 10% | 2% | 3% | 0% | 72% | 10% | 3% | −$1,013 | $26,405 | $278,161 | 136 |
 
-Styles (tools/sim/run-bot.js): casual plays Casual bots at flat minimums and wanders the map; skilled plays Skilled bots at about 5% of bankroll, prefers tables and scrams when it can; bold is skilled at about 15%. All take the first reward offered. The rope into Act 2 is 10% of the house price.
+Won is Scrammed plus Dawn win. Skilled wins 29× as often as Random.
 
-### Whole nights: where the money comes from (Starter house, mean per night)
+Styles (tools/sim/run-bot.js): random picks everything at random and scrams half the times it can; casual plays Casual bots at flat minimums, wanders the map and never scrams; skilled plays Skilled bots at about 5% of bankroll, prefers friendly tables, scores rewards and Walk Out games, and scrams whenever it can; bold is skilled at about 15%; expert counts cards at blackjack. The ropes are 8% (Act 2) and 50% (Act 3) of the house price.
 
-| Bot | Table play | Cash rewards | Bounties | Seat fees |
+### Whole nights: how far they got
+
+| Bot | Ended in Act 1 | Act 2 | Act 3 | Mean act | High Water milestones per win |
+|---|---|---|---|---|---|
+| random | 94% | 6% | 0% | 1.06 | 1.3 |
+| casual | 47% | 45% | 9% | 1.62 | 0.2 |
+| skilled | 32% | 52% | 16% | 1.83 | 0.1 |
+| bold | 47% | 45% | 9% | 1.62 | 0.1 |
+| expert | 31% | 53% | 16% | 1.85 | 0.0 |
+
+### Whole nights: where the money comes from (mean per night)
+
+| Bot | Table play | Cash rewards | Bounties | Seat fees | Vig |
+|---|---|---|---|---|---|
+| random | −$7,743 | $766 | $436 | −$1,729 | −$59 |
+| casual | $28,104 | $7,631 | $4,004 | −$10,050 | −$796 |
+| skilled | $53,717 | $15,947 | $7,891 | −$13,131 | −$785 |
+| bold | $51,932 | $12,845 | $5,394 | −$9,307 | −$540 |
+| expert | $54,959 | $16,654 | $7,482 | −$13,542 | −$830 |
+
+### Whole nights: Skilled table results by act and game
+
+| Act | Game | Sessions per night | Net per night | Return on action |
 |---|---|---|---|---|
-| casual | $3,668 | $9,326 | $1,886 | −$1,530 |
-| skilled | $7,054 | $10,950 | $2,921 | −$1,552 |
-| bold | $13,654 | $11,404 | $2,858 | −$1,569 |
+| Act 1 | Blackjack | 1.99 | $650 | 6.8% |
+| Act 2 | Blackjack | 1.24 | $7,171 | 21.7% |
+| Act 3 | Blackjack | 0.20 | $3,227 | 21.3% |
+| Act 1 | Blackjack (boss) | 1.00 | $1,397 | 11.8% |
+| Act 3 | Blackjack (boss) | 0.06 | $5,491 | 43.4% |
+| Act 1 | Roulette | 1.93 | $63 | 0.7% |
+| Act 2 | Roulette | 1.18 | $6,141 | 20.2% |
+| Act 3 | Roulette | 0.22 | $3,680 | 21.7% |
+| Act 2 | Roulette (boss) | 0.57 | $7,237 | 16.1% |
+| Act 1 | Slots | 2.00 | $732 | 20.8% |
+| Act 2 | Slots | 1.25 | $11,973 | 60.5% |
+| Act 3 | Slots | 0.23 | $5,955 | 58.0% |
 
-### Whole nights: table return with and without reward items (Starter house, 1,000 nights each)
+Return on action is net over everything wagered, items included.
 
-| Bot | Rewards | Items at the end | Table net per $ wagered |
-|---|---|---|---|
-| casual | First offered | 7.2 | 10.8% |
-| casual | Skipped | 0.7 | -2.5% |
-| skilled | First offered | 8.1 | 15.5% |
-| skilled | Skipped | 1.0 | 1.4% |
-| bold | First offered | 7.9 | 13.2% |
-| bold | Skipped | 0.9 | 1.1% |
+### Whole nights: with and without rewards (500 nights each)
+
+| Bot | Rewards | Items at the end | Table net per $ wagered | Won |
+|---|---|---|---|---|
+| casual | Taken | 9.4 | 16.4% | 4.0% |
+| casual | Skipped | 0.7 | -4.1% | 0.0% |
+| skilled | Taken | 10.8 | 22.7% | 11.0% |
+| skilled | Skipped | 1.0 | 0.5% | 0.2% |
 
 Skipped: the bot passes on every reward and takes Introductions as its Offer, so it plays the bare casino plus its Offer.
+
+### Tutorial night (seed "FRANKIE-12")
+
+| Bot | Ending | Net worth | Rounds |
+|---|---|---|---|
+| random | scrammed | $4,694 | 27 |
+| casual | scrammed | $9,383 | 36 |
+| skilled | short | $9,780 | 36 |
+
+At the door, Skilled goes home short rather than take a marker; the others take the marker and walk out.
 
 <!-- sim:end -->

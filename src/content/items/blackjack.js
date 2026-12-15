@@ -84,7 +84,7 @@ export const blackjackItems = [
   {
     id: 'gilded_ace',
     name: 'Gilded Ace',
-    text: 'Shoe Card (Ace). Winning hands holding it get +1 Mult.',
+    text: 'Shoe Card (Ace). Winning hands holding it get +0.5 Mult.',
     game: 'blackjack',
     family: 'shoe',
     rarity: 'common',
@@ -93,7 +93,7 @@ export const blackjackItems = [
     card: { rank: 'A', suit: 'D' },
     setup: shoeCard('A', 'D', 'gilded_ace'),
     hooks: {
-      'payout:mult': ({ hand, payout }) => { if (has(hand, 'gilded_ace')) addMult(payout, 1, 'Gilded Ace'); },
+      'payout:mult': ({ hand, payout }) => { if (has(hand, 'gilded_ace')) addMult(payout, 0.5, 'Gilded Ace'); },
     },
   },
   {
@@ -166,5 +166,73 @@ export const blackjackItems = [
     rarity: 'common',
     tags: ['blackjack'],
     unlock: 'start',
+  },
+  // ---------- M3 additions ----------
+  {
+    id: 'card_mechanic',
+    name: 'Card Mechanic',
+    text: '+1 charge on every Move you own.',
+    game: 'blackjack',
+    family: 'charm',
+    rarity: 'rare',
+    tags: ['blackjack'],
+    unlock: 'start',
+    hooks: {
+      'session:start': ({ session }) => {
+        for (const k of Object.keys(session.charges)) if (session.charges[k] > 0) session.charges[k] += 1;
+      },
+    },
+  },
+  {
+    id: 'surrender_flag',
+    name: 'White Flag',
+    text: 'Late surrender is allowed at every table: give up a hand for half the bet back.',
+    game: 'blackjack',
+    family: 'charm',
+    rarity: 'common',
+    tags: ['blackjack'],
+    unlock: 'start',
+    setup: (cfg) => { cfg.rules.surrender = true; },
+  },
+  {
+    id: 'soft_touch',
+    name: 'Soft Touch',
+    text: 'Dealers stand on soft 17, even Sal and Gaetano.',
+    game: 'blackjack',
+    family: 'charm',
+    rarity: 'uncommon',
+    tags: ['blackjack'],
+    unlock: 'start',
+    setup: (cfg) => { cfg.rules.hitSoft17 = false; },
+  },
+  {
+    id: 'iron_queen',
+    name: 'Iron Queen',
+    text: 'Shoe Card (Queen). A losing hand holding it refunds half the bet.',
+    game: 'blackjack',
+    family: 'shoe',
+    rarity: 'common',
+    tags: ['blackjack'],
+    unlock: 'start',
+    card: { rank: 'Q', suit: 'C' },
+    setup: shoeCard('Q', 'C', 'iron_queen'),
+    hooks: {
+      'bet:lost': ({ hand, bet, refund }) => { if (has(hand, 'iron_queen')) refund(Math.floor(bet.amount / 2), 'Iron Queen'); },
+    },
+  },
+  {
+    id: 'golden_king',
+    name: 'Golden King',
+    text: 'Shoe Card (King). Winning hands holding it get ×1.5 Mult.',
+    game: 'blackjack',
+    family: 'shoe',
+    rarity: 'uncommon',
+    tags: ['blackjack'],
+    unlock: 'start',
+    card: { rank: 'K', suit: 'H' },
+    setup: shoeCard('K', 'H', 'golden_king'),
+    hooks: {
+      'payout:xmult': ({ hand, payout }) => { if (has(hand, 'golden_king')) timesMult(payout, 1.5, 'Golden King'); },
+    },
   },
 ];

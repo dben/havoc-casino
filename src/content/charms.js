@@ -28,7 +28,7 @@ export const charms = [
   {
     id: 'lucky_penny',
     name: 'Lucky Penny',
-    text: 'Each winning round gets +$ equal to a quarter of the table minimum.',
+    text: 'Each winning round gets +$ equal to an eighth of the table minimum.',
     game: 'any',
     family: 'charm',
     rarity: 'common',
@@ -41,14 +41,14 @@ export const charms = [
       'payout:flat': ({ self, payout, table }) => {
         if (self.state.paid) return;
         self.state.paid = true;
-        addFlat(payout, Math.max(1, Math.round(table.minimum / 4)), 'Lucky Penny');
+        addFlat(payout, Math.max(1, Math.round(table.minimum / 8)), 'Lucky Penny');
       },
     },
   },
   {
     id: 'pinky_ring',
     name: 'Pinky Ring',
-    text: '+0.5 Mult on wins of 5× the table minimum or more.',
+    text: '+0.25 Mult on wins of 5× the table minimum or more.',
     game: 'any',
     family: 'charm',
     rarity: 'common',
@@ -56,7 +56,7 @@ export const charms = [
     unlock: 'start',
     hooks: {
       'payout:mult': ({ payout, table }) => {
-        if (payout.base >= table.minimum * 5) addMult(payout, 0.5, 'Pinky Ring');
+        if (payout.base >= table.minimum * 5) addMult(payout, 0.25, 'Pinky Ring');
       },
     },
   },
@@ -83,13 +83,13 @@ export const charms = [
   {
     id: 'cufflinks',
     name: 'Gold Cufflinks',
-    text: '+0.25 Mult on every win.',
+    text: '+0.1 Mult on every win.',
     game: 'any',
     family: 'charm',
     rarity: 'common',
     tags: ['any'],
     unlock: 'start',
-    hooks: { 'payout:mult': ({ payout }) => addMult(payout, 0.25, 'Gold Cufflinks') },
+    hooks: { 'payout:mult': ({ payout }) => addMult(payout, 0.1, 'Gold Cufflinks') },
   },
   {
     id: 'comp_card',
@@ -105,7 +105,7 @@ export const charms = [
   {
     id: 'four_leaf',
     name: 'Four-Leaf Clover',
-    text: 'Every third winning round gets ×2 Mult.',
+    text: 'Every third winning round gets ×1.5 Mult.',
     game: 'any',
     family: 'charm',
     rarity: 'uncommon',
@@ -119,7 +119,7 @@ export const charms = [
           self.state.wins = (self.state.wins ?? 0) + 1;
           self.state.hit = self.state.wins % 3 === 0;
         }
-        if (self.state.hit) timesMult(payout, 2, 'Four-Leaf Clover');
+        if (self.state.hit) timesMult(payout, 1.5, 'Four-Leaf Clover');
       },
     },
   },
@@ -174,7 +174,7 @@ export const charms = [
   {
     id: 'velvet_glove',
     name: 'Velvet Glove',
-    text: 'Each winning round gets +$ equal to the table minimum. Cheat: +1 Heat each time.',
+    text: 'Each winning round gets +$ equal to a third of the table minimum. Cheat: +1 Heat each time.',
     game: 'any',
     family: 'charm',
     rarity: 'rare',
@@ -185,9 +185,112 @@ export const charms = [
       'payout:flat': ({ self, payout, table, run, note }) => {
         if (self.state.paid) return;
         self.state.paid = true;
-        addFlat(payout, table.minimum, 'Velvet Glove');
+        addFlat(payout, Math.max(1, Math.round(table.minimum / 3)), 'Velvet Glove');
         run.heat += 1;
         note('+1 Heat', 'Velvet Glove');
+      },
+    },
+  },
+
+  // ---------- M3 additions ----------
+  {
+    id: 'cheap_cigar',
+    name: 'Cheap Cigar',
+    text: '−1 Heat whenever a bet loses.',
+    game: 'any',
+    family: 'charm',
+    rarity: 'common',
+    tags: ['any'],
+    unlock: 'start',
+    hooks: { 'bet:lost': ({ run }) => { run.heat = Math.max(0, run.heat - 1); } },
+  },
+  {
+    id: 'rosary',
+    name: "Grandma's Rosary",
+    text: 'After 3 losing rounds in a row, the next win gets ×1.5 Mult.',
+    game: 'any',
+    family: 'charm',
+    rarity: 'uncommon',
+    tags: ['any', 'streak'],
+    unlock: 'start',
+    hooks: {
+      'payout:xmult': ({ self, payout }) => { if ((self.state.losses ?? 0) >= 3) timesMult(payout, 1.5, "Grandma's Rosary"); },
+      'round:end': ({ self, net }) => { self.state.losses = net < 0 ? (self.state.losses ?? 0) + 1 : net > 0 ? 0 : self.state.losses ?? 0; },
+    },
+  },
+  {
+    id: 'matchbook',
+    name: 'Casino Matchbook',
+    text: 'Gift Shops stock 1 extra charm.',
+    game: 'any',
+    family: 'charm',
+    rarity: 'uncommon',
+    tags: ['any', 'run'],
+    unlock: 'start',
+  },
+  {
+    id: 'two_dollar_watch',
+    name: 'Two-Dollar Watch',
+    text: 'Table sessions last 2 extra rounds (up to the hard cap).',
+    game: 'any',
+    family: 'charm',
+    rarity: 'uncommon',
+    tags: ['any', 'run'],
+    unlock: 'start',
+  },
+  {
+    id: 'hot_hand',
+    name: 'Hot Hand',
+    text: '+0.1 Mult per winning round in a row. Resets on a loss.',
+    game: 'any',
+    family: 'charm',
+    rarity: 'uncommon',
+    tags: ['any', 'streak'],
+    unlock: 'start',
+    hooks: {
+      'session:start': ({ self }) => { self.state.streak = 0; },
+      'payout:mult': ({ self, payout }) => { if (self.state.streak) addMult(payout, 0.1 * self.state.streak, 'Hot Hand'); },
+      'round:end': ({ self, net }) => { if (net > 0) self.state.streak = (self.state.streak ?? 0) + 1; else if (net < 0) self.state.streak = 0; },
+    },
+  },
+  {
+    id: 'comeback_kid',
+    name: 'Comeback Kid',
+    text: '+0.3 Mult while your bankroll is below what you had when the act began.',
+    game: 'any',
+    family: 'charm',
+    rarity: 'uncommon',
+    tags: ['any'],
+    unlock: 'start',
+    hooks: {
+      'payout:mult': ({ session, run, payout }) => {
+        if (run.actStart && session && session.bankroll < run.actStart) addMult(payout, 0.3, 'Comeback Kid');
+      },
+    },
+  },
+  {
+    id: 'mirror_shades',
+    name: 'Mirror Shades',
+    text: 'Heat never goes above 74.',
+    game: 'any',
+    family: 'charm',
+    rarity: 'rare',
+    tags: ['any', 'run'],
+    unlock: 'start',
+  },
+  {
+    id: 'big_score',
+    name: 'The Big Score',
+    text: '×1.5 Mult on bets of 20% of your bankroll or more.',
+    game: 'any',
+    family: 'charm',
+    rarity: 'rare',
+    tags: ['any'],
+    unlock: 'start',
+    hooks: {
+      'payout:xmult': ({ session, bet, payout }) => {
+        const stake = bet?.amount ?? 0;
+        if (session && stake > 0 && stake >= 0.2 * (session.bankroll + stake)) timesMult(payout, 1.5, 'The Big Score');
       },
     },
   },
@@ -196,13 +299,13 @@ export const charms = [
   {
     id: 'sals_pen',
     name: "Sal's Pen",
-    text: '+1 Mult on every win.',
+    text: '+0.25 Mult on every win.',
     game: 'any',
     family: 'charm',
     rarity: 'legendary',
     tags: ['any', 'boss'],
     unlock: 'boss:sal',
-    hooks: { 'payout:mult': ({ payout }) => addMult(payout, 1, "Sal's Pen") },
+    hooks: { 'payout:mult': ({ payout }) => addMult(payout, 0.25, "Sal's Pen") },
   },
   {
     id: 'pit_pass',
@@ -228,6 +331,41 @@ export const charms = [
       'run:comp': ({ comp }) => { comp.bonus += 1; },
       'run:seatFee': ({ fee }) => { fee.amount = 0; },
     },
+  },
+
+  // ---------- Boss charms: Countess Valentina (choose 1 of 3) ----------
+  {
+    id: 'diamond_cufflinks',
+    name: 'Diamond Cufflinks',
+    text: '×1.5 Mult on every win in the last 2 rows of each act.',
+    game: 'any',
+    family: 'charm',
+    rarity: 'legendary',
+    tags: ['any', 'boss', 'night'],
+    unlock: 'boss:valentina',
+    hooks: { 'payout:xmult': ({ run, payout }) => { if ((run.row ?? 0) >= 9) timesMult(payout, 1.5, 'Diamond Cufflinks'); } },
+  },
+  {
+    id: 'black_pearl',
+    name: 'Black Pearl',
+    text: '×1.5 Mult on every win at High Roller and boss tables.',
+    game: 'any',
+    family: 'charm',
+    rarity: 'legendary',
+    tags: ['any', 'boss'],
+    unlock: 'boss:valentina',
+    hooks: { 'payout:xmult': ({ table, payout }) => { if (['highroller', 'boss'].includes(table?.type)) timesMult(payout, 1.5, 'Black Pearl'); } },
+  },
+  {
+    id: 'countess_ring',
+    name: "The Countess's Ring",
+    text: 'Seat fees are waived, and the Booth clears your Heat for free.',
+    game: 'any',
+    family: 'charm',
+    rarity: 'legendary',
+    tags: ['any', 'boss', 'run'],
+    unlock: 'boss:valentina',
+    hooks: { 'run:seatFee': ({ fee }) => { fee.amount = 0; } },
   },
 
   // ---------- Stan's items (only at the Bar) ----------

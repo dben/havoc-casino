@@ -34,7 +34,7 @@ describe('items', () => {
     }
     expect(new Set(ITEMS.map((it) => it.id)).size).toBe(ITEMS.length);
     for (const g of ['blackjack', 'roulette', 'slots']) {
-      expect(ITEMS.filter((it) => it.game === g && it.family !== 'aid').length).toBe(10);
+      expect(ITEMS.filter((it) => it.game === g && it.family !== 'aid').length).toBe(15);
     }
   });
 });
@@ -58,13 +58,13 @@ describe('blackjack in M1', () => {
     expect(bj.takeShoe(s).shoe.some((c) => c.sc)).toBe(false);
   });
 
-  it('Gilded Ace adds +1 Mult and Lucky Penny adds flat cash', () => {
+  it('Gilded Ace adds +0.5 Mult and Lucky Penny adds flat cash', () => {
     const env = envWith('blackjack', ['gilded_ace', 'lucky_penny']);
     const s = stacked([{ rank: 'A', suit: 'D', sc: 'gilded_ace' }, '9', '9', '8'], env);
     bj.apply(s, { type: 'bet', amount: 100 }, env);
     bj.apply(s, { type: 'stand' }, env); // 20 vs 17
     expect(s.hands[0].result).toBe('win');
-    expect(s.bankroll).toBe(10000 + (100 + 25) * 2);
+    expect(s.bankroll).toBe(10000 + Math.round((100 + 13) * 1.5)); // an eighth of $100 rounds to $13
     const p = env.log.find((e) => e.type === 'payout');
     expect(p.sources.map((x) => x.source)).toEqual(['Lucky Penny', 'Gilded Ace']);
   });
@@ -131,15 +131,15 @@ describe('strategy help', () => {
 });
 
 describe('Lucky Penny', () => {
-  it('pays a quarter of the table minimum once per winning round', () => {
+  it('pays an eighth of the table minimum once per winning round', () => {
     const env = envWith('roulette', ['lucky_penny']);
     const s = rl.createSession({ bankroll: 10000, minimum: 100 });
     for (const p of s.wheel) p.weight = p.pocket === 17 ? 1 : 0;
     // Three winning bets on one spin: one bonus.
     rl.apply(s, { type: 'spin', bets: [{ id: 'straight:17', amount: 10 }, { id: 'black', amount: 100 }, { id: 'odd', amount: 100 }] }, env);
-    expect(s.net).toBe(350 + 100 + 100 + 25);
+    expect(s.net).toBe(350 + 100 + 100 + 13);
     rl.apply(s, { type: 'spin', bets: [{ id: 'black', amount: 100 }] }, env);
-    expect(s.net).toBe(575 + 100 + 25);
+    expect(s.net).toBe(563 + 100 + 13);
   });
 
   it('weighs the same on slots as at a table', () => {
@@ -147,7 +147,7 @@ describe('Lucky Penny', () => {
     const strips = [['seven'], ['seven'], ['seven']];
     const s = sl.createSession({ bankroll: 1000, minimum: 25, strips }, env);
     sl.apply(s, { type: 'pull', lineBet: 5 }, env);
-    expect(env.log.find((e) => e.type === 'payout').sources).toEqual([{ kind: 'flat', amount: 6, source: 'Lucky Penny' }]);
+    expect(env.log.find((e) => e.type === 'payout').sources).toEqual([{ kind: 'flat', amount: 3, source: 'Lucky Penny' }]);
   });
 });
 
@@ -193,14 +193,14 @@ describe('slots in M1', () => {
     expect(s.lines.length).toBe(6);
   });
 
-  it('Tenth Pull multiplies the 10th paid pull, Coin Cup refunds losses', () => {
+  it('Tenth Pull doubles the profit on the 10th paid pull, Coin Cup refunds losses', () => {
     const env = envWith('slots', ['tenth_pull', 'coin_cup']);
     const strips = [['seven', 'seven', 'seven'], ['seven', 'seven', 'seven'], ['seven', 'seven', 'seven']];
     const s = sl.createSession({ bankroll: 100000, minimum: 50, strips }, env);
     s.roundsPlayed = 9;
     sl.apply(s, { type: 'pull', lineBet: 10 }, env);
-    // 5 lines of Sevens × 100 × $10 = 5000, ×5
-    expect(s.net).toBe(25000 - 50);
+    // 5 lines of Sevens × 100 × $10 = 5000 back on a $50 stake; the $4,950 profit doubles.
+    expect(s.net).toBe(4950 * 2);
     const loser = sl.createSession({ bankroll: 1000, minimum: 50, strips: [['lemon'], ['cherry'], ['bell']] }, env);
     sl.apply(loser, { type: 'pull', lineBet: 10 }, env);
     expect(loser.net).toBe(-50 + 5);

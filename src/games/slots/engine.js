@@ -9,7 +9,7 @@ export const FREE_SPINS = 6;
 
 /**
  * Pays × line bet, by run length 3..8 (index 0 = 3 in a row). Slot pays are "for one":
- * the amount returned, stake included. Tuned in the sim (docs/15-balance-report.md):
+ * the amount returned, stake included. Items work on the part of a pull's return over its stake. Tuned in the sim (docs/15-balance-report.md):
  * 3x3 ≈ 89% RTP, 4x3 ≈ 92%, 5x3 ≈ 98%.
  */
 export const PAYTABLE = {
@@ -162,6 +162,7 @@ export function createSession(config, env) {
   const rows = config.rows ?? 3;
   const lines = defaultLines(reelCount, rows, config.extraLines);
   const strip = buildStrip(stripCounts(machine, config.stripAdds));
+  const unit = Math.max(1, Math.ceil(config.minimum / lines.length));
   return {
     game: 'slots',
     machine: config.machine ?? 'standard',
@@ -169,7 +170,7 @@ export function createSession(config, env) {
     reels: config.strips ?? createReels(env.rng.stream('machine'), reelCount, strip),
     rows,
     lines,
-    unit: Math.max(1, Math.ceil(config.minimum / lines.length)),
+    unit,
     bankroll: config.bankroll,
     minimum: config.minimum,
     rounds: config.rounds ?? SESSION_DEFAULTS.rounds,
@@ -177,7 +178,8 @@ export function createSession(config, env) {
     roundsPlayed: 0,
     action: 0,
     net: 0,
-    phase: 'bet',
+    // Extra lines can make the cheapest pull cost a little more than the minimum.
+    phase: config.bankroll < unit * lines.length ? 'over' : 'bet',
     charges: { nudge: config.nudges ?? 0, hold: config.holds ?? 0 },
     freeSpins: 0,
     lineBet: 0,
@@ -285,7 +287,10 @@ function settle(s, env, events) {
   const ctx = { session: s, evaluation: e, bet: { amount: s.pending.bet, game: 'slots' }, free: s.pending.free, label: 'Pull' };
   let won = 0;
   if (e.pays > 0) {
-    won = settleWin(env, e.pays * s.lineBet, ctx);
+    // Like the tables, the payout pipeline works on winnings: only the part over the stake.
+    const gross = e.pays * s.lineBet;
+    const stake = s.pending.bet;
+    won = gross > stake ? stake + settleWin(env, gross - stake, ctx) : gross;
     s.bankroll += won;
     fireResult(env, 'bet:won', ctx);
   } else if (s.pending.bet) {

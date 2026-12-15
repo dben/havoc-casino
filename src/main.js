@@ -14,6 +14,7 @@ import { formatMoney } from './core/money.js';
 import { createFreePlay } from './play/freeplay.js';
 import { createRun } from './run/run.js';
 import { clockLabel, heatState } from './run/economy.js';
+import { loadProfile } from './meta/profile.js';
 import { loadSettings } from './ui/settings.js';
 
 import title from './ui/screens/title.js';
@@ -76,9 +77,10 @@ function setCorruption(stage) {
   render();
 }
 
-/** Start a fresh night. The title screen asks first if one is in progress. */
-function newNight() {
-  run.start();
+/** Start a fresh night (Frankie's tutorial the first time). The title screen asks first if one is in progress. */
+function newNight({ tutorial = !loadProfile().tutorialDone } = {}) {
+  if (tutorial) run.startTutorial();
+  else run.start();
   if (location.hash === '#run') render();
   else go('run');
 }
@@ -105,6 +107,7 @@ function consoleBar(screen, stage) {
     menu('Night', [
       { label: 'New Night', run: () => (run.active() ? go('title') : newNight()) },
       { label: 'Continue Night', run: () => go('run') },
+      { label: 'Tutorial (Frankie\'s Night)', run: () => newNight({ tutorial: true }) },
       { label: 'Free Play', run: () => go('freeplay') },
       { label: 'Title Screen', run: () => go('title') }]),
     inRun ? menu('Drinks', drinkMenu(run, render)) : menu('Tables', [
@@ -117,7 +120,7 @@ function consoleBar(screen, stage) {
       { label: 'Corruption: Opening Night (0)', checked: stage === 0, run: () => setCorruption(0) },
       { label: 'Corruption: Renovations (1)', checked: stage === 1, run: () => setCorruption(1) },
       { label: 'Corruption: Hell Itself (5, preview)', checked: stage === 5, run: () => setCorruption(5) }]),
-    menu('Help', [{ label: 'About Havoc Casino', run: () => alert('Havoc Casino — Act 1 build. See docs/ for the design.') }]),
+    menu('Help', [{ label: 'About Havoc Casino', run: () => alert('Havoc Casino — full night build. See docs/ for the design.') }]),
     plate(screen),
     h('div', { class: 'grow' }),
     h('div', { class: 'console-where' }, screen.id === 'run' ? runTitle(run) : screen.title),

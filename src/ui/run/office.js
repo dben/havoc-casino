@@ -130,6 +130,6 @@ export function walkout(run, ui) {
           h('div', { class: 'row' },
             h('select', { class: 'grow', onchange: (e) => { bet = e.target.value; } }, WALK_BETS.map((b) => h('option', { value: b }, b.replace('dozen:', 'Dozen ').replace(/^\w/, (c) => c.toUpperCase())))),
             btn('Roulette spin', { class: 'grow', onclick: ui.do(() => run.walkRound('roulette', bet)) })),
-          h('div', { class: 'row' }, h('span', { class: 'grow' }),
+          w.final ? h('div', { class: 'small' }, 'No turning back at dawn.') : h('div', { class: 'row' }, h('span', { class: 'grow' }),
             btn('Turn Back (+15 Heat)', { onclick: ui.do(() => run.turnBack()), title: 'Go back to the floor with your money. Sal will be one step worse next time.' }))))));
 }

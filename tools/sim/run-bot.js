@@ -1,11 +1,13 @@
 // Whole-run bot (docs/11-tech-architecture.md, "Balance simulator"). Plays a full
-// Act 1 night through the same run API the screens use, so it doubles as a smoke
-// test of every node. No DOM, no storage.
+// three-act night through the same run API the screens use, so it doubles as a
+// smoke test of every node. No DOM, no storage.
 //
 // Styles:
+//   random   Random table play and bets, random map and rewards, scrams half the time it can
 //   casual   Casual table play, flat minimum bets, wanders the map at random, never scrams
 //   skilled  Basic strategy / Skilled bots, bets ~5% of bankroll, prefers tables, scrams when it can
 //   bold     Skilled play, bets ~15% of bankroll
+//   expert   Expert bots (counting, best nudges), bets ~8% of bankroll, scrams when it can
 
 import { createRng } from '../../src/core/rng.js';
 import { createRun } from '../../src/run/run.js';
@@ -15,9 +17,57 @@ import { policies as rlBots } from '../../src/games/roulette/policies.js';
 import { policies as slBots } from '../../src/games/slots/policies.js';
 import { policies as ibBots } from '../../src/games/inbetween/policies.js';
 import { ENCOUNTER_BY_ID } from '../../src/content/encounters.js';
+import { ITEM_BY_ID } from '../../src/content/items/index.js';
+import { QUIRK_BY_ID } from '../../src/content/quirks.js';
+
+const RARITY_SCORE = { common: 2, uncommon: 4, rare: 6, legendary: 8 };
+
+/**
+ * How much a careful player wants an item: rarity, any-game charms over single-game
+ * items, games it already plays, and a dislike of Cheat items (Heat).
+ */
+function itemScore(run, id) {
+  const def = ITEM_BY_ID[id];
+  if (!def) return 0;
+  let v = RARITY_SCORE[def.rarity] ?? 2;
+  if (def.game === 'any') v += 2;
+  else v += Math.min(2, run.state.items.filter((e) => ITEM_BY_ID[e.id]?.game === def.game).length * 0.5);
+  if (def.tags.includes('cheat')) v -= 2;
+  return v;
+}
+
+/** Pick a reward like a careful player: the best-scoring option, replacing the weakest owned item if full. */
+function carefulPick(run, options) {
+  const S = run.state;
+  let best = null;
+  options.forEach((o, i) => {
+    const id = typeof o === 'string' ? o : o.kind === 'item' ? o.id : null;
+    let score;
+    let replace;
+    if (!id) score = (o.amount / Math.max(1, S.bankroll)) * 40; // cash matters more when you're short
+    else {
+      score = itemScore(run, id);
+      const clash = run.slotClash(id);
+      if (clash) {
+        const weakest = clash.reduce((a, b) => (itemScore(run, S.items[a].id) <= itemScore(run, S.items[b].id) ? a : b));
+        score -= itemScore(run, S.items[weakest].id) + 1;
+        replace = weakest;
+      }
+    }
+    if (!best || score > best.score) best = { i, score, replace };
+  });
+  if (!best || best.score <= 0) return { pick: null };
+  return { pick: best.i, replace: best.replace };
+}
 
 const BOTS = { blackjack: bjBots, roulette: rlBots, slots: slBots };
-export const RUN_STYLES = { casual: { bot: 'casual', share: 0, scram: false }, skilled: { bot: 'skilled', share: 0.05, scram: true }, bold: { bot: 'skilled', share: 0.15, scram: true } };
+export const RUN_STYLES = {
+  random: { bot: 'random', share: 0, scram: 0.5, randomPicks: true },
+  casual: { bot: 'casual', share: 0, scram: 0 },
+  skilled: { bot: 'skilled', share: 0.05, scram: 1, careful: true },
+  bold: { bot: 'skilled', share: 0.15, scram: 1, careful: true },
+  expert: { bot: 'expert', share: 0.05, scram: 1, careful: true },
+};
 
 /** Resize a bot's chosen bet toward a share of the bankroll. */
 function sized(game, s, action, share) {
@@ -38,17 +88,23 @@ function sized(game, s, action, share) {
  * @param {string} seed
  * @param {object} opts { style, house, trace }
  */
-export function playRun(seed, { style = 'skilled', house = 'starter', trace = false, skipRewards = false } = {}) {
+export function playRun(seed, { style = 'skilled', house = 'starter', trace = false, skipRewards = false, tutorial = false } = {}) {
   const st = RUN_STYLES[style];
   const run = createRun(null);
   const stream = createRng(`${seed}:bot`).stream('bot');
   const log = [];
-  run.start(seed, { house });
   const S = () => run.state;
-  run.lightCandle();
-  const offer = skipRewards ? S().offers.find((o) => o === 'introductions') ?? S().offers[0] : S().offers[0];
-  run.takeOffer(offer, 17);
-  run.toFloor();
+  const opening = () => {
+    const offer = skipRewards ? S().offers.find((o) => o === 'introductions') ?? S().offers[0] : S().offers[0];
+    run.takeOffer(offer, 17);
+    run.toFloor();
+  };
+  if (tutorial) run.startTutorial(seed);
+  else {
+    run.start(seed, { house });
+    run.lightCandle();
+    opening();
+  }
 
   let steps = 0;
   for (; steps < 20000 && S().screen !== 'end'; steps++) {
@@ -59,10 +115,26 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
         const stuck = run.stuck();
         if (stuck?.lend) { run.borrow(stuck.lend); break; }
         if (stuck?.busted) { run.end('busted'); break; }
-        if (st.scram && run.canScram()) { run.scram(); break; }
+        if (st.scram && run.canScram() && stream.next() < st.scram) { run.scram(); break; }
         const ok = run.choices().filter((c) => c.ok);
         const tables = ok.filter((c) => c.node.type === 'table' || c.node.type === 'boss');
-        const pick = style === 'casual' ? stream.pick(ok) : (tables.length ? stream.pick(tables) : stream.pick(ok));
+        let pick;
+        if (st.careful) {
+          // Friendly tables first, harsh quirks last; the Bar when Heat is high.
+          const score = (c) => {
+            const n = c.node;
+            if (n.type === 'bar') return s.run.heat >= 40 ? 5 : 1;
+            if (n.type === 'boss') return 3;
+            if (n.type === 'table' || n.type === 'highroller') {
+              const harsh = QUIRK_BY_ID[n.quirk?.id]?.harsh;
+              const deep = s.bankroll >= (c.minimum ?? 0) * 30;
+              return (harsh ? 1 : 4) + (n.type === 'highroller' ? (deep ? 1 : -3) : 0);
+            }
+            return 2;
+          };
+          const top = Math.max(...ok.map(score));
+          pick = stream.pick(ok.filter((c) => score(c) === top));
+        } else pick = stream.pick(ok);
         run.enter(pick.id);
         break;
       }
@@ -80,7 +152,18 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
       case 'reward': {
         const n = s.node;
         const options = n.stage === 'boss' ? n.bossCharms : n.rewards;
-        run.takeReward(options.length && !skipRewards ? 0 : null);
+        if (skipRewards || !options.length) { run.takeReward(null); break; }
+        if (st.careful) {
+          const c = carefulPick(run, options);
+          run.takeReward(c.pick, c.replace !== undefined ? { replace: c.replace } : {});
+          break;
+        }
+        const ids = options.map((o) => (typeof o === 'string' ? o : o.kind === 'item' ? o.id : null));
+        const fits = ids.map((id, k) => k).filter((k) => !ids[k] || !run.slotClash(ids[k]));
+        const i = st.randomPicks ? stream.int(options.length + 1) : fits.length ? fits[0] : options.length;
+        const pick = i < options.length ? i : null;
+        const clash = pick !== null && ids[pick] ? run.slotClash(ids[pick]) : null;
+        run.takeReward(pick, clash ? { replace: stream.pick(clash) } : {});
         break;
       }
       case 'encounter': {
@@ -97,11 +180,29 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
         break;
       }
       case 'shop': {
-        const i = s.node.stock.items.findIndex((it) => !it.sold && s.bankroll > 8000);
-        if (i >= 0 && style !== 'casual') {
+        const i = s.node.stock.items.findIndex((it) => !it.sold && !run.slotClash(it.id) && s.bankroll > 8000);
+        if (i >= 0 && (st.bot === 'skilled' || st.bot === 'expert')) {
           try { run.buyItem(i); } catch { /* too dear */ }
         }
         run.leaveNode();
+        break;
+      }
+      case 'offer': opening(); break;
+      case 'door': {
+        const gap = run.house().price - run.cash();
+        if (gap > 0 && st.careful) run.end('short');
+        else if (gap > 0) run.coverGap();
+        else run.scram();
+        break;
+      }
+      case 'cage': {
+        if (s.markers && s.bankroll > s.markers * 3) run.repay(s.markers);
+        run.leaveNode();
+        break;
+      }
+      case 'dawn': {
+        if (!s.dawn.settled) run.settleDawn();
+        else if (s.dawn.mustWalk) run.scram();
         break;
       }
       case 'booth': {
@@ -122,13 +223,17 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
         if (w.session && w.session.phase !== 'over' && w.game === 'blackjack') {
           const ses = w.session;
           run.walkAct(bjBots.skilled(ses, ENGINES.blackjack.legalActions(ses), stream));
+        } else if (st.careful) {
+          const odds = run.walkOdds();
+          const game = ['blackjack', 'roulette', 'slots'].reduce((a, b) => (odds[b] > odds[a] ? b : a));
+          run.walkRound(game, game === 'roulette' ? 'red' : undefined);
         } else run.walkRound('blackjack');
         break;
       }
       case 'actEnd': {
-        if (st.scram && run.canScram()) run.scram();
+        if (st.scram && run.canScram() && stream.next() < st.scram) run.scram();
         else {
-          const gap = run.ropeNeeded() - s.bankroll;
+          const gap = run.ropeNeeded() - run.ropeHave();
           run.rope({ borrowGap: gap > 0 && s.markers + gap <= s.credit });
         }
         break;
@@ -140,6 +245,9 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
   const s = S();
   return {
     ending: s.ending?.id ?? 'unfinished',
+    won: !!s.ending?.won,
+    act: s.ending?.act ?? s.run.act,
+    milestones: s.ending?.milestones?.length ?? 0,
     netWorth: s.ending?.netWorth ?? run.netWorth(),
     rows: s.ending?.rows ?? 0,
     rounds: s.stats.rounds,

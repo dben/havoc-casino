@@ -5,13 +5,16 @@ import { ITEM_BY_ID, FAMILY_LABEL } from '../../content/items/index.js';
 import { DRINK_BY_ID } from '../../content/drinks.js';
 import { QUIRK_BY_ID } from '../../content/quirks.js';
 import { BOUNTY_BY_ID, BOUNTY_PAY } from '../../content/bounties.js';
-import { GAME_NAMES, nodeMinimum, heatState, clockLabel } from '../../run/economy.js';
+import { TUTORIAL_TIPS } from '../../content/tutorial.js';
+import { GAME_NAMES, BOSSES, nodeMinimum, heatState, clockLabel } from '../../run/economy.js';
 
 export const NODE_ICON = {
-  blackjack: '🂡', roulette: '◎', slots: '🎰', highroller: '★', encounter: '?', bar: '🍸', shop: '🛍', booth: '🎩', boss: '♛',
+  blackjack: '🂡', roulette: '◎', slots: '🎰', highroller: '★', encounter: '?', bar: '🍸', shop: '🛍', booth: '🎩', cage: '💵',
+  boss: '♛', offer: '🎩', walkout: '🚪',
 };
 export const NODE_COLOR = {
-  table: '#13703a', highroller: '#7a2bb5', encounter: '#2a6fd6', bar: '#b5651d', shop: '#c4302b', booth: '#25222f', boss: '#d9a400',
+  table: '#13703a', highroller: '#7a2bb5', encounter: '#2a6fd6', bar: '#b5651d', shop: '#c4302b', booth: '#25222f', cage: '#2f7d4a',
+  boss: '#d9a400', offer: '#25222f', walkout: '#a01010',
 };
 
 export const nodeIcon = (n) => (n.type === 'table' ? NODE_ICON[n.game] : NODE_ICON[n.type]);
@@ -19,30 +22,42 @@ export const nodeIcon = (n) => (n.type === 'table' ? NODE_ICON[n.game] : NODE_IC
 export function nodeName(n) {
   if (n.type === 'table') return `${GAME_NAMES[n.game]}${n.game === 'slots' ? ' Bank' : ' Table'}`;
   if (n.type === 'highroller') return `High Roller ${GAME_NAMES[n.game]}`;
-  return { encounter: 'Encounter', bar: "Stan's Bar", shop: 'Gift Shop', booth: "Gaetano's Booth", boss: 'Sal, the Pit Boss' }[n.type];
+  if (n.type === 'boss') return Object.values(BOSSES).find((b) => b.id === n.boss)?.title ?? BOSSES[1].title;
+  return { encounter: 'Encounter', bar: "Stan's Bar", shop: 'Gift Shop', booth: "Gaetano's Booth", cage: 'The Cage', offer: "Gaetano's Offer", walkout: 'The Door' }[n.type];
 }
+
+const BOSS_LINES = {
+  sal: ['Reshuffles every hand, hits soft 17', 'Play all 8 hands. Finish ahead to win his charm'],
+  valentina: ['Names a number before each spin: if the ball lands there, nothing pays', 'Play all 8 spins. Finish ahead to win her charm'],
+  gaetano: ['Dawn. Each hand he pockets one of your items', 'Beat him and walk out with everything'],
+};
 
 /** Short lines describing a node, for map cards and tooltips. */
 export function nodeLines(n, run) {
   const bankroll = run.state.bankroll;
+  const act = run.state.run.act;
   if (n.type === 'table' || n.type === 'highroller') {
-    const min = nodeMinimum(n, bankroll);
+    const min = nodeMinimum(n, bankroll, act);
     const c = run.choices().find((x) => x.id === n.id);
     const q = QUIRK_BY_ID[n.quirk.id];
     return [
       `Min ${money(min)} · Seat fee ${money(c?.fee ?? min)}`,
       `${q.name}${n.quirk.params?.pocket !== undefined ? ` (around ${n.quirk.params.pocket})` : ''}`,
-      n.bounty ? `Bounty: ${BOUNTY_BY_ID[n.bounty].text} (+${money(BOUNTY_PAY * min)})` : 'Reward: a charm and rare items',
+      n.bounty ? `Bounty: ${BOUNTY_BY_ID[n.bounty].text} (+${money(BOUNTY_PAY * min)})` : n.type === 'highroller' ? 'Reward: a charm and rare items' : 'No bounty',
     ];
   }
   if (n.type === 'boss') {
-    return [`Min ${money(nodeMinimum(n, bankroll))} (10% of your bankroll, at least $1,000)`, 'Reshuffles every hand, hits soft 17', 'Play all 8 hands. Finish ahead to win his charm'];
+    const floor = nodeMinimum({ type: 'boss' }, 0, act);
+    return [`Min ${money(nodeMinimum(n, bankroll, act))} (10% of your bankroll, at least ${money(floor)})`, ...(BOSS_LINES[n.boss] ?? BOSS_LINES.sal)];
   }
   return {
     encounter: ['Something happens.', 'Choices, risks, Heat.'],
     bar: ['Drinks, cool off Heat,', 'tune a rig item.', '"Have a seat, friend."'],
     shop: ['Charms, rig items, drinks.', 'Remove an item, reroll stock.'],
     booth: ['Take or repay markers.', 'Pay to clear your Heat.'],
+    cage: ['Lock money in a safe deposit box.', 'Repay markers.'],
+    offer: ['Gaetano has a deal for you.'],
+    walkout: ['Sal is at the door.', 'Leave with the trailer money.'],
   }[n.type];
 }
 
@@ -86,6 +101,7 @@ export function statusBlock(run) {
   return h('div', { class: 'col', style: { gap: '3px' } },
     h('div', { class: 'row' }, h('span', { class: 'label grow' }, 'Bankroll'), h('b', {}, money(run.cash()))),
     S.markers ? h('div', { class: 'row' }, h('span', { class: 'label grow' }, 'Markers'), h('b', { style: { color: '#a01010' } }, `−${money(S.markers)}`)) : null,
+    S.safe?.amount ? h('div', { class: 'row' }, h('span', { class: 'label grow' }, 'In the Cage'), h('b', {}, money(S.safe.amount))) : null,
     h('div', { class: 'row' }, h('span', { class: 'label grow' }, 'Net worth'), h('b', {}, money(nw))),
     h('div', { class: 'progress bevel-in', title: `${money(nw)} of ${money(house.price)}` },
       h('span', { style: { width: `${Math.max(0, Math.min(100, (nw / house.price) * 100))}%` } })),
@@ -104,3 +120,18 @@ export function drinkRow(run, ui) {
 }
 
 export const clock = (S) => clockLabel(Math.max(-15, S.clock));
+
+/** The tutorial's note for a screen, as a small box at the bottom left. Nothing outside the tutorial. */
+const dismissed = new Set();
+
+/** Frankie's note for a screen, with a button to put it away. Nothing outside the tutorial. */
+export function tutorialTip(run, key, style = {}, { inline = false } = {}) {
+  const tips = run.state?.tutorial && !dismissed.has(key) ? TUTORIAL_TIPS[key] : null;
+  if (!tips) return null;
+  const place = inline ? {} : { left: '8px', bottom: '8px', width: '360px' };
+  const el = h('div', { class: `${inline ? '' : 'abs '}panel bevel-out col tutorial-tip`, style: { ...place, ...style } },
+    h('div', { class: 'row' }, h('h3', { class: 'grow' }, 'How it works'),
+      btn('Got it', { onclick: () => { dismissed.add(key); el.remove(); } })),
+    tips.map((t) => h('div', { class: 'small' }, t)));
+  return el;
+}

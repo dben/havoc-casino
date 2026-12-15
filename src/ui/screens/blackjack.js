@@ -6,6 +6,7 @@ import {
 } from '../widgets.js';
 import { handValue, isBlackjack, SUIT_GLYPH } from '../../games/blackjack/cards.js';
 import { legalActions, validBet } from '../../games/blackjack/engine.js';
+import { strategyPlay } from '../../games/blackjack/policies.js';
 import { blunder, strategyChart } from '../../games/blackjack/advice.js';
 import { archetypes } from '../../content/archetypes.js';
 import { seat, sessionOver, tableItems, roundLabel, leaveLabel, leaveTitle } from '../table.js';
@@ -186,7 +187,12 @@ export default {
       if (!s) return null;
       const legal = legalActions(s);
       const can = (type) => legal.some((a) => a.type === type);
-      const a = (label, action, extra = {}) => btn(label, { class: 'wide', disabled: !can(action.type), onclick: () => act(action), ...extra });
+      // Frankie's night: the basic-strategy play glows.
+      const tip = fp.state.tutorial ? strategyPlay(s, legal)?.type : null;
+      const a = (label, action, extra = {}) => btn(label, {
+        class: `wide${tip === action.type ? ' hint' : ''}`, disabled: !can(action.type), onclick: () => act(action),
+        title: tip === action.type ? 'The Strategy Card play' : null, ...extra,
+      });
       const charges = (type, label) => (s.charges[type] > 0 || can(type) ? a(`${label} (${s.charges[type]})`, { type }) : null);
       const onTable = s.phase === 'bet' ? pending : s.hands.reduce((t, hd) => t + hd.bet, 0) + s.insurance;
 

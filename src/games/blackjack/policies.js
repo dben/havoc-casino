@@ -139,3 +139,11 @@ export const policies = {
 export function wantsToSit(bot, pit) {
   return bot !== 'expert' || trueCount(pit) >= 1;
 }
+
+/** The basic-strategy play for the current hand, as a legal action (null outside the play phase). */
+export function strategyPlay(s, legal) {
+  if (s.phase === 'insurance') return { type: 'decline' };
+  if (s.phase !== 'play' || !s.hands[s.active]) return null;
+  if (s.hands[s.active].splitAces) return { type: 'stand' };
+  return strategyAction(s, legal);
+}

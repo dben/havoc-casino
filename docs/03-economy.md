@@ -5,7 +5,11 @@
 > - **Later:** tier stake multipliers, Family-branch credit and vig modifiers, Terms that change the numbers.
 > - **Expands via:** all values live in one tuning file so they can change without code changes. See [14](14-expansion-points.md).
 >
-> **Built in M2 (Act 1):** bankroll, minimums, seat fees, session caps, comps, rewards, markers, Heat and its thresholds, the Bar, Gift Shop and Booth. Numbers live in `src/run/economy.js`. Not built yet: the Cage, Favors, vig (it applies at act changes, and Act 2 doesn't exist yet), Collection.
+> **Built in M2 (Act 1):** bankroll, minimums, seat fees, session caps, comps, rewards, markers, Heat and its thresholds, the Bar, Gift Shop and Booth. Numbers live in `src/run/economy.js`.
+>
+> **Built in M3:** Acts 2–3 minimums, vig, Collection, the Cage. Not built yet: Favors.
+>
+> **M3 tuning** (details in [15](15-balance-report.md)): cash rewards are 1–4× the table minimum (they were 10–30×), bounties pay 3× (they paid 10×), and the payout pipeline at slots works on the part of a pull's return above its stake, like the table games. The ropes are 8% and 50% of the house price.
 
 ## In-run resources
 
@@ -84,6 +88,7 @@ base payout (game rules)
 `final = (base + flat) × (1 + Σ +Mult) × Π ×Mult`
 
 - Losses have a matching pipeline (refunds, insurance effects).
+- At slots, pays are "for one" (stake included). Since M3 the pipeline applies only to the profit part, so a ×2 on a pull that returns $60 on a $50 stake adds $10, not $60.
 - The UI shows the pipeline as a short animated tally on big wins, Balatro-style.
 
 ## Comps

@@ -19,8 +19,8 @@ const OUT_H = 40;
 const colOf = (n) => Math.floor((n - 1) / 3);
 const rowOf = (n) => 2 - ((n - 1) % 3); // 0 = top row (3, 6 ... 36)
 const OVAL = { red: '#c8102e', black: '#111', green: 'transparent' };
-const CHIP_NAMES = { rubber: 'Rubber', golden: 'Golden' };
-const CHIP_RING = { rubber: '#ff8a1a', golden: '#ffd700' };
+const CHIP_NAMES = { rubber: 'Rubber', golden: 'Golden', silver: 'Silver' };
+const CHIP_RING = { rubber: '#ff8a1a', golden: '#ffd700', silver: '#e8e8f0' };
 
 /** Every clickable bet: id, zone rectangle and where its chips sit. */
 function zones() {
@@ -165,7 +165,10 @@ export default {
         if (it.id === 'magnet') mark(it.params.pocket, `M${it.params.level}`);
         if (it.id === 'gold_leaf') mark(it.params.pocket, 'GL');
         if (it.id === 'lucky_charm_pocket') mark(it.params.pocket, 'LC');
+        if (it.id === 'copper_pocket') mark(it.params.pocket, 'CP');
       }
+      const hers = fp.dealer()?.state?.pocket;
+      if (hers !== undefined) mark(hers, 'VAL');
       const merged = new Map(bets().map((b) => [b.id, b]));
 
       const cell = (zz) => {
@@ -226,6 +229,8 @@ export default {
         if (!changed.length) lines.push(`Every pocket ${(base * 100).toFixed(2)}%`);
         else lines.push(`Others ${((Math.min(...w) / tot) * 100).toFixed(2)}%`);
         if (s.rules.laPartage) lines.push('La Partage');
+        const hers = fp.dealer()?.state?.pocket;
+        if (hers !== undefined) lines.push(`Valentina's number: ${hers}. It pays nothing.`);
       }
       return h('div', { class: 'abs bevel-in rl-board', style: { left: '20px', top: '24px', width: '240px', height: '96px' } },
         h('div', { class: 'small label' }, `WHEEL · AMERICAN${owned.some((it) => it.family === 'pocket') ? ' · RIGGED' : ''}`),

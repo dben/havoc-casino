@@ -5,6 +5,7 @@ import { createRun } from '../src/run/run.js';
 import { ENGINES, nodeMinimum, compTier, rollRewards, HEAT, clockLabel, rowClock } from '../src/run/economy.js';
 import { ITEM_BY_ID } from '../src/content/items/index.js';
 import { playRun } from '../tools/sim/run-bot.js';
+import { BOUNTY_PAY } from '../src/content/bounties.js';
 
 function memoryStorage() {
   const data = new Map();
@@ -287,7 +288,7 @@ describe('run: tables', () => {
     enterType(run, 'table', { game: 'roulette', minRow: 1 });
     run.state.node.bounty = { id: 'rl_straight', met: true, track: {} };
     const summary = playOut(run);
-    expect(summary.bounty).toBe(10 * run.state.node.minimum);
+    expect(summary.bounty).toBe(BOUNTY_PAY * run.state.node.minimum);
   });
 });
 
@@ -448,9 +449,9 @@ describe('run: drinks', () => {
 
 describe("run: Sal's Walk Out", () => {
   it('opens Scram at the house price and resolves the attempt', () => {
-    const run = onFloor('WALK-1', { house: 'test' });
+    const run = onFloor('WALK-1');
     expect(run.canScram()).toBe(false);
-    run.state.bankroll = 25000;
+    run.state.bankroll = 260000;
     expect(run.canScram()).toBe(true);
     run.scram();
     const w = run.state.walkout;
@@ -461,8 +462,8 @@ describe("run: Sal's Walk Out", () => {
   });
 
   it('Turn Back costs 15 Heat and makes Sal one step worse', () => {
-    const run = onFloor('WALK-2', { house: 'test' });
-    run.state.bankroll = 25000;
+    const run = onFloor('WALK-2');
+    run.state.bankroll = 260000;
     run.scram();
     run.turnBack();
     expect(run.state.run.heat).toBe(15);
@@ -472,8 +473,8 @@ describe("run: Sal's Walk Out", () => {
   });
 
   it('the House Key counts one win and is used up', () => {
-    const run = onFloor('WALK-3', { house: 'test' });
-    run.state.bankroll = 25000;
+    const run = onFloor('WALK-3');
+    run.state.bankroll = 260000;
     run.state.items.push({ id: 'house_key', state: {} });
     run.scram();
     expect(run.state.walkout.wins).toBe(1);
@@ -481,8 +482,8 @@ describe("run: Sal's Walk Out", () => {
   });
 
   it('plays a blackjack hand through decisions', () => {
-    const run = onFloor('WALK-4', { house: 'test' });
-    run.state.bankroll = 25000;
+    const run = onFloor('WALK-4');
+    run.state.bankroll = 260000;
     run.scram();
     let r = run.walkRound('blackjack');
     while (!r.result) r = run.walkAct(run.state.walkout.session.phase === 'insurance' ? { type: 'decline' } : { type: 'stand' });
@@ -509,7 +510,7 @@ describe('run: losing and the end of the act', () => {
     run.state.bankroll = 20000;
     enterType(run, 'boss', { minRow: 11 });
     const s = run.state.session;
-    expect(s.minimum).toBe(2000);
+    expect(s.minimum).toBe(2000); // 10% of the bankroll, at least $1,000
     expect(s.rules.hitSoft17).toBe(true);
     expect(s.minRounds).toBe(8);
     expect(run.state.bankroll).toBe(20000); // no seat fee
@@ -519,9 +520,10 @@ describe('run: losing and the end of the act', () => {
     run.takeReward(null);
     if (run.state.node?.stage === 'boss') run.takeReward(0);
     expect(run.state.screen).toBe('actEnd');
-    run.state.bankroll = 30000;
+    run.state.bankroll = 30000; // the rope into Act 2 is 8% of $250k
     run.rope();
-    expect(run.state.ending.id).toBe('act1');
+    expect(run.state.run.act).toBe(2);
+    expect(run.state.screen).toBe('map');
   });
 });
 
@@ -532,7 +534,7 @@ describe('run: save and resume', () => {
     enterType(a, 'table', { game: 'blackjack', minRow: 1 });
     const min = a.state.session.minimum;
     a.ctl.act('blackjack', { type: 'bet', amount: min });
-    const snapshot = storage.getItem('havoc:run:v1');
+    const snapshot = storage.getItem('havoc:run:v2');
 
     const b = createRun(storage);
     expect(b.state.screen).toBe('table');
@@ -560,12 +562,19 @@ describe('run: save and resume', () => {
 });
 
 describe('run: whole nights', () => {
-  it('bots play full Act 1 nights to an ending without errors', () => {
-    for (const style of ['casual', 'skilled', 'bold']) {
-      for (let i = 0; i < 6; i++) {
-        const r = playRun(`NIGHT-${style}-${i}`, { style, house: i % 2 ? 'test' : 'starter' });
-        expect(['act1', 'rope', 'busted', 'scrammed', 'cutOff']).toContain(r.ending);
+  it('bots play full nights to an ending without errors', () => {
+    for (const style of ['random', 'casual', 'skilled', 'bold']) {
+      for (let i = 0; i < 5; i++) {
+        const r = playRun(`NIGHT-${style}-${i}`, { style });
+        expect(['rope', 'busted', 'scrammed', 'cutOff', 'dawnWin', 'dawnShort', 'collected']).toContain(r.ending);
+        expect(r.won).toBe(['scrammed', 'dawnWin'].includes(r.ending));
       }
+    }
+  });
+
+  it('bots play the tutorial to an ending', () => {
+    for (const style of ['random', 'casual', 'skilled']) {
+      expect(['scrammed', 'cutOff', 'short', 'busted']).toContain(playRun('FRANKIE-12', { style, tutorial: true }).ending);
     }
   });
 });

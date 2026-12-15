@@ -3,7 +3,7 @@
 // true once the goal is met. `track` is the bounty's saved scratch state.
 // Meeting a bounty pays BOUNTY_PAY × the table minimum when the session ends.
 
-export const BOUNTY_PAY = 10;
+export const BOUNTY_PAY = 3;
 
 const settled = (events) => events.find((e) => e.type === 'settle' || e.type === 'spin');
 
