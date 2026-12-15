@@ -525,6 +525,21 @@ describe("run: Sal's Walk Out", () => {
     expect(run.owns('house_key')).toBe(false);
   });
 
+  it("Sal's Pen starts the Walk Out one mood calmer, and offsets a Turn Back", () => {
+    const run = onFloor('WALK-PEN');
+    run.state.bankroll = 450000; // Sore without the pen
+    run.state.items.push({ id: 'sals_pen', state: {} });
+    run.scram();
+    // Both amounts clamp to Annoyed, so only the larger one is offered: no choice to make.
+    expect(run.state.walkout.mood).toBe('annoyed');
+    expect(run.state.walkout.takeHome).toBe(450000);
+    expect(run.state.walkout.pen).toBe(true);
+    run.turnBack();
+    run.scram();
+    // The pen cancels the Turn Back: the plain bands come back, with a choice.
+    expect(run.state.walkout.options.map((o) => [o.amount, o.mood.id])).toEqual([[375000, 'annoyed'], [450000, 'sore']]);
+  });
+
   it('offers a take-home choice past the Annoyed band, and cancelling it is free', () => {
     const run = onFloor('WALK-5');
     run.state.bankroll = 750000;

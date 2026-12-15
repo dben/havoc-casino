@@ -9,7 +9,7 @@
 >
 > **Built in M3:** Acts 2–3 minimums, vig, Collection, the Cage. Not built yet: Favors.
 >
-> **M3 tuning** (details in [15](15-balance-report.md)): cash rewards are 1–4× the table minimum (they were 10–30×), bounties pay 3× (they paid 10×), and the payout pipeline at slots works on the part of a pull's return above its stake, like the table games. The ropes are 8% and 50% of the house price.
+> **M3 tuning** (details in [15](15-balance-report.md)): cash rewards are 1–4× the table minimum (they were 10–30×), bounties pay 3× (they paid 10×), and the payout pipeline at slots works on the part of a pull's return above its stake, like the table games. The ropes are 8% and 40% of the house price (the Act 3 rope was 50% until the Act 2–3 tuning pass).
 
 ## In-run resources
 

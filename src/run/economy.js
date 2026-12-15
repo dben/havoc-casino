@@ -20,7 +20,7 @@ export const START_BANKROLL = 10000;
 export const CREDIT_LINE = 10000; // × tier multiplier (tier 1 = ×1)
 export const ACTS = 3;
 /** The Velvet Rope into each act, as a share of the house price. */
-export const ROPES = { 2: 0.08, 3: 0.5 };
+export const ROPES = { 2: 0.08, 3: 0.4 };
 export const VIG = 0.25; // added to markers at the start of each new act
 
 export const ACT_NAMES = { 1: 'The Main Floor', 2: 'The High Limit Salon', 3: 'The Back Room' };

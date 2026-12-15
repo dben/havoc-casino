@@ -82,10 +82,10 @@ Offered as a choice of 1 of 3 after beating a boss.
 
 | Charm | Rarity | Effect |
 |-------|--------|--------|
-| Sal's Pen | Legendary | +0.25 Mult on every win |
+| Sal's Pen | Legendary | +0.1 Mult on every win. Sal starts every Walk Out one mood calmer |
 | Pit Pass | Legendary | Heat gains are halved |
 | Comp King | Legendary | Comp ratings one tier higher, seat fees waived |
-| Diamond Cufflinks | Legendary | ×1.5 Mult on every win in the last 2 rows of each act |
+| Diamond Cufflinks | Legendary | ×1.25 Mult on every win in the last 2 rows of each act |
 | Black Pearl | Legendary | ×1.5 Mult on every win at High Roller and boss tables |
 | The Countess's Ring | Legendary | Seat fees waived, and the Booth clears Heat for free |
 

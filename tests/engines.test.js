@@ -271,6 +271,9 @@ describe("Sal's Walk Out", () => {
       [375000, 625000, 'annoyed'], [500000, 500000, 'sore'], [1e6, 0, 'furious'],
     ]);
     expect(takeHomeOptions(1e6, 250000, 1).map((o) => o.mood.id)).toEqual(['sore', 'furious', 'upstairs']);
+    // One step calmer (Sal's Pen): 375k and 500k are both Annoyed, so the larger is kept.
+    expect(takeHomeOptions(1e6, 250000, -1).map((o) => [o.amount, o.mood.id])).toEqual([[500000, 'annoyed'], [1e6, 'sore']]);
+    expect(moodFor(300000, 250000, -1).id).toBe('annoyed');
   });
 
   it("judges rounds by Sal's rules", () => {

@@ -113,6 +113,7 @@ function takeHome(run, ui) {
               btn('Take', { onclick: ui.do(() => run.walkChoose(o.amount)) })),
             gone.length && o.leave ? h('div', { class: 'small' }, `Milestones lost: ${gone.join(', ')}`) : null);
         }),
+        S.items.some((e) => e.id === 'sals_pen') ? h('div', { class: 'small' }, "Sal's Pen: Sal starts one mood calmer.") : null,
         h('div', { class: 'small' }, `Odds assume your best game each round: about ${pct(odds.blackjack)} at blackjack, ${pct(odds.roulette)} at roulette, ${pct(odds.slots)} at slots.`),
         w.final ? h('div', { class: 'small' }, 'No turning back at dawn.')
           : h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Not yet', { onclick: ui.do(() => run.walkCancel()), title: 'Back to the floor. Free until the first round.' })))));
@@ -195,7 +196,7 @@ export function walkout(run, ui) {
         h('div', { class: 'speech', style: { marginTop: '10px' } }, sal)),
       h('div', { class: 'abs panel bevel-out col', style: { left: '232px', width: '540px', top: '16px' } },
         h('h3', {}, "Sal's Walk Out"),
-        h('div', { class: 'small' }, `${mood.name}: win ${w.need} before you lose ${w.limit}. No money changes hands; your whole stack (${money(run.netWorth())}) rides on it. One round at a time, any game.${w.leave ? ` Get out and you take home ${money(w.takeHome)}; ${money(w.leave)} stays with the casino.` : ''}`),
+        h('div', { class: 'small' }, `${mood.name}: win ${w.need} before you lose ${w.limit}. No money changes hands; your whole stack (${money(run.netWorth())}) rides on it. One round at a time, any game.${w.pen ? " Sal's Pen: one mood calmer." : ''}${w.leave ? ` Get out and you take home ${money(w.takeHome)}; ${money(w.leave)} stays with the casino.` : ''}`),
         h('div', { class: 'small' }, [
           w.rules.tiesGoToPlayer ? 'Blackjack ties go to you.' : 'Sal is furious: blackjack ties replay.',
           '0 and 00 replay unless your bet covers them.', 'Any paying slot line wins; your Nudge and Hold work, one session\'s worth for the whole Walk Out.',

@@ -51,9 +51,12 @@ const moodIndex = (amount, housePrice) => {
   return i < 0 ? MOODS.length - 1 : i;
 };
 
-/** Sal's mood from what you carry out over the house price; each earlier Turn Back makes him one step worse. */
-export function moodFor(netWorth, housePrice, turnBacks = 0) {
-  return MOODS[Math.min(MOODS.length - 1, moodIndex(netWorth, housePrice) + turnBacks)];
+/**
+ * Sal's mood from what you carry out over the house price, moved by `steps`: each earlier
+ * Turn Back is +1 (worse), Sal's Pen is -1 (calmer). Clamped to Annoyed and Calls Gaetano.
+ */
+export function moodFor(netWorth, housePrice, steps = 0) {
+  return MOODS[Math.max(0, Math.min(MOODS.length - 1, moodIndex(netWorth, housePrice) + steps))];
 }
 
 /**
@@ -61,12 +64,15 @@ export function moodFor(netWorth, housePrice, turnBacks = 0) {
  * below the one your net worth earns: the top of each lower band, then everything. The rest
  * stays with the casino if you get out. Sorted from the smallest amount (easiest Sal) up.
  */
-export function takeHomeOptions(netWorth, housePrice, turnBacks = 0) {
+export function takeHomeOptions(netWorth, housePrice, steps = 0) {
   const top = moodIndex(netWorth, housePrice);
   const out = [];
   for (let i = 0; i <= top; i++) {
     const amount = i === top ? netWorth : Math.floor(housePrice * MOODS[i].upTo);
-    out.push({ amount, leave: netWorth - amount, mood: moodFor(amount, housePrice, turnBacks) });
+    const option = { amount, leave: netWorth - amount, mood: moodFor(amount, housePrice, steps) };
+    // When steps clamp two amounts to the same mood, keep only the larger one.
+    if (out.at(-1)?.mood === option.mood) out.pop();
+    out.push(option);
   }
   return out;
 }

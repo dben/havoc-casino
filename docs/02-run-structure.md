@@ -80,7 +80,7 @@ Between acts a bouncer checks your bankroll.
 | Rope | Default (tiers 1–3) | Tier 4 |
 |------|---------------------|--------|
 | Into Act 2 | 10% of target (M3: 8%) | 5% |
-| Into Act 3 | 40% of target (M3: 50%) | 20% |
+| Into Act 3 | 40% of target (M3: 50%, back to 40% after the Act 2–3 tuning pass) | 20% |
 | Into Act 4 | — | 50% |
 
 Short of the rope? Gaetano offers a marker to cover the gap at a steep rate. Refuse and the night ends.
@@ -260,7 +260,7 @@ The Walk Out is a short, all-or-nothing contest with fixed rules:
 - **Turn Back** (the reverse scram): between any two rounds you can give up the attempt and go back to the floor with your money. Costs +15 Heat, wins so far are lost, and Sal's mood is one step worse next time. You can try again at a later node boundary.
 - **Odds on screen:** before you start and between rounds, the screen shows your estimated chance per round for each game (from your rig) and your overall chance of getting out. Slot odds count a nudge while you have one; the overall chance counts only the nudges you have left. Hold isn't counted, since its value depends on the reels showing.
 
-Sal gets harder the more you try to carry out (your take-home, below). Each band includes its top: exactly 1.5× is still Annoyed.
+Sal gets harder the more you try to carry out (your take-home, below). Each band includes its top: exactly 1.5× is still Annoyed. Sal's Pen (the boss charm for beating Sal) starts every Walk Out one mood calmer, never below Annoyed; with a Turn Back the two cancel out.
 
 | Take-home vs. house price | Sal's mood | Format | Chance at 50% per round | Chance at 60% per round | Extra |
 |---------------------------|------------|--------|-------------------------|-------------------------|-------|
@@ -281,6 +281,7 @@ When your net worth is past the Annoyed band, scramming first asks how much you'
 - **Get out:** you leave with the take-home. The rest stays with the casino, taken from cash first, then the safe deposit box.
 - **Cut Off:** everything is gone, as before.
 - **Turn Back:** you keep every dollar. Sal's next mood follows your next take-home, one step worse per Turn Back.
+- **Sal's Pen:** moods shift one step calmer. When two options land on the same mood, only the larger amount is offered, so with the pen a take-home up to 2× is Annoyed and needs no choice.
 - **Not yet:** backing out of the choice before the first round is free. At dawn there's no backing out.
 - **Milestones:** leaving money behind forfeits every High Water milestone above your take-home. Taking everything keeps the usual rule.
 - **Tutorial door:** no choice. Sal is always Annoyed.

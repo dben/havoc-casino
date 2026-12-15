@@ -10,6 +10,7 @@ import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 import * as sim from './lib.js';
 import { playRun, RUN_STYLES } from './run-bot.js';
 import { TUTORIAL_SEED } from '../../src/run/run.js';
+import { ROPES } from '../../src/run/economy.js';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -214,7 +215,7 @@ if (only === 'all' || only === 'run') {
     return table(
       ['Bot', 'Won', 'Scrammed', 'Dawn win', 'Dawn short', 'Collected', 'Rope refused', 'Busted', 'Cut Off', 'Net worth p10', 'Median', 'p90', 'Rounds'], rows,
     );
-  }) + `\n\nWon is Scrammed plus Dawn win. Skilled wins ${won.random ? `${(won.skilled / won.random).toFixed(0)}×` : 'infinitely more often than'} as often as Random${won.random ? '' : ' (Random never won)'}.\n\nStyles (tools/sim/run-bot.js): random picks everything at random and scrams half the times it can; casual plays Casual bots at flat minimums, wanders the map and never scrams; skilled plays Skilled bots at about 5% of bankroll, prefers friendly tables, scores rewards and Walk Out games, and scrams whenever it can; bold is skilled at about 15%; expert counts cards at blackjack. The ropes are 8% (Act 2) and 50% (Act 3) of the house price.`);
+  }) + `\n\nWon is Scrammed plus Dawn win. Skilled wins ${won.random ? `${(won.skilled / won.random).toFixed(0)}×` : 'infinitely more often than'} as often as Random${won.random ? '' : ' (Random never won)'}.\n\nStyles (tools/sim/run-bot.js): random picks everything at random and scrams half the times it can; casual plays Casual bots at flat minimums, wanders the map and never scrams; skilled plays Skilled bots at about 5% of bankroll, prefers friendly tables, scores rewards and Walk Out games, and scrams whenever it can; bold is skilled at about 15%; expert counts cards at blackjack. The ropes are ${ROPES[2] * 100}% (Act 2) and ${ROPES[3] * 100}% (Act 3) of the house price.`);
   section('Whole nights: how far they got', table(
     ['Bot', 'Ended in Act 1', 'Act 2', 'Act 3', 'Mean act', 'High Water milestones per win'], reach,
   ));

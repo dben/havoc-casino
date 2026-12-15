@@ -66,10 +66,10 @@ describe('acts', () => {
     const run = onFloor('ACT-2');
     toAct(run, 2);
     run.state.screen = 'actEnd';
-    run.state.bankroll = 100000;
+    run.state.bankroll = 80000;
     run.state.safe.amount = 30000;
-    expect(run.ropeNeeded()).toBe(125000); // half the Starter Home
-    expect(run.ropeHave()).toBe(130000);
+    expect(run.ropeNeeded()).toBe(100000); // 40% of the Starter Home
+    expect(run.ropeHave()).toBe(110000);
     run.rope();
     expect(run.state.run.act).toBe(3);
     const short = onFloor('ACT-2b');

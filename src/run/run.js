@@ -981,7 +981,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     const worth = netWorth();
     if (door) return beginWalk(MOODS[0], { takeHome: worth, leave: 0, door });
     if (takeHome === undefined) {
-      const options = takeHomeOptions(worth, price, S.turnBacks);
+      const options = takeHomeOptions(worth, price, walkSteps());
       if (options.length > 1) {
         S.walkout = { phase: 'choose', from: S.screen, final: dawn, netWorth: worth, options, disabled: [] };
         S.screen = 'walkout';
@@ -993,7 +993,12 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     if (!Number.isInteger(takeHome) || takeHome < price || takeHome > worth) {
       fail(`Take home between ${formatMoney(price)} and ${formatMoney(worth)}`);
     }
-    return beginWalk(moodFor(takeHome, price, S.turnBacks), { takeHome, leave: worth - takeHome, final: dawn });
+    return beginWalk(moodFor(takeHome, price, walkSteps()), { takeHome, leave: worth - takeHome, final: dawn });
+  }
+
+  /** Mood steps for a Walk Out: +1 per earlier Turn Back, -1 with Sal's Pen. */
+  function walkSteps() {
+    return S.turnBacks - (owns('sals_pen') ? 1 : 0);
   }
 
   /** Pick how much to carry out from the take-home choice and face Sal. */
@@ -1024,7 +1029,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
   function beginWalk(mood, { takeHome, leave, door = false, final = false }) {
     const w = {
       ...createWalkOut(mood), from: S.screen, rules: { ...ROUND_RULES }, disabled: [], session: null, history: [], key: false,
-      final: door || final, takeHome, leave,
+      final: door || final, takeHome, leave, pen: !door && owns('sals_pen'),
     };
     if (mood.extra === 'quirk') w.rules.tiesGoToPlayer = false;
     const stream = rng.stream('walkout');

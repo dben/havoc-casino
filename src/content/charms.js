@@ -299,13 +299,14 @@ export const charms = [
   {
     id: 'sals_pen',
     name: "Sal's Pen",
-    text: '+0.25 Mult on every win.',
+    text: '+0.1 Mult on every win. Sal starts every Walk Out one mood calmer.',
     game: 'any',
     family: 'charm',
     rarity: 'legendary',
     tags: ['any', 'boss'],
     unlock: 'boss:sal',
-    hooks: { 'payout:mult': ({ payout }) => addMult(payout, 0.25, "Sal's Pen") },
+    // The calmer mood is applied in run.js (walkSteps), where the Walk Out starts.
+    hooks: { 'payout:mult': ({ payout }) => addMult(payout, 0.1, "Sal's Pen") },
   },
   {
     id: 'pit_pass',
@@ -337,13 +338,13 @@ export const charms = [
   {
     id: 'diamond_cufflinks',
     name: 'Diamond Cufflinks',
-    text: '×1.5 Mult on every win in the last 2 rows of each act.',
+    text: '×1.25 Mult on every win in the last 2 rows of each act.',
     game: 'any',
     family: 'charm',
     rarity: 'legendary',
     tags: ['any', 'boss', 'night'],
     unlock: 'boss:valentina',
-    hooks: { 'payout:xmult': ({ run, payout }) => { if ((run.row ?? 0) >= 9) timesMult(payout, 1.5, 'Diamond Cufflinks'); } },
+    hooks: { 'payout:xmult': ({ run, payout }) => { if ((run.row ?? 0) >= 9) timesMult(payout, 1.25, 'Diamond Cufflinks'); } },
   },
   {
     id: 'black_pearl',
