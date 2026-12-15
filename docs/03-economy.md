@@ -158,7 +158,7 @@ Heat measures how much security is watching you.
 | 25–49 | Watched | Pit boss hovers. Cheat items have 10% chance to fizzle |
 | 50–74 | Backed Off | Table max halved. Blackjack tables may refuse you |
 | 75–99 | Marked | Security encounter at every Encounter node. Cheat fizzle 30% |
-| 100 | The Back Office | Play In-Between against Carmine. Each lost call costs 15% of bankroll; losing the game costs every Cheat item. Heat returns to 40 (see [02](02-run-structure.md)) |
+| 100 | The Back Office | Play In-Between against Carmine. Each lost call costs 15% of bankroll; losing the game costs one Cheat item of your choice, or a marker for 25% of the bankroll you walked in with. Heat returns to 40 (see [02](02-run-structure.md)) |
 
 Heat is the price for powerful cheat items. A build of all cheats wins big and burns hot; a clean build is slower and safer.
 

@@ -18,7 +18,7 @@ Played only when Heat reaches 100, against Carmine, Gaetano's enforcer. Based on
 - **Win 5 calls before losing 2.** Wide spreads favor Between, narrow spreads and pairs favor Outside. The middle spreads (around 5 and 6 ranks apart) are close to a coin flip, and those are the pairs worth passing.
 - You get **3 Passes** for the whole game. Running out means you must call whatever comes.
 - **Each lost call costs 15% of your bankroll**, whatever the final result.
-- **Win:** keep everything. **Lose:** Carmine takes every Cheat item you own. Either way, Heat drops to 40 and the run continues.
+- **Win:** keep everything. **Lose:** Carmine takes one Cheat item of your choice, or you owe Gaetano 25% of the bankroll you walked in with. Either way, Heat drops to 40 and the run continues.
 - Your rig and charms don't apply at his table. A few rare items do (Stan's Medal: +1 Pass).
 
 The skill is in deciding when to spend a Pass and which call to make. Target win rate: about 30% for a careless player and 50% or more for a careful one. The M0 sim measured about 41% for a player who never passes and about 57% for optimal play ([15](15-balance-report.md)). Call Outside was added after that sim: with Call Between only, even perfect play won about 3.5% of the time.

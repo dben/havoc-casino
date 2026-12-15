@@ -308,26 +308,70 @@ describe('run: Heat and the Back Office', () => {
     expect(run.state.office.returnTo).toBe('reward');
   });
 
-  it('takes every Cheat item if you lose to Carmine, and Heat drops to 40 either way', () => {
-    const run = onFloor('HEAT-2');
-    run.state.items.push({ id: 'magnet', params: { pocket: 17, level: 1 }, state: {} }, { id: 'rabbits_foot', state: {} });
+  /** Into the Back Office from the Bar, with a Magnet, a Velvet Glove and a Rabbit's Foot, then lose to Carmine. */
+  function loseToCarmine(seed) {
+    const run = onFloor(seed);
+    run.state.items.push(
+      { id: 'magnet', params: { pocket: 17, level: 1 }, state: {} },
+      { id: 'rabbits_foot', state: {} },
+      { id: 'velvet_glove', state: {} },
+    );
     run.state.run.heat = 100;
     run.state.drinks = [];
-    // Reaching Heat 100 on the map sends you in.
     run.state.screen = 'bar';
     run.state.node = { id: Object.keys(run.state.map.nodes)[0], type: 'bar', drinks: [], stan: [], tuned: false, trimmed: false };
     run.leaveNode();
     expect(run.state.screen).toBe('office');
     const s = run.state.office.session;
+    s.rules.losses = 1; // one lost call ends it
+    while (s.phase !== 'over') run.officeAct({ type: 'call' });
+    return run;
+  }
+
+  it('Heat drops to 40 after Carmine, win or lose', () => {
+    const run = onFloor('HEAT-2');
+    run.state.run.heat = 100;
+    run.state.screen = 'bar';
+    run.state.node = { id: Object.keys(run.state.map.nodes)[0], type: 'bar', drinks: [], stan: [], tuned: false, trimmed: false };
+    run.leaveNode();
+    const s = run.state.office.session;
     while (s.phase !== 'over') run.officeAct({ type: 'call' });
     expect(run.state.run.heat).toBe(HEAT.afterOffice);
-    if (!s.won) {
-      expect(run.state.items.map((e) => e.id)).toEqual(['rabbits_foot']);
-      expect(run.state.office.taken).toEqual(['magnet']);
-    }
     expect(run.state.bankroll).toBe(s.bankroll);
+    // No Cheat items: nothing more to give.
+    expect(run.state.office.penalty).toBe(null);
     run.leaveOffice();
     expect(run.state.screen).toBe('map');
+  });
+
+  it('losing to Carmine costs one Cheat item of your choice', () => {
+    for (let k = 0; ; k++) {
+      const run = loseToCarmine(`HEAT-4-${k}`);
+      if (run.state.office.session.won) continue;
+      expect(() => run.leaveOffice()).toThrow(/Cheat item or a marker/);
+      expect(() => run.officePay({ item: run.state.items.findIndex((e) => e.id === 'rabbits_foot') })).toThrow(/Cheat item/);
+      run.officePay({ item: run.state.items.findIndex((e) => e.id === 'velvet_glove') });
+      expect(run.state.items.map((e) => e.id)).toEqual(expect.arrayContaining(['magnet', 'rabbits_foot']));
+      expect(run.owns('velvet_glove')).toBe(false);
+      expect(run.state.office.taken).toEqual(['velvet_glove']);
+      expect(run.state.markers).toBe(0);
+      run.leaveOffice();
+      break;
+    }
+  });
+
+  it('or a marker for a quarter of the bankroll you walked in with', () => {
+    for (let k = 0; ; k++) {
+      const run = loseToCarmine(`HEAT-5-${k}`);
+      if (run.state.office.session.won) continue;
+      expect(run.state.office.penalty.marker).toBe(2500); // walked in with $10,000
+      run.officePay({ marker: true });
+      expect(run.state.markers).toBe(2500);
+      expect(run.owns('magnet') && run.owns('velvet_glove')).toBe(true);
+      expect(() => run.officePay({ marker: true })).toThrow(/isn't asking/);
+      run.leaveOffice();
+      break;
+    }
   });
 
   it('drops Heat 2 per node moved', () => {

@@ -10,7 +10,7 @@
 | Run length | 30–90 minutes, saved after every action | [02](02-run-structure.md), [11](11-tech-architecture.md) |
 | Map | Fixed per act; each node leads to 1–3 next options | [02](02-run-structure.md) |
 | Carryover | None besides meta progress. Each run is a fresh sucker | [02](02-run-structure.md) |
-| Heat 100 | The Back Office with Carmine (mob boss early, devil later). In-Between; each lost call costs cash; losing strips all Cheat items. Never ends the run | [02](02-run-structure.md), [07](07-more-games.md) |
+| Heat 100 | The Back Office with Carmine (mob boss early, devil later). In-Between; each lost call costs cash; losing costs one Cheat item of your choice or a marker for 25% of your entry bankroll (was every Cheat item). Never ends the run | [02](02-run-structure.md), [07](07-more-games.md) |
 | In-Between calls (M0 sim) | Call Between or Call Outside; a card matching either post loses. Keeps the W5 L2 format playable (about 41% careless, 57% optimal) | [07](07-more-games.md), [15](15-balance-report.md) |
 | Slots tuning (M0 sim) | Pays raised about 3× for 88–90% RTP on 3×3; Scatters count on the first three reels; Nudge starts at 1 charge | [06](06-slots.md), [15](15-balance-report.md) |
 | Card counting | One pit shoe per act shared by every blackjack table, moved on between visits; the Count Book shows the pit count on the map | [04](04-blackjack.md) |
@@ -59,6 +59,7 @@ M0 answered the per-game questions ([15](15-balance-report.md)). Still open:
 
 - **Extra Reel rarity.** 5×3 returns about 98% before charms; check it again once multiplier items exist.
 - In-Between: whether 15% per lost call is the right sting (Skilled loses about 17% of bankroll on average).
+- **The Back Office in real runs.** No bot reached Heat 100 in 4,000 sim nights: only Magnet and Velvet Glove are tagged Cheat, Magnets add Heat only when the ball lands on them, and bots cool off at the Booth. Most Heat comes from encounters, Turn Backs and big wins. A Cheat bot that keeps its Cheat items and lets Heat build would show how often the Back Office happens and what it costs.
 - Corruption thresholds against real play patterns.
 - **Ropes.** M3 set them at 8% of the house price into Act 2 and 50% into Act 3 (the plan said 10% and 40%). About a third of Skilled nights end at the first rope and about half at the second. Playtests should say whether the second one feels like a wall.
 - **Late slots.** Skilled bots return about 60% on action at slots in Acts 2–3, against about 21% at blackjack and roulette. Multiplier items stack (Sal's Pen is in most of those sessions; Wild Card sessions return over 100%). Win rates are on target, so M3 leaves it; M4 should look at the stack before more multipliers arrive.

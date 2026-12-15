@@ -228,7 +228,10 @@ It works like the rebel fleet in FTL: a punishment for pushing your luck (here, 
 - **Game:** In-Between (see [07](07-more-games.md)). Win 5 calls before losing 2. Your rig and charms don't apply.
 - **Every lost call costs cash:** 15% of your bankroll, win or lose overall.
 - **Win:** Heat drops to 40 and you keep everything else.
-- **Lose:** Carmine confiscates **every Cheat item** you own (charms, rig items, moves, chips). Heat drops to 40 and you go back to the map. The run continues.
+- **Lose:** with Cheat items, you choose one of two costs. Heat drops to 40 either way, and the run continues.
+  - **Give up one Cheat item** of your choice (a charm, rig item, Move or Chip). Each Magnet counts as one item.
+  - **Owe Gaetano** a marker for 25% of the bankroll you walked in with. It takes vig like any marker, and owing past your credit line at the next act brings Collection.
+  - With no Cheat items, the lost calls are the whole cost.
 - **Counterplay:** a few rare items help here (Stan's Medal: one extra Pass). Otherwise only skill and luck.
 - Heat is always visible, and the Watched and Marked thresholds warn you long before 100.
 

@@ -16,6 +16,13 @@ const pips = (label, n, total, color) => h('div', { class: 'row' },
   Array.from({ length: total }, (_, i) => pip(i < n, color)));
 const pct = (p) => `${Math.round(p * 100)}%`;
 
+/** An owned item for Carmine's choice: Magnets name their pocket and level. */
+const itemLabel = (e) => {
+  const n = ITEM_BY_ID[e.id].name;
+  if (e.params?.pocket !== undefined) return `${n} (${e.params.pocket}${e.params.level ? `, level ${e.params.level}` : ''})`;
+  return n;
+};
+
 export function office(run, ui) {
   const S = run.state;
   const o = S.office;
@@ -28,7 +35,12 @@ export function office(run, ui) {
   let line = '"Mr. Gaetano don\'t like cheats in his house. Sit. We play a little In-Between."';
   if (last) line = last.win ? '"Huh. Lucky."' : `"That's ${money(Math.floor(s.lost / Math.max(1, s.losses)))} you don't have anymore."`;
   if (passed) line = '"Pass. Sure. You got a few of those."';
-  if (over) line = s.won ? '"Fine. Go. Heat\'s off you, for now."' : '"The toys stay here. Go on, back to your fun."';
+  if (over) {
+    line = s.won ? '"Fine. Go. Heat\'s off you, for now."'
+      : o.penalty && !o.penalty.paid ? '"One of the toys stays here. Or you owe Mr. Gaetano. Your pick."'
+        : o.penalty?.paid === 'marker' ? '"Mr. Gaetano will be glad to hear it. Go on, back to your fun."'
+          : '"The toy stays here. Go on, back to your fun."';
+  }
   return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.office')})` } },
     h('div', { class: 'dim' }),
     h('div', { class: 'safe' },
@@ -37,7 +49,7 @@ export function office(run, ui) {
         h('div', { class: 'speech', style: { marginTop: '10px' } }, line)),
       h('div', { class: 'abs panel bevel-out col', style: { left: '256px', width: '500px', top: '16px' } },
         h('h3', {}, 'In-Between'),
-        h('div', { class: 'small' }, `Call if the next card lands strictly between Carmine's two, or Call Outside if it lands outside them. A card matching either one loses. Win ${s.rules.wins} calls before you lose ${s.rules.losses}. Each lost call costs ${s.rules.lossShare * 100}% of your bankroll. Lose, and Carmine keeps every Cheat item.`),
+        h('div', { class: 'small' }, `Call if the next card lands strictly between Carmine's two, or Call Outside if it lands outside them. A card matching either one loses. Win ${s.rules.wins} calls before you lose ${s.rules.losses}. Each lost call costs ${s.rules.lossShare * 100}% of your bankroll. Lose, and Carmine keeps one of your Cheat items, or you owe Gaetano a quarter of what you walked in with.`),
         h('div', { class: 'row', style: { justifyContent: 'center', gap: '18px', padding: '14px', background: 'var(--felt)', border: '2px solid #000' } },
           over && last ? [cardSVG(last.pair[0]), cardSVG(last.third), cardSVG(last.pair[1])]
             : [cardSVG(s.pair[0]), h('div', { class: 'card-slot' }), cardSVG(s.pair[1])]),
@@ -46,10 +58,18 @@ export function office(run, ui) {
         pips('Losses', s.losses, s.rules.losses, '#e0302a'),
         pips('Passes', s.passesLeft, Math.max(s.passesLeft, 3), '#f0c020'),
         h('div', { class: 'row' }, h('span', { class: 'label grow' }, 'Bankroll'), h('b', {}, money(s.bankroll)), s.lost ? h('span', { class: 'small' }, `(lost ${money(s.lost)})`) : null),
-        over
+        over && o.penalty && !o.penalty.paid
+          ? [h('div', { class: 'bevel-in paper' }, `You lose. Heat drops to 40. Carmine wants one of your Cheat items, or a marker for ${money(o.penalty.marker)} (a quarter of what you walked in with).`),
+            h('div', { class: 'col', style: { gap: '4px' } },
+              S.items.map((e, i) => (ITEM_BY_ID[e.id]?.tags.includes('cheat')
+                ? btn(`Give up ${itemLabel(e)}`, { class: 'wide', onclick: ui.do(() => run.officePay({ item: i })) }) : null)),
+              btn(`Owe Gaetano ${money(o.penalty.marker)}`, { class: 'wide', onclick: ui.do(() => run.officePay({ marker: true })),
+                title: 'A marker: 25% vig each act, and Collection if you owe past your credit line' }))]
+          : over
           ? [h('div', { class: 'bevel-in paper' }, s.won
             ? `You win. Heat drops to 40.`
-            : `You lose. Heat drops to 40. Carmine keeps ${o.taken.length ? o.taken.map((id) => ITEM_BY_ID[id].name).join(', ') : 'nothing (you had no Cheat items)'}.`),
+            : `You lose. Heat drops to 40. ${o.penalty?.paid === 'marker' ? `You owe Gaetano ${money(o.penalty.marker)} more.`
+              : o.taken.length ? `Carmine keeps your ${o.taken.map((id) => ITEM_BY_ID[id].name).join(', ')}.` : 'You had no Cheat items, so Carmine settles for the cash.'}`),
           h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Back to the floor', { onclick: ui.do(() => run.leaveOffice()) }))]
           : h('div', { class: 'row' },
             h('span', { class: 'small grow' }, `Spread ${spread(s.pair)} · Between ${pct(callChance(s))} · Outside ${pct(callChance(s, true))}`),

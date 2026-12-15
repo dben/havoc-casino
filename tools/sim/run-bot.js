@@ -213,7 +213,18 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
       }
       case 'office': {
         const o = s.office.session;
-        if (o.phase === 'over') { run.leaveOffice(); break; }
+        if (o.phase === 'over') {
+          const pen = s.office.penalty;
+          if (pen && !pen.paid) {
+            // Careful bots keep their rig if Gaetano will carry the marker; the rest hand over the first Cheat item.
+            const item = s.items.findIndex((e) => ITEM_BY_ID[e.id]?.tags.includes('cheat'));
+            if (st.careful && s.markers + pen.marker <= s.credit) run.officePay({ marker: true });
+            else run.officePay({ item });
+            break;
+          }
+          run.leaveOffice();
+          break;
+        }
         const legal = ENGINES.blackjack && o.phase === 'decide' ? ['call', 'callOutside', 'pass'].filter((t) => (t !== 'pass' || o.passesLeft > 0)).map((type) => ({ type })) : [];
         run.officeAct(ibBots.skilled(o, legal));
         break;

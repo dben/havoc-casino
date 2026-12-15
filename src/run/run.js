@@ -26,7 +26,7 @@ import {
   ENGINES, HOUSES, START_BANKROLL, CREDIT_LINE, ACTS, ROPES, VIG, BOSSES, rowMinimum, nodeMinimum, nodeMaximum, seatFee,
   SESSION, BOSS_SESSION, BOSS_RULES, RATINGS, PICKS, compTier, rollRewards, bossCharms, pickItem, randomPocket,
   shopStock, itemPrice, drinkPrice, REMOVE_PRICE, REROLL_PRICE, BAR, TRIM_SYMBOLS, CHARGED, upgradable,
-  BOOTH, CAGE, CHARM_SLOTS, ACTIVE_SLOTS, LIMITED, HEAT, HEAT_DECAY, BIG_WIN, COUNTING_JUMP, heatState, rowClock, ACT_MINUTES, milestoneList, icarusLine,
+  BOOTH, CAGE, CHARM_SLOTS, ACTIVE_SLOTS, LIMITED, HEAT, HEAT_DECAY, BIG_WIN, COUNTING_JUMP, heatState, rowClock, ACT_MINUTES, OFFICE_MARKER, milestoneList, icarusLine,
 } from './economy.js';
 
 const KEY = 'havoc:run:v2';
@@ -907,6 +907,8 @@ export function createRun(storage = globalThis.localStorage ?? null) {
       session: inbetween.createSession({ bankroll: S.bankroll, extraPasses: owns('stans_medal') ? 1 : 0 }, { rng }),
       lastEvents: [],
       taken: [],
+      entry: S.bankroll,
+      penalty: null,
     };
     S.stats.offices++;
     S.screen = 'office';
@@ -920,18 +922,37 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     o.lastEvents = events;
     S.bankroll = o.session.bankroll;
     if (inbetween.isOver(o.session)) {
-      if (!o.session.won) {
-        o.taken = cheats();
-        for (const id of o.taken) removeItem(id);
-      }
+      // Lost, with Cheat items: Carmine wants one of them, or a marker for a quarter of what you walked in with.
+      if (!o.session.won && cheats().length) o.penalty = { marker: Math.max(1, Math.ceil((o.entry ?? S.bankroll) * OFFICE_MARKER)), paid: null };
       S.run.heat = HEAT.afterOffice;
     }
     save();
     return events;
   }
 
+  /**
+   * Settle a loss to Carmine: { item } is the index in your items of the Cheat item he keeps,
+   * or { marker: true } to owe Gaetano instead. The marker gets vig and counts toward Collection.
+   */
+  function officePay({ item, marker = false } = {}) {
+    const o = S.office;
+    if (S.screen !== 'office' || !o.penalty || o.penalty.paid) fail('Carmine isn\'t asking for anything');
+    if (marker) {
+      S.markers += o.penalty.marker;
+      o.penalty.paid = 'marker';
+    } else {
+      const e = S.items[item];
+      if (!e || !ITEM_BY_ID[e.id]?.tags.includes('cheat')) fail('Carmine wants a Cheat item');
+      S.items.splice(item, 1);
+      o.taken = [e.id];
+      o.penalty.paid = 'item';
+    }
+    save();
+  }
+
   function leaveOffice() {
     if (S.screen !== 'office' || !inbetween.isOver(S.office.session)) fail('Carmine isn\'t finished with you');
+    if (S.office.penalty && !S.office.penalty.paid) fail('Carmine wants a Cheat item or a marker first');
     S.screen = S.office.returnTo;
     S.office = null;
     save();
@@ -1403,6 +1424,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     withdraw,
     drink,
     officeAct,
+    officePay,
     leaveOffice,
     scram,
     walkOdds,
