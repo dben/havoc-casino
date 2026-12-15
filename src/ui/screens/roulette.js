@@ -2,10 +2,10 @@
 // The layout is drawn on a fixed grid so every bet (splits, corners, streets,
 // six lines) has a click zone on the lines between numbers.
 import { h } from '../dom.js';
-import { btn, chip, CHIP_COLORS, chipRack, chipValues, statusPanel, heatBar, money, receiptLines, tableMessage, itemList } from '../widgets.js';
+import { btn, chip, CHIP_COLORS, chipRack, chipValues, statusPanel, heatBar, money, receiptLines, tableMessage } from '../widgets.js';
 import { layoutRows, colorOf } from '../../games/roulette/wheel.js';
 import { BET_BY_ID, betLimit, validateBets, spinWeights, designatedStraight, wheelNeighbors } from '../../games/roulette/engine.js';
-import { seat, sessionOver, tableItems, roundLabel, leaveLabel, leaveTitle } from '../table.js';
+import { tableRail, seat, sessionOver, tableItems, roundLabel, leaveLabel, leaveTitle } from '../table.js';
 
 const GAME = 'roulette';
 const GX = 24; // zero column left
@@ -111,6 +111,11 @@ export default {
       s = r.session;
       placed = [];
       value = s.minimum;
+      if (s.phase === 'review') {
+        placed = s.lastBets.map((b) => ({ ...b }));
+        showLanding();
+        return;
+      }
       msg = { text: 'Place your bets. Click a line or corner for splits, streets and corners. Right-click a bet to remove it.' };
     }
 
@@ -156,8 +161,15 @@ export default {
     }
 
     function remove(id) {
+      if (s.phase !== 'bet') return;
       placed = placed.filter((p) => p.id !== id);
       draw();
+    }
+
+    function showLanding() {
+      landed = s.pendingSpin.pocket;
+      msg = { text: pocketLabel(landed) + '. Keep it or bump once this session. Equal chance of ' +
+        wheelNeighbors(s, landed, 2).map(pocketLabel).join(', ') + '.' };
     }
 
     function spin() {
@@ -168,7 +180,14 @@ export default {
         draw();
         return;
       }
-      const r = fp.act(GAME, { type: 'spin', bets: layout });
+      const r = fp.act(GAME, { type: 'spin', bets: layout, review: fp.canCheat?.('bump') && !s.bumped });
+      if (s.phase === 'review') {
+        showLanding();
+        draw();
+      } else settle(r);
+    }
+
+    function settle(r) {
       const e = r.events.find((x) => x.type === 'spin');
       landed = e.pocket;
       const half = e.results.some((x) => x.result === 'half');
@@ -180,6 +199,7 @@ export default {
         receipt: receiptLines(r.log),
       };
       placed = [];
+      armed = null;
       if (r.over) finished(r.summary);
       draw();
     }
@@ -307,12 +327,12 @@ export default {
         h('div', { class: 'felt' }),
         h('div', { class: 'felt-rail square' }),
         h('div', { class: 'abs', style: { left: '50%', width: '640px', marginLeft: '-320px', top: 0, bottom: 0 } },
-          s ? wheelFace(s.wheel, fp.state.spins.at(-1)) : null,
+          s ? wheelFace(s.wheel, s.pendingSpin?.pocket ?? fp.state.spins.at(-1)) : null,
           wheelPanel(),
           board(),
           s ? layout() : null,
           tableMessage(msg, { style: { left: '70px', width: '500px', top: '404px' } }),
-          s ? h('div', { class: 'abs row', style: { left: 0, right: 0, top: '484px', justifyContent: 'center' } },
+          s?.phase === 'bet' ? h('div', { class: 'abs row', style: { left: 0, right: 0, top: '484px', justifyContent: 'center' } },
             chipRack(values, { selected: value, onpick: (v) => { value = v; armed = null; draw(); } }),
             special.map(([c, n]) => btn(`${CHIP_NAMES[c] ?? c} (${n - chipsUsed(c)})`, {
               class: armed === c ? 'armed' : '',
@@ -327,11 +347,17 @@ export default {
     function panel() {
       if (!s) return null;
       const betting = s.phase === 'bet';
+      const reviewing = s.phase === 'review';
       return h('div', { class: 'abs', style: { left: '4px', top: '4px' } },
         statusPanel(
           [['Bet', money(total())], ['Bankroll', money(s.bankroll)], ['Net Result', money(s.net)],
-            ['Spin', roundLabel(s, false)], ['Heat', heatBar(fp.state.run.heat)]],
-          [
+            ['Spin', roundLabel(s, reviewing)], ['Heat ' + fp.state.run.heat, heatBar(fp.state.run.heat)]],
+          reviewing ? [
+            btn('Keep ' + s.pendingSpin.pocket, { class: 'wide', onclick: () => settle(fp.act(GAME, { type: 'keep' })) }),
+            btn('Bump +' + fp.heatCost('bump') + ' Heat', { class: 'wide', disabled: !fp.canCheat('bump'),
+              title: 'Once per table. Randomly move one or two pockets in either direction.',
+              onclick: () => settle(fp.act(GAME, { type: 'bump' })) }),
+          ] : [
             btn('Spin', { class: 'wide', disabled: !betting || !placed.length, onclick: spin }),
             btn('Repeat Bet', { class: 'wide', disabled: !betting || !s.lastBets.length, onclick: repeat }),
             btn('Undo', { class: 'wide', disabled: !placed.length, onclick: () => { placed.pop(); draw(); } }),
@@ -343,8 +369,7 @@ export default {
     function draw() {
       root.replaceChildren(
         felt(),
-        panel(),
-        h('div', { class: 'abs', style: { left: '4px', bottom: '4px' } }, itemList(tableItems(fp, GAME))),
+        tableRail(fp, GAME, panel()),
         dialog);
       refresh();
     }

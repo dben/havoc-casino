@@ -394,3 +394,26 @@ button.btn.armed { background: #ffd700; box-shadow: inset 0 0 0 2px #000; }
 .tutorial-tip { z-index: 20; border-color: #f2c14e; box-shadow: 0 0 0 2px #f2c14e88; }
 .tutorial-tip h3 { margin: 0; }
 button.hint { outline: 2px solid #f2c14e; outline-offset: -2px; background: #fff3c4; }
+
+/* The table is 600px tall, including the controls for split hands and moves. */
+.table-rail {
+  inset: 4px auto 4px 4px;
+  width: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-y: auto;
+}
+.table-rail > .abs { position: static; flex: none; }
+.table-rail .panel.col { gap: 3px; }
+.table-rail .btn { min-height: 22px; padding: 2px 4px; font-size: 12px; }
+.table-rail .slot-session { max-width: 100%; }
+.table-rail .item-list { margin-top: auto; overflow-y: auto; min-height: 48px; }
+.table-rail .item-row { flex: none; }
+.table-goals { font-size: 12px; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.table-goals h3 {
+  background: linear-gradient(95deg, var(--title-a), var(--title-b));
+  color: var(--title-text);
+  padding: 2px 5px;
+}
+.table-goals .goal-line { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--chrome-dark); }

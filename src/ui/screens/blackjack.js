@@ -2,14 +2,14 @@
 import { h } from '../dom.js';
 import {
   btn, plaque, cardSVG, cardBack, chipRack, chipStack, chipValues, statusPanel, heatBar, money,
-  modal, receiptLines, tableMessage, itemList,
+  modal, receiptLines, tableMessage,
 } from '../widgets.js';
 import { handValue, isBlackjack, SUIT_GLYPH } from '../../games/blackjack/cards.js';
 import { legalActions, validBet } from '../../games/blackjack/engine.js';
 import { strategyPlay } from '../../games/blackjack/policies.js';
 import { blunder, strategyChart } from '../../games/blackjack/advice.js';
 import { archetypes } from '../../content/archetypes.js';
-import { seat, sessionOver, tableItems, roundLabel, leaveLabel, leaveTitle } from '../table.js';
+import { tableRail, seat, sessionOver, roundLabel, leaveLabel, leaveTitle } from '../table.js';
 
 const GAME = 'blackjack';
 const PAYS = { 1.5: '3 TO 2', 2: '2 TO 1', 1.2: '6 TO 5', 1: '1 TO 1' };
@@ -27,6 +27,7 @@ function describe(s, events) {
   for (const e of events) {
     if (e.type === 'shuffle') parts.push('New shoe.');
     if (e.type === 'peek') parts.push(`Peek: the hole card is ${cardName(e.card)}.`);
+    if (e.type === 'sleight') parts.push('Replaced the ' + cardName(e.card) + '.');
     if (e.type === 'burn') parts.push(`Burned the ${cardName(e.card)}.`);
     if (e.type === 'insurancePaid') parts.push('Insurance pays 2 to 1.');
     if (e.type === 'insuranceLost') parts.push('No dealer blackjack. Insurance lost.');
@@ -73,7 +74,8 @@ export default {
       }
       s = r.session;
       resetBet();
-      msg = { text: s.roundsPlayed ? 'Welcome back. Place your bet.' : 'Place your bet.' };
+      msg = { text: s.phase === 'insurance' ? 'Insurance?' : s.phase === 'play' ? 'Your move.'
+        : s.roundsPlayed ? 'Welcome back. Place your bet.' : 'Place your bet.' };
     }
 
     function finished(summary) {
@@ -204,6 +206,9 @@ export default {
         title: tip === action.type ? 'The Strategy Card play' : null, ...extra,
       });
       const charges = (type, label) => (s.charges[type] > 0 || can(type) ? a(`${label} (${s.charges[type]})`, { type }) : null);
+      const peek = () => s.charges.peek > 0 ? charges('peek', 'Peek') :
+        can('peek') && fp.canCheat?.('peek') ? a('Peek +' + fp.heatCost('peek') + ' Heat', { type: 'peek' },
+          { title: 'See the hole card. Peek charges are used first for free.' }) : null;
       const onTable = s.phase === 'bet' ? pending : s.hands.reduce((t, hd) => t + hd.bet, 0) + s.insurance;
 
       let buttons;
@@ -217,13 +222,15 @@ export default {
         buttons = [
           a(`Insure (${money(Math.floor(s.hands[0].bet / 2))})`, { type: 'insure' }),
           a('No Insurance', { type: 'decline' }),
-          charges('peek', 'Peek'),
+          peek(),
         ];
       } else {
         buttons = [
           a('Hit', { type: 'hit' }), a('Stand', { type: 'stand' }), a('Double', { type: 'double' }), a('Split', { type: 'split' }),
           s.rules.surrender ? a('Surrender', { type: 'surrender' }) : null,
-          charges('peek', 'Peek'), charges('burn', 'Burn'),
+          peek(), charges('burn', 'Burn'),
+          can('sleight') && fp.canCheat?.('sleight') ? a('Sleight +' + fp.heatCost('sleight') + ' Heat', { type: 'sleight' },
+            { title: 'Sleight of Hand · Replace your last card with the next card. Once per round. You can bust.' }) : null,
         ];
       }
       if (fp.owns('strategy_card')) buttons.push(btn('Strategy Card', { class: 'wide', onclick: strategyCard }));
@@ -231,15 +238,14 @@ export default {
       return h('div', { class: 'abs', style: { left: '4px', top: '4px' } },
         statusPanel(
           [['Bet', money(onTable)], ['Bankroll', money(s.bankroll)], ['Net Result', money(s.net)],
-            ['Hand', roundLabel(s, s.phase !== 'bet')], ['Heat', heatBar(fp.state.run.heat)]],
+            ['Hand', roundLabel(s, s.phase !== 'bet')], ['Heat ' + fp.state.run.heat, heatBar(fp.state.run.heat)]],
           buttons.filter(Boolean)));
     }
 
     function draw() {
       root.replaceChildren(
         felt(),
-        panel(),
-        h('div', { class: 'abs', style: { left: '4px', bottom: '4px' } }, itemList(tableItems(fp, GAME))),
+        tableRail(fp, GAME, panel()),
         dialog);
       refresh();
     }
