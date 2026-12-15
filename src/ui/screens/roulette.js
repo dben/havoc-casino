@@ -22,6 +22,39 @@ const OVAL = { red: '#c8102e', black: '#111', green: 'transparent' };
 const CHIP_NAMES = { rubber: 'Rubber', golden: 'Golden', silver: 'Silver' };
 const CHIP_RING = { rubber: '#ff8a1a', golden: '#ffd700', silver: '#e8e8f0' };
 
+// The ball marks the same pocket as the most recent entry on the history board.
+function wheelFace(wheel, last) {
+  const step = 360 / wheel.length;
+  const half = Math.tan(Math.PI / wheel.length);
+  const pockets = wheel.map(({ pocket }, i) => `
+    <g transform="rotate(${step * i})">
+      <path d="M${-half * 47} -47 H${half * 47} L${half * 31} -31 H${-half * 31}Z"
+        fill="${pocket === 0 || pocket === '00' ? '#098555' : OVAL[colorOf(pocket)]}" stroke="#e1b16a" stroke-width=".65"/>
+      ${last === pocket ? '<circle cy="-39" r="4.5" fill="white" stroke="#362317"/>' : ''}
+    </g>`).join('');
+  return h('div', { class: 'rl-wheel', 'aria-hidden': 'true', html: `
+    <svg viewBox="-60 -60 120 120">
+      <defs>
+        <radialGradient id="bowl" r=".5">
+          <stop stop-color="#241004"/><stop offset=".49" stop-color="#bb6422"/>
+          <stop offset=".52" stop-color="#ffdd88"/><stop offset=".78" stop-color="#fae2ad"/>
+          <stop offset=".8" stop-color="#240e04"/><stop offset=".88" stop-color="#974523"/>
+          <stop offset=".91" stop-color="#ffdb78"/><stop offset=".94" stop-color="#672911"/>
+          <stop offset="1" stop-color="#1e0b02"/>
+        </radialGradient>
+        <linearGradient id="brass" x2="1" y2="1">
+          <stop stop-color="#ffffe1"/><stop offset=".5" stop-color="#ffdb6c"/><stop offset="1" stop-color="#84511a"/>
+        </linearGradient>
+      </defs>
+      <circle r="60" fill="url(#bowl)"/>${pockets}
+      <g transform="rotate(28)" fill="url(#brass)" stroke="#542609">
+        <path d="M-23 -2H-2V-23H2V-2H23V2H2V23H-2V2H-23Z"/>
+        <circle r="9"/><circle cx="-2" cy="-2" r="4"/>
+        <circle cy="22" r="4"/><circle cy="-22" r="4"/><circle cx="-22" r="4"/><circle cx="22" r="4"/>
+      </g>
+    </svg>` });
+}
+
 /** Every clickable bet: id, zone rectangle and where its chips sit. */
 function zones() {
   const z = [];
@@ -232,14 +265,14 @@ export default {
         const hers = fp.dealer()?.state?.pocket;
         if (hers !== undefined) lines.push(`Valentina's number: ${hers}. It pays nothing.`);
       }
-      return h('div', { class: 'abs bevel-in rl-board', style: { left: '20px', top: '24px', width: '240px', height: '96px' } },
+      return h('div', { class: 'abs bevel-in rl-board', style: { left: '20px', width: '228px' } },
         h('div', { class: 'small label' }, `WHEEL · AMERICAN${owned.some((it) => it.family === 'pocket') ? ' · RIGGED' : ''}`),
         lines.map((l) => h('div', { class: 'small' }, l)));
     }
 
     function board() {
       const recent = fp.state.spins.slice(-8);
-      return h('div', { class: 'abs bevel-in rl-board', style: { left: '300px', top: '24px', width: '292px', height: '96px' } },
+      return h('div', { class: 'abs bevel-in rl-board', style: { right: '14px', width: '234px' } },
         h('div', { class: 'small label' }, 'LAST 8 SPINS'),
         h('div', { class: 'row', style: { marginTop: '6px', gap: '4px' } },
           recent.length ? recent.map((n, i) => h('div', {
@@ -253,7 +286,9 @@ export default {
       const special = s ? Object.entries(s.charges).filter(([, n]) => n > 0) : [];
       return h('div', { class: 'abs', style: { left: '160px', top: 0, right: 0, bottom: 0, overflow: 'hidden' } },
         h('div', { class: 'felt' }),
+        h('div', { class: 'felt-rail square' }),
         h('div', { class: 'abs', style: { left: '50%', width: '640px', marginLeft: '-320px', top: 0, bottom: 0 } },
+          s ? wheelFace(s.wheel, fp.state.spins.at(-1)) : null,
           wheelPanel(),
           board(),
           s ? layout() : null,

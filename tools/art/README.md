@@ -25,3 +25,9 @@ Set `OPENROUTER_API_KEY` in the environment.
 - Corruption variants: edit the stage-0 image so the room and camera stay identical.
 
 Prompts for every current image are in `prompts/`.
+
+## Lobby and slot glass refresh
+
+The updated lobby uses a single wide image edit of the original lobby with Stan as a painting reference. Preserve the continuous machine banks when making variants. Use the wide master directly for each stage edit. Center-crop to 1366×768 at JPEG quality 87.
+
+The slot glass master is a 1254×1254 square. Export the three full-width strips at y = 5, 423 and 841, each 408 pixels tall, scaled to 860 pixels wide at WebP quality 90. The cabinet draws live type and pay data over the middle of each strip.

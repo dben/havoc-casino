@@ -27,20 +27,24 @@
 
 /* ---------- Map ---------- */
 
-.map-box { background: var(--felt-dark); line-height: 0; }
+.map-box { line-height: 0; box-shadow: inset 0 0 0 2px var(--plaque-gold), inset 0 0 28px #0008; }
 .map-edge { stroke: rgba(255, 255, 255, 0.28); stroke-width: 2; }
 .map-edge.walked { stroke: #e9cf6a; stroke-width: 3; }
-.map-time { fill: rgba(255, 255, 255, 0.55); font: 9px Arial, sans-serif; }
+.map-time { fill: rgba(255, 255, 255, 0.85); font: 10px Arial, sans-serif; }
 .map-node circle { stroke: #000; stroke-width: 1.5; }
 .map-node .map-icon { fill: #fff; font: 15px 'Segoe UI Symbol', 'Noto Sans Symbols2', Arial, sans-serif; text-anchor: middle; pointer-events: none; }
 .map-node.done circle { fill: #555; }
 .map-node.done .map-icon { opacity: 0.5; }
 .map-node.here circle { stroke: #e9cf6a; stroke-width: 4; }
 .map-node.next { cursor: pointer; }
-.map-node.next circle { stroke: #3ff7f0; stroke-width: 3.5; animation: map-pulse 1.2s ease-in-out infinite alternate; }
+.map-node.next circle { stroke: var(--neon-2); stroke-width: 3.5; animation: map-pulse 1.2s ease-in-out infinite alternate; }
 .map-node.short circle { stroke: #e0302a; stroke-width: 3; stroke-dasharray: 3 2; }
 .map-node.next:hover circle { stroke: #fff; }
 @keyframes map-pulse { from { stroke-opacity: 1; } to { stroke-opacity: 0.35; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .map-node.next circle { animation: none; }
+}
 
 /* ---------- Back Office and Walk Out ---------- */
 
@@ -49,7 +53,6 @@
 .card-slot { width: 64px; height: 90px; border: 2px dashed var(--felt-line); border-radius: 6px; }
 
 .walk-felt {
-  background: var(--felt);
   border: 2px solid #000;
   padding: 8px;
   gap: 6px;
