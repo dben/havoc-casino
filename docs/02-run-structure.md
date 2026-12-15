@@ -80,7 +80,7 @@ Between acts a bouncer checks your bankroll.
 | Rope | Default (tiers 1–3) | Tier 4 |
 |------|---------------------|--------|
 | Into Act 2 | 10% of target (M3: 8%) | 5% |
-| Into Act 3 | 40% of target (M3: 50%, back to 40% after the Act 2–3 tuning pass) | 20% |
+| Into Act 3 | 35% of target (M3: 50%; 40% after the Act 2–3 tuning pass; 35% in P1) | 20% |
 | Into Act 4 | — | 50% |
 
 Short of the rope? Gaetano offers a marker to cover the gap at a steep rate. Refuse and the night ends.

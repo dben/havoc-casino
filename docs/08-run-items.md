@@ -189,7 +189,7 @@ After every table session you choose from:
 
 - A rig item for **that table's game** (most common)
 - A charm (about 1 in 4 picks)
-- Cash bonus (1–4× table minimum; 10–30× before M3)
+- Cash bonus (2–6× table minimum since P1; 1–4× in M3, 10–30× before)
 - Skip (gain a small amount of Clout instead)
 
 ## Design rules for items

@@ -11,7 +11,7 @@
 >
 > **M3 tuning** (details in [15](15-balance-report.md)): cash rewards are 1–4× the table minimum (they were 10–30×), bounties pay 3× (they paid 10×), and the payout pipeline at slots works on the part of a pull's return above its stake, like the table games. The ropes are 8% and 40% of the house price (the Act 3 rope was 50% until the Act 2–3 tuning pass).
 >
-> **P1 tuning:** shorter sessions ([02](02-run-structure.md#table-sessions)), comp tiers at 5×, 15× and 35× the minimum (were 10×, 25×, 60×), cash rewards 2–5× the minimum (were 1–4×) at 13% per eligible roll (was 15%), and active cheats with Heat costs (below).
+> **P1 tuning:** shorter sessions ([02](02-run-structure.md#table-sessions)), comp tiers at 5×, 15× and 35× the minimum (were 10×, 25×, 60×), cash rewards 2–6× the minimum (were 1–4×) at 13% per eligible roll (was 15%), the Act 3 rope at 35% of the house price (was 40%), and active cheats with Heat costs (below).
 
 ## In-run resources
 
@@ -110,7 +110,7 @@ Casinos reward action regardless of results. So does this game.
 
 The thresholds came down with the shorter P1 sessions (they were 10×, 25× and 60×). Whale Watch counts action at 1.5×; the table rail converts the next tier back into real dollars.
 
-Each reward roll has a 13% chance to be cash (at most one cash option per pick) worth 2–5× the table minimum, rounded to $10.
+Each reward roll has a 13% chance to be cash (at most one cash option per pick) worth 2–6× the table minimum, rounded to $10.
 
 Comp rating sets the reward choice quality:
 

@@ -68,7 +68,7 @@ describe('acts', () => {
     run.state.screen = 'actEnd';
     run.state.bankroll = 80000;
     run.state.safe.amount = 30000;
-    expect(run.ropeNeeded()).toBe(100000); // 40% of the Starter Home
+    expect(run.ropeNeeded()).toBe(87500); // 35% of the Starter Home
     expect(run.ropeHave()).toBe(110000);
     run.rope();
     expect(run.state.run.act).toBe(3);
