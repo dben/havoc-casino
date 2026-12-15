@@ -99,6 +99,9 @@ function takeHome(run, ui) {
 }
 
 const RESULT_TEXT = { win: 'Won', loss: 'Lost', replay: 'Replay' };
+
+/** Reels picked to hold on the next exit pull. Cleared after each pull. */
+let walkHeld = new Set();
 const GAME = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots' };
 
 export function walkout(run, ui) {
@@ -107,8 +110,11 @@ export function walkout(run, ui) {
   if (w.phase === 'choose') return takeHome(run, ui);
   const mood = MOODS.find((m) => m.id === w.mood);
   const odds = run.walkOdds();
-  const s = w.session;
-  const live = s && s.phase !== 'over';
+  const s = run.walkSession();
+  const live = !!s && (w.game === 'slots' ? s.phase === 'adjust' : s.phase !== 'over');
+  const m = w.slots;
+  const canHold = !live && !!m?.grid && m.charges.hold > 0;
+  if (!canHold) walkHeld = new Set();
   let bet = 'red';
 
   let table = null;
@@ -134,9 +140,27 @@ export function walkout(run, ui) {
     table = h('div', { class: 'col walk-felt center' },
       h('div', { style: { font: 'bold 40px Georgia, serif', color: '#fff' } }, String(spin)),
       h('div', { class: 'small', style: { color: '#fff' } }, `Your bet: ${s.lastBets[0].id.replace(':', ' ')}`));
-  } else if (s && w.game === 'slots') {
-    table = h('div', { class: 'row walk-felt', style: { justifyContent: 'center', gap: '4px' } },
-      s.grid[0].map((_, c) => h('div', { class: 'col', style: { background: '#fff', border: '2px solid #000' } }, s.grid.map((row) => h('div', { html: symbolSVG(row[c], 40) })))));
+  }
+  // The exit machine stays on screen once used, so Hold can pick from the last pull.
+  if (m?.grid && (w.game === 'slots' || canHold)) {
+    const nudging = live && m.charges.nudge > 0;
+    const toggle = (i) => ui.do(() => { if (walkHeld.has(i)) walkHeld.delete(i); else walkHeld.add(i); });
+    const reel = (c) => h('div', {
+      class: `reel ${canHold ? 'pickable' : ''} ${walkHeld.has(c) ? 'held' : ''}`,
+      style: { background: '#fff', border: '2px solid #000', position: 'relative' },
+      onclick: canHold ? toggle(c) : null,
+      title: canHold ? 'Click to hold this reel for the next pull' : null,
+    },
+    m.grid.map((row) => h('div', { html: symbolSVG(row[c], 40) })),
+    walkHeld.has(c) ? h('div', { class: 'held-tag' }, 'HELD') : null,
+    nudging ? h('button', { class: 'nudge up', title: 'Nudge up', onclick: ui.do(() => run.walkAct({ type: 'nudge', reel: c, dir: 1 })) }, '▲') : null,
+    nudging ? h('button', { class: 'nudge down', title: 'Nudge down', onclick: ui.do(() => run.walkAct({ type: 'nudge', reel: c, dir: -1 })) }, '▼') : null);
+    table = h('div', { class: 'col walk-felt', style: { alignItems: 'center', gap: '4px' } },
+      h('div', { class: 'row', style: { justifyContent: 'center', gap: '4px' } }, m.grid[0].map((_, c) => reel(c))),
+      h('div', { class: 'small', style: { color: '#fff' } },
+        live ? 'Nudge a reel or collect.' : canHold ? 'Click reels to hold them for the next pull.' : '',
+        ` Nudge ${m.charges.nudge} · Hold ${m.charges.hold} left this Walk Out.`),
+      live ? btn('Collect', { onclick: ui.do(() => run.walkAct({ type: 'collect' })) }) : null);
   }
 
   const lastRound = w.history.at(-1);
@@ -154,19 +178,23 @@ export function walkout(run, ui) {
         h('div', { class: 'small' }, `${mood.name}: win ${w.need} before you lose ${w.limit}. No money changes hands; your whole stack (${money(run.netWorth())}) rides on it. One round at a time, any game.${w.leave ? ` Get out and you take home ${money(w.takeHome)}; ${money(w.leave)} stays with the casino.` : ''}`),
         h('div', { class: 'small' }, [
           w.rules.tiesGoToPlayer ? 'Blackjack ties go to you.' : 'Sal is furious: blackjack ties replay.',
-          '0 and 00 replay unless your bet covers them.', 'Any paying slot line wins.',
+          '0 and 00 replay unless your bet covers them.', 'Any paying slot line wins; your Nudge and Hold work, one session\'s worth for the whole Walk Out.',
           w.key ? 'Your House Key counts one win.' : '',
           w.disabled.length ? `Disabled tonight: ${w.disabled.map((id) => ITEM_BY_ID[id].name).join(', ')}.` : '',
         ].filter(Boolean).join(' ')),
         pips('Wins', w.wins, w.need, '#2ecc40'),
         pips('Losses', w.losses, w.limit, '#e0302a'),
-        h('div', { class: 'small' }, `About ${pct(odds.blackjack)} a round at blackjack, ${pct(odds.roulette)} at roulette, ${pct(odds.slots)} at slots. Chance to get out from here: about ${pct(odds.overall)}.`),
+        h('div', { class: 'small' }, `About ${pct(odds.blackjack)} a round at blackjack, ${pct(odds.roulette)} at roulette, ${pct(odds.slots)} at slots${odds.slotNudge ? ' (counting a nudge)' : ''}. Chance to get out from here: about ${pct(odds.overall)}.`),
         table,
         lastRound && !live ? h('div', { class: 'bevel-in paper center' }, `${GAME[lastRound.game]}: ${RESULT_TEXT[lastRound.result]}.`) : null,
         live ? null : h('div', { class: 'col', style: { gap: '4px' } },
           h('div', { class: 'row' },
             btn('Blackjack hand', { class: 'grow', onclick: ui.do(() => run.walkRound('blackjack')) }),
-            btn('Slot pull', { class: 'grow', onclick: ui.do(() => run.walkRound('slots')) })),
+            btn(walkHeld.size ? `Slot pull (hold ${walkHeld.size})` : 'Slot pull', { class: 'grow', onclick: ui.do(() => {
+              const hold = [...walkHeld].sort((a, b) => a - b);
+              walkHeld = new Set();
+              return run.walkRound('slots', { hold });
+            }) })),
           h('div', { class: 'row' },
             h('select', { class: 'grow', onchange: (e) => { bet = e.target.value; } }, WALK_BETS.map((b) => h('option', { value: b }, b.replace('dozen:', 'Dozen ').replace(/^\w/, (c) => c.toUpperCase())))),
             btn('Roulette spin', { class: 'grow', onclick: ui.do(() => run.walkRound('roulette', bet)) })),

@@ -9,7 +9,7 @@ import { createWheel } from '../src/games/roulette/wheel.js';
 import * as sl from '../src/games/slots/engine.js';
 import * as ib from '../src/games/inbetween/engine.js';
 import { solve } from '../src/games/inbetween/policies.js';
-import { walkOutChance, moodFor, takeHomeOptions, createWalkOut, record, judgeRound, STRICT_RULES } from '../src/run/walkout.js';
+import { walkOutChance, walkOutChanceWithNudges, moodFor, takeHomeOptions, createWalkOut, record, judgeRound, STRICT_RULES } from '../src/run/walkout.js';
 import * as sim from '../tools/sim/lib.js';
 
 const card = (rank, suit = 'S') => ({ rank, suit });
@@ -247,6 +247,15 @@ describe("Sal's Walk Out", () => {
     expect(moodFor(600000, 250000).id).toBe('furious');
     expect(moodFor(300000, 250000, 1).id).toBe('sore');
     expect(moodFor(5e6, 250000).id).toBe('gaetano');
+  });
+
+  it('counts only the nudges left in the overall Walk Out chance', () => {
+    // No nudges: the plain formula at the best game.
+    expect(walkOutChanceWithNudges(0.52, 0.44, 0.33, 2, 3, 0)).toBeCloseTo(walkOutChance(0.52, 2, 3), 10);
+    // One nudge helps, but less than nudging every round.
+    const one = walkOutChanceWithNudges(0.52, 0.44, 0.33, 3, 2, 1);
+    expect(one).toBeGreaterThan(walkOutChance(0.52, 3, 2));
+    expect(one).toBeLessThan(walkOutChance(0.77, 3, 2));
   });
 
   it('includes the top of each band, so the edge is no $1 cliff', () => {

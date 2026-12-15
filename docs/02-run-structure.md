@@ -248,11 +248,12 @@ The Walk Out is a short, all-or-nothing contest with fixed rules:
 
 - **Format:** win W rounds before you lose L rounds. No money changes hands during the Walk Out; your whole stack rides on the result.
 - **A round:** you pick the game each round. One blackjack hand, one roulette spin on a single bet (won if it pays), or one slot pull. Your rig and charms work as usual.
+- **Slots at the exit:** every exit pull is on one machine that lasts the whole Walk Out, built from your reels. Your Nudge and Hold work, with one session's worth of charges for the entire attempt. Hold keeps reels from your last exit pull, even if you played another game in between. Free spins count as a win and don't carry over. A Turn Back resets the machine and its charges for the next attempt.
 - **Sal's rules:** he's a sport about it. Ties at blackjack go to you, a spin landing on 0 or 00 replays unless your bet covers it, and any paying slot line (or free spins) wins the pull. Unrigged, that puts each game at about 50% a round (blackjack about 52% with basic strategy), so the "at 50%" column below is what a player with no rig gets.
 - **Get W wins:** you walk out with everything. Win.
 - **Take L losses:** Sal cuts you off. The run ends (Cut Off) and the money is gone.
 - **Turn Back** (the reverse scram): between any two rounds you can give up the attempt and go back to the floor with your money. Costs +15 Heat, wins so far are lost, and Sal's mood is one step worse next time. You can try again at a later node boundary.
-- **Odds on screen:** before you start and between rounds, the screen shows your estimated chance per round for each game (from your rig) and your overall chance of getting out.
+- **Odds on screen:** before you start and between rounds, the screen shows your estimated chance per round for each game (from your rig) and your overall chance of getting out. Slot odds count a nudge while you have one; the overall chance counts only the nudges you have left. Hold isn't counted, since its value depends on the reels showing.
 
 Sal gets harder the more you try to carry out (your take-home, below). Each band includes its top: exactly 1.5× is still Annoyed.
 

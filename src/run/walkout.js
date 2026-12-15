@@ -81,6 +81,28 @@ export function walkOutChance(p, winsNeeded, lossesLeft) {
   return total;
 }
 
+/**
+ * Chance to get out playing the best game each round when slots can use a limited number of
+ * nudges. pOther: best non-slots round. slotBase: a slot pull wins as it lands. slotSaved: it
+ * lands losing but a nudge turns it into a win (spends the charge). Exact over (wins, losses, nudges).
+ */
+export function walkOutChanceWithNudges(pOther, slotBase, slotSaved, winsNeeded, lossesLeft, nudges) {
+  const memo = new Map();
+  const f = (w, l, n) => {
+    if (w <= 0) return 1;
+    if (l <= 0) return 0;
+    const key = `${w},${l},${n}`;
+    if (memo.has(key)) return memo.get(key);
+    const other = pOther * f(w - 1, l, n) + (1 - pOther) * f(w, l - 1, n);
+    const saved = n > 0 ? slotSaved : 0;
+    const slots = slotBase * f(w - 1, l, n) + saved * f(w - 1, l, n - 1) + (1 - slotBase - saved) * f(w, l - 1, n);
+    const v = Math.max(other, slots);
+    memo.set(key, v);
+    return v;
+  };
+  return f(winsNeeded, lossesLeft, nudges);
+}
+
 function binom(n, k) {
   let r = 1;
   for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i;

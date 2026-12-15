@@ -522,6 +522,47 @@ describe("run: Sal's Walk Out", () => {
     expect(() => run.scram({ takeHome: 200000 })).toThrow(/Take home/);
   });
 
+  it('exit pulls use your Nudge, one session of charges for the whole Walk Out', () => {
+    const run = onFloor('WALK-8');
+    run.state.bankroll = 260000;
+    run.state.items.push({ id: 'nudge', state: {} });
+    run.scram();
+    expect(run.walkOdds().slotNudge).toBe(true);
+    let r = run.walkRound('slots');
+    expect(r.result).toBe(null); // waiting on a nudge or collect
+    expect(run.state.walkout.slots.phase).toBe('adjust');
+    expect(() => run.turnBack()).toThrow(/Finish/);
+    expect(() => run.walkRound('roulette', 'red')).toThrow(/Finish/);
+    r = run.walkAct({ type: 'nudge', reel: 0, dir: 1 });
+    expect(r.result).toBe(null);
+    r = run.walkAct({ type: 'collect' });
+    expect(['win', 'loss']).toContain(r.result);
+    if (run.state.screen === 'walkout') {
+      // The charge is spent: the next pull settles at once.
+      expect(run.state.walkout.slots.charges.nudge).toBe(0);
+      expect(['win', 'loss']).toContain(run.walkRound('slots').result);
+    }
+  });
+
+  it('Hold keeps reels from the last exit pull, and survives a save', () => {
+    const mem = new Map();
+    const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
+    const run = onFloor('WALK-9', {}, storage);
+    run.state.bankroll = 260000;
+    run.state.items.push({ id: 'hold', state: {} });
+    run.scram();
+    run.state.walkout.limit = 99;
+    run.state.walkout.need = 99;
+    expect(() => run.walkRound('slots', { hold: [0] })).toThrow(/Hold/); // nothing to hold yet
+    run.walkRound('slots');
+    const again = createRun(storage); // reload mid-Walk Out
+    const before = again.state.walkout.slots.stops[0];
+    again.walkRound('slots', { hold: [0] });
+    expect(again.state.walkout.slots.stops[0]).toBe(before);
+    expect(again.state.walkout.slots.charges.hold).toBe(1);
+    expect(() => again.walkRound('slots', { hold: [0, 1, 2] })).toThrow(/free/);
+  });
+
   it('plays a blackjack hand through decisions', () => {
     const run = onFloor('WALK-4');
     run.state.bankroll = 260000;

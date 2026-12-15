@@ -122,6 +122,16 @@ Machines start with Spin only. Rig items add controls with charges per session:
 
 Nudge and Hold turn slots into a light puzzle on the right build.
 
+**At Sal's Walk Out** ([02](02-run-structure.md)) Nudge and Hold work too, with one session's charges for the whole attempt. A nudge is worth a lot there because any paying line wins the round. Measured chance an exit pull wins:
+
+| Grid | No nudge | With a nudge |
+|------|----------|--------------|
+| 3×3 | 44% | 77% |
+| 4×3 | 25% | 65% |
+| 5×3 | 25% | 65% |
+
+Wider grids lose the 2-Cherry pay, so without controls they exit worse than 3×3.
+
 ## Session
 
 - 20 pulls, must play 10, hard cap 30. Free spins don't count toward the cap.

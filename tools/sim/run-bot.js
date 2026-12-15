@@ -225,13 +225,20 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
           const opts = w.options;
           const pick = st.randomPicks ? stream.pick(opts) : st.careful ? opts[0] : opts.at(-1);
           run.walkChoose(pick.amount);
+        } else if (w.game === 'slots' && w.slots?.phase === 'adjust') {
+          // An exit pull waiting on a nudge: careful bots nudge like Skilled, the rest collect.
+          const m = w.slots;
+          run.walkAct(st.careful ? slBots.skilled(m, ENGINES.slots.legalActions(m)) : { type: 'collect' });
         } else if (w.session && w.session.phase !== 'over' && w.game === 'blackjack') {
           const ses = w.session;
           run.walkAct(bjBots.skilled(ses, ENGINES.blackjack.legalActions(ses), stream));
         } else if (st.careful) {
           const odds = run.walkOdds();
           const game = ['blackjack', 'roulette', 'slots'].reduce((a, b) => (odds[b] > odds[a] ? b : a));
-          run.walkRound(game, game === 'roulette' ? 'red' : undefined);
+          // Slots: hold whatever Skilled would hold on the exit machine.
+          const m = w.slots;
+          const hold = game === 'slots' && m?.grid ? slBots.skilled(m, ENGINES.slots.legalActions(m)).hold : undefined;
+          run.walkRound(game, game === 'roulette' ? 'red' : { hold });
         } else run.walkRound('blackjack');
         break;
       }
