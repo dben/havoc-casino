@@ -1,0 +1,229 @@
+// The start and the end of a night: the Shrine, Gaetano's Offer, the Velvet Rope between acts,
+// dawn after Gaetano's table, the tutorial's door, and the ending card.
+import { h } from '../dom.js';
+import { btn, plaque, money } from '../widgets.js';
+import { asset } from '../../assets/assets.js';
+import { archetypes } from '../../content/archetypes.js';
+import { OFFER_BY_ID } from '../../content/offers.js';
+import { HOUSES, VIG, ACT_NAMES, ACT_BG, clockLabel } from '../../run/economy.js';
+import { statusBlock, tutorialTip } from './common.js';
+
+const POCKETS = [0, '00', ...Array.from({ length: 36 }, (_, i) => i + 1)];
+const cap = (s) => `${s[0].toUpperCase()}${s.slice(1)}`;
+
+export function shrine(run, ui) {
+  const S = run.state;
+  const sk = S.sucker;
+  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.shrine')})` } },
+    h('div', { class: 'safe' },
+      h('div', { class: 'abs panel bevel-out col', style: { left: '12px', top: '12px', width: '380px' } },
+        h('h3', {}, "Tonight's Sucker"),
+        h('div', { class: 'bevel-in paper' },
+          h('div', { style: { font: 'bold 16px Georgia, serif' } }, sk.name),
+          h('div', {}, `${cap(sk.job)}. Lost ${sk.house} to ${sk.cause}.`)),
+        h('div', { class: 'label' }, 'Archetype'),
+        h('div', { class: 'row', style: { justifyContent: 'space-between' } },
+          archetypes.map((a, i) => h('div', { class: 'col', style: { alignItems: 'center', width: '110px', opacity: i === 0 ? 1 : 0.55 } },
+            h('img', { src: asset(a.portrait), width: 64, height: 64,
+              style: { border: i === 0 ? '3px solid var(--accent)' : '3px solid var(--chrome-dark)', filter: i === 0 ? 'none' : 'grayscale(1)' } }),
+            h('div', { class: 'small center', style: { fontWeight: 'bold' } }, a.name),
+            h('div', { class: 'small center' }, i === 0 ? 'Ready' : 'Locked')))),
+        h('div', { class: 'small' }, `${archetypes[0].twist} Starts with ${money(S.bankroll)}.`),
+        h('div', { class: 'label' }, 'House'),
+        h('div', { class: 'col', style: { gap: '2px' } },
+          HOUSES.filter((ho) => !ho.hidden).map((ho) => h('label', { class: 'row small', style: { gap: '6px' } },
+            h('input', { type: 'radio', name: 'house', checked: S.house === ho.id, onchange: ui.do(() => run.setHouse(ho.id)) }),
+            h('b', {}, ho.name), money(ho.price)))),
+        h('div', { class: 'row small' }, h('span', { class: 'tag' }, 'Seed'), S.seed, h('span', { class: 'grow' }), '7:45 PM'),
+        btn('Light a Candle', { class: 'wide', onclick: ui.do(() => run.lightCandle()) })),
+      h('div', { class: 'abs col', style: { right: '16px', bottom: '16px', width: '250px', alignItems: 'flex-end' } },
+        h('div', { class: 'speech' }, '"Lovely night for it. You look like someone who could use a friend."'),
+        plaque({ portrait: 'portrait.gaetano', name: 'Gaetano', sub: 'Already waiting' }))));
+}
+
+export function offer(run, ui) {
+  const S = run.state;
+  const taken = S.offerResult;
+  let pocket = 17;
+  const card = (id) => {
+    const o = OFFER_BY_ID[id];
+    const mine = taken?.id === id;
+    return h('div', { class: `run-card bevel-in col ${taken && !mine ? 'faded' : ''}`, style: { width: '220px', minHeight: '190px' } },
+      h('div', { style: { font: 'bold 16px Georgia, serif' } }, o.name),
+      h('div', {}, o.text),
+      h('div', { class: 'small grow', style: { fontStyle: 'italic', color: '#444' } }, o.line),
+      o.choose === 'pocket' && !taken
+        ? h('label', { class: 'row small' }, 'Number:',
+          h('select', { onchange: (e) => { pocket = e.target.value === '00' ? '00' : Number(e.target.value); } },
+            POCKETS.map((p) => h('option', { value: String(p), selected: p === 17 }, String(p)))))
+        : null,
+      taken ? (mine ? h('div', { class: 'tag' }, 'Taken') : null)
+        : btn('Take it', { class: 'wide', onclick: ui.do(() => run.takeOffer(id, o.choose === 'pocket' ? pocket : undefined)) }));
+  };
+  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.shrine')})` } },
+    h('div', { class: 'dim' }),
+    h('div', { class: 'safe' },
+      h('div', { class: 'abs col', style: { left: '16px', top: '16px', width: '230px', alignItems: 'center' } },
+        plaque({ portrait: 'portrait.gaetano', name: 'Gaetano', sub: clockLabel(Math.max(0, S.clock)) }),
+        h('div', { class: 'speech', style: { marginTop: '10px' } },
+          taken ? '"Good. Now go in and have some fun. I\'ll be around."'
+            : '"Before you go in. A man shouldn\'t walk into the Havoc empty-handed. Choose one."')),
+      h('div', { class: 'abs row', style: { left: '16px', right: '16px', top: '270px', justifyContent: 'center', alignItems: 'stretch', gap: '14px' } },
+        S.offers.map(card)),
+      taken ? h('div', { class: 'abs panel bevel-out row', style: { left: '120px', right: '120px', top: '490px' } },
+        h('div', { class: 'grow' }, taken.text),
+        btn(S.tutorial ? 'Back to the floor' : 'Walk into the Havoc', { onclick: ui.do(() => run.toFloor()) })) : null,
+      tutorialTip(run, 'offer', { left: 'auto', right: '8px', top: '8px', bottom: 'auto' })));
+}
+
+/** After an act's boss: the Velvet Rope into the next room. */
+export function actEnd(run, ui) {
+  const S = run.state;
+  const next = S.run.act + 1;
+  const need = run.ropeNeeded();
+  const have = run.ropeHave();
+  const short = need - have;
+  const room = S.credit - S.markers;
+  const beat = S.bosses[run.boss().id]?.beaten;
+  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset(ACT_BG[next] ?? 'bg.highlimit')})` } },
+    h('div', { class: 'safe' },
+      h('div', { class: 'abs panel bevel-out col', style: { left: '200px', width: '400px', top: '60px' } },
+        h('h3', {}, `${clockLabel(S.clock)} · The Velvet Rope`),
+        h('p', {}, `${beat ? `You beat ${run.boss().name}.` : `${run.boss().name} got the better of you.`} Past the rope is ${ACT_NAMES[next]}. The bouncer wants to see a bankroll before he unhooks it.`),
+        h('div', { class: 'row' }, h('span', { class: 'label grow' }, 'The rope'), h('b', {}, money(need))),
+        S.safe.amount ? h('div', { class: 'small' }, `Your safe deposit box (${money(S.safe.amount)}) counts.`) : null,
+        statusBlock(run),
+        S.markers ? h('p', { class: 'small' }, `Gaetano adds ${VIG * 100}% vig to your markers when the next act starts.`) : null,
+        short > 0
+          ? h('p', { class: 'small' }, `You're ${money(short)} short. ${room >= short ? 'Gaetano will cover the gap with a marker.' : 'Your credit with Gaetano won\'t cover it.'}`)
+          : null,
+        h('div', { class: 'col', style: { gap: '4px' } },
+          run.canScram() ? btn('Scram (Sal\'s Walk Out)', { class: 'wide', onclick: ui.do(() => run.scram()) }) : null,
+          short <= 0 ? btn('Step past the rope', { class: 'wide', onclick: ui.do(() => run.rope()) }) : null,
+          short > 0 && room >= short ? btn(`Take a ${money(short)} marker and go in`, { class: 'wide', onclick: ui.do(() => run.rope({ borrowGap: true })) }) : null,
+          short > 0 ? btn('Call it a night', { class: 'wide', onclick: ui.do(() => run.rope()) }) : null))));
+}
+
+/** 5 AM: Gaetano's table is done. Markers come due, and Sal may be at the door. */
+export function dawn(run, ui) {
+  const S = run.state;
+  const d = S.dawn;
+  const price = run.house().price;
+  const lines = [];
+  if (d.beaten) lines.push(`You beat Gaetano's table, ${money(d.net)} up. He smiles like he expected it.`);
+  else lines.push(`Gaetano's table took ${money(Math.max(0, -d.net))}. He gathers the cards himself.`);
+  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.backroom')})` } },
+    h('div', { class: 'dim' }),
+    h('div', { class: 'safe' },
+      h('div', { class: 'abs col', style: { left: '16px', top: '16px', width: '220px', alignItems: 'center' } },
+        plaque({ portrait: 'portrait.gaetano', name: 'Gaetano', sub: 'Dawn' }),
+        h('div', { class: 'speech', style: { marginTop: '10px' } },
+          d.mustWalk ? '"You have the money. Sal will walk you out. If he wants to."'
+            : '"The sun is coming up. Let\'s settle what you owe, and see what\'s left."')),
+      h('div', { class: 'abs panel bevel-out col', style: { left: '256px', right: '120px', top: '40px' } },
+        h('h3', {}, `${clockLabel(S.clock)} · Dawn`),
+        lines.map((l) => h('p', {}, l)),
+        d.settled
+          ? h('p', {}, `Markers repaid: ${money(d.repaid)}. You have ${money(run.netWorth())} for a ${money(price)} house.`)
+          : h('p', {}, `Markers due: ${money(S.markers)}. They come out of your cash first, then the safe deposit box.`),
+        statusBlock(run),
+        d.mustWalk
+          ? [h('p', { class: 'small' }, 'You didn\'t beat Gaetano, so Sal stops you at the door. This Walk Out has no Turn Back.'),
+            btn('Face Sal', { class: 'wide', onclick: ui.do(() => run.scram()) })]
+          : btn('Settle up', { class: 'wide', onclick: ui.do(() => run.settleDawn()) }))));
+}
+
+/** The tutorial's last stop: Sal at the door. */
+export function door(run, ui) {
+  const S = run.state;
+  const price = run.house().price;
+  const cash = run.cash();
+  const gap = price - cash;
+  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.exterior')})` } },
+    h('div', { class: 'dim' }),
+    h('div', { class: 'safe' },
+      h('div', { class: 'abs col', style: { left: '16px', top: '16px', width: '200px', alignItems: 'center' } },
+        plaque({ portrait: 'portrait.sal', name: 'Sal', sub: 'Pit boss' }),
+        h('div', { class: 'speech', style: { marginTop: '10px' } }, '"Leaving so soon? One for the road. House insists."')),
+      h('div', { class: 'abs panel bevel-out col', style: { left: '236px', width: '380px', top: '40px' } },
+        h('h3', {}, 'The Door'),
+        h('p', {}, `The trailer is ${money(price)}. You have ${money(cash)}${S.markers ? `, and you owe Gaetano ${money(S.markers)}` : ''}.`),
+        gap > 0
+          ? [h('p', { class: 'small' }, `You're ${money(gap)} short. Gaetano leans in: "I'll cover it. Pay me back whenever."`),
+            btn(`Take a ${money(gap)} marker`, { class: 'wide', onclick: ui.do(() => run.coverGap()) }),
+            btn('Go home without the trailer', { class: 'wide', onclick: ui.do(() => run.end('short')) })]
+          : btn('Walk Out past Sal', { class: 'wide', onclick: ui.do(() => run.scram()) })),
+      tutorialTip(run, 'door')));
+}
+
+const ENDINGS = {
+  scrammed: { title: 'Scrammed', bg: 'bg.exterior', who: 'Gaetano', portrait: 'portrait.gaetano',
+    story: (S, e) => (e.markers
+      ? `${S.sucker.name} walks past Sal with ${money(e.bankroll)}. The house is theirs again, and Gaetano holds a marker for ${money(e.markers)} on it.`
+      : `${S.sucker.name} walks past Sal and out into the parking lot with ${money(e.bankroll)}. The house is theirs again.`),
+    line: '"Leaving already? Come back soon. Everyone does."' },
+  dawnWin: { title: 'Dawn', bg: 'bg.exterior', who: 'Gaetano', portrait: 'portrait.gaetano',
+    story: (S, e) => `${S.sucker.name} beat Gaetano at his own table and walked out at sunrise with ${money(e.bankroll)}. Nobody stopped them.`,
+    line: '"Well played. Truly. I\'ll see you again."' },
+  dawnShort: { title: 'Sunrise', bg: 'bg.exterior', who: 'Stan', portrait: 'portrait.stan',
+    story: (S, e) => `The sun comes up on ${S.sucker.name} with ${money(e.netWorth)}, short of the ${money(e.house)} house.`,
+    line: '"You made it to morning. That\'s more than most. Go get some breakfast."' },
+  collected: { title: 'Collected', bg: 'bg.office', who: 'Carmine', portrait: 'portrait.carmine',
+    story: (S, e) => `At dawn ${S.sucker.name} owes Gaetano ${money(e.markers)} and can't cover it. Carmine walks them to a car with no plates.`,
+    line: '"Gaetano says no hard feelings. I have some, though."' },
+  cutOff: { title: 'Cut Off', bg: 'bg.lobby', who: 'Sal', portrait: 'portrait.sal',
+    story: (S) => `Sal stops ${S.sucker.name} ten feet from the door. Security counts out the chips. The night is over.`,
+    line: '"House rules. Nothing personal."' },
+  busted: { title: 'Busted', bg: 'bg.lobby', who: 'Gaetano', portrait: 'portrait.gaetano',
+    story: (S) => `${S.sucker.name} is out of chips and out of credit at ${clockLabel(S.clock)}.`,
+    line: '"Nobody\'s luck lasts all night. Mine does."' },
+  rope: { title: 'Rope Refused', bg: 'bg.highlimit', who: 'Gaetano', portrait: 'portrait.gaetano',
+    story: (S, e) => `The bouncer at the rope into ${ACT_NAMES[e.act + 1] ?? 'the next room'} doesn't look at ${S.sucker.name} twice. ${money(e.bankroll)} doesn't get you past.`,
+    line: '"Next time, ask me first. I always have something for a friend."' },
+  short: { title: 'Home Short', bg: 'bg.exterior', who: 'Stan', portrait: 'portrait.stan',
+    story: (S, e) => `${S.sucker.name} goes home with ${money(e.bankroll)} and no trailer. At least there's no marker.`,
+    line: '"Smart. Come back when you\'re ready. I\'ll be here."' },
+};
+
+const FEATS = {
+  icarus: { name: 'Icarus', text: 'Reached $1M (or 4× the house), then crashed. Opens Wax Wings once feats arrive.' },
+  flameout: { name: 'Flameout', text: 'Cut Off with Sal calling Gaetano. Opens Ashes once feats arrive.' },
+};
+
+export function ending(run, ui, go) {
+  const S = run.state;
+  const e = S.ending;
+  const end = ENDINGS[e.id] ?? ENDINGS.busted;
+  const won = e.won;
+  const stat = (label, value) => h('div', { class: 'row' }, h('span', { class: 'label grow' }, label), h('b', {}, value));
+  const where = e.id === 'dawnWin' || e.id === 'dawnShort' || e.id === 'collected' ? 'Dawn, Gaetano\'s table'
+    : e.rows > (S.map?.rows ?? 10) ? `Act ${e.act} boss` : e.rows ? `Act ${e.act}, row ${e.rows}` : `The start of Act ${e.act}`;
+  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset(end.bg)})` } },
+    h('div', { class: 'dim' }),
+    h('div', { class: 'safe' },
+      h('div', { class: 'abs panel bevel-out col', style: { left: '150px', width: '500px', top: '16px', bottom: '16px' } },
+        h('div', { class: `ending-title ${won ? 'won' : ''}` }, end.title),
+        h('div', { class: 'bevel-in paper' }, end.story(S, e)),
+        h('div', { class: 'row', style: { alignItems: 'flex-start' } },
+          h('div', { style: { transform: 'scale(0.7)', transformOrigin: 'top left', width: '100px', height: '100px' } }, plaque({ portrait: end.portrait, name: end.who })),
+          h('div', { class: 'speech grow' }, end.line)),
+        h('div', { class: 'col', style: { gap: '2px', flex: '1 1 auto', minHeight: 0, overflowY: 'auto' } },
+          stat('Bankroll', money(e.bankroll)),
+          e.markers ? stat('Markers', `−${money(e.markers)}`) : null,
+          stat('Net worth', `${money(e.netWorth)} of ${money(e.house)}`),
+          stat('Got as far as', S.tutorial ? (['scrammed', 'short', 'cutOff'].includes(e.id) ? 'The door' : `Row ${e.rows} of ${S.map?.rows ?? 6}`) : where),
+          stat('Rounds played', String(S.stats.rounds)),
+          stat('Total wagered', money(S.stats.wagered)),
+          stat('Biggest win', money(S.stats.biggestWin)),
+          stat('Peak net worth', money(S.stats.peak)),
+          S.stats.vig ? stat('Vig paid to Gaetano', money(S.stats.vig)) : null,
+          stat('Back Office visits', String(S.stats.offices)),
+          e.milestones?.length ? h('h3', {}, 'High Water') : null,
+          (e.milestones ?? []).map((m) => stat(m.label, m.awarded ? 'Kept' : 'Lost with the night')),
+          e.feats?.length ? h('h3', {}, 'Feats') : null,
+          (e.feats ?? []).map((f) => h('div', { class: 'small' }, h('b', {}, FEATS[f].name), `: ${FEATS[f].text}`)),
+          stat('Seed', S.seed)),
+        h('div', { class: 'row' }, h('span', { class: 'grow' }),
+          btn('Title Screen', { onclick: () => go('title') }),
+          btn('New Night', { onclick: ui.do(() => run.start()) })))));
+}

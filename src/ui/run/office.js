@@ -1,0 +1,135 @@
+// The Back Office (In-Between with Carmine) and Sal's Walk Out.
+import { h } from '../dom.js';
+import { btn, plaque, cardSVG, cardBack, money, symbolSVG } from '../widgets.js';
+import { asset } from '../../assets/assets.js';
+import { ITEM_BY_ID } from '../../content/items/index.js';
+import { legalActions as ibLegal, callChance, isOver as ibOver, spread } from '../../games/inbetween/engine.js';
+import { legalActions as bjLegal } from '../../games/blackjack/engine.js';
+import { handValue } from '../../games/blackjack/cards.js';
+import { MOODS } from '../../run/walkout.js';
+import { WALK_BETS } from '../../run/run.js';
+
+const pip = (on, color) => h('div', { class: 'pip', style: { background: on ? color : '#444' } });
+const pips = (label, n, total, color) => h('div', { class: 'row' },
+  h('span', { class: 'label', style: { width: '86px' } }, label),
+  Array.from({ length: total }, (_, i) => pip(i < n, color)));
+const pct = (p) => `${Math.round(p * 100)}%`;
+
+export function office(run, ui) {
+  const S = run.state;
+  const o = S.office;
+  const s = o.session;
+  const over = ibOver(s);
+  const legal = ibLegal(s);
+  const can = (t) => legal.some((a) => a.type === t);
+  const last = o.lastEvents.find((e) => e.type === 'call');
+  const passed = o.lastEvents.find((e) => e.type === 'pass');
+  let line = '"Mr. Gaetano don\'t like cheats in his house. Sit. We play a little In-Between."';
+  if (last) line = last.win ? '"Huh. Lucky."' : `"That's ${money(Math.floor(s.lost / Math.max(1, s.losses)))} you don't have anymore."`;
+  if (passed) line = '"Pass. Sure. You got a few of those."';
+  if (over) line = s.won ? '"Fine. Go. Heat\'s off you, for now."' : '"The toys stay here. Go on, back to your fun."';
+  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.office')})` } },
+    h('div', { class: 'dim' }),
+    h('div', { class: 'safe' },
+      h('div', { class: 'abs col', style: { left: '16px', top: '16px', width: '220px', alignItems: 'center' } },
+        plaque({ portrait: 'portrait.carmine', name: 'Carmine', sub: 'The Back Office' }),
+        h('div', { class: 'speech', style: { marginTop: '10px' } }, line)),
+      h('div', { class: 'abs panel bevel-out col', style: { left: '256px', width: '500px', top: '16px' } },
+        h('h3', {}, 'In-Between'),
+        h('div', { class: 'small' }, `Call if the next card lands strictly between Carmine's two, or Call Outside if it lands outside them. A card matching either one loses. Win ${s.rules.wins} calls before you lose ${s.rules.losses}. Each lost call costs ${s.rules.lossShare * 100}% of your bankroll. Lose, and Carmine keeps every Cheat item.`),
+        h('div', { class: 'row', style: { justifyContent: 'center', gap: '18px', padding: '14px', background: 'var(--felt)', border: '2px solid #000' } },
+          over && last ? [cardSVG(last.pair[0]), cardSVG(last.third), cardSVG(last.pair[1])]
+            : [cardSVG(s.pair[0]), h('div', { class: 'card-slot' }), cardSVG(s.pair[1])]),
+        last && !over ? h('div', { class: 'small center' }, `Last call${last.outside ? ' (outside)' : ''}: ${last.third.rank} against ${last.pair[0].rank} and ${last.pair[1].rank}, ${last.win ? 'won' : 'lost'}.`) : null,
+        pips('Calls won', s.wins, s.rules.wins, '#2ecc40'),
+        pips('Losses', s.losses, s.rules.losses, '#e0302a'),
+        pips('Passes', s.passesLeft, Math.max(s.passesLeft, 3), '#f0c020'),
+        h('div', { class: 'row' }, h('span', { class: 'label grow' }, 'Bankroll'), h('b', {}, money(s.bankroll)), s.lost ? h('span', { class: 'small' }, `(lost ${money(s.lost)})`) : null),
+        over
+          ? [h('div', { class: 'bevel-in paper' }, s.won
+            ? `You win. Heat drops to 40.`
+            : `You lose. Heat drops to 40. Carmine keeps ${o.taken.length ? o.taken.map((id) => ITEM_BY_ID[id].name).join(', ') : 'nothing (you had no Cheat items)'}.`),
+          h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Back to the floor', { onclick: ui.do(() => run.leaveOffice()) }))]
+          : h('div', { class: 'row' },
+            h('span', { class: 'small grow' }, `Spread ${spread(s.pair)} · Between ${pct(callChance(s))} · Outside ${pct(callChance(s, true))}`),
+            btn(`Pass (${s.passesLeft})`, { disabled: !can('pass'), onclick: ui.do(() => run.officeAct({ type: 'pass' })) }),
+            s.rules.outside ? btn('Call Outside', { disabled: !can('callOutside'), onclick: ui.do(() => run.officeAct({ type: 'callOutside' })) }) : null,
+            btn('Call', { disabled: !can('call'), onclick: ui.do(() => run.officeAct({ type: 'call' })) })))));
+}
+
+// ---------- Sal's Walk Out ----------
+
+const RESULT_TEXT = { win: 'Won', loss: 'Lost', replay: 'Replay' };
+const GAME = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots' };
+
+export function walkout(run, ui) {
+  const S = run.state;
+  const w = S.walkout;
+  const mood = MOODS.find((m) => m.id === w.mood);
+  const odds = run.walkOdds();
+  const s = w.session;
+  const live = s && s.phase !== 'over';
+  let bet = 'red';
+
+  let table = null;
+  if (s && w.game === 'blackjack') {
+    const total = (cards) => handValue(cards).total;
+    const inRound = s.phase === 'play' || s.phase === 'insurance';
+    const legal = bjLegal(s);
+    const can = (t) => legal.some((a) => a.type === t);
+    const a = (label, type) => btn(label, { disabled: !can(type), onclick: ui.do(() => run.walkAct({ type })) });
+    table = h('div', { class: 'col walk-felt' },
+      h('div', { class: 'row', style: { justifyContent: 'center' } },
+        s.dealer.map((c, i) => (i === 1 && inRound && !s.peeked && !s.holeShown ? cardBack() : cardSVG(c))),
+        !inRound ? h('div', { class: 'tag' }, `Dealer ${total(s.dealer)}`) : null),
+      h('div', { class: 'row', style: { justifyContent: 'center', gap: '18px' } },
+        s.hands.map((hd, i) => h('div', { class: `hand-box ${inRound && i === s.active ? 'active' : ''}` },
+          h('div', { class: 'hand' }, hd.cards.map((c) => cardSVG(c))),
+          h('div', { class: 'tag' }, String(total(hd.cards)))))),
+      live ? h('div', { class: 'row', style: { justifyContent: 'center' } },
+        s.phase === 'insurance' ? [a('Insure', 'insure'), a('No Insurance', 'decline')]
+          : [a('Hit', 'hit'), a('Stand', 'stand'), a('Double', 'double'), a('Split', 'split'), s.charges.peek > 0 ? a(`Peek (${s.charges.peek})`, 'peek') : null]) : null);
+  } else if (s && w.game === 'roulette') {
+    const spin = s.history.at(-1);
+    table = h('div', { class: 'col walk-felt center' },
+      h('div', { style: { font: 'bold 40px Georgia, serif', color: '#fff' } }, String(spin)),
+      h('div', { class: 'small', style: { color: '#fff' } }, `Your bet: ${s.lastBets[0].id.replace(':', ' ')}`));
+  } else if (s && w.game === 'slots') {
+    table = h('div', { class: 'row walk-felt', style: { justifyContent: 'center', gap: '4px' } },
+      s.grid[0].map((_, c) => h('div', { class: 'col', style: { background: '#fff', border: '2px solid #000' } }, s.grid.map((row) => h('div', { html: symbolSVG(row[c], 40) })))));
+  }
+
+  const lastRound = w.history.at(-1);
+  const sal = w.phase === 'play'
+    ? (lastRound ? { win: '"Hm."', loss: '"House insists."', replay: '"Again."' }[lastRound.result] : '"Leaving so soon? One for the road. House insists."')
+    : '';
+  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.lobby')})` } },
+    h('div', { class: 'dim' }),
+    h('div', { class: 'safe' },
+      h('div', { class: 'abs col', style: { left: '16px', top: '16px', width: '200px', alignItems: 'center' } },
+        plaque({ portrait: 'portrait.sal', name: 'Sal', sub: mood.name }),
+        h('div', { class: 'speech', style: { marginTop: '10px' } }, sal)),
+      h('div', { class: 'abs panel bevel-out col', style: { left: '232px', width: '540px', top: '16px' } },
+        h('h3', {}, "Sal's Walk Out"),
+        h('div', { class: 'small' }, `${mood.name}: win ${w.need} before you lose ${w.limit}. No money changes hands; your whole stack (${money(run.netWorth())}) rides on it. One round at a time, any game.`),
+        h('div', { class: 'small' }, [
+          w.rules.tiesGoToPlayer ? 'Blackjack ties go to you.' : 'Sal is furious: blackjack ties replay.',
+          '0 and 00 replay unless your bet covers them.', 'Any paying slot line wins.',
+          w.key ? 'Your House Key counts one win.' : '',
+          w.disabled.length ? `Disabled tonight: ${w.disabled.map((id) => ITEM_BY_ID[id].name).join(', ')}.` : '',
+        ].filter(Boolean).join(' ')),
+        pips('Wins', w.wins, w.need, '#2ecc40'),
+        pips('Losses', w.losses, w.limit, '#e0302a'),
+        h('div', { class: 'small' }, `About ${pct(odds.blackjack)} a round at blackjack, ${pct(odds.roulette)} at roulette, ${pct(odds.slots)} at slots. Chance to get out from here: about ${pct(odds.overall)}.`),
+        table,
+        lastRound && !live ? h('div', { class: 'bevel-in paper center' }, `${GAME[lastRound.game]}: ${RESULT_TEXT[lastRound.result]}.`) : null,
+        live ? null : h('div', { class: 'col', style: { gap: '4px' } },
+          h('div', { class: 'row' },
+            btn('Blackjack hand', { class: 'grow', onclick: ui.do(() => run.walkRound('blackjack')) }),
+            btn('Slot pull', { class: 'grow', onclick: ui.do(() => run.walkRound('slots')) })),
+          h('div', { class: 'row' },
+            h('select', { class: 'grow', onchange: (e) => { bet = e.target.value; } }, WALK_BETS.map((b) => h('option', { value: b }, b.replace('dozen:', 'Dozen ').replace(/^\w/, (c) => c.toUpperCase())))),
+            btn('Roulette spin', { class: 'grow', onclick: ui.do(() => run.walkRound('roulette', bet)) })),
+          w.final ? h('div', { class: 'small' }, 'No turning back at dawn.') : h('div', { class: 'row' }, h('span', { class: 'grow' }),
+            btn('Turn Back (+15 Heat)', { onclick: ui.do(() => run.turnBack()), title: 'Go back to the floor with your money. Sal will be one step worse next time.' }))))));
+}

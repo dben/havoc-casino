@@ -1,0 +1,26 @@
+/* Corruption stage 0 — Opening Night: 90s teal, purple and magenta swizzle, chrome. */
+:root[data-stage="0"] {
+  --chrome-face: #c3c0cc;
+  --chrome-light: #ffffff;
+  --chrome-dark: #5e5a6e;
+  --chrome-darker: #25222f;
+  --title-a: #4b1d8f;
+  --title-b: #139a9a;
+  --title-text: #ffffff;
+  --accent: #d62ad0;
+  --accent-2: #1fc8c8;
+  --neon: #ff4fd8;
+  --neon-2: #3ff7f0;
+  --felt: #13703a;
+  --felt-dark: #0a4a25;
+  --felt-line: #e8e3c4;
+  --plaque-wood: #6b3a1f;
+  --plaque-gold: #e9cf6a;
+  --panel-text: #111111;
+  --screen-bg: #0e0a1f;
+  --metal-hi: #ffffff;
+  --metal-mid: #c9c9d2;
+  --metal-lo: #6a6a76;
+  --metal-deep: #2a2a33;
+  --page-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Crect width='160' height='160' fill='%2316112e'/%3E%3Cpath d='M10 30 q15 -20 30 0 t30 0 t30 0' stroke='%2321c7c7' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M86 104 l12 -14 l12 14 l12 -14 l12 14' stroke='%23b13bd6' stroke-width='5' fill='none' stroke-linejoin='round'/%3E%3Cpath d='M18 118 q10 20 30 10 q20 -10 25 15' stroke='%23f0e04a' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='124' cy='36' r='6' fill='%23ff5aa5'/%3E%3Ccircle cx='70' cy='150' r='4' fill='%2321c7c7'/%3E%3Cpath d='M56 72 q20 -25 40 0' stroke='%23ff5aa5' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+}

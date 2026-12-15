@@ -1,0 +1,325 @@
+// Slot machine, played through the engine in free play.
+// The cabinet is drawn from the session: its reels, lines, pay table and meters.
+import { h } from '../dom.js';
+import { btn, symbolSVG, money, receiptLines, itemList } from '../widgets.js';
+import { asset } from '../../assets/assets.js';
+import { MACHINES, machinePaytable, stripCounts, gridFromStops, evaluateGrid, lineBetOptions, defaultLines, FREE_SPINS } from '../../games/slots/engine.js';
+import { createReels, buildStrip, spinGrid } from '../../games/slots/reels.js';
+import { createRng } from '../../core/rng.js';
+import { seat, sessionOver, tableItems, roundLabel, leaveLabel, leaveTitle } from '../table.js';
+
+const GAME = 'slots';
+const LOOK = {
+  luckySevens: { name: 'LUCKY SEVENS', tagline: 'TWO SEVENS ON EVERY REEL', a: 'var(--title-a)', b: 'var(--accent)', c: 'var(--neon-2)' },
+  fruitStand: { name: 'FRUIT STAND', tagline: 'FRUIT PAYS DOUBLE', a: '#1f7a2a', b: '#f08a1a', c: '#ffe14a' },
+  standard: { name: 'HAVOC CLASSIC', tagline: 'ONE OF EVERYTHING', a: '#0b3d7a', b: '#2ab3d6', c: '#bff6ff' },
+};
+const PAY_ORDER = ['seven', 'doublebar', 'bar', 'bell', 'lemon', 'cherry'];
+
+// Reel window geometry (matches .reel in slots.css).
+const ROW = 44;
+const REEL_W = 90;
+const GAP = 4;
+const RW = 3 * REEL_W + 2 * GAP;
+// Lines are numbered the way the glass shows them: middle row first.
+// Engine order on 3 rows: top, middle, bottom, diagonal down, diagonal up, then pattern lines.
+const LABEL = [2, 1, 3, 4, 5, 6, 7, 8];
+const LINE_COLOR = { 1: '#ff2a2a', 2: '#ffd400', 3: '#29d0ff', 4: '#ff5ad8', 5: '#6cff5a', 6: '#ff9a2a', 7: '#ffffff', 8: '#b07aff' };
+
+const CANDLE = `<svg viewBox="0 0 28 30" width="28" height="30" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="cdl" x1="0" x2="1"><stop offset="0" stop-color="#7a0000"/><stop offset=".35" stop-color="#ff6a5a"/><stop offset="1" stop-color="#8a0000"/></linearGradient>
+  <linearGradient id="cdw" x1="0" x2="1"><stop offset="0" stop-color="#999"/><stop offset=".35" stop-color="#fff"/><stop offset="1" stop-color="#aaa"/></linearGradient></defs>
+  <rect x="2" y="24" width="24" height="6" rx="1" fill="url(#cdw)" stroke="#222"/>
+  <rect x="5" y="14" width="18" height="10" fill="url(#cdw)" stroke="#222"/>
+  <path d="M5 14 V7 a9 7 0 0 1 18 0 V14z" fill="url(#cdl)" stroke="#300"/>
+  <ellipse cx="11" cy="7" rx="2.5" ry="3" fill="#fff" opacity=".6"/></svg>`;
+
+const LEVER = `<svg viewBox="0 0 44 220" width="44" height="220" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="lvm" x1="0" x2="1"><stop offset="0" style="stop-color:var(--metal-lo)"/><stop offset=".4" style="stop-color:var(--metal-hi)"/><stop offset="1" style="stop-color:var(--metal-lo)"/></linearGradient>
+    <radialGradient id="lvb" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffb0a0"/><stop offset=".35" stop-color="#e01a10"/><stop offset="1" stop-color="#4a0000"/></radialGradient>
+  </defs>
+  <rect x="0" y="140" width="20" height="74" rx="4" style="fill:url(#lvm)" stroke="#111"/>
+  <rect x="24" y="30" width="7" height="160" rx="3" style="fill:url(#lvm)" stroke="#111" transform="rotate(4 27 180)"/>
+  <circle cx="22" cy="180" r="13" style="fill:url(#lvm)" stroke="#111"/>
+  <circle cx="22" cy="180" r="5" fill="#333"/>
+  <circle cx="32" cy="26" r="15" fill="url(#lvb)" stroke="#2a0000"/></svg>`;
+
+const ptX = (reel) => reel * (REEL_W + GAP) + REEL_W / 2;
+const ptY = (row) => row * ROW + ROW / 2;
+
+function linesSVG(lines, lit) {
+  const paths = lines.map((rows, i) => {
+    const n = LABEL[i];
+    const on = lit ? lit.has(i) : n === 1;
+    const pts = rows.map((r, reel) => `${reel === 0 ? 0 : reel === rows.length - 1 ? RW : ptX(reel)},${ptY(r)}`).join(' ');
+    return `<polyline points="${pts}" fill="none" stroke="${LINE_COLOR[n]}" stroke-width="${on ? 3 : 2}" opacity="${on ? 0.95 : lit ? 0.18 : 0.5}"/>`;
+  });
+  return `<svg class="lines" viewBox="0 0 ${RW} ${ROW * 3}" width="${RW}" height="${ROW * 3}" xmlns="http://www.w3.org/2000/svg">${paths.join('')}</svg>`;
+}
+
+/** Side tabs: one per line, spread out where several lines start on the same row. */
+function lineTabs(lines, side) {
+  const byRow = new Map();
+  lines.forEach((rows, i) => {
+    const r = side === 'left' ? rows[0] : rows[rows.length - 1];
+    byRow.set(r, [...(byRow.get(r) ?? []), i]);
+  });
+  const tabs = [];
+  for (const [r, list] of byRow) {
+    const sorted = list.sort((a, b) => (LABEL[a] - LABEL[b]));
+    // The straight row line sits in the middle of its group.
+    const straight = sorted.find((i) => lines[i].every((x) => x === r));
+    const others = sorted.filter((i) => i !== straight);
+    const ordered = [...others.slice(0, Math.ceil(others.length / 2)), straight, ...others.slice(Math.ceil(others.length / 2))].filter((x) => x !== undefined);
+    ordered.forEach((i, k) => tabs.push([LABEL[i], ptY(r) + (k - (ordered.length - 1) / 2) * 17]));
+  }
+  return h('div', { class: `line-tabs ${side}` },
+    tabs.map(([n, ty]) => h('div', { class: 'line-tab', style: { top: `${ty + 4}px`, background: LINE_COLOR[n] } }, String(n))));
+}
+
+function led(label, value, digits) {
+  return h('div', { class: 'meter' },
+    h('div', { class: 'led' }, h('span', { class: 'ghost' }, '8'.repeat(digits)), h('span', { class: 'val' }, String(value))),
+    h('label', {}, label));
+}
+
+const key = (label, color, opts = {}) => h('button', {
+  class: `key ${opts.big ? 'big' : ''} ${opts.on ? 'on' : ''}`,
+  style: { '--k': color, '--glow': opts.lit ? color : 'transparent' },
+  disabled: opts.disabled,
+  onclick: opts.onclick,
+  title: opts.title,
+}, label, opts.note ? h('small', {}, opts.note) : null);
+
+function payTable(machineId, paytable, win) {
+  const counts = stripCounts(MACHINES[machineId]);
+  const rows = PAY_ORDER.filter((sym) => counts[sym] > 0).map((sym) => [sym, ...paytable[sym].slice(0, 3)]);
+  const winRuns = new Map((win ?? []).map((w) => [w.symbol, w.run]));
+  return h('table', { class: 'paytable' },
+    h('tr', {}, h('th', {}), ['3 IN A ROW', '4 🔒', '5 🔒'].map((t) => h('th', {}, t))),
+    rows.map(([sym, ...pays]) => h('tr', { class: winRuns.get(sym) >= 3 ? 'hit' : '' },
+      h('td', { class: 'combo', html: symbolSVG(sym, 16).repeat(3) }),
+      pays.map((p, i) => h('td', { class: `c${i + 1} ${i > 0 ? 'locked' : ''} ${i === 0 ? 'on' : ''}` }, p.toLocaleString('en-US'))))),
+    h('tr', { class: winRuns.get('cherry') === 2 ? 'hit' : '' },
+      h('td', { class: 'combo', html: `${symbolSVG('cherry', 16).repeat(2)}<span class="any">ANY</span>` }),
+      h('td', { class: 'c1 on' }, '1'), h('td', { class: 'c2 locked' }, '—'), h('td', { class: 'c3 locked' }, '—')),
+    h('tr', { class: 'foot' }, h('td', { colspan: 4, html:
+      `${counts.wild ? `${symbolSVG('wild', 16)} SUBSTITUTES &nbsp;·&nbsp; ` : ''}3 ${symbolSVG('scatter', 16)} ON REELS 1–3 = ${FREE_SPINS} FREE SPINS` })),
+  );
+}
+
+/** A dimmed neighbor machine: a fixed sample grid, click to move over. */
+function neighbor(machineId, x, onclick) {
+  const look = LOOK[machineId];
+  const rng = createRng(`neighbor:${machineId}`);
+  const reels = createReels(rng.stream('m'), 3, buildStrip(stripCounts(MACHINES[machineId])));
+  const grid = spinGrid(rng.stream('r'), reels, 3);
+  const lines = defaultLines(3, 3);
+  return h('div', {
+    class: 'slot-cab dimmed neighbor', style: { left: `${x}px`, top: '26px', '--m-a': look.a, '--m-b': look.b, '--m-c': look.c },
+    onclick, title: `Move to ${MACHINES[machineId].name}`,
+  },
+  h('div', { class: 'cab-crown' }, h('div', { class: 'cab-candle', html: CANDLE })),
+  h('div', { class: 'cab-body' },
+    h('div', { class: 'cab-glass' },
+      h('div', { class: 'cab-logo' }, look.name, h('small', {}, look.tagline)),
+      payTable(machineId, machinePaytable(MACHINES[machineId]))),
+    h('div', { class: 'cab-bay' },
+      lineTabs(lines, 'left'),
+      h('div', { class: 'reels' },
+        [0, 1, 2].map((reel) => h('div', { class: 'reel' }, grid.map((row) => h('div', { html: symbolSVG(row[reel], 40) })))),
+        h('div', { html: linesSVG(lines, null), style: { display: 'contents' } })),
+      lineTabs(lines, 'right')),
+    h('div', { class: 'cab-meters' }, led('LINES', '5', 1), led('CREDITS', '0', 6), led('BET', '0', 4), led('WINNER PAID', '0', 5)),
+    h('div', { class: 'cab-warning' }, 'MALFUNCTION VOIDS ALL PAYS AND PLAYS'),
+    h('div', { class: 'cab-deck' },
+      ['COLOR UP', 'BET ONE', 'BET MAX', 'HOLD', 'NUDGE'].map((k, i) => key(k, ['#e8e8e8', '#ffd23a', '#ffd23a', '#3fd8d8', '#3fd8d8'][i], { disabled: true })),
+      key('SPIN', '#3ccf4e', { big: true, disabled: true })),
+    h('div', { class: 'cab-belly' }, h('div', { class: 'cab-logo' }, look.name)),
+    h('div', { class: 'cab-tray' })),
+  h('div', { class: 'cab-lever', html: LEVER }));
+}
+
+export default {
+  id: 'slots',
+  title: 'Slots — Free Play',
+  render(ctx) {
+    const { fp, refresh, go } = ctx;
+    const root = h('div', { class: 'screen', style: { background: '#000' } });
+    let s = null;
+    let lineBet = 0;
+    let holdMode = false;
+    let held = new Set();
+    let lastWins = null; // { wins, lit: Set of line indexes }
+    let paid = 0;
+    let msg = null;
+    let dialog = null;
+
+    function sitDown() {
+      const r = seat(fp, GAME, go);
+      if (r.block) {
+        dialog = r.block;
+        return;
+      }
+      s = r.session;
+      lineBet = s.lineBet || s.unit;
+      fixBet();
+      msg = { text: `${MACHINES[s.machine].name}. ${money(s.unit)} a line, ${s.lines.length} lines.` };
+    }
+
+    function fixBet() {
+      const opts = lineBetOptions(s);
+      if (!opts.includes(lineBet)) lineBet = [...opts].reverse().find((b) => b <= lineBet) ?? opts[0] ?? s.unit;
+    }
+
+    function finished(summary) {
+      dialog = sessionOver(ctx, summary, () => { dialog = null; lastWins = null; paid = 0; sitDown(); draw(); });
+    }
+
+    function result(r) {
+      const parts = [];
+      let tone = '';
+      for (const e of r.events) {
+        if (e.type === 'pull' && e.free) parts.push('Free spin.');
+        if (e.type === 'settle') {
+          lastWins = { wins: e.wins, lit: new Set(e.wins.map((w) => w.line)) };
+          paid = e.paid;
+          if (e.paid > 0) {
+            parts.push(`${e.wins.length} line${e.wins.length > 1 ? 's pay' : ' pays'} ${money(e.paid)}.`);
+            tone = 'win';
+          } else parts.push('No win.');
+        }
+        if (e.type === 'freeSpins') parts.push(`Three coins: ${e.added} free spins!`);
+      }
+      if (s.phase === 'adjust') {
+        const pre = evaluateGrid(s.grid, s.lines, s.paytable);
+        lastWins = { wins: pre.wins, lit: new Set(pre.wins.map((w) => w.line)) };
+        paid = 0;
+        parts.push(`Nudge a reel or collect. Pays ${money(pre.pays * s.lineBet)} as it stands.`);
+      }
+      return { text: parts.join(' '), tone, receipt: receiptLines(r.log) };
+    }
+
+    function act(action) {
+      const r = fp.act(GAME, action);
+      msg = result(r);
+      if (r.over) finished(r.summary);
+      else fixBet();
+      draw();
+    }
+
+    function spin() {
+      if (!s) return;
+      if (s.phase === 'adjust') return act({ type: 'collect' });
+      if (s.phase !== 'bet') return undefined;
+      const hold = holdMode ? [...held].sort() : [];
+      if (holdMode && (hold.length === 0 || hold.length >= s.reels.length)) {
+        msg = { text: hold.length ? 'Leave at least one reel free to spin.' : 'Click the reels to hold, or press Hold again to cancel.' };
+        return draw();
+      }
+      holdMode = false;
+      held = new Set();
+      return act({ type: 'pull', lineBet: s.freeSpins > 0 ? s.lineBet : lineBet, ...(hold.length ? { hold } : {}) });
+    }
+
+    function switchMachine(id) {
+      if (!fp.canSwitch()) {
+        msg = { text: fp.mode === 'run' ? 'You can only switch machines before your first pull.' : 'Finish this pull first.' };
+        return draw();
+      }
+      fp.switchMachine(id);
+      lastWins = null;
+      paid = 0;
+      sitDown();
+      return draw();
+    }
+
+    function cabinet() {
+      const look = LOOK[s.machine];
+      const grid = s.grid ?? gridFromStops(s.reels, s.stops, s.rows);
+      const betting = s.phase === 'bet';
+      const free = s.freeSpins > 0;
+      const adjust = s.phase === 'adjust';
+      const opts = lineBetOptions(s);
+      const canHold = betting && !free && s.charges.hold > 0 && !!s.grid;
+      const nudging = adjust && s.charges.nudge > 0;
+
+      const reel = (i) => h('div', {
+        class: `reel ${holdMode ? 'pickable' : ''} ${held.has(i) ? 'held' : ''}`,
+        onclick: holdMode ? () => { if (held.has(i)) held.delete(i); else held.add(i); draw(); } : null,
+      },
+      grid.map((row) => h('div', { html: symbolSVG(row[i], 40) })),
+      held.has(i) ? h('div', { class: 'held-tag' }, 'HELD') : null,
+      nudging ? h('button', { class: 'nudge up', title: 'Nudge up', onclick: (e) => { e.stopPropagation(); act({ type: 'nudge', reel: i, dir: 1 }); } }, '▲') : null,
+      nudging ? h('button', { class: 'nudge down', title: 'Nudge down', onclick: (e) => { e.stopPropagation(); act({ type: 'nudge', reel: i, dir: -1 }); } }, '▼') : null);
+
+      return h('div', { class: 'slot-cab', style: { left: '170px', top: '26px', '--m-a': look.a, '--m-b': look.b, '--m-c': look.c } },
+        h('div', { class: 'cab-crown' }, h('div', { class: 'cab-candle', html: CANDLE })),
+        h('div', { class: 'cab-body' },
+          h('div', { class: 'cab-glass' },
+            h('div', { class: 'cab-logo' }, look.name, h('small', {}, free ? `FREE SPINS: ${s.freeSpins} LEFT` : look.tagline)),
+            payTable(s.machine, s.paytable, lastWins?.wins)),
+          h('div', { class: 'cab-bay' },
+            lineTabs(s.lines, 'left'),
+            h('div', { class: 'reels' },
+              s.reels.map((_, i) => reel(i)),
+              h('div', { html: linesSVG(s.lines, lastWins?.lit ?? null), style: { display: 'contents' } })),
+            lineTabs(s.lines, 'right'),
+            h('div', { class: 'bill-acceptor' },
+              h('div', {}, 'INSERT', h('br'), 'BILLS'),
+              h('div', { class: 'arrow' }),
+              h('div', { class: 'arrow' }),
+              h('div', { class: 'bill-slot' }))),
+          h('div', { class: 'cab-meters' },
+            led('LINES', String(s.lines.length), 1),
+            led('CREDITS', String(s.bankroll), 6),
+            h('div', { class: 'meter' }, h('div', { class: 'denom' }, money(free ? s.lineBet : lineBet)), h('label', {}, 'PER LINE')),
+            led('BET', String(free ? 0 : lineBet * s.lines.length), 4),
+            led('WINNER PAID', String(paid), 5)),
+          h('div', { class: 'cab-warning' }, 'MALFUNCTION VOIDS ALL PAYS AND PLAYS'),
+          h('div', { class: 'cab-deck' },
+            key(leaveLabel(s).toUpperCase(), '#e8e8e8', { disabled: !betting || free || !fp.canLeave(s), title: leaveTitle(fp, s), onclick: () => { finished(fp.leave(GAME)); draw(); } }),
+            key('BET ONE', '#ffd23a', { disabled: !betting || free, onclick: () => { lineBet = opts[(opts.indexOf(lineBet) + 1) % opts.length]; draw(); } }),
+            key('BET MAX', '#ffd23a', { disabled: !betting || free, onclick: () => { lineBet = opts[opts.length - 1]; draw(); } }),
+            key('HOLD', '#3fd8d8', { note: `${s.charges.hold} left`, disabled: !canHold, on: holdMode, title: 'Hold reels for the next pull',
+              onclick: () => { holdMode = !holdMode; held = new Set(); msg = { text: holdMode ? 'Click the reels to hold, then spin.' : 'Hold cancelled.' }; draw(); } }),
+            key('NUDGE', '#3fd8d8', { note: `${s.charges.nudge} left`, disabled: !nudging, on: nudging, title: 'After a pull, use the arrows on a reel' }),
+            key(adjust ? 'COLLECT' : free ? 'FREE SPIN' : 'SPIN', '#3ccf4e', { big: true, lit: true, disabled: !(betting || adjust), onclick: spin })),
+          h('div', { class: 'cab-belly' }, h('div', { class: 'cab-logo' }, look.name)),
+          h('div', { class: 'cab-tray' })),
+        h('div', { class: 'cab-lever', html: LEVER, title: 'Pull', onclick: spin }));
+    }
+
+    function sessionPanel() {
+      return h('div', { class: 'abs panel bevel-out col', style: { left: '8px', top: '10px', width: '168px', gap: '3px' } },
+        h('h3', {}, 'Session'),
+        h('div', {}, h('span', { class: 'label' }, 'Pull: '), roundLabel(s, s.phase === 'adjust')),
+        s.freeSpins ? h('div', {}, h('span', { class: 'label' }, 'Free spins: '), String(s.freeSpins)) : null,
+        h('div', {}, h('span', { class: 'label' }, 'Lines: '), `${s.lines.length} · 3×3 grid`),
+        h('div', {}, h('span', { class: 'label' }, 'Bankroll: '), money(s.bankroll)),
+        h('div', {}, h('span', { class: 'label' }, 'Net: '), money(s.net)),
+        msg ? h('div', { class: `bevel-in slot-msg ${msg.tone ?? ''}` },
+          h('div', {}, msg.text),
+          msg.receipt?.length ? h('div', { class: 'receipt' }, msg.receipt.join(' · ')) : null) : null);
+    }
+
+    function draw() {
+      const others = fp.machines().filter((m) => m !== (s?.machine ?? fp.state.machine));
+      root.replaceChildren(
+        h('div', { class: 'slot-floor', style: { backgroundImage: `url(${asset('bg.lobby')})` } }),
+        h('div', { class: 'safe' },
+          others[0] ? neighbor(others[0], -356, () => switchMachine(others[0])) : null,
+          others[1] ? neighbor(others[1], 696, () => switchMachine(others[1])) : null,
+          s ? cabinet() : null),
+        s ? sessionPanel() : null,
+        h('div', { class: 'abs', style: { left: '4px', bottom: '4px' } }, itemList(tableItems(fp, GAME))),
+        dialog);
+      refresh();
+    }
+
+    sitDown();
+    draw();
+    return root;
+  },
+};

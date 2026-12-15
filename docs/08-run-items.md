@@ -1,0 +1,173 @@
+# 08 — Run Items
+
+Everything you collect during a single night. All of it is lost at dawn; the meta layer ([09](09-meta-progression.md)) decides which items can show up.
+
+> **Scope**
+> - **MVP:** about 40 charms (common to rare, few legendaries), about 15 rig items per game, 8 drinks, 3 favors, Stan's Bar with its 3 items, the Gift Shop, reward picks.
+> - **Later:** Made items (Respect 40), the full 150 charms, infernal items from corruption stage 3, more favors.
+> - **Expands via:** every item is a data entry plus hook handlers. See [14](14-expansion-points.md).
+>
+> **Built in M3:** 45 charms (26 any-game, 8 blackjack, 7 roulette, 4 slots; 6 of them boss charms), 15 items per game, 8 drinks. Charm slots (6) and active slots (3 per game) are enforced: a reward or purchase into a full slot asks which owned item to swap out, and an encounter gift that doesn't fit is skipped with a note. Most items were rescaled so one item adds about 3–10 points of return at minimum bets; the per-item numbers are in [15](15-balance-report.md). Favors aren't built.
+
+## Item families
+
+| Family | Slots | Where it lives |
+|--------|-------|----------------|
+| Charms | 6 (expandable to 8) | Passive, all games |
+| Rig items | Per game (Shoe ≤ 15 cards, Wheel ≤ 3 mods per pocket, Reels 15–30 stops) | One game each |
+| Moves / Chips / Controls | 3 per game | Active, charges per session. In M3, slots Mults share these 3 slots |
+| Drinks | 3 | One use |
+| Favors | 1 | One use, from Gaetano |
+
+## Rarity
+
+| Rarity | Color | Notes |
+|--------|-------|-------|
+| Common | Ivory | Simple, small effects |
+| Uncommon | Green felt | Conditional or synergy pieces |
+| Rare | Blue neon | Build-defining |
+| Legendary | Gold | Rule-breaking. Mostly from bosses and high Respect |
+| Made | Black and red | Gaetano-only items. Powerful, always with a cost |
+
+## Tags
+
+Items carry tags so charms can reference them and so the UI can filter:
+
+- **Game**: Blackjack, Roulette, Slots, Any
+- **Cheat**: adds Heat when it triggers
+- **Debt**: interacts with markers
+- **Night**: cares about the clock
+- **Streak**: cares about consecutive wins or losses
+- **Comp**: interacts with comps and rewards
+
+## Charms (sample of ~40 for the starting pool)
+
+The full target is 150+ charms (see [09](09-meta-progression.md)).
+
+### Any game
+
+| Charm | Rarity | Effect |
+|-------|--------|--------|
+| Rabbit's Foot | Common | First losing bet each session is refunded |
+| Lucky Penny | Common | Each winning round gets +$ equal to a quarter of the table minimum |
+| Pinky Ring | Common | +0.5 Mult on wins of 5× table minimum or more |
+| Comp Card | Common | Comp thresholds 20% lower |
+| Cheap Cigar | Common | −1 Heat whenever you lose a bet |
+| Grandma's Rosary | Uncommon | After 3 losses in a row, next win gets ×2 Mult |
+| Casino Matchbook | Uncommon | Shops have 1 extra item |
+| Two-Dollar Watch | Uncommon | Sessions last 2 extra rounds (up to the hard cap) |
+| Hot Hand | Uncommon | +0.3 Mult per consecutive win, resets on loss |
+| Comeback Kid | Uncommon | While bankroll is below the act's starting amount, +1 Mult |
+| Velvet Gloves | Uncommon | Cheat items cost 1 less Heat |
+| Mirror Shades | Rare | Heat never goes above 74 |
+| The Rolex | Rare | Once per act, move to a neighboring node on the same row instead of moving up |
+| Counterfeit Chips | Rare | 10% of each bet is fake: if lost, you keep it (Cheat, +1 Heat per loss) |
+| Double or Nothing | Rare | Every 5th win is doubled, every 5th loss is doubled |
+| The Big Score | Rare | ×1.5 Mult on bets of 20%+ of your bankroll |
+| Gaetano's Business Card | Made | Markers have no vig. Gaetano expects a Favor later |
+| Diamond Cufflinks | Legendary | ×2 Mult on all wins during the final 2 rows of each act |
+
+### Blackjack
+
+| Charm | Rarity | Effect |
+|-------|--------|--------|
+| Dealer's Friend | Common | Dealer shows hole card on 10% of hands |
+| Lazy Dealer | Common | Shoe penetration 90% |
+| Splitsville | Uncommon | Split hands that both win get ×2 Mult |
+| Natural Talent | Uncommon | Blackjacks pay 2:1 |
+| Card Mechanic | Rare | Draw an extra Move each session |
+| Five-Card Charlie | Rare | 5-card hands under 22 win automatically |
+| The Professor | Rare | Shows the best play including your rig and the true count |
+
+### Roulette
+
+| Charm | Rarity | Effect |
+|-------|--------|--------|
+| Red Dress | Common | Red bets get +0.5 Mult |
+| Croupier's Wink | Common | Reveals the croupier's sector at each table |
+| Lucky 17 | Uncommon | 17 gets a free Magnet level |
+| Neighbors | Uncommon | Straight bets also pay 1:1 if the ball lands next to your number |
+| Zero Tolerance | Rare | Zero (and 00) count as wins for all outside bets |
+| The Physicist | Rare | Magnets give +3 weight per level instead of +2 |
+
+### Slots
+
+| Charm | Rarity | Effect |
+|-------|--------|--------|
+| Coin Cup | Common | Each losing pull refunds 10% |
+| Loose Machine | Common | +2% RTP on all machines |
+| Fruit Salad | Uncommon | Cherries, Lemons and Clovers all count as the same symbol |
+| Wild Card | Uncommon | +1 Wild on every strip |
+| Jackpot Fever | Rare | Jackpot meter grows 3× faster |
+| Lever Arm | Rare | +2 Nudge charges per session |
+| One-Armed Bandit | Legendary | Every pull with no win gives +1 Mult to the next pull, stacking |
+
+## Drinks (consumables)
+
+Bought at the Bar and shops, found in Encounters. Use any time outside a resolving round.
+
+| Drink | Price | Effect |
+|-------|-------|--------|
+| Espresso | $150 | +2 rounds this session (up to the hard cap) |
+| Club Soda | $150 | −10 Heat |
+| Martini | $300 | Next 3 wins get +1 Mult |
+| Whiskey Sour | $300 | Next loss is refunded |
+| Champagne | $500 | Next reward pick gets +1 option and +1 rarity tier |
+| Long Island | $400 | Next bet: ×3 Mult if it wins, lose double if it loses |
+| Bloody Mary | $250 | Recharge all Moves / Chips / Controls |
+| Gaetano's Grappa | — | Made. +5 Respect. Gaetano remembers who drank with him |
+
+## Favors
+
+Granted by Gaetano at the Booth or in Encounters. One held at a time. Each one says what he'll want later.
+
+| Favor | Effect | Cost |
+|-------|--------|------|
+| A Word with the Pit Boss | Set Heat to 0 | Run an errand (Encounter) next act |
+| Friendly Dealer | Next blackjack session: Peek is unlimited | −10 Respect if you win over $X |
+| Lucky Table | Choose the game and quirk of your next table node | 10% of that session's winnings |
+| Extension | Skip the next Velvet Rope check | +50% vig at dawn |
+| The Fix | One roulette spin lands on your chosen number | Lose a random charm at dawn |
+
+## Shops
+
+See [03](03-economy.md) for pricing. Stock per Gift Shop:
+
+- 3 charms (one guaranteed to match a game you've built into)
+- 3 rig items (one for each base game)
+- 2 drinks
+- Remove service, reroll button
+
+## Stan's Bar
+
+The Bar is run by Stan (the real San Gaetano, see [10](10-gaetano-and-story.md)). His services are cheap and honest, and none of them add power to cheat with:
+
+- Drinks
+- Lower Heat by 15 (cheaper than Gaetano's Booth)
+- Upgrade one rig item
+- Remove one slot symbol
+- Advice: which nodes ahead are cold, and real odds on your current rig
+
+Rare items only Stan gives:
+
+| Item | Effect |
+|------|--------|
+| Strategy Card | Pocket basic-strategy chart for blackjack (also sold in the Gift Shop) |
+| Stan's Medal | +1 Pass at the Back Office |
+| House Key | Your Walk Out attempt starts with one win already counted. Chance Stan offers it per Bar visit: tier 1 20%, tier 2 10%, tier 3 5%, tier 4 2% |
+
+## Reward picks after tables
+
+After every table session you choose from:
+
+- A rig item for **that table's game** (most common)
+- A charm (about 1 in 4 picks)
+- Cash bonus (10–30× table minimum)
+- Skip (gain a small amount of Clout instead)
+
+## Design rules for items
+
+1. Every item should change a decision. "+5% payouts" is filler; "bets of 20%+ of your bankroll get ×1.5" changes how you bet.
+2. Cross-game charms should reward having more than one rig, so dabbling has value.
+3. Cheat items are the strongest per slot, paid for in Heat.
+4. Show the math. Hovering an item shows its expected effect on the current table when possible.

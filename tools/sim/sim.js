@@ -1,0 +1,264 @@
+#!/usr/bin/env node
+// Balance simulator CLI. Prints markdown tables.
+//
+//   npm run sim                         every report, default sample sizes
+//   npm run sim -- --game blackjack     one game (blackjack, roulette, slots, inbetween, walkout, items, run)
+//   npm run sim -- --scale 0.1          quicker, noisier
+//   npm run sim -- --report docs/15-balance-report.md   also write the results into that doc
+
+import { writeFileSync, readFileSync, existsSync } from 'node:fs';
+import * as sim from './lib.js';
+import { playRun, RUN_STYLES } from './run-bot.js';
+import { TUTORIAL_SEED } from '../../src/run/run.js';
+
+const args = process.argv.slice(2);
+const opt = (name, fallback) => {
+  const i = args.indexOf(`--${name}`);
+  return i >= 0 ? args[i + 1] : fallback;
+};
+const only = opt('game', 'all');
+const scale = Number(opt('scale', 1));
+const seed = opt('seed', 'havoc');
+const reportPath = opt('report', null);
+const n = (x) => Math.max(100, Math.round(x * scale));
+
+const pct = (x, d = 2) => `${(x * 100).toFixed(d)}%`;
+const money = (x) => `${x < 0 ? '−' : ''}$${Math.abs(Math.round(x)).toLocaleString('en-US')}`;
+const table = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n');
+
+const out = [];
+const section = (title, body) => {
+  const text = `### ${title}\n\n${body}\n`;
+  out.push(text);
+  console.log(text);
+};
+const timed = (fn) => {
+  const t = Date.now();
+  const r = fn();
+  process.stderr.write(`  (${((Date.now() - t) / 1000).toFixed(1)}s)\n`);
+  return r;
+};
+
+if (only === 'all' || only === 'blackjack') {
+  const N = n(2_000_000);
+  section(`Blackjack: house edge (${N.toLocaleString()} hands, endless 6-deck shoe)`, timed(() => table(
+    ['Bot', 'Edge per hand', '± (95%)', 'Edge per $ wagered', 'Avg bet (units)'],
+    sim.BOTS.map((b) => {
+      const r = sim.blackjackEdge(b, b === 'random' ? Math.round(N / 4) : N, seed);
+      return [b, pct(r.edgePerHand), pct(1.96 * r.se), pct(r.edgePerAction), r.betSize.toFixed(2)];
+    }),
+  )) + '\n\nTarget: about 0.6% with basic strategy (Skilled). Negative edge means the bot wins.');
+
+  const S = n(40_000);
+  section(`Blackjack: 8-hand sessions at a $100 table, $10,000 bankroll (${S.toLocaleString()} sessions)`, timed(() => table(
+    ['Bot', 'Mean net', 'Std dev', 'Sessions in profit'],
+    sim.BOTS.map((b) => {
+      const r = sim.blackjackSessions(b, S, seed);
+      return [b, money(r.mean), money(r.sd), pct(r.profitable, 1)];
+    }),
+  )));
+}
+
+if (only === 'all' || only === 'blackjack') {
+  const V = n(150_000);
+  const rows = [];
+  for (const [label, o] of [
+    ['Fresh shoe every visit (old)', { shoe: 'fresh' }],
+    ['Pit shoe', {}],
+    ['Pit shoe, sits down only at +1', { route: true }],
+    ['Pit shoe, 90% penetration (Lazy Dealer)', { penetration: 0.9 }],
+    ['Pit shoe, 90%, sits down only at +1', { route: true, penetration: 0.9 }],
+  ]) {
+    for (const b of ['casual', 'skilled', 'expert']) {
+      const r = sim.blackjackPit(b, V, { ...o, seed });
+      rows.push([label, b, pct(-r.edgePerAction), money(r.netPerVisit), pct(r.played, 0), r.handsPerSession.toFixed(1)]);
+    }
+  }
+  section(`Blackjack: the pit shoe across a night (${V.toLocaleString()} table visits)`, timed(() => table(
+    ['Shoe', 'Bot', 'Player edge per $', 'Net per visit', 'Visits played', 'Hands per session'], rows,
+  )) + '\n\nOne 6-deck shoe per act, shared by every blackjack table. Other players are dealt 40 cards between visits. Expert counts (Hi-Lo), spreads 1–8 units, leaves at a true count of −1 after hand 4 and, where noted, only sits down at +1 or better. Skipped visits count as $0.');
+}
+
+if (only === 'all' || only === 'roulette') {
+  const N = n(1_000_000);
+  const rows = [];
+  for (const [label, o] of [['Base wheel', {}], ['Magnet L1 on 17', { magnets: { 17: 1 } }], ['Magnets L3 on 17 and 20', { magnets: { 17: 3, 20: 3 } }], ['La Partage', { laPartage: true }]]) {
+    for (const b of sim.BOTS) {
+      const r = sim.rouletteEdge(b, b === 'random' ? Math.round(N / 4) : N, { ...o, seed });
+      rows.push([label, b, pct(r.edgePerAction), r.betSize.toFixed(2)]);
+    }
+  }
+  section(`Roulette: edge per $ wagered (${N.toLocaleString()} spins)`, table(['Wheel', 'Bot', 'Edge', 'Avg stake (units)'], rows)
+    + '\n\nTarget: 5.26% on the base American wheel. Skilled and Expert read the wheel and play every bet with a positive expected value.');
+}
+
+if (only === 'all' || only === 'slots') {
+  const grids = [[3, 3], [4, 3], [5, 3], [3, 4]];
+  section('Slots: exact RTP by grid (every stop combination)', timed(() => table(
+    ['Grid', 'Lines', 'RTP', 'Lines only', 'Hit rate', 'Free spins chance'],
+    grids.map(([r, w]) => {
+      const e = sim.slotsExact(r, w, 'standard', seed);
+      return [`${r}×${w}`, w + 2, pct(e.rtp), pct(e.lineRtp), pct(e.hitRate, 1), pct(e.triggerChance, 3)];
+    }),
+  )) + '\n\nTarget: 88–90% on 3×3. RTP does not depend on the order of symbols on a strip, only on the counts.');
+
+  section('Slots: exact RTP by machine (3×3)', table(['Machine', 'RTP', 'Hit rate'],
+    ['standard', 'luckySevens', 'fruitStand'].map((m) => {
+      const e = sim.slotsExact(3, 3, m, seed);
+      return [m, pct(e.rtp), pct(e.hitRate, 1)];
+    })));
+
+  const S = n(20_000);
+  const rows = [];
+  for (const [label, o] of [['No controls', {}], ['Nudge 1', { nudges: 1 }], ['Nudge 3 (old docs)', { nudges: 3 }], ['Hold 2', { holds: 2 }], ['Nudge 1 + Hold 2', { nudges: 1, holds: 2 }]]) {
+    for (const b of sim.BOTS) rows.push([label, b, pct(sim.slotsPlay(b, S, { ...o, seed }).rtp)]);
+  }
+  section(`Slots: played RTP on 3×3, 20-pull sessions (${S.toLocaleString()} sessions)`, table(['Controls', 'Bot', 'RTP'], rows)
+    + '\n\nCharges are per session. Skilled takes any nudge that helps; Expert saves nudges for big gains and holds only when the exact expected value beats a fresh pull.');
+}
+
+if (only === 'all' || only === 'inbetween') {
+  const G = n(100_000);
+  const formats = [
+    ['Docs format, Call Between only (W5 L2, 3 passes)', { outside: false }],
+    ['With Call Outside (default)', {}],
+    ['Call Outside, W4 L2', { wins: 4 }],
+    ['Call Outside, W5 L3', { losses: 3 }],
+  ];
+  const rows = [];
+  for (const [label, rules] of formats) {
+    const r = sim.BOTS.map((b) => sim.inBetween(b, G, { rules, seed }));
+    rows.push([label, ...r.map((x) => pct(x.winRate, 1)), pct(sim.inBetweenOptimal(rules), 1), pct(r[2].cashLost, 1)]);
+  }
+  section(`In-Between: chance to beat Carmine (${G.toLocaleString()} games)`, timed(() => table(
+    ['Format', 'Random', 'Casual', 'Skilled', 'Expert', 'Optimal (exact)', 'Bankroll lost (Skilled)'], rows,
+  )) + '\n\nTarget: about 30% careless, 50%+ careful. Casual never passes and makes whichever call covers more ranks.');
+}
+
+if (only === 'all' || only === 'walkout') {
+  const R = n(200_000);
+  const odds = {};
+  const rows = [];
+  for (const b of sim.BOTS) {
+    const strict = sim.walkOutRoundOdds(b, R, { seed, rules: sim.STRICT_RULES });
+    odds[b] = sim.walkOutRoundOdds(b, R, { seed });
+    rows.push([b, ...['blackjack', 'roulette', 'slots'].map((g) => `${pct(strict[g], 1)} → **${pct(odds[b][g], 1)}**`)]);
+  }
+  section(`Walk Out: chance to win one round, strict → Sal's rules (${R.toLocaleString()} rounds per game)`, timed(() => table(
+    ['Bot', 'Blackjack', 'Roulette', 'Slots'], rows,
+  )) + "\n\nStrict: pushes replay, a slot pull must return the bet. Sal's rules: ties go to the player, 0 and 00 replay unless your bet covers them, any slot win counts. Roulette is one spin on a single bet.");
+
+  const A = n(100_000);
+  const moods = [];
+  for (const b of sim.BOTS) {
+    for (const r of sim.walkOut(b, A, odds[b], { seed })) moods.push([r.mood, `W${r.wins} L${r.losses}`, b, pct(r.success, 1), pct(r.formula, 1)]);
+  }
+  moods.push(...sim.MOODS.map((m) => [m.name, `W${m.wins} L${m.losses}`, 'docs at 50% / 60%', pct(sim.walkOutChance(0.5, m.wins, m.losses), 0), pct(sim.walkOutChance(0.6, m.wins, m.losses), 0)]));
+  section(`Walk Out: chance to get out under Sal's rules, by mood (${A.toLocaleString()} attempts)`, timed(() => table(
+    ['Mood', 'Format', 'Bot', 'Simulated', 'Formula'], moods,
+  )) + '\n\nRandom picks a game at random each round, Casual always plays roulette, Skilled and Expert play their best game. No rig: these are the odds before items.');
+}
+
+if (only === 'all' || only === 'items') {
+  const R = n(20_000);
+  const rows = [];
+  for (const game of ['blackjack', 'roulette', 'slots']) {
+    for (const units of [1, 5, 10]) {
+      const r = sim.itemValue(game, [{ id: 'lucky_penny' }], { units, rounds: R, seed });
+      rows.push(['Lucky Penny', game, `${units}× min`, pct(r.base, 1), `+${(r.added * 100).toFixed(1)} pts`]);
+    }
+  }
+  section(`Items: return added per $ wagered (${R.toLocaleString()} rounds each, same cards with and without)`, timed(() => table(
+    ['Item', 'Game', 'Bet', 'Return without', 'Added'], rows,
+  )) + '\n\nTables at $100, slots at $25 a pull. Skilled play at blackjack, Red at roulette, plain pulls at slots.');
+}
+
+if (only === 'all' || only === 'run') {
+  const N = n(1_000);
+  const ENDINGS = ['scrammed', 'dawnWin', 'dawnShort', 'collected', 'rope', 'busted', 'cutOff'];
+  const rows = [];
+  const reach = [];
+  const money2 = [];
+  const games = {};
+  const won = {};
+  section(`Whole nights by bot style (Starter house, ${N.toLocaleString()} nights each)`, timed(() => {
+    for (const style of Object.keys(RUN_STYLES)) {
+      const src = { tableNet: 0, rewardCash: 0, bounties: 0, fees: 0, vig: 0 };
+      const counts = Object.fromEntries(ENDINGS.map((e) => [e, 0]));
+      const acts = [0, 0, 0, 0];
+      const worth = [];
+      let rounds = 0; let wins = 0; let milestones = 0;
+      for (let i = 0; i < N; i++) {
+        const r = playRun(`${seed}:night:${style}:${i}`, { style });
+        counts[r.ending] = (counts[r.ending] ?? 0) + 1;
+        acts[r.act] += 1;
+        if (r.won) { wins += 1; milestones += r.milestones; }
+        worth.push(r.netWorth);
+        rounds += r.rounds;
+        for (const k of Object.keys(src)) src[k] += (r.stats[k] ?? 0) / N;
+        if (style === 'skilled') {
+          for (const [k, v] of Object.entries(r.stats.byGame ?? {})) {
+            const g = games[k] ??= { net: 0, action: 0, n: 0 };
+            g.net += v.net; g.action += v.action; g.n += v.n;
+          }
+        }
+      }
+      won[style] = wins / N;
+      money2.push([style, money(src.tableNet), money(src.rewardCash), money(src.bounties), money(-src.fees), money(-src.vig)]);
+      reach.push([style, pct(acts[1] / N, 0), pct(acts[2] / N, 0), pct(acts[3] / N, 0),
+        ((acts[1] + 2 * acts[2] + 3 * acts[3]) / N).toFixed(2), wins ? (milestones / wins).toFixed(1) : '–']);
+      worth.sort((x, y) => x - y);
+      const q = (p) => money(worth[Math.min(N - 1, Math.floor(N * p))]);
+      rows.push([style, pct(wins / N, 1), ...ENDINGS.map((e) => pct(counts[e] / N, 0)), q(0.1), q(0.5), q(0.9), (rounds / N).toFixed(0)]);
+    }
+    return table(
+      ['Bot', 'Won', 'Scrammed', 'Dawn win', 'Dawn short', 'Collected', 'Rope refused', 'Busted', 'Cut Off', 'Net worth p10', 'Median', 'p90', 'Rounds'], rows,
+    );
+  }) + `\n\nWon is Scrammed plus Dawn win. Skilled wins ${won.random ? `${(won.skilled / won.random).toFixed(0)}×` : 'infinitely more often than'} as often as Random${won.random ? '' : ' (Random never won)'}.\n\nStyles (tools/sim/run-bot.js): random picks everything at random and scrams half the times it can; casual plays Casual bots at flat minimums, wanders the map and never scrams; skilled plays Skilled bots at about 5% of bankroll, prefers friendly tables, scores rewards and Walk Out games, and scrams whenever it can; bold is skilled at about 15%; expert counts cards at blackjack. The ropes are 8% (Act 2) and 50% (Act 3) of the house price.`);
+  section('Whole nights: how far they got', table(
+    ['Bot', 'Ended in Act 1', 'Act 2', 'Act 3', 'Mean act', 'High Water milestones per win'], reach,
+  ));
+  section('Whole nights: where the money comes from (mean per night)', table(
+    ['Bot', 'Table play', 'Cash rewards', 'Bounties', 'Seat fees', 'Vig'], money2,
+  ));
+  const GAME = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots' };
+  const gameRows = Object.entries(games).sort(([x], [y]) => x.localeCompare(y)).map(([k, g]) => {
+    const [name, act] = k.split(/:(?=\d$)/);
+    const [game, boss] = name.split(':');
+    return [`Act ${act}`, `${GAME[game]}${boss ? ' (boss)' : ''}`, (g.n / N).toFixed(2), money(g.net / N), pct(g.net / g.action, 1)];
+  });
+  section('Whole nights: Skilled table results by act and game', table(
+    ['Act', 'Game', 'Sessions per night', 'Net per night', 'Return on action'], gameRows,
+  ) + '\n\nReturn on action is net over everything wagered, items included.');
+  const M = n(500);
+  const edge = [];
+  for (const style of ['casual', 'skilled']) {
+    for (const skip of [false, true]) {
+      let net = 0; let wagered = 0; let items = 0; let wins = 0;
+      for (let i = 0; i < M; i++) {
+        const r = playRun(`${seed}:edge:${style}:${i}`, { style, skipRewards: skip });
+        net += r.stats.tableNet; wagered += r.stats.wagered; items += r.items; wins += r.won ? 1 : 0;
+      }
+      edge.push([style, skip ? 'Skipped' : 'Taken', (items / M).toFixed(1), pct(net / wagered, 1), pct(wins / M, 1)]);
+    }
+  }
+  section(`Whole nights: with and without rewards (${M.toLocaleString()} nights each)`, table(
+    ['Bot', 'Rewards', 'Items at the end', 'Table net per $ wagered', 'Won'], edge,
+  ) + '\n\nSkipped: the bot passes on every reward and takes Introductions as its Offer, so it plays the bare casino plus its Offer.');
+  const tut = ['random', 'casual', 'skilled'].map((style) => {
+    const r = playRun(TUTORIAL_SEED, { style, tutorial: true });
+    return [style, r.ending, money(r.netWorth), String(r.rounds)];
+  });
+  section(`Tutorial night (seed "${TUTORIAL_SEED}")`, table(['Bot', 'Ending', 'Net worth', 'Rounds'], tut)
+    + '\n\nAt the door, Skilled goes home short rather than take a marker; the others take the marker and walk out.');
+}
+
+if (reportPath) {
+  const begin = '<!-- sim:begin -->';
+  const end = '<!-- sim:end -->';
+  const body = `${begin}\n\n_Generated by \`npm run sim -- --report ${reportPath}\` (seed "${seed}", scale ${scale})._\n\n${out.join('\n')}\n${end}`;
+  let doc = existsSync(reportPath) ? readFileSync(reportPath, 'utf8') : `# Balance report\n\n${begin}\n${end}\n`;
+  doc = doc.includes(begin) ? doc.slice(0, doc.indexOf(begin)) + body + doc.slice(doc.indexOf(end) + end.length) : `${doc}\n${body}\n`;
+  writeFileSync(reportPath, doc);
+  console.error(`Wrote ${reportPath}`);
+}

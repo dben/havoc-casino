@@ -1,0 +1,289 @@
+# 02 — Run Structure
+
+> **Scope**
+> - **MVP:** a fresh generated sucker each run, the tutorial night, tier 1 ($250k) over 3 acts, map generation, base node types (blackjack, roulette and slots tables, High Roller, Encounter, the Bar, Gift Shop, Cage, Gaetano's Booth, bosses), Velvet Ropes, seat fees and session caps, Sal's Walk Out, the Back Office, High Water milestones and burnout feats.
+> - **Later:** tiers 2–4, Act 4 (the Penthouse), Repeat Offenders, alternate bosses, extra node types (Pawn Shop, Wedding Chapel, Rooftop, Lounge).
+> - **Expands via:** node types, bosses, table quirks, bounties, house tiers. See [14](14-expansion-points.md).
+
+> **Built in M2 (Act 1):** the Shrine (house choice, seed), Gaetano's Offer, the Act 1 map, tables with quirks and bounties, High Roller tables, Encounters, the Bar, Gift Shop, Booth, Heat and the Back Office, Sal at the boss table, the Velvet Rope, Sal's Walk Out and Turn Back, and the ending screen. The run uses The Regular and one generated sucker.
+>
+> **Built in M3:** Acts 2 and 3 with their own minimums, clock and backgrounds; ropes between acts; vig and Collection; the Cage; Countess Valentina and Gaetano's table; dawn; High Water milestones and the two burnout feats (recorded, not yet rewarded); the tutorial night. Not built yet: Favors, Sette e Mezzo. The M2 Test House is gone.
+
+## Overview of a run
+
+1. **A new sucker.** Each run generates a fresh person who is hopelessly underwater: name, job, the house they lost, one line of how it happened. You pick their archetype (character) and house tier. Only collection progress and meta unlocks carry over.
+2. **7:45 PM — The Shrine.** The sucker lights a candle at the little roadside shrine to San Gaetano across from the Havoc. A man in a charcoal suit is already standing there.
+3. **8:00 PM — Gaetano's Offer.** Choose one of three opening deals (see [10](10-gaetano-and-story.md)).
+4. **Play through the acts.** Each act is a fixed branching map. From each node you choose between 1 and 3 next nodes.
+5. **Velvet Rope** between acts: show enough bankroll to enter the next room.
+6. **Scram or stay.** Once you hold the house price, you can try to leave past the pit boss at any node boundary, or keep playing for milestone rewards.
+7. **Dawn.** Anyone still in the casino plays Gaetano's final table, repays markers, and counts what's left.
+8. **Result.** Clout and any feats you completed, win or lose.
+
+Target length: 30 to 90 minutes for a full 3-act run. The game saves after every action, so a run can be put down and picked up at any point (see [11](11-tech-architecture.md)).
+
+## House tiers (difficulty)
+
+Before each run you choose which house you're buying back. Higher tiers open up after you win the one below it, separately for each character (see [09](09-meta-progression.md)).
+
+| Tier | House | Target | Acts | Stake multiplier |
+|------|-------|--------|------|------------------|
+| 1 | The Starter Home | $250,000 | 3 | ×1.0 |
+| 2 | The Colonial | $500,000 | 3 | ×1.5 |
+| 3 | The Lake House | $750,000 | 3 | ×2.0 |
+| 4 | The Estate | $1,000,000 | 4 | ×2.5 |
+
+Beyond tier 4, **Gaetano's Terms** add stacking difficulty modifiers (see [09](09-meta-progression.md)).
+
+**Repeat Offenders (post-MVP):** now and then the shrine offers a hand-written returning sucker in place of a random one. They match an archetype with a small twist, and their story moves on each time ("Won the trailer back. Bought a ranch house. Lost the ranch house."). The tutorial sucker is the first. See [10](10-gaetano-and-story.md).
+
+## Tutorial night
+
+The first run on a new profile is a short, scripted night. It's replayable from the menu and skippable after the first time.
+
+- **Sucker:** Frankie, a written character (the first Repeat Offender later on).
+- **House:** a single-wide trailer, $40,000. Start with $10,000.
+- **Length:** one act of 6 rows, about 15 minutes.
+
+| Row | Node | Teaches |
+|-----|------|---------|
+| 1 | Blackjack | Betting, hit/stand/double, seat and Color Up |
+| 2 | Roulette | The layout, inside vs. outside bets |
+| 3 | Encounter: Gaetano | Markers, Heat, his Offer |
+| 4 | Slots (3×3) | Lines, nudges, comps |
+| 5 | The Bar | Meet Stan: drinks, cooling Heat, his advice |
+| 6 | The Walk Out | Sal at Annoyed mood |
+
+- Full strategy hints are on throughout. Stan hands over a free Strategy Card at the Bar.
+- The RNG is seeded to be generous with one guaranteed good moment, without guaranteeing the win.
+- If Frankie reaches row 6 under the house price, Gaetano offers a marker to cover the gap. That shows how debt works and how tempting it is.
+- Ending the tutorial opens the shrine hub.
+
+**As built (M3):** the map is fixed (`tutorialMap()` in `src/run/map.js`), the seed is `FRANKIE-12`, chosen so the first blackjack hand is a natural. Row 3 is Gaetano's Offer itself, and row 6 is **The Door**: walk out past Sal at Annoyed, take a marker for the gap, or go home without the trailer. Each screen shows a "How it works" note, and the basic-strategy play glows at blackjack. A finished tutorial sets `tutorialDone` in the profile; after that **New Night** goes to the Shrine. The shrine hub waits for M4.
+
+## Acts
+
+| Act | Room | Clock | Vibe |
+|-----|------|-------|------|
+| 1 | The Main Floor | 8 PM – 11 PM | Tourists, cheap tables, forgiving rules |
+| 2 | The High Limit Salon | 11 PM – 2 AM | Velvet, whales, worse rules, bigger comps |
+| 3 | The Back Room | 2 AM – 5 AM | Gaetano's territory. Strange tables, private games |
+| 4 | The Penthouse (tier 4 only) | 5 AM – 6 AM | Short, brutal, enormous stakes |
+
+Each act map has **10 rows plus a boss**. Each row advances the clock about 18 minutes. The clock is shown at all times and drives music, lighting and table minimums.
+
+## Velvet Rope
+
+Between acts a bouncer checks your bankroll.
+
+| Rope | Default (tiers 1–3) | Tier 4 |
+|------|---------------------|--------|
+| Into Act 2 | 10% of target (M3: 8%) | 5% |
+| Into Act 3 | 40% of target (M3: 50%) | 20% |
+| Into Act 4 | — | 50% |
+
+Short of the rope? Gaetano offers a marker to cover the gap at a steep rate. Refuse and the night ends.
+
+In M3 the rope counts the safe deposit box along with your bankroll. Markers take 25% vig when the next act starts, and if they then pass the credit line, Carmine meets you at the top of the stairs (Collection: give up a charm, take +30 Heat, or let your next winning table pay down the markers).
+
+## Node types
+
+| Icon | Node | What happens |
+|------|------|--------------|
+| 🂡 | Blackjack Table | A blackjack session |
+| ◎ | Roulette Table | A roulette session |
+| 🎰 | Slot Bank | A slots session (pick one of 2–3 machines) |
+| ★ | High Roller Table | Elite table: harsh rule, higher minimum, rare reward |
+| ? | Encounter | Story event with choices |
+| 🍸 | The Bar | Rest stop: buy drinks, lower Heat, or upgrade a rig item |
+| 🛍 | Gift Shop | Buy charms, rig items, drinks |
+| 💵 | The Cage | Cashier: store money in a safe deposit box, pay markers, buy chip upgrades |
+| 🎩 | Gaetano's Booth | Take or repay markers, ask for a Favor, clear Heat |
+| ♛ | Boss | Showdown table that ends the act |
+
+Later unlocks add more node types: Craps, Baccarat, Video Poker, the Pawn Shop, the Wedding Chapel, and others (see [07](07-more-games.md) and [09](09-meta-progression.md)).
+
+### Table sessions
+
+A table node is a session with a required minimum, an optional middle, and a hard cap.
+
+| Game | Seat (must play) | Base length | Hard cap |
+|------|------------------|-------------|----------|
+| Blackjack | 4 hands | 8 hands | 12 hands |
+| Roulette | 4 spins | 8 spins | 12 spins |
+| Slots | 10 pulls | 20 pulls | 30 pulls |
+
+- **Seat fee**: sitting down costs 1× the table minimum (dealer toke and house rake). Paid on entry, never refunded. Hopping between tables always costs something.
+- **Seat**: you must play the seat rounds. After that you can **Color Up** (leave) at any point.
+- **Base length**: when the session ends on its own. Items and drinks can add rounds, never past the hard cap.
+- **Table bounty**: each table shows one optional goal, such as "Win 3 hands in a row" or "Hit a straight-up number". Meeting it adds a bonus reward. Leaving early forfeits an unmet bounty.
+- **Rewards**: at the end you get comps based on how much you wagered (see [03](03-economy.md)), then pick 1 of 3 rewards. Leaving early means less action and usually a lower comp rating.
+
+**Why the caps:** the map has a fixed number of nodes and every session has a hard cap, so a run has a bounded number of rounds (roughly 300 at most). A lucky early build can't grind a cheap table for hours; it has to keep moving up the map, where minimums rise.
+
+Each table also rolls a **table quirk** from a pool, shown on the map when hovered (M2 has 5 per game in `src/content/quirks.js`). Examples: "Dealer hits soft 17", "No double after split", "La Partage", "Hot machine (+5% RTP)", "Rookie dealer (shows hole card 10% of the time)".
+
+### High Roller tables (elites)
+
+- Unavailable before row 4.
+- Minimum bet ×3. One harsh quirk guaranteed.
+- Reward: guaranteed charm, plus a rare-or-better rig item choice.
+
+### Bosses
+
+A boss is a table with a personality, a special rule set, and a minimum bet tied to your stack: **minimum = the higher of the act's boss minimum or 10% of your bankroll at entry.** Big stacks face big bets.
+
+| Act | Boss | Game | Signature rule |
+|-----|------|------|----------------|
+| 1 | Sal, the Pit Boss | Blackjack | Reshuffles every hand; hits soft 17 |
+| 2 | Countess Valentina | Roulette | Chooses one pocket each spin that pays nothing |
+| 3 | Gaetano | Sette e Mezzo | His game, his rules (see [07](07-more-games.md)). M3 stand-in: blackjack with Sal's rules, and each hand he holds one of your blackjack items so it does nothing |
+| 4 | The Chairman | Dealer's choice | Rotates games every 3 rounds |
+
+In M3, Valentina names her pocket before each spin and shows it on the layout; half the time she picks a pocket one of your items has rigged. Bosses rotate from a pool once more are made; the list above is the starting set. Sal is also the exit boss when you scram (see Winning), and he remembers whether you beat him in Act 1. Beating a boss gives a boss charm (choose 1 of 3) and a large Clout bonus.
+
+## Map generation
+
+Modeled on Slay the Spire's approach, with rules tuned for a casino.
+
+- Each act's map is generated when the act starts and stays fixed. The whole act is visible from the start.
+- Every node, including its game, quirk and bounty, is set at generation. No rerolls.
+- From each node you choose the next stop among the 1–3 nodes it connects to on the row above. That choice is the main route decision.
+
+### Grid
+
+- 7 columns × 10 rows per act, boss above row 10.
+- Generate 6 paths. Each path starts at a random column on row 1 and moves up one row at a time, to the same column or a neighbor.
+- Paths may share nodes. Edges may not cross.
+- Each node connects to at most 3 nodes on the next row.
+- Remove nodes no path reaches.
+
+### Fixed rows
+
+| Row | Rule |
+|-----|------|
+| 1 | Tables only (one of each base game where possible) |
+| 5 | Gaetano's Booth on every node |
+| 10 | The Bar on every node |
+
+### Weights for other rows
+
+| Node | Weight |
+|------|--------|
+| Table (any game) | 45 |
+| Encounter | 20 |
+| High Roller | 10 (rows 4+) |
+| The Bar | 9 |
+| Gift Shop | 8 |
+| The Cage | 5 |
+| Gaetano's Booth | 3 |
+
+### Constraints
+
+- No two Bars, Shops or Booths in a row on the same path.
+- Each path has at least 4 table nodes.
+- Each base game appears at least twice per act.
+- Two nodes branching from the same parent must differ in type (or in game, if both are tables).
+- Row 1 counts as one family, so the first choice mixes games.
+- M2 also keeps Bars, Shops and Booths off the row just below a fixed row of the same type (row 4 has no Booth, row 9 no Bar).
+
+### Game weighting
+
+Table nodes pick a game with these weights:
+
+- Base weight 1 per unlocked game.
+- +0.15 per rig item you own for that game, capped at +0.6.
+
+The light bias means a heavy blackjack build will see a few more blackjack tables, but every map still offers variety and a reason to diversify.
+
+## Losing
+
+The night ends early if any of these happen:
+
+- **Busted**: your bankroll is below the minimum of every reachable next node and Gaetano won't lend more.
+- **Cut Off**: you fail Sal's Walk Out (see Winning).
+- **Rope refused**: you can't meet the Velvet Rope and decline (or can't get) a marker.
+
+Slots always have the lowest minimum (25% of the row's table minimum), so they act as a last-chance option before a bust.
+
+### The Back Office (Heat 100)
+
+Reaching Heat 100 doesn't throw you out. After the current round, two large men walk you to a back office. Gaetano doesn't come himself; he sends **Carmine**, his enforcer. Early on Carmine is a mob boss behind a desk. As the casino corrupts, he turns into something with horns (see [10](10-gaetano-and-story.md)).
+
+It works like the rebel fleet in FTL: a punishment for pushing your luck (here, for cheating), hard, with nothing much to gain, but survivable.
+
+- **Game:** In-Between (see [07](07-more-games.md)). Win 5 calls before losing 2. Your rig and charms don't apply.
+- **Every lost call costs cash:** 15% of your bankroll, win or lose overall.
+- **Win:** Heat drops to 40 and you keep everything else.
+- **Lose:** Carmine confiscates **every Cheat item** you own (charms, rig items, moves, chips). Heat drops to 40 and you go back to the map. The run continues.
+- **Counterplay:** a few rare items help here (Stan's Medal: one extra Pass). Otherwise only skill and luck.
+- Heat is always visible, and the Watched and Marked thresholds warn you long before 100.
+
+The Back Office never ends a run by itself. It can leave you short enough that you bust soon after, though.
+
+## Winning
+
+Your **net worth** is `bankroll + safe deposit − markers`. Once it reaches the house price, you have two ways to finish: scram early, or stay until dawn.
+
+### Scram: Sal's Walk Out
+
+A **Scram** button appears on the map whenever your net worth is at or above the house price. It works at any node boundary up to the Act 3 boss.
+
+Nobody walks out with that much money unnoticed. Sal, the pit boss who has watched you since 8 PM, cuts you off on the way to the door: "Leaving so soon? One for the road. House insists."
+
+The Walk Out is a short, all-or-nothing contest with fixed rules:
+
+- **Format:** win W rounds before you lose L rounds. No money changes hands during the Walk Out; your whole stack rides on the result.
+- **A round:** you pick the game each round. One blackjack hand, one roulette spin on a single bet (won if it pays), or one slot pull. Your rig and charms work as usual.
+- **Sal's rules:** he's a sport about it. Ties at blackjack go to you, a spin landing on 0 or 00 replays unless your bet covers it, and any paying slot line (or free spins) wins the pull. Unrigged, that puts each game at about 50% a round (blackjack about 52% with basic strategy), so the "at 50%" column below is what a player with no rig gets.
+- **Get W wins:** you walk out with everything. Win.
+- **Take L losses:** Sal cuts you off. The run ends (Cut Off) and the money is gone.
+- **Turn Back** (the reverse scram): between any two rounds you can give up the attempt and go back to the floor with your money. Costs +15 Heat, wins so far are lost, and Sal's mood is one step worse next time. You can try again at a later node boundary.
+- **Odds on screen:** before you start and between rounds, the screen shows your estimated chance per round for each game (from your rig) and your overall chance of getting out.
+
+Sal gets harder the further over the house price you are:
+
+| Net worth vs. house price | Sal's mood | Format | Chance at 50% per round | Chance at 60% per round | Extra |
+|---------------------------|------------|--------|-------------------------|-------------------------|-------|
+| 1× – 1.5× | Annoyed | Win 2 before losing 3 | 69% | 82% | — |
+| 1.5× – 2× | Sore | Win 3 before losing 3 | 50% | 68% | — |
+| 2× – 4× | Furious | Win 3 before losing 2 | 31% | 48% | One harsh quirk |
+| 4× – 8× | Calls upstairs | Win 4 before losing 2 | 19% | 34% | One of your charms disabled |
+| 8× + | Calls Gaetano | Win 5 before losing 2 | 11% | 23% | Gaetano deals and steals one rig effect |
+
+The format numbers are first guesses for the sim. The intent: leaving just over the line is a fair fight, leaving with a fortune is a legendary feat, and Turn Back makes every loss the player's own choice to push on.
+
+### Staying for milestones
+
+Players who keep playing chase **High Water** milestones. Each one is recorded the moment you reach it, but only awarded if you get out with the money (through the Walk Out or by beating Gaetano at dawn).
+
+| Milestone | Reward |
+|-----------|--------|
+| $1,000,000 | Rare feat (new rare items in the pool) |
+| $2,000,000 | Legendary feat |
+| $5,000,000 | Legendary feat + character |
+| $10,000,000 | Legendary feat + stamp for every charm held |
+| $25,000,000 | Secret feat |
+| 2× / 5× / 10× house price | Tier-relative feats, so lower tiers have milestones too |
+
+Milestone dollar amounts stay the same at every tier. Reaching $1M on the Starter Home is a 4× run; at the Estate it's the house price.
+
+**Burnout feats** are the exception: two feats that pay only if you hit it big and then crash.
+
+| Feat | Condition | Unlocks |
+|------|-----------|---------|
+| Icarus | Reach $1M (or 4× the house price), then end the run Busted or Cut Off | Wax Wings (charm): +1 Mult on all wins while above 2× the house price |
+| Flameout | Get Cut Off while Sal is at Calls Gaetano | Ashes (drink): set Heat to 0, lose 10% of bankroll |
+
+### Dawn
+
+If you're still in the casino after Act 3 row 10, there's no more scramming. The night ends at Gaetano's table.
+
+- Beat Gaetano's table and you walk out with everything. Sal doesn't stop someone who just beat Gaetano.
+- Markers are repaid automatically from your cash.
+- If net worth ≥ house price, you win. Surplus converts to bonus Clout, and milestones are awarded.
+- If cash can't cover the markers, the sucker is **Collected** (see [10](10-gaetano-and-story.md)) and earns a small Clout payout.
+
+As built in M3: markers come out of cash first, then the safe deposit box. Below the house price after that, the night ends at sunrise, short. At the price without beating Gaetano, Sal stops you at the door for a Walk Out with no Turn Back.
+
+Staying to dawn pays the most (boss charm, boss feats, Gaetano Respect), so scramming is always a real trade-off.

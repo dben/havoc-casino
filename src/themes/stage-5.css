@@ -1,0 +1,26 @@
+/* Corruption stage 5 — Hell Itself: black, ember red and fire. (Post-MVP; here to preview the theme system.) */
+:root[data-stage="5"] {
+  --chrome-face: #3a1a14;
+  --chrome-light: #8a3a22;
+  --chrome-dark: #150604;
+  --chrome-darker: #000000;
+  --title-a: #5a0000;
+  --title-b: #ff5a00;
+  --title-text: #ffe2a0;
+  --accent: #ff3c00;
+  --accent-2: #ffb000;
+  --neon: #ff3c00;
+  --neon-2: #ffcf4a;
+  --felt: #6e0b0b;
+  --felt-dark: #3a0404;
+  --felt-line: #ffcf8a;
+  --plaque-wood: #2a0a05;
+  --plaque-gold: #ffb340;
+  --panel-text: #ffe2c0;
+  --screen-bg: #050101;
+  --metal-hi: #ffe7a0;
+  --metal-mid: #b8862a;
+  --metal-lo: #5a2a08;
+  --metal-deep: #1a0602;
+  --page-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Crect width='160' height='160' fill='%230b0302'/%3E%3Cpath d='M10 30 q15 -20 30 0 t30 0 t30 0' stroke='%23b3220e' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M86 104 l12 -14 l12 14 l12 -14 l12 14' stroke='%23ff6a00' stroke-width='5' fill='none' stroke-linejoin='round'/%3E%3Cpath d='M18 118 q10 20 30 10 q20 -10 25 15' stroke='%23ffcf4a' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='124' cy='36' r='6' fill='%235a0b06'/%3E%3Ccircle cx='70' cy='150' r='4' fill='%23b3220e'/%3E%3Cpath d='M56 72 q20 -25 40 0' stroke='%235a0b06' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+}

@@ -1,0 +1,22 @@
+{
+  "bg.exterior": { "default": "img/bg/exterior.jpg" },
+  "bg.shrine": { "default": "img/bg/shrine.jpg" },
+  "bg.lobby": {
+    "default": "img/bg/lobby.jpg",
+    "stage-1": "img/bg/lobby-stage1.jpg",
+    "stage-5": "img/bg/lobby-stage5.jpg"
+  },
+  "bg.highlimit": { "default": "img/bg/highlimit.jpg" },
+  "bg.backroom": { "default": "img/bg/backroom.jpg" },
+  "bg.bar": { "default": "img/bg/bar.jpg" },
+  "bg.office": { "default": "img/bg/office.jpg" },
+  "portrait.gaetano": { "default": "img/portraits/gaetano.png" },
+  "portrait.stan": { "default": "img/portraits/stan.png" },
+  "portrait.sal": { "default": "img/portraits/sal.png" },
+  "portrait.carmine": { "default": "img/portraits/carmine.png" },
+  "portrait.valentina": { "default": "img/portraits/valentina.png" },
+  "portrait.frankie": { "default": "img/portraits/frankie.png" },
+  "portrait.regular": { "default": "img/portraits/regular.png" },
+  "portrait.exdealer": { "default": "img/portraits/exdealer.png" },
+  "portrait.nonna": { "default": "img/portraits/nonna.png" }
+}
