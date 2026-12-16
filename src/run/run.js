@@ -21,10 +21,11 @@ import { drinks, DRINK_BY_ID, DRINK_SLOTS } from '../content/drinks.js';
 import { generateSucker } from '../content/suckers.js';
 import { generateMap, tutorialMap, isTable } from './map.js';
 import * as inbetween from '../games/inbetween/engine.js';
+import { createWheel } from '../games/roulette/wheel.js';
 import { MOODS, moodFor, takeHomeOptions, createWalkOut, record, judgeRound, walkOutChanceWithNudges, ROUND_RULES } from './walkout.js';
 import {
   ENGINES, HOUSES, START_BANKROLL, CREDIT_LINE, ACTS, ROPES, VIG, BOSSES, rowMinimum, nodeMinimum, nodeMaximum, seatFee,
-  SESSION, BOSS_SESSION, BOSS_RULES, RATINGS, PICKS, compTier, rollRewards, bossCharms, pickItem, randomPocket,
+  SESSION, BOSS_SESSION, BOSS_RULES, PIT_RULES, CROUPIER, EXTRA_HAND_HEAT, CHEAT_HEAT, CAUGHT, RATING_AT, RATINGS, PICKS, compTier, rollRewards, bossCharms, pickItem, randomPocket,
   shopStock, itemPrice, drinkPrice, REMOVE_PRICE, REROLL_PRICE, BAR, TRIM_SYMBOLS, CHARGED, upgradable,
   BOOTH, CAGE, CHARM_SLOTS, ACTIVE_SLOTS, LIMITED, HEAT, HEAT_DECAY, BIG_WIN, COUNTING_JUMP, heatState, rowClock, ACT_MINUTES, OFFICE_MARKER, milestoneList, icarusLine,
 } from './economy.js';
@@ -68,6 +69,8 @@ export function newRunState(seed, { house = 'starter', tutorial = false } = {}) 
     office: null,
     walkout: null,
     turnBacks: 0,
+    // Set by a Turn Back: no Scram until another node is completed (survives act changes and reloads).
+    scramLock: false,
     seenEvents: [],
     shopUses: { remove: 0, reroll: 0 },
     safe: { amount: 0, at: null },
@@ -303,7 +306,9 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     return { busted: true };
   }
 
-  const canScram = () => !!S.map && !S.tutorial && ['map', 'actEnd'].includes(S.screen) && netWorth() >= house().price;
+  /** After a Turn Back, Sal won't see you again until you've finished another node. */
+  const scramLocked = () => !!S?.scramLock;
+  const canScram = () => !!S.map && !S.tutorial && ['map', 'actEnd'].includes(S.screen) && !scramLocked() && netWorth() >= house().price;
 
   function enter(id) {
     if (S.screen !== 'map') fail('Not on the map');
@@ -375,12 +380,26 @@ export function createRun(storage = globalThis.localStorage ?? null) {
       result: null, rewards: null, stage: null,
     };
     if (node.type === 'boss') S.node.bossState = bossPick({ id: node.boss ?? boss().id });
+    if (node.game === 'roulette' && node.type !== 'boss' && !S.tutorial) S.node.croupier = croupier();
     S.session = ENGINES[node.game].createSession(configFor(node.game), envFor(node.game));
+    S.session.cheats = !S.tutorial;
     const e = envFor(node.game);
     e.hooks.fire('session:start', { session: S.session, run: S.run, table: e.table, rng, note: () => {} });
     S.screen = 'table';
     // Can't afford a single round here (extra slot lines raise the cheapest pull): over at once.
     if (ENGINES[node.game].isOver(S.session)) finishSession();
+  }
+
+  /** A roulette croupier's hidden habit and the spins already on the table's board. */
+  function croupier() {
+    const stream = rng.stream('croupier');
+    const wheel = createWheel();
+    const center = stream.pick(wheel).pocket;
+    const pockets = [center, ...ENGINES.roulette.wheelNeighbors({ wheel }, center, (CROUPIER.sector - 1) / 2)];
+    const bias = { pockets, weight: CROUPIER.weight };
+    const weights = ENGINES.roulette.withBias({ wheel, bias }, wheel.map((p) => p.weight));
+    const board = Array.from({ length: CROUPIER.board }, () => wheel[stream.weighted(weights)].pocket);
+    return { bias, board };
   }
 
   function tableLimits(game) {
@@ -429,11 +448,14 @@ export function createRun(storage = globalThis.localStorage ?? null) {
   function configFor(game, { walk = false } = {}) {
     const t = tableLimits(game);
     const isBoss = S.node?.type === 'boss';
-    const caps = walk ? { rounds: 1, minRounds: 1 } : isBoss ? BOSS_SESSION : SESSION[game];
+    const caps = walk ? { rounds: 1, minRounds: 1 } : isBoss ? BOSS_SESSION : S.tutorial ? ENGINES[game].SESSION_DEFAULTS : SESSION[game];
     const base = { bankroll: walk ? WALK_STAKE * 100 : S.bankroll, minimum: t.minimum, maximum: t.maximum, rounds: caps.rounds, minRounds: caps.minRounds };
     if (!walk && !isBoss && owns('two_dollar_watch')) base.rounds = Math.min(caps.maxRounds, base.rounds + 2);
-    if (game === 'blackjack') Object.assign(base, { rules: isBoss ? { ...BOSS_RULES } : {}, shoeCards: [], charges: {} });
+    if (game === 'blackjack') Object.assign(base, { rules: isBoss ? { ...BOSS_RULES } : S.tutorial ? {} : { ...PIT_RULES }, shoeCards: [], charges: {} });
+    // Regular blackjack tables let you stay on past the session's hands, one at a time.
+    if (game === 'blackjack' && !walk && !isBoss && !S.tutorial) base.stayTo = caps.maxRounds;
     if (game === 'roulette') Object.assign(base, { rules: {}, chips: {} });
+    if (game === 'roulette' && !walk && S.node?.croupier) Object.assign(base, { bias: S.node.croupier.bias, board: S.node.croupier.board });
     if (game === 'slots') Object.assign(base, { machine: walk ? 'standard' : S.node?.machine ?? 'standard', extraLines: [], stripAdds: { ...S.trims }, middleAdds: {}, nudges: 0, holds: 0 });
     if (!walk) nodeQuirk()?.setup?.(base, nodeQuirk());
     for (const it of itemsFor(activeItems(), game)) {
@@ -442,10 +464,18 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     }
     if (game === 'blackjack' && !walk) {
       const rules = { ...ENGINES.blackjack.DEFAULT_RULES, ...base.rules };
-      S.pit ??= ENGINES.blackjack.createPitShoe({ rng }, ENGINES.blackjack.DEFAULT_RULES);
+      const pitRules = { ...ENGINES.blackjack.DEFAULT_RULES, ...(S.tutorial ? {} : PIT_RULES) };
+      if (S.pit && (S.pit.decks !== pitRules.decks || S.pit.penetration !== pitRules.penetration)) S.pit = null; // an older save's shoe
+      S.pit ??= ENGINES.blackjack.createPitShoe({ rng }, pitRules);
       if (rules.decks === S.pit.decks && rules.penetration === S.pit.penetration) base.shoe = S.pit;
     }
     return base;
+  }
+
+  /** The pit shoe's true count, with the Count Book (null without it). A fresh act's shoe reads 0. */
+  function pitCount() {
+    if (!owns('count_book')) return null;
+    return S.pit ? ENGINES.blackjack.trueCount(S.pit) : 0;
   }
 
   /** Items in play: all of them, less any the Walk Out has disabled. */
@@ -493,6 +523,61 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     return s.phase !== 'bet' && s.phase !== 'over';
   }
 
+  const cheatCost = (type) => type === 'peek' && S.session?.charges.peek > 0 ? 0 : CHEAT_HEAT[type] ?? 0;
+  /** A cheat's Heat after modifiers (Pit Pass). */
+  function heatCost(type) {
+    const heat = { gain: cheatCost(type) };
+    runBus().fire('run:heat', { heat, run: S.run });
+    return heat.gain;
+  }
+  /**
+   * Cheats need room under the Heat ceiling. Without Mirror Shades the ceiling is the
+   * Back Office, so the last cheat can still send you there. Mirror Shades clamps Heat
+   * at 74, so a cheat must fit under the clamp in full: otherwise its Heat would be
+   * thrown away and cheating would become free.
+   */
+  /** Chance this cheat gets you pulled aside, from the Heat you'd be at after paying it. */
+  function catchChance(type) {
+    if (!cheatCost(type)) return 0;
+    const after = Math.min(owns('mirror_shades') ? HEAT.marked - 1 : HEAT.office, S.run.heat + heatCost(type));
+    return Math.min(1, Math.max(0, (after - CAUGHT.from) * CAUGHT.perPoint));
+  }
+  function canCheat(type) {
+    if (!S.session?.cheats) return false;
+    if (!owns('mirror_shades')) return S.run.heat < HEAT.office;
+    return S.run.heat + (type ? heatCost(type) : 1) <= HEAT.marked - 1;
+  }
+
+  function compStatus(s) {
+    const comp = { action: s.action, bonus: 0 };
+    runBus().fire('run:comp', { comp, run: S.run });
+    const earned = compTier(comp.action, s.minimum);
+    const tier = Math.min(3, earned + comp.bonus);
+    // Comp items scale action (Whale Watch): measure the scale on a probe, then convert back.
+    const probe = { action: 1e6, bonus: 0 };
+    runBus().fire('run:comp', { comp: probe, run: S.run });
+    const nextAction = RATING_AT[earned + 1] * s.minimum;
+    const left = tier === 3 ? 0 : Math.max(0, Math.ceil(nextAction * 1e6 / probe.action) - s.action);
+    return { tier, rating: RATINGS[tier], next: RATINGS[tier + 1], left };
+  }
+
+  function tableProgress() {
+    const { session: s, node: n } = S;
+    const b = n.bounty;
+    const count = b?.id === 'rl_dozen' ? (b.track.n ?? 0) + '/2' :
+      b?.id.endsWith('_streak') ? (b.track.run ?? 0) + '/3' : '';
+    const bounty = b ? BOUNTY_PAY * n.minimum : 0;
+    const due = b?.met ? bounty : 0;
+    const errand = S.effects.errand && n.type !== 'boss' ? Math.min(Math.max(0, s.net), S.markers) : 0;
+    const worth = S.bankroll + s.net + due + S.safe.amount;
+    const rope = !S.tutorial && ropeNeeded();
+    return {
+      ...compStatus(s), profit: s.net + due - n.fee, fee: n.fee,
+      goal: rope ? 'Rope' : 'House', gap: Math.max(0, rope ? rope - worth + errand : house().price - worth + S.markers),
+      bounty, objective: b && BOUNTY_BY_ID[b.id].text, count, met: b?.met,
+    };
+  }
+
   /** One table action. Returns { events, log, over, summary } like free play. */
   function act(game, action) {
     const s = S.session;
@@ -500,19 +585,38 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     const log = [];
     const heatBefore = S.run.heat;
     const lastBet = s.lastBet;
+    const extra = game === 'blackjack' && ENGINES.blackjack.extraHand(s);
     const actionBefore = s.action;
+    const cost = cheatCost(action.type);
+    const shownCost = cost && heatCost(action.type);
+    if (cost && !canCheat(action.type)) fail('Too much Heat to cheat again');
+    const caughtOdds = catchChance(action.type);
     const skip = rollFizzle(game, log);
     const events = ENGINES[game].apply(s, action, envFor(game, log, skip));
     endEffects();
 
     // Heat from items is already on S.run.heat; add the table's own sources, then pass the gain through run:heat.
-    let gain = S.run.heat - heatBefore;
+    let gain = S.run.heat - heatBefore + cost;
+    if (cost) {
+      S.stats.cheats = (S.stats.cheats ?? 0) + 1;
+      log.push({ type: 'note', text: '+' + shownCost + ' Heat', source: action.type[0].toUpperCase() + action.type.slice(1) });
+      // Rolled on its own stream after the action, so the cheat's result never depends on it.
+      if (!S.run.caught && rng.stream('heat').next() < caughtOdds) {
+        S.run.caught = true;
+        log.push({ type: 'note', text: 'Someone saw that. Carmine wants a word after this round', source: 'Caught' });
+      }
+    }
+    recordCredits(S.node, log);
     S.run.heat = heatBefore;
     for (const e of events) {
       if ((e.type === 'settle' || e.type === 'spin') && e.net >= BIG_WIN * S.node.minimum) {
         gain += 3;
         log.push({ type: 'note', text: '+3 Heat', source: 'Big win' });
       }
+    }
+    if (game === 'blackjack' && action.type === 'bet' && extra) {
+      gain += EXTRA_HAND_HEAT;
+      log.push({ type: 'note', text: `+${EXTRA_HAND_HEAT} Heat`, source: 'One more hand' });
     }
     if (game === 'blackjack' && action.type === 'bet' && lastBet && action.amount > COUNTING_JUMP * lastBet) {
       gain += 2;
@@ -537,7 +641,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
       log.push({ type: 'note', text: `${formatMoney(BOUNTY_PAY * S.node.minimum)} at the end of the session`, source: 'Bounty met' });
     }
 
-    const office = S.run.heat >= HEAT.office && !midRound(game);
+    const office = (S.run.heat >= HEAT.office || S.run.caught) && !midRound(game);
     let summary = null;
     if (ENGINES[game].isOver(s) || office) summary = finishSession();
     save();
@@ -559,14 +663,21 @@ export function createRun(storage = globalThis.localStorage ?? null) {
       S.markers -= errand;
       delete S.effects.errand;
     }
-    const bounty = n.bounty?.met ? BOUNTY_PAY * n.minimum : 0;
+    // Caught cheating: the house takes back this table's winnings, voids the bounty and the comps,
+    // and a boss doesn't count as beaten. Then the Back Office, as at Heat 100.
+    const caught = !!S.run.caught;
+    const confiscated = caught ? Math.max(0, s.net - errand) : 0;
+    S.bankroll -= confiscated;
+    const fine = caught ? Math.floor(Math.max(0, S.bankroll) * CAUGHT.fine / 10) * 10 : 0;
+    S.bankroll -= fine;
+    const bounty = n.bounty?.met && !caught ? BOUNTY_PAY * n.minimum : 0;
     S.bankroll += bounty;
-    const comp = { action: s.action, bonus: 0 };
-    runBus().fire('run:comp', { comp, run: S.run });
-    const tier = Math.min(3, compTier(comp.action, n.minimum) + comp.bonus);
+    const tier = caught ? 0 : compStatus(s).tier;
     n.result = {
+      fee: n.fee, credits: n.credits ?? {}, bossName: n.type === 'boss' ? boss().name : null,
       game: s.game, net: s.net, rounds: s.roundsPlayed, action: s.action, tier, rating: RATINGS[tier], bounty,
-      office: S.run.heat >= HEAT.office, boss: n.type === 'boss', beaten: n.type === 'boss' && s.net > 0,
+      office: S.run.heat >= HEAT.office || caught, caught, confiscated, fine,
+      boss: n.type === 'boss', beaten: n.type === 'boss' && s.net > 0 && !caught,
       broke: s.bankroll < n.minimum, errand,
     };
     S.session = null;
@@ -577,6 +688,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     g.action += s.action;
     g.n++;
     S.stats.bounties += bounty;
+    if (confiscated) S.stats.confiscated = (S.stats.confiscated ?? 0) + confiscated;
     return { ...n.result };
   }
 
@@ -594,10 +706,11 @@ export function createRun(storage = globalThis.localStorage ?? null) {
   /** Slot banks offer 2–3 machines: switch freely before the first pull. */
   function switchMachine(id) {
     const s = S.session;
-    if (!s || s.game !== 'slots' || s.roundsPlayed > 0 || s.freeSpins > 0) fail('Switch machines before your first pull');
+    if (!s || s.game !== 'slots' || s.phase !== 'bet' || s.roundsPlayed > 0 || s.freeSpins > 0) fail('Switch machines before your first pull');
     if (!mapNode(S.node.id).machines.includes(id)) fail('That machine isn\'t in this bank');
     S.node.machine = id;
     S.session = ENGINES.slots.createSession(configFor('slots'), envFor('slots'));
+    S.session.cheats = !S.tutorial;
     save();
     return S.session;
   }
@@ -663,6 +776,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     if (n.id) {
       S.done.push(n.id);
       S.at = n.id;
+      S.scramLock = false;
     }
     S.node = null;
     S.screen = n.type === 'boss' ? 'actEnd' : 'map';
@@ -901,9 +1015,10 @@ export function createRun(storage = globalThis.localStorage ?? null) {
 
   /** Heat 100 outside a table: off to the Back Office, then back to `returnTo`. */
   function officeCheck(returnTo) {
-    if (S.run.heat < HEAT.office || S.office || S.session) return;
+    if ((S.run.heat < HEAT.office && !S.run.caught) || S.office || S.session) return;
     S.office = {
       returnTo,
+      caught: !!S.run.caught && S.run.heat < HEAT.office,
       session: inbetween.createSession({ bankroll: S.bankroll, extraPasses: owns('stans_medal') ? 1 : 0 }, { rng }),
       lastEvents: [],
       taken: [],
@@ -911,6 +1026,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
       penalty: null,
     };
     S.stats.offices++;
+    S.run.caught = false;
     S.screen = 'office';
     save();
   }
@@ -924,7 +1040,8 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     if (inbetween.isOver(o.session)) {
       // Lost, with Cheat items: Carmine wants one of them, or a marker for a quarter of what you walked in with.
       if (!o.session.won && cheats().length) o.penalty = { marker: Math.max(1, Math.ceil((o.entry ?? S.bankroll) * OFFICE_MARKER)), paid: null };
-      S.run.heat = HEAT.afterOffice;
+      // Pulled aside below 40 Heat? Carmine doesn't add any.
+      S.run.heat = Math.min(S.run.heat, HEAT.afterOffice);
     }
     save();
     return events;
@@ -976,7 +1093,8 @@ export function createRun(storage = globalThis.localStorage ?? null) {
       if (cash() < house().price) fail(`You need ${formatMoney(house().price)} in hand`);
     } else if (dawn) {
       if (!S.dawn?.mustWalk) fail('No Walk Out at dawn');
-    } else if (!canScram()) fail(`Scram needs a net worth of ${formatMoney(house().price)}`);
+    } else if (scramLocked()) fail('You just turned back: finish another node before you try Sal again');
+    else if (!canScram()) fail(`Scram needs a net worth of ${formatMoney(house().price)}`);
     const price = house().price;
     const worth = netWorth();
     if (door) return beginWalk(MOODS[0], { takeHome: worth, leave: 0, door });
@@ -1219,6 +1337,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     if (roundLive(w)) fail('Finish this round first');
     addHeat(15);
     S.turnBacks++;
+    S.scramLock = true;
     S.screen = w.from;
     S.walkout = null;
     save();
@@ -1278,6 +1397,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     const n = S.node;
     S.done.push(n.id);
     S.at = n.id;
+    S.scramLock = false;
     S.node = null;
     S.clock = ACTS * ACT_MINUTES;
     S.dawn = { beaten: n.result.beaten, net: n.result.net, repaid: 0, mustWalk: false, settled: false };
@@ -1370,9 +1490,10 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     table: (game) => tableLimits(game),
     owns,
     item: (id) => S.items.find((e) => e.id === id),
+    canCheat, heatCost, catchChance, tableProgress,
     canLeave: (s) => s.roundsPlayed >= s.minRounds,
     machines: () => (S.node ? mapNode(S.node.id)?.machines ?? [] : []),
-    canSwitch: () => !!S.session && S.session.game === 'slots' && S.session.roundsPlayed === 0 && !S.session.freeSpins,
+    canSwitch: () => !!S.session && S.session.game === 'slots' && S.session.phase === 'bet' && S.session.roundsPlayed === 0 && !S.session.freeSpins,
     switchMachine,
     dealer: () => {
       if (S.node?.type !== 'boss') return null;
@@ -1404,8 +1525,10 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     name,
     slotClash,
     choices,
+    pitCount,
     stuck,
     canScram,
+    scramLocked,
     setHouse,
     lightCandle,
     takeOffer,
@@ -1454,6 +1577,34 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     end,
     save,
   };
+}
+
+// Attribute direct credits only. Each modifier gets the marginal change at its
+// payout stage. Reconcile rounding and roulette's net scaling to the actual award.
+function recordCredits(node, log) {
+  const credit = (source, amount) => {
+    if (!amount) return;
+    node.credits ??= {};
+    node.credits[source] = (node.credits[source] ?? 0) + amount;
+  };
+  for (const e of log) {
+    if (e.type === 'refund' || e.type === 'pay') credit(e.source, e.amount);
+    if (e.type !== 'payout' || !e.sources.length) continue;
+    let flat = e.base, mult = 1, times = 1;
+    const totals = e.sources.map((m) => {
+      if (m.kind === 'flat') flat += m.amount;
+      if (m.kind === 'plus') mult += m.amount;
+      if (m.kind === 'times') times *= m.amount;
+      return flat * mult * times - e.base;
+    });
+    let paid = 0;
+    const delta = e.total - e.base;
+    e.sources.forEach((m, i) => {
+      const next = i === totals.length - 1 ? delta : Math.round(delta * totals[i] / (totals.at(-1) || 1));
+      credit(m.source, next - paid);
+      paid = next;
+    });
+  }
 }
 
 function load(storage) {

@@ -6,14 +6,15 @@ import { playTableMotion } from '../tableMotion.js';
 import { h } from '../dom.js';
 import {
   btn, plaque, cardSVG, cardBack, chipRack, chipStack, chipValues, statusPanel, heatBar, money,
-  modal, receiptLines, tableMessage, itemList,
+  modal, receiptLines, tableMessage,
 } from '../widgets.js';
 import { handValue, isBlackjack, SUIT_GLYPH } from '../../games/blackjack/cards.js';
-import { legalActions, validBet } from '../../games/blackjack/engine.js';
+import { legalActions, validBet, extraHand, trueCount } from '../../games/blackjack/engine.js';
+import { EXTRA_HAND_HEAT } from '../../run/economy.js';
 import { strategyPlay } from '../../games/blackjack/policies.js';
 import { blunder, strategyChart } from '../../games/blackjack/advice.js';
 import { archetypes } from '../../content/archetypes.js';
-import { seat, sessionOver, tableItems, roundLabel, leaveLabel, leaveTitle } from '../table.js';
+import { tableRail, cheatLabel, cheatTitle, seat, sessionOver, roundLabel, leaveLabel, leaveTitle } from '../table.js';
 
 const GAME = 'blackjack';
 const PAYS = { 1.5: '3 TO 2', 2: '2 TO 1', 1.2: '6 TO 5', 1: '1 TO 1' };
@@ -31,6 +32,7 @@ function describe(s, events) {
   for (const e of events) {
     if (e.type === 'shuffle') parts.push('New shoe.');
     if (e.type === 'peek') parts.push(`Peek: the hole card is ${cardName(e.card)}.`);
+    if (e.type === 'sleight') parts.push('Replaced the ' + cardName(e.card) + '.');
     if (e.type === 'burn') parts.push(`Burned the ${cardName(e.card)}.`);
     if (e.type === 'insurancePaid') parts.push('Insurance pays 2 to 1.');
     if (e.type === 'insuranceLost') parts.push('No dealer blackjack. Insurance lost.');
@@ -77,7 +79,9 @@ export default {
       }
       s = r.session;
       resetBet();
-      msg = { text: s.roundsPlayed ? 'Welcome back. Place your bet.' : 'Place your bet.' };
+      msg = { text: s.phase === 'insurance' ? 'Insurance?' : s.phase === 'play' ? 'Your move.'
+        : extraHand(s) ? `Welcome back. One more hand costs +${EXTRA_HAND_HEAT} Heat.`
+        : s.roundsPlayed ? 'Welcome back. Place your bet.' : 'Place your bet.' };
     }
 
     function finished(summary) {
@@ -104,6 +108,7 @@ export default {
         if (!root.isConnected) return;
       }
       msg = { ...describe(s, r.events), receipt: receiptLines(r.log) };
+      if (!r.over && extraHand(s)) msg.text += ` That's your ${s.rounds} hands. Color up, or stay for one more (+${EXTRA_HAND_HEAT} Heat).`;
       if (r.over) finished(r.summary);
       else if (s.phase === 'bet') resetBet();
       draw();
@@ -216,12 +221,18 @@ export default {
         title: tip === action.type ? 'The Strategy Card play' : null, ...extra,
       });
       const charges = (type, label) => (s.charges[type] > 0 || can(type) ? a(`${label} (${s.charges[type]})`, { type }) : null);
+      const peek = () => s.charges.peek > 0 ? charges('peek', 'Peek') :
+        can('peek') && fp.canCheat?.('peek') ? a(cheatLabel(fp, 'peek', 'Peek'), { type: 'peek' },
+          { title: cheatTitle(fp, 'peek', 'See the hole card. Peek charges are used first, for free.') }) : null;
       const onTable = s.phase === 'bet' ? pending : s.hands.reduce((t, hd) => t + hd.bet, 0) + s.insurance;
 
       let buttons;
       if (s.phase === 'bet') {
         buttons = [
-          btn('Deal', { class: 'wide', disabled: !validBet(s, pending), onclick: () => act({ type: 'bet', amount: pending }) }),
+          btn(extraHand(s) ? `One More Hand (+${EXTRA_HAND_HEAT} Heat)` : 'Deal', {
+            class: 'wide', disabled: !validBet(s, pending), onclick: () => act({ type: 'bet', amount: pending }),
+            title: extraHand(s) ? `You've played your ${s.rounds} hands. Stay on, one hand at a time, up to ${s.stayTo}.` : null,
+          }),
           charges('burn', 'Burn'),
           btn(leaveLabel(s), { class: 'wide', onclick: leave, disabled: !fp.canLeave(s), title: leaveTitle(fp, s) }),
         ];
@@ -229,13 +240,15 @@ export default {
         buttons = [
           a(`Insure (${money(Math.floor(s.hands[0].bet / 2))})`, { type: 'insure' }),
           a('No Insurance', { type: 'decline' }),
-          charges('peek', 'Peek'),
+          peek(),
         ];
       } else {
         buttons = [
           a('Hit', { type: 'hit' }), a('Stand', { type: 'stand' }), a('Double', { type: 'double' }), a('Split', { type: 'split' }),
           s.rules.surrender ? a('Surrender', { type: 'surrender' }) : null,
-          charges('peek', 'Peek'), charges('burn', 'Burn'),
+          peek(), charges('burn', 'Burn'),
+          can('sleight') && fp.canCheat?.('sleight') ? a(cheatLabel(fp, 'sleight', 'Sleight'), { type: 'sleight' },
+            { title: cheatTitle(fp, 'sleight', 'Sleight of Hand: replace your last card with the next card. Once per round. You can bust.') }) : null,
         ];
       }
       if (fp.owns('strategy_card')) buttons.push(btn('Strategy Card', { class: 'wide', onclick: strategyCard }));
@@ -243,15 +256,16 @@ export default {
       return h('div', { class: 'abs', style: { left: '4px', top: '4px' } },
         statusPanel(
           [['Bet', money(onTable)], ['Bankroll', balance(s.bankroll, true)], ['Net Result', money(s.net)],
-            ['Hand', roundLabel(s, s.phase !== 'bet')], ['Heat', heatBar(fp.state.run.heat)]],
+            ['Hand', roundLabel(s, s.phase !== 'bet')],
+            fp.owns('count_book') ? ['Count', `${s.count.running >= 0 ? '+' : ''}${s.count.running} · true ${trueCount(s) >= 0 ? '+' : ''}${trueCount(s).toFixed(1)}`] : null,
+            ['Heat ' + fp.state.run.heat, heatBar(fp.state.run.heat)]].filter(Boolean),
           buttons.filter(Boolean)));
     }
 
     function draw() {
       root.replaceChildren(
         felt(),
-        panel(),
-        h('div', { class: 'abs', style: { left: '4px', bottom: '4px' } }, itemList(tableItems(fp, GAME))),
+        tableRail(fp, GAME, panel()),
         dialog);
       refresh();
     }

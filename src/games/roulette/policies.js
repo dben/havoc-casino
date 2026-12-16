@@ -1,7 +1,7 @@
 // Roulette bot policies. decide(session, legal, stream) -> action.
 // Roulette's skill gap comes from reading the rigged wheel and sizing bets.
 
-import { BETS, betLimit, betEV, pocketChances, isInside } from './engine.js';
+import { BETS, betLimit, betEV, pocketChances, isInside, tableSpins } from './engine.js';
 
 const OUTSIDE_EVEN = BETS.filter((b) => b.kind === 'even');
 
@@ -9,6 +9,7 @@ const OUTSIDE_EVEN = BETS.filter((b) => b.kind === 'even');
 function fit(s, bet, want) {
   const cap = Math.min(betLimit(s, bet), want);
   if (!isInside(bet)) return Math.floor(cap / s.minimum) * s.minimum;
+  if (bet.kind === 'sector') return Math.floor(cap / bet.numbers.length) * bet.numbers.length;
   return Math.floor(cap);
 }
 
@@ -18,8 +19,36 @@ function minimumOn(s, bet) {
 
 const edgeCache = new Map(); // wheel weights -> positive-EV bets
 
-/** Bets with positive EV on this wheel, best first. */
-function edgeBets(s) {
+/**
+ * Read a croupier's habit from the table's spins (the board and your own), knowing how
+ * a habit works (a stretch of `sector` neighboring pockets with `weight` extra) but not
+ * where it is. Returns each pocket's chance on the next spin.
+ */
+export function readCroupier(s, { sector, weight }) {
+  const n = s.wheel.length;
+  const half = (sector - 1) / 2;
+  const base = s.wheel.map((p) => p.weight);
+  const total = base.reduce((a, b) => a + b, 0) + sector * weight;
+  const at = new Map(s.wheel.map((p, i) => [p.pocket, i]));
+  const inSector = (i, c) => (i - c + half + n) % n <= 2 * half;
+  const spins = tableSpins(s).map((x) => at.get(x));
+  const ll = base.map((_, c) => spins.reduce((l, i) => l + Math.log(base[i] + (inSector(i, c) ? weight : 0)), 0));
+  const top = Math.max(...ll);
+  const q = ll.map((l) => Math.exp(l - top));
+  const z = q.reduce((a, b) => a + b, 0);
+  return new Map(s.wheel.map((p, i) => [p.pocket, q.reduce((t, qc, c) => t + (qc / z) * (base[i] + (inSector(i, c) ? weight : 0)), 0) / total]));
+}
+
+/**
+ * Bets with positive EV on this wheel, best first. `chances`: a read of the wheel to use
+ * instead of its weights; then bets rank by what they can win at their limit, so a
+ * sector bet comes ahead of the capped straight-ups inside it.
+ */
+function edgeBets(s, chances) {
+  if (chances) {
+    return BETS.map((b) => ({ bet: b, ev: betEV(s, b, chances) })).filter((x) => x.ev > 1e-9)
+      .sort((a, b) => b.ev * betLimit(s, b.bet) - a.ev * betLimit(s, a.bet));
+  }
   const key = s.wheel.map((p) => p.weight).join(',');
   if (!edgeCache.has(key)) {
     const chances = pocketChances(s);
@@ -36,11 +65,11 @@ function safest(s) {
 }
 
 /** Spread a budget over positive-EV bets, each up to its table limit. */
-function edgeLayout(s, budget) {
+function edgeLayout(s, budget, chances) {
   const layout = [];
   let left = Math.min(budget, s.bankroll);
   const used = new Set();
-  for (const { bet } of edgeBets(s)) {
+  for (const { bet } of edgeBets(s, chances)) {
     if (left <= 0) break;
     // Don't stack bets that cover the same numbers twice; it adds variance, not edge per number.
     if (bet.numbers.some((n) => used.has(n)) && bet.numbers.length > 1) continue;
@@ -86,10 +115,10 @@ export const policies = {
     return edgeLayout(s, Math.max(s.minimum, Math.floor(s.bankroll * 0.05))) ?? minimumOn(s, safest(s));
   },
 
-  /** Same reading, sized closer to Kelly. Croupier-bias detection arrives with the bias mechanic. */
+  /** Same reading, sized closer to Kelly. At a croupier's table, `s.read` is its read of the board. */
   expert(s) {
-    const top = edgeBets(s)[0];
+    const top = edgeBets(s, s.read)[0];
     const share = top ? Math.min(0.2, Math.max(0.05, top.ev / top.bet.pays)) : 0;
-    return edgeLayout(s, Math.max(s.minimum, Math.floor(s.bankroll * share))) ?? minimumOn(s, safest(s));
+    return edgeLayout(s, Math.max(s.minimum, Math.floor(s.bankroll * share)), s.read) ?? minimumOn(s, safest(s));
   },
 };

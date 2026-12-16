@@ -100,6 +100,7 @@ export function actEnd(run, ui) {
           : null,
         h('div', { class: 'col', style: { gap: '4px' } },
           run.canScram() ? btn('Scram (Sal\'s Walk Out)', { class: 'wide', onclick: ui.do(() => run.scram()) }) : null,
+          run.scramLocked() && run.netWorth() >= run.house().price ? h('p', { class: 'small' }, 'You just turned back on Sal. Finish another stop before you try to Scram again.') : null,
           short <= 0 ? btn('Step past the rope', { class: 'wide', onclick: ui.do(() => run.rope()) }) : null,
           short > 0 && room >= short ? btn(`Take a ${money(short)} marker and go in`, { class: 'wide', onclick: ui.do(() => run.rope({ borrowGap: true })) }) : null,
           short > 0 ? btn('Call it a night', { class: 'wide', onclick: ui.do(() => run.rope()) }) : null))));

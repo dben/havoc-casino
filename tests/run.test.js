@@ -2,10 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { createRng } from '../src/core/rng.js';
 import { generateMap, minTablesOnPaths, isTable, GAMES, ROWS } from '../src/run/map.js';
 import { createRun } from '../src/run/run.js';
-import { ENGINES, nodeMinimum, compTier, rollRewards, HEAT, clockLabel, rowClock } from '../src/run/economy.js';
+import { ENGINES, nodeMinimum, compTier, rollRewards, HEAT, CAUGHT, clockLabel, rowClock } from '../src/run/economy.js';
 import { ITEM_BY_ID } from '../src/content/items/index.js';
 import { playRun } from '../tools/sim/run-bot.js';
 import { BOUNTY_PAY } from '../src/content/bounties.js';
+import { createFreePlay } from '../src/play/freeplay.js';
 
 function memoryStorage() {
   const data = new Map();
@@ -37,6 +38,13 @@ function enterType(run, type, { game, minRow = 2 } = {}) {
   S.node = null;
   run.enter(target.id);
   return target;
+}
+
+/** Finish one more node (in and out of the Bar), as a Turn Back requires before the next Scram. */
+function passNode(run) {
+  enterType(run, 'bar');
+  run.leaveNode();
+  expect(run.state.screen).toBe('map');
 }
 
 /** Play the current table session to the end with flat minimum bets. */
@@ -141,10 +149,10 @@ describe('economy', () => {
   });
 
   it('rates comps by action against the minimum', () => {
-    expect(compTier(900, 100)).toBe(0);
-    expect(compTier(1000, 100)).toBe(1);
-    expect(compTier(2500, 100)).toBe(2);
-    expect(compTier(6000, 100)).toBe(3);
+    expect(compTier(499, 100)).toBe(0);
+    expect(compTier(500, 100)).toBe(1);
+    expect(compTier(1500, 100)).toBe(2);
+    expect(compTier(3500, 100)).toBe(3);
   });
 
   it('rolls the right number of reward options, without duplicates or owned items', () => {
@@ -218,8 +226,8 @@ describe('run: tables', () => {
     expect(run.state.screen).toBe('table');
     expect(s.minimum).toBe(nodeMinimum(c.node));
     expect(run.state.bankroll).toBe(before - c.fee);
-    expect(s.minRounds).toBe(c.node.game === 'slots' ? 10 : 4);
-    expect(s.rounds).toBe(c.node.game === 'slots' ? 20 : 8);
+    expect(s.minRounds).toBe(c.node.game === 'slots' ? 5 : 3);
+    expect(s.rounds).toBe({ blackjack: 6, roulette: 5, slots: 10 }[c.node.game]);
   });
 
   it('makes you play the seat rounds before you color up', () => {
@@ -461,6 +469,7 @@ describe('run: drinks', () => {
   it('Espresso adds two rounds, up to the cap', () => {
     const run = onFloor('DRINK-1');
     enterType(run, 'table', { game: 'roulette', minRow: 1 });
+    run.state.session.rounds = 9; // two extensions reach the hard cap, even from an odd length
     run.state.drinks = ['espresso', 'espresso', 'espresso'];
     run.drink(0);
     run.drink(0);
@@ -512,8 +521,83 @@ describe("run: Sal's Walk Out", () => {
     run.turnBack();
     expect(run.state.run.heat).toBe(15);
     expect(run.state.screen).toBe('map');
+    passNode(run);
     run.scram();
     expect(run.state.walkout.mood).toBe('sore');
+  });
+
+  it('a Turn Back locks Scram until another node is finished', () => {
+    const run = onFloor('WALK-LOCK-1');
+    run.state.bankroll = 260000;
+    run.scram();
+    run.turnBack();
+    expect(run.scramLocked()).toBe(true);
+    expect(run.canScram()).toBe(false);
+    expect(() => run.scram()).toThrow(/turned back/);
+    expect(() => run.scram({ takeHome: 260000 })).toThrow(/turned back/);
+    expect(run.state.screen).toBe('map');
+    expect(run.state.run.heat).toBe(15); // refused retries cost nothing extra
+    passNode(run);
+    expect(run.scramLocked()).toBe(false);
+    expect(run.canScram()).toBe(true);
+    run.scram();
+    expect(run.state.walkout.phase).toBe('play');
+  });
+
+  it('Mirror Shades no longer allow back-to-back Turn Backs', () => {
+    const run = onFloor('WALK-LOCK-2');
+    run.state.bankroll = 260000;
+    run.state.items.push({ id: 'mirror_shades', state: {} });
+    run.scram();
+    run.turnBack();
+    expect(() => run.scram()).toThrow(/turned back/);
+    expect(run.state.turnBacks).toBe(1);
+  });
+
+  it('cancelling the take-home choice is free and does not lock Scram', () => {
+    const run = onFloor('WALK-LOCK-3');
+    run.state.bankroll = 750000;
+    run.scram();
+    run.walkCancel();
+    expect(run.scramLocked()).toBe(false);
+    expect(run.state.turnBacks).toBe(0);
+    run.scram();
+    expect(run.state.walkout.phase).toBe('choose');
+  });
+
+  it('the lock survives a reload', () => {
+    const storage = memoryStorage();
+    const run = onFloor('WALK-LOCK-4', {}, storage);
+    run.state.bankroll = 260000;
+    run.scram();
+    run.turnBack();
+    const again = createRun(storage);
+    expect(again.scramLocked()).toBe(true);
+    expect(() => again.scram()).toThrow(/turned back/);
+    passNode(again);
+    again.scram();
+    expect(again.state.walkout.mood).toBe('sore');
+  });
+
+  it('the lock carries past the rope into the next act until a node is finished', () => {
+    const run = onFloor('WALK-LOCK-5');
+    const S = run.state;
+    S.bankroll = 1000000; // over the Act 2 rope and the house price
+    S.node = null;
+    S.screen = 'actEnd';
+    expect(run.canScram()).toBe(true);
+    run.scram();
+    if (run.state.walkout.phase === 'choose') run.walkChoose(run.state.walkout.options[0].amount);
+    run.turnBack();
+    expect(run.state.screen).toBe('actEnd');
+    expect(run.canScram()).toBe(false);
+    run.rope();
+    expect(run.state.run.act).toBe(2);
+    expect(run.state.screen).toBe('map');
+    expect(run.canScram()).toBe(false);
+    expect(() => run.scram()).toThrow(/turned back/);
+    passNode(run);
+    expect(run.canScram()).toBe(true);
   });
 
   it('the House Key counts one win and is used up', () => {
@@ -535,6 +619,7 @@ describe("run: Sal's Walk Out", () => {
     expect(run.state.walkout.takeHome).toBe(450000);
     expect(run.state.walkout.pen).toBe(true);
     run.turnBack();
+    passNode(run);
     run.scram();
     // The pen cancels the Turn Back: the plain bands come back, with a choice.
     expect(run.state.walkout.options.map((o) => [o.amount, o.mood.id])).toEqual([[375000, 'annoyed'], [450000, 'sore']]);
@@ -578,6 +663,7 @@ describe("run: Sal's Walk Out", () => {
     run.scram({ takeHome: 375000 });
     run.turnBack();
     expect(run.netWorth()).toBe(750000);
+    passNode(run);
     expect(() => run.scram({ takeHome: 200000 })).toThrow(/Take home/);
   });
 
@@ -726,5 +812,384 @@ describe('run: whole nights', () => {
     for (const style of ['random', 'casual', 'skilled']) {
       expect(['scrammed', 'cutOff', 'short', 'busted']).toContain(playRun('FRANKIE-12', { style, tutorial: true }).ending);
     }
+  });
+});
+
+describe('live table decisions', () => {
+  function table(game, items = [], storage = null) {
+    const r = onFloor('TABLE-2', {}, storage);
+    r.state.items = items.map((id) => ({ id, state: {} }));
+    const node = enterType(r, 'table', { game, minRow: 1 });
+    expect(node).toBeTruthy();
+    r.state.node.bounty = null;
+    return r;
+  }
+
+  it('locks the paid layout through reload and settles only the bumped pocket once', () => {
+    const storage = memoryStorage();
+    const run = table('roulette', [], storage);
+    const s = run.state.session;
+    const bets = [{ id: 'red', amount: s.minimum }];
+    const cash = s.bankroll;
+    const { events } = run.ctl.act('roulette', { type: 'spin', bets, review: true });
+    expect(events[0].type).toBe('land');
+    expect(s.roundsPlayed).toBe(0);
+    expect(s.bankroll).toBe(cash - s.minimum);
+    expect(() => run.ctl.leave('roulette')).toThrow(/round/);
+    expect(() => run.ctl.act('roulette', { type: 'spin', bets })).toThrow(/pending/);
+    const restored = createRun(storage);
+    const t = restored.state.session;
+    const bump = () => restored.ctl.act('roulette', { type: 'bump' });
+    const [final] = bump().events;
+    expect(ENGINES.roulette.wheelNeighbors(s, events[0].pocket, 2)).toContain(final.pocket);
+    expect(t.history).toEqual([final.pocket]);
+    expect(t.action).toBe(s.minimum);
+    expect(t.bankroll).toBe(cash + final.net);
+    expect(restored.state.run.heat).toBe(18);
+    expect(() => bump()).toThrow();
+    restored.ctl.act('roulette', { type: 'spin', bets, review: true });
+    expect(t.roundsPlayed).toBe(2);
+  });
+
+  it('bumps to the same pocket or a neighbor with 60/10/10/10/10 odds, rescuing red or black at most a third of the time', () => {
+    const s = table('roulette').state.session;
+    const { BUMP_ODDS, BET_BY_ID, wheelNeighbors, apply } = ENGINES.roulette;
+    expect(BUMP_ODDS).toEqual([60, 10, 10, 10, 10]);
+    let typical = 0;
+    for (const { pocket } of s.wheel) {
+      const options = [pocket, ...wheelNeighbors(s, pocket, 2)];
+      expect(new Set(options).size).toBe(5);
+      for (const color of ['red', 'black']) {
+        const numbers = BET_BY_ID[color].numbers;
+        if (numbers.includes(pocket)) continue;
+        const rescue = options.reduce((t, p, i) => t + (numbers.includes(p) ? BUMP_ODDS[i] : 0), 0);
+        expect(rescue).toBeLessThanOrEqual(40);
+        if (rescue === 20) typical++;
+      }
+      for (const [k, option] of options.entries()) {
+        const t = structuredClone(s);
+        t.phase = 'review';
+        t.pendingSpin = { start: t.bankroll + t.minimum, pocket };
+        t.lastBets = [{ id: 'black', amount: t.minimum }];
+        const rng = { stream: () => ({ weighted: (w) => { expect(w).toEqual(BUMP_ODDS); return k; } }) };
+        expect(apply(t, { type: 'bump' }, { rng })[0].pocket).toBe(option);
+      }
+    }
+    // Away from the green pockets, neighbors alternate colors: next door rescues, two over doesn't.
+    expect(typical).toBeGreaterThan(30);
+  });
+
+  it('can get you pulled aside below 100 Heat, more likely the hotter you are', () => {
+    const r = table('slots');
+    const s = r.state.session;
+    r.state.run.heat = 0;
+    expect(r.ctl.catchChance('kick')).toBe(0);
+    r.state.run.heat = 50;
+    expect(r.ctl.catchChance('kick')).toBeCloseTo((58 - CAUGHT.from) * CAUGHT.perPoint);
+    r.state.run.heat = 90;
+    expect(r.ctl.catchChance('kick')).toBeCloseTo((98 - CAUGHT.from) * CAUGHT.perPoint);
+    r.state.run.heat = 30;
+    const per = CAUGHT.perPoint;
+    CAUGHT.perPoint = 1; // certain
+    try {
+      r.ctl.act('slots', { type: 'pull', lineBet: s.unit, review: true });
+      const kicked = r.ctl.act('slots', { type: 'kick' });
+      expect(kicked.log.some((e) => e.source === 'Caught')).toBe(true);
+      expect(kicked.over).toBe(false); // the pull still waits for Collect
+      const done = r.ctl.act('slots', { type: 'collect' });
+      expect(done.over).toBe(true);
+      expect(done.summary.office).toBe(true);
+    } finally {
+      CAUGHT.perPoint = per;
+    }
+    r.collect();
+    expect(r.state.screen).toBe('office');
+    expect(r.state.office.caught).toBe(true);
+    expect(r.state.run.caught).toBe(false);
+    const o = r.state.office.session;
+    while (o.phase !== 'over') r.officeAct({ type: 'call' });
+    expect(r.state.run.heat).toBe(38); // pulled aside below 40: Carmine adds no Heat
+  });
+
+  it('takes back the table winnings, bounty and comps when you are caught', () => {
+    const r = table('blackjack');
+    const s = r.state.session;
+    const n = r.state.node;
+    n.bounty = { id: 'bj_streak', track: {}, met: true };
+    const start = r.state.bankroll;
+    s.shoe.splice(s.pos, 5, ...['10', '7', '10', '10', '5'].map((rank) => ({ rank, suit: 'C' })));
+    r.state.run.heat = 30;
+    const per = CAUGHT.perPoint;
+    CAUGHT.perPoint = 1;
+    let done;
+    try {
+      r.ctl.act('blackjack', { type: 'bet', amount: s.minimum * 5 });
+      r.ctl.act('blackjack', { type: 'peek' });
+      done = r.ctl.act('blackjack', { type: 'stand' });
+    } finally {
+      CAUGHT.perPoint = per;
+    }
+    expect(done.over).toBe(true);
+    expect(s.net).toBe(s.minimum * 5);
+    const fine = Math.floor(start * CAUGHT.fine / 10) * 10;
+    expect(done.summary).toMatchObject({ caught: true, office: true, confiscated: s.minimum * 5, fine, bounty: 0, tier: 0 });
+    expect(r.state.bankroll).toBe(start - fine);
+  });
+
+  it('never rolls a catch for free Peek charges', () => {
+    const r = table('blackjack', ['peek']);
+    r.state.run.heat = 90;
+    expect(r.ctl.catchChance('peek')).toBe(0);
+  });
+
+  it('keeps a pocket for free and tracks actual comp, bounty, fee, rope and item dollars', () => {
+    const r = table('roulette', ['whale_watch', 'sals_pen']);
+    const { session: s, node: n } = r.state;
+    n.bounty = { id: 'rl_dozen', track: {}, met: false };
+    s.bias = null; // the croupier's habit would add weight elsewhere
+    for (const p of s.wheel) p.weight = p.pocket === 1 ? 1 : 0;
+    const start = r.ctl.tableProgress();
+    expect(start.profit).toBe(-n.fee);
+    expect(start.left).toBe(Math.ceil(5 * s.minimum / 1.5));
+    for (let i = 1; i <= 3; i++) {
+      r.ctl.act('roulette', { type: 'spin', bets: [{ id: 'dozen:1', amount: s.minimum }], review: true });
+      r.ctl.act('roulette', { type: 'keep' });
+      if (i === 1) expect(r.ctl.tableProgress().count).toBe('1/2');
+    }
+    const live = r.ctl.tableProgress();
+    expect(live.met).toBe(true);
+    expect(live.profit).toBe(s.net + 3 * s.minimum - n.fee);
+    expect(live.gap).toBe(start.gap - s.net - 3 * s.minimum);
+    expect(r.state.run.heat).toBe(0);
+    const result = r.ctl.leave('roulette');
+    expect(result.rating).toBe(live.rating);
+    expect(result.credits["Sal's Pen"]).toBe(3 * s.minimum * 0.2);
+  });
+
+  it('kicks repeatedly without using Nudges, changing the stake or letting the player change machine', () => {
+    const r = table('slots', ['nudge']);
+    const s = r.state.session;
+    const act = (type) => r.ctl.act('slots', { type, lineBet: s.unit, review: true });
+    act('pull');
+    expect(r.ctl.canSwitch()).toBe(false);
+    expect(() => r.ctl.switchMachine(r.ctl.machines()[0])).toThrow(/first pull/);
+    const before = s.bankroll;
+    for (let i = 1; i <= 4; i++) {
+      const stops = s.stops.slice();
+      const [e] = act('kick').events;
+      const moved = stops.filter((v, j) => v !== s.stops[j]);
+      expect([1, 2]).toContain(moved.length);
+      expect(moved.length).toBe(e.moves.length);
+      for (const { reel, dir } of e.moves) {
+        expect(Math.abs(dir)).toBe(1);
+        const len = s.reels[reel].length;
+        expect(s.stops[reel]).toBe((stops[reel] + dir + len) % len);
+      }
+      expect(s.charges.nudge).toBe(1);
+      expect(s.bankroll).toBe(before);
+      expect(r.state.run.heat).toBe(8 * i);
+    }
+    act('collect');
+    expect(s.roundsPlayed).toBe(1);
+    expect(() => act('kick')).toThrow();
+  });
+
+  it('cannot farm kicks at the Heat cap and can still collect', () => {
+    const r = table('slots', ['mirror_shades']);
+    const s = r.state.session;
+    r.ctl.act('slots', { type: 'pull', lineBet: s.unit, review: true });
+    r.state.run.heat = 66;
+    r.ctl.act('slots', { type: 'kick' });
+    expect(r.state.run.heat).toBe(74);
+    expect(() => r.ctl.act('slots', { type: 'kick' })).toThrow(/Heat/);
+    // Heat that the clamp would discard doesn't buy a cheat: 73 + 8 won't fit under 74.
+    r.state.run.heat = 73;
+    expect(r.ctl.canCheat('kick')).toBe(false);
+    expect(() => r.ctl.act('slots', { type: 'kick' })).toThrow(/Heat/);
+    r.ctl.act('slots', { type: 'collect' });
+    expect(s.roundsPlayed).toBe(1);
+  });
+
+  it('spends free Peek charges first and replaces only the last card once per round', () => {
+    for (const items of [[], ['peek']]) {
+      const r = table('blackjack', items);
+      const s = r.state.session;
+      s.shoe.splice(s.pos, 5, ...['10', '7', '5', '10', '8'].map((rank) => ({ rank, suit: 'H' })));
+      const act = (type) => r.ctl.act('blackjack', { type, amount: s.minimum });
+      act('bet');
+      act('peek');
+      expect(r.state.run.heat).toBe(items.length ? 0 : 5);
+      expect(s.charges.peek).toBe(items.length ? 1 : 0);
+      act('sleight');
+      expect(s.hands[0].cards.map((c) => c.rank)).toEqual(['10', '8']);
+      expect(r.state.run.heat).toBe(items.length ? 15 : 20);
+      expect(() => act('sleight')).toThrow();
+    }
+  });
+
+  it('never turns a sleight into a natural: a two-card 21 pays even money', () => {
+    const r = table('blackjack');
+    const s = r.state.session;
+    s.shoe.splice(s.pos, 6, ...['10', '7', '5', '9', 'A', '10'].map((rank) => ({ rank, suit: 'S' })));
+    r.ctl.act('blackjack', { type: 'bet', amount: s.minimum });
+    r.ctl.act('blackjack', { type: 'sleight' });
+    expect(s.hands[0].cards.map((c) => c.rank)).toEqual(['10', 'A']);
+    expect(s.phase).toBe('bet');
+    expect(s.net).toBe(s.minimum);
+  });
+
+  it('halves cheat Heat with Pit Pass and shows the halved cost', () => {
+    const r = table('slots', ['pit_pass']);
+    const s = r.state.session;
+    expect(r.ctl.heatCost('kick')).toBe(4);
+    r.ctl.act('slots', { type: 'pull', lineBet: s.unit, review: true });
+    r.ctl.act('slots', { type: 'kick' });
+    expect(r.state.run.heat).toBe(4);
+  });
+
+  it('lets the last bump reach the Back Office, after the spin settles', () => {
+    const r = table('roulette');
+    const s = r.state.session;
+    r.state.run.heat = 95;
+    expect(r.ctl.canCheat('bump')).toBe(true);
+    const first = r.ctl.act('roulette', { type: 'spin', bets: [{ id: 'red', amount: s.minimum }], review: true });
+    expect(first.over).toBe(false);
+    const res = r.ctl.act('roulette', { type: 'bump' });
+    expect(res.events.some((e) => e.type === 'spin')).toBe(true);
+    expect(res.over).toBe(true);
+    expect(res.summary.office).toBe(true);
+    expect(r.ctl.canCheat('peek')).toBe(false);
+  });
+
+  it('keeps cheats out of the tutorial and Free Play', () => {
+    const run = createRun(null);
+    run.startTutorial();
+    run.enter(run.choices().filter((c) => c.ok)[0].id);
+    expect(run.state.session.cheats).toBe(false);
+    expect(run.ctl.canCheat('peek')).toBe(false);
+    expect(run.state.session.rounds).toBe(ENGINES.blackjack.SESSION_DEFAULTS.rounds);
+
+    const fp = createFreePlay(null);
+    const bj = fp.sit('blackjack');
+    fp.act('blackjack', { type: 'bet', amount: bj.minimum });
+    expect(ENGINES.blackjack.legalActions(bj).map((a) => a.type)).not.toContain('sleight');
+    const fp2 = createFreePlay(null);
+    const rl = fp2.sit('roulette');
+    const { events } = fp2.act('roulette', { type: 'spin', bets: [{ id: 'red', amount: rl.minimum }], review: true });
+    expect(events.some((e) => e.type === 'spin')).toBe(true);
+    expect(rl.phase).not.toBe('review');
+  });
+});
+
+describe('expert edges: the pit shoe, one more hand, the Count Book and croupiers', () => {
+  function table(game, items = [], storage = null) {
+    const r = onFloor('EDGE-1', {}, storage);
+    r.state.items = items.map((id) => ({ id, state: {} }));
+    const node = enterType(r, 'table', { game, minRow: 1 });
+    expect(node).toBeTruthy();
+    r.state.node.bounty = null;
+    return r;
+  }
+
+  it('deals run blackjack from a 4-deck pit shoe cut at 85%, but Free Play keeps 6 decks', () => {
+    const s = table('blackjack').state.session;
+    expect(s.rules.decks).toBe(4);
+    expect(s.rules.penetration).toBe(0.85);
+    expect(s.pit).toBe(true);
+    const fp = createFreePlay(null);
+    expect(fp.sit('blackjack').rules.decks).toBe(6);
+  });
+
+  it('offers one more hand past the session for Heat, up to the max, and Free Play never does', () => {
+    const r = table('blackjack');
+    const s = r.state.session;
+    const { extraHand, legalActions } = ENGINES.blackjack;
+    const play = () => {
+      r.ctl.act('blackjack', { type: 'bet', amount: s.minimum });
+      while (s.phase === 'insurance' || s.phase === 'play') r.ctl.act('blackjack', { type: s.phase === 'insurance' ? 'decline' : 'stand' });
+    };
+    for (let i = 0; i < s.rounds; i++) play();
+    expect(s.phase).toBe('bet');
+    expect(extraHand(s)).toBe(true);
+    expect(legalActions(s).some((a) => a.type === 'colorUp')).toBe(true);
+    const heat = r.state.run.heat;
+    play();
+    expect(r.state.run.heat).toBe(heat + 2);
+    while (s.phase !== 'over') play();
+    expect(s.roundsPlayed).toBe(12);
+    const fp = createFreePlay(null);
+    const f = fp.sit('blackjack');
+    expect(f.stayTo).toBe(f.rounds);
+  });
+
+  it('shows the pit count only with the Count Book', () => {
+    expect(table('blackjack').pitCount()).toBe(null);
+    const r = table('blackjack', ['count_book']);
+    expect(r.pitCount()).toBeCloseTo(ENGINES.blackjack.trueCount(r.state.pit));
+  });
+
+  it('gives each run roulette table a hidden croupier sector that the odds never show', () => {
+    const storage = memoryStorage();
+    const r = table('roulette', [], storage);
+    const s = r.state.session;
+    const { wheelNeighbors, spinWeights, withBias } = ENGINES.roulette;
+    expect(s.bias.pockets).toHaveLength(5);
+    expect(wheelNeighbors(s, s.bias.pockets[0], 2).sort()).toEqual(s.bias.pockets.slice(1).sort());
+    expect(s.board).toHaveLength(36);
+    // The odds the table shows are the plain wheel's.
+    expect(new Set(spinWeights(s, null))).toEqual(new Set([10]));
+    expect(withBias(s, spinWeights(s, null)).filter((w) => w === 20)).toHaveLength(5);
+    // The board and the habit survive a reload.
+    const t = createRun(storage).state.session;
+    expect(t.board).toEqual(s.board);
+    expect(t.bias).toEqual(s.bias);
+    // The croupier's sector comes up about twice as often per pocket.
+    const rng = createRng('croupier-test');
+    const probe = ENGINES.roulette.createSession({ bankroll: 1e7, minimum: 1, maximum: 1e6, rounds: 4000, bias: s.bias });
+    for (let i = 0; i < 4000; i++) ENGINES.roulette.apply(probe, { type: 'spin', bets: [{ id: 'red', amount: 1 }] }, { rng });
+    const inSector = probe.history.filter((p) => s.bias.pockets.includes(p)).length / 4000;
+    expect(inSector).toBeGreaterThan(0.19);
+    expect(inSector).toBeLessThan(0.28);
+  });
+
+  it('keeps croupiers off Free Play tables', () => {
+    const fp = createFreePlay(null);
+    expect(fp.sit('roulette').bias).toBe(null);
+  });
+
+  it('pays a sector bet like five straight-ups, with its own limit and stakes in fifths', () => {
+    const { createSession, apply, validateBets, betLimit, BET_BY_ID, wheelNeighbors } = ENGINES.roulette;
+    const s = createSession({ bankroll: 100000, minimum: 100, maximum: 5000 });
+    const bet = BET_BY_ID['sector:17'];
+    expect(bet.numbers[2]).toBe(17);
+    expect(bet.numbers.filter((p) => p !== 17).sort()).toEqual(wheelNeighbors(s, 17, 2).sort());
+    expect(betLimit(s, bet)).toBe(5 * 300); // 3 minimums a pocket at a 50x table
+    expect(betLimit(s, BET_BY_ID['straight:17'])).toBe(100);
+    expect(validateBets(s, [{ id: 'sector:17', amount: 1505 }])).toMatch(/limit/);
+    expect(validateBets(s, [{ id: 'sector:17', amount: 502 }])).toMatch(/evenly/);
+    const land = (pocket) => { for (const p of s.wheel) p.weight = p.pocket === pocket ? 1 : 0; };
+    land(bet.numbers[0]);
+    const [win] = apply(s, { type: 'spin', bets: [{ id: 'sector:17', amount: 500 }] }, { rng: createRng('sector') });
+    expect(win.net).toBe(3100); // $100 of the $500 on the pocket pays 35:1, the other $400 lose
+    land(18);
+    const [loss] = apply(s, { type: 'spin', bets: [{ id: 'sector:17', amount: 500 }] }, { rng: createRng('sector') });
+    expect(loss.net).toBe(-500);
+  });
+
+  it("lets a reader find a croupier's sector from a board that shows it", async () => {
+    const { readCroupier } = await import('../src/games/roulette/policies.js');
+    const { CROUPIER } = await import('../src/run/economy.js');
+    const s = table('roulette').state.session;
+    const chances = readCroupier(s, CROUPIER);
+    const best = [...chances.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([p]) => p);
+    // With a 36-spin board the read usually overlaps the true sector.
+    expect(best.filter((p) => s.bias.pockets.includes(p)).length).toBeGreaterThan(0);
+    // The Expert bets its read as a sector bet.
+    const { policies } = await import('../src/games/roulette/policies.js');
+    const strong = { ...s, board: Array.from({ length: 40 }, (_, i) => s.bias.pockets[i % 5]), history: [] };
+    const layout = policies.expert({ ...strong, read: readCroupier(strong, CROUPIER) });
+    expect(layout.bets[0].id).toBe(`sector:${s.bias.pockets[0]}`);
+    const fair = ENGINES.roulette.createSession({ bankroll: 1000, minimum: 10 });
+    expect(Math.max(...readCroupier(fair, CROUPIER).values())).toBeCloseTo(1 / 38, 5);
   });
 });

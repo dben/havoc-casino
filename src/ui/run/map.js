@@ -159,9 +159,9 @@ export function floor(run, ui) {
           h('div', { class: 'panel bevel-out col grow' },
             h('h3', {}, 'Tonight'),
             statusBlock(run),
-            S.tutorial ? null : btn(run.canScram() ? 'Scram' : `Scram at ${money(run.house().price)}`, {
+            S.tutorial ? null : btn(run.canScram() ? 'Scram' : run.scramLocked() ? 'Scram after the next stop' : `Scram at ${money(run.house().price)}`, {
               class: 'wide', disabled: !run.canScram(), onclick: ui.do(() => run.scram()),
-              title: 'Try to leave with the money past Sal',
+              title: run.scramLocked() ? 'You just turned back on Sal. Finish another stop before you try again.' : 'Try to leave with the money past Sal',
             })),
           h('div', { class: 'panel bevel-out col floor-inventory', style: { width: '170px' } },
             h('h3', {}, 'Drinks'),

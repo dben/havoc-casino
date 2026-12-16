@@ -6,8 +6,10 @@ import * as sl from '../src/games/slots/engine.js';
 import { blunder, strategyChart } from '../src/games/blackjack/advice.js';
 import { ITEMS, ITEM_BY_ID, busFor } from '../src/content/items/index.js';
 import { createFreePlay } from '../src/play/freeplay.js';
+import { DRINK_BY_ID } from '../src/content/drinks.js';
 
 const card = (rank, suit = 'S') => ({ rank, suit });
+const createWheelPockets = () => rl.createSession({ bankroll: 1, minimum: 1 }).wheel.map((p) => p.pocket);
 const memory = () => {
   const m = new Map();
   return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) };
@@ -185,15 +187,310 @@ describe('roulette in M1', () => {
     }
   });
 
+  describe("generic bonuses pay on the spin's net profit", () => {
+    const POCKETS = createWheelPockets();
+    const tableEnv = (ids, params) => ({ ...envWith('roulette', ids, 'net', params), table: { minimum: 1000 } });
+    const fresh = () => rl.createSession({ bankroll: 1e6, minimum: 1000 }); // straight-up limit $1,000
+    const land = (s, pocket) => { for (const p of s.wheel) p.weight = p.pocket === pocket ? 1 : 0; };
+    const spinNet = (env, pocket, bets) => {
+      const s = fresh();
+      land(s, pocket);
+      const [e] = rl.apply(s, { type: 'spin', bets }, env);
+      expect(s.bankroll - 1e6).toBe(e.net);
+      return e;
+    };
+
+    it("Sal's Pen can't turn $1,000 on all 38 straight-ups into a sure profit", () => {
+      const bets = POCKETS.map((n) => ({ id: `straight:${n}`, amount: 1000 }));
+      for (const pocket of POCKETS) {
+        const e = spinNet(tableEnv(['sals_pen']), pocket, bets);
+        expect(e.net).toBe(35000 - 37000);
+        expect(e.bonus).toBe(0);
+      }
+    });
+
+    it("Sal's Pen can't make three dozens plus 0 and 00 a sure profit", () => {
+      const bets = [1, 2, 3].map((d) => ({ id: `dozen:${d}`, amount: 12000 })).concat([{ id: 'straight:0', amount: 1000 }, { id: 'straight:00', amount: 1000 }]);
+      for (const pocket of POCKETS) {
+        const e = spinNet(tableEnv(['sals_pen']), pocket, bets);
+        expect(e.net).toBe(-2000);
+      }
+    });
+
+    it('Red + Black with Zero Tolerance and the Pen never wins or loses', () => {
+      const bets = [{ id: 'red', amount: 5000 }, { id: 'black', amount: 5000 }];
+      for (const pocket of POCKETS) {
+        const env = tableEnv(['zero_tolerance', 'sals_pen', 'lucky_penny', 'velvet_glove']);
+        const e = spinNet(env, pocket, bets);
+        expect(e.net).toBe(0);
+        expect(env.run.heat).toBe(0); // Velvet Glove never paid
+      }
+    });
+
+    it('an ordinary single bet pays as before, with the receipt', () => {
+      const env = tableEnv(['sals_pen']);
+      const e = spinNet(env, 17, [{ id: 'straight:17', amount: 1000 }]);
+      expect(e.net).toBe(38500);
+      expect(e.results).toEqual([{ id: 'straight:17', result: 'win', amount: 35000 }]);
+      expect(env.log.filter((x) => x.type === 'payout')).toEqual([
+        expect.objectContaining({ base: 35000, total: 38500, label: 'Spin', sources: [{ kind: 'plus', amount: 0.1, source: "Sal's Pen" }] }),
+      ]);
+      expect(spinNet(tableEnv(['sals_pen']), 18, [{ id: 'straight:17', amount: 1000 }]).net).toBe(-1000);
+    });
+
+    it('a winning spin gets the bonus on what is left after its losing bets', () => {
+      // 17: straight +35,000 and black +5,000, red −5,000: net 35,000, ×1.1.
+      const e = spinNet(tableEnv(['sals_pen']), 17, [{ id: 'straight:17', amount: 1000 }, { id: 'black', amount: 5000 }, { id: 'red', amount: 5000 }]);
+      expect(e.net).toBe(38500);
+    });
+
+    it('roulette-specific modifiers still pay per winning bet', () => {
+      const env = tableEnv(['golden_chip', 'gold_leaf', 'sals_pen'], { gold_leaf: { pocket: 17 } });
+      const s = rl.createSession({ bankroll: 1e6, minimum: 1000, chips: { golden: 1 } });
+      land(s, 17);
+      const [e] = rl.apply(s, { type: 'spin', bets: [{ id: 'straight:17', amount: 1000, chip: 'golden' }, { id: 'red', amount: 5000 }] }, env);
+      // Straight: 35,000 × (1 + 1 Gold Leaf) × 2 Golden Chip = 140,000. With the Pen added to
+      // its Mult as before: 35,000 × 2.1 × 2 = 147,000, so +7,000. Red loses 5,000: the
+      // +7,000 is scaled to the 135,000 net of 140,000 won.
+      expect(e.results[0].amount).toBe(140000);
+      expect(e.net).toBe(135000 + Math.round(7000 * 135000 / 140000));
+    });
+
+    it('a flat spin bonus is independent of which winning bet was placed first', () => {
+      const layout = [{ id: 'black', amount: 1000 }, { id: 'straight:17', amount: 1000, chip: 'golden' }];
+      for (const bets of [layout, [...layout].reverse()]) {
+        const s = rl.createSession({ bankroll: 10000, minimum: 1000, chips: { golden: 1 } });
+        land(s, 17);
+        const [e] = rl.apply(s, { type: 'spin', bets }, tableEnv(['lucky_penny', 'golden_chip']));
+        expect(e.net).toBe(1000 + 35000 * 2 + 125);
+      }
+    });
+
+    it('a lone winning bet pays exactly the single combined pipeline', () => {
+      // Gold Leaf +1 and Troll Doll +1 add (×3), they don't compound (×4).
+      const env = tableEnv(['gold_leaf', 'troll_doll', 'lucky_penny', 'sals_pen'], { gold_leaf: { pocket: 17 } });
+      const e = spinNet(env, 17, [{ id: 'straight:17', amount: 1000 }]);
+      expect(e.net).toBe(Math.round((35000 + 125) * (1 + 1 + 1 + 0.1)));
+      // Pinky Ring reads the bet's base winnings, not winnings after Red Dress.
+      const red = spinNet(tableEnv(['red_dress', 'pinky_ring']), 1, [{ id: 'red', amount: 4500 }]);
+      expect(red.net).toBe(Math.round(4500 * 1.15));
+      const big = spinNet(tableEnv(['red_dress', 'pinky_ring', 'loaded_dice']), 1, [{ id: 'red', amount: 10000 }]);
+      expect(big.net).toBe(Math.round(10000 * 1.4 * 1.5));
+    });
+
+    it('Neighbors pays on the net but earns no generic bonus, as before', () => {
+      const s = fresh();
+      const [left] = rl.wheelNeighbors(s, 17);
+      const env = tableEnv(['neighbors', 'sals_pen']);
+      const e = spinNet(env, 17, [{ id: `straight:${left}`, amount: 1000 }]);
+      expect(e.net).toBe(1000);
+      // Stake back plus 1:1, logged as a payout (receipt: "Neighbors pays $2,000").
+      expect(env.log).toEqual([{ type: 'pay', amount: 2000, source: 'Neighbors' }]);
+    });
+
+    it("Neighbors can't turn $1,000 on all 38 straight-ups into a sure profit", () => {
+      const bets = POCKETS.map((n) => ({ id: `straight:${n}`, amount: 1000 }));
+      const first = POCKETS[0];
+      const sides = rl.wheelNeighbors(fresh(), first);
+      for (const pocket of POCKETS) {
+        const env = tableEnv(['neighbors']);
+        const e = spinNet(env, pocket, bets);
+        const pays = env.log.filter((l) => l.source === 'Neighbors');
+        // Direct win is unchanged (+$35,000 − 37 × $1,000 = −$2,000); only the first bet's neighbors add $2,000.
+        expect(pays).toEqual(sides.includes(pocket) ? [{ type: 'pay', amount: 2000, source: 'Neighbors' }] : []);
+        expect(e.net).toBe(sides.includes(pocket) ? 0 : -2000);
+      }
+    });
+
+    it('Neighbors pays only the first positive straight-up, chosen before the spin', () => {
+      const s = fresh();
+      const [a, b] = [17, 1]; // not wheel neighbors of each other
+      const [aLeft] = rl.wheelNeighbors(s, a);
+      const [bLeft] = rl.wheelNeighbors(s, b);
+      const layout = [
+        { id: 'red', amount: 1000 }, // not a straight-up: skipped
+        { id: 'split:1-2', amount: 500 },
+        { id: `straight:${a}`, amount: 1000 }, // designated
+        { id: `straight:${b}`, amount: 1000 },
+      ];
+      expect(rl.designatedStraight(layout)).toBe(2);
+      expect(rl.designatedStraight([{ id: 'red', amount: 1000 }])).toBe(-1);
+      expect(rl.designatedStraight([{ id: 'straight:0', amount: 0 }, { id: 'straight:00', amount: 5 }])).toBe(1);
+      // A non-designated straight-up's neighbor pays nothing.
+      expect(rl.wheelNeighbors(s, a)).not.toContain(bLeft);
+      const other = tableEnv(['neighbors']);
+      spinNet(other, bLeft, layout);
+      expect(other.log.filter((l) => l.source === 'Neighbors')).toEqual([]);
+      const env = tableEnv(['neighbors']);
+      spinNet(env, aLeft, layout);
+      expect(env.log.filter((l) => l.source === 'Neighbors')).toEqual([{ type: 'pay', amount: 2000, source: 'Neighbors' }]);
+      // Placing B first moves the designation.
+      const swapped = tableEnv(['neighbors']);
+      spinNet(swapped, bLeft, [layout[3], layout[2]]);
+      expect(swapped.log.filter((l) => l.source === 'Neighbors')).toEqual([{ type: 'pay', amount: 2000, source: 'Neighbors' }]);
+    });
+
+    it('Neighbors on 0 and 00, duplicate entries, no item, and the next spin', () => {
+      const s = fresh();
+      for (const z of [0, '00']) {
+        const [left, right] = rl.wheelNeighbors(s, z);
+        for (const p of [left, right]) {
+          const env = tableEnv(['neighbors']);
+          spinNet(env, p, [{ id: `straight:${z}`, amount: 1000 }]);
+          expect(env.log).toEqual([{ type: 'pay', amount: 2000, source: 'Neighbors' }]);
+        }
+      }
+      // The same bet twice: only the first entry is designated, so it pays once.
+      const [left] = rl.wheelNeighbors(s, 17);
+      const dup = tableEnv(['neighbors']);
+      spinNet(dup, left, [{ id: 'straight:17', amount: 300 }, { id: 'straight:17', amount: 700 }]);
+      expect(dup.log).toEqual([{ type: 'pay', amount: 600, source: 'Neighbors' }]);
+      // No item: nothing extra.
+      const none = spinNet(tableEnv([]), left, [{ id: 'straight:17', amount: 1000 }]);
+      expect(none.net).toBe(-1000);
+      // A direct win on the designated number is a normal 35:1 win, no Neighbors payout.
+      const hit = tableEnv(['neighbors']);
+      expect(spinNet(hit, 17, [{ id: 'straight:17', amount: 1000 }]).net).toBe(35000);
+      expect(hit.log).toEqual([]);
+      // The designation is per spin: the next layout picks its own first straight-up.
+      const env = tableEnv(['neighbors']);
+      const t = fresh();
+      const [bLeft] = rl.wheelNeighbors(t, 1);
+      land(t, left);
+      rl.apply(t, { type: 'spin', bets: [{ id: 'straight:17', amount: 1000 }, { id: 'straight:1', amount: 1000 }] }, env);
+      land(t, bLeft);
+      rl.apply(t, { type: 'spin', bets: [{ id: 'straight:1', amount: 1000 }, { id: 'straight:17', amount: 1000 }] }, env);
+      expect(env.log.filter((l) => l.source === 'Neighbors').map((l) => l.amount)).toEqual([2000, 2000]);
+    });
+
+    it('pushes count toward the net before the bonus', () => {
+      const z = spinNet(tableEnv(['zero_tolerance', 'sals_pen']), 0, [{ id: 'red', amount: 5000 }, { id: 'straight:0', amount: 1000 }]);
+      expect(z.results.map((r) => r.result)).toEqual(['push', 'win']);
+      expect(z.net).toBe(38500);
+    });
+  });
+
+  describe("refunds can't make a spin profitable (docs/05 rule 4)", () => {
+    const POCKETS = createWheelPockets();
+    const land = (s, pocket) => { for (const p of s.wheel) p.weight = p.pocket === pocket ? 1 : 0; };
+    const session = (chips) => rl.createSession({ bankroll: 1e6, minimum: 1000, rounds: 50, chips });
+    /** Owned items plus an env for a $1,000 table; `owned[i].state` is the live item state. */
+    const withItems = (ids, params = {}) => {
+      const owned = ids.map((id) => ({ id, params: params[id], state: {} }));
+      return { owned, env: { rng: createRng('refund'), hooks: busFor(owned, 'roulette'), run: { act: 1, heat: 0 }, table: { minimum: 1000 }, log: [] } };
+    };
+    const stateOf = (owned, id) => owned.find((e) => e.id === id).state;
+    const spin = (s, env, pocket, bets) => {
+      land(s, pocket);
+      const before = s.bankroll;
+      const [e] = rl.apply(s, { type: 'spin', bets }, env);
+      expect(s.bankroll - before).toBe(e.net);
+      return e;
+    };
+    /** The same spin with no items. */
+    const plain = (pocket, bets) => spin(session(), { rng: createRng('plain') }, pocket, bets);
+    const refundsIn = (env) => env.log.filter((x) => x.type === 'refund').map((x) => [x.source, x.amount]);
+    const permutations = (xs) => (xs.length <= 1 ? [xs] : xs.flatMap((x, i) => permutations([...xs.slice(0, i), ...xs.slice(i + 1)]).map((p) => [x, ...p])));
+
+    it("Rabbit's Foot can't turn Red + Black + 0 + 00 into a sure profit, in any bet order", () => {
+      const layout = [{ id: 'red', amount: 10000 }, { id: 'black', amount: 10000 }, { id: 'straight:0', amount: 500 }, { id: 'straight:00', amount: 500 }];
+      for (const bets of permutations(layout)) {
+        for (const pocket of POCKETS) {
+          const { owned, env } = withItems(['rabbits_foot']);
+          const e = spin(session(), env, pocket, bets);
+          const p = plain(pocket, bets);
+          const first = bets[p.results.findIndex((r) => r.result === 'lose')];
+          expect(p.net).toBeLessThan(0); // the layout loses on every pocket
+          // The foot pays the first losing bet, but never past the spin's loss.
+          expect(e.net).toBe(p.net + Math.min(first.amount, -p.net));
+          expect(e.net).toBeLessThanOrEqual(0);
+          expect(stateOf(owned, 'rabbits_foot').used).toBe(true);
+        }
+      }
+    });
+
+    it("keeps Rabbit's Foot through pushes and winning or even spins, then pays a real loss", () => {
+      const { owned, env } = withItems(['rabbits_foot', 'zero_tolerance']);
+      const s = session();
+      env.hooks.fire('session:start', { session: s });
+      const foot = stateOf(owned, 'rabbits_foot');
+      const hedge = [{ id: 'red', amount: 5000 }, { id: 'black', amount: 5000 }];
+      for (const pocket of POCKETS) expect(spin(s, env, pocket, hedge).net).toBe(0); // even, or both pushed on green
+      expect(spin(s, env, 17, [{ id: 'red', amount: 5000 }, { id: 'straight:17', amount: 1000 }]).net).toBe(30000);
+      expect(foot.used).toBe(false);
+      expect(refundsIn(env)).toEqual([]);
+      // A real loss: the first losing bet (red, $5,000) comes back.
+      expect(spin(s, env, 17, [{ id: 'red', amount: 5000 }, { id: 'straight:5', amount: 1000 }]).net).toBe(-1000);
+      expect(foot.used).toBe(true);
+      expect(refundsIn(env)).toEqual([["Rabbit's Foot", 5000]]);
+      // Spent for the session.
+      expect(spin(s, env, 17, [{ id: 'red', amount: 5000 }]).net).toBe(-5000);
+    });
+
+    it("pays only the first losing bet on a wide loss, not the whole wheel", () => {
+      const { env } = withItems(['rabbits_foot']);
+      const bets = POCKETS.filter((n) => n !== 17).map((n) => ({ id: `straight:${n}`, amount: 1000 }));
+      expect(spin(session(), env, 17, bets).net).toBe(-37000 + 1000);
+      expect(refundsIn(env)).toEqual([["Rabbit's Foot", 1000]]);
+    });
+
+    it('stacks refunds up to the loss: every-loss refunds first, then one-use ones, which stay unspent if not needed', () => {
+      const { owned, env } = withItems(['rabbits_foot', 'rubber_chip', 'copper_pocket'], { copper_pocket: { pocket: 17 } });
+      const whiskey = {};
+      env.hooks.register({ ...DRINK_BY_ID.whiskey_sour, state: whiskey }, 'consumable');
+      const s = session({ rubber: 2 });
+      // Lose $3,000. Rubber Chip 1,000 + Copper Pocket 1,000 + 500 = 2,500, then the foot fills the last 500.
+      expect(spin(s, env, 17, [{ id: 'red', amount: 2000, chip: 'rubber' }, { id: 'straight:5', amount: 1000 }]).net).toBe(0);
+      expect(refundsIn(env)).toEqual([['Rubber Chip', 1000], ['Copper Pocket', 1000], ['Copper Pocket', 500], ["Rabbit's Foot", 500]]);
+      expect(stateOf(owned, 'rabbits_foot').used).toBe(true);
+      expect(whiskey.done).toBeFalsy(); // nothing left to refund: the drink keeps
+      // Even spin: no refunds at all, the Rubber Chip charge is still spent.
+      env.log.length = 0;
+      expect(spin(s, env, 17, [{ id: 'red', amount: 2000, chip: 'rubber' }, { id: 'black', amount: 2000 }]).net).toBe(0);
+      expect(refundsIn(env)).toEqual([]);
+      expect(s.charges.rubber).toBe(0);
+      // The next real loss uses the Whiskey Sour.
+      expect(spin(s, env, 18, [{ id: 'straight:5', amount: 1000 }]).net).toBe(0);
+      expect(whiskey.done).toBe(true);
+    });
+
+    it('a lost hedge with Copper Pocket gets back no more than it lost', () => {
+      const bets = [{ id: 'red', amount: 5000 }, { id: 'black', amount: 5000 }, { id: 'straight:0', amount: 1000 }];
+      for (const pocket of POCKETS) {
+        const { env } = withItems(['copper_pocket', 'rabbits_foot'], { copper_pocket: { pocket } });
+        const e = spin(session(), env, pocket, bets);
+        const p = plain(pocket, bets);
+        expect(e.net).toBeGreaterThanOrEqual(p.net);
+        expect(e.net).toBeLessThanOrEqual(Math.max(0, p.net)); // a winning spin (0) gets no refunds
+        // 00: lose 11,000; Copper Pocket 2,500 + 2,500 + 500, then the foot's 5,000. Else even.
+        expect(e.net).toBe(pocket === '00' ? -500 : pocket === 0 ? 25000 : 0);
+      }
+    });
+
+    it("other games still refund Rabbit's Foot's first losing bet in full", () => {
+      const env = envWith('slots', ['rabbits_foot']);
+      const loser = sl.createSession({ bankroll: 1000, minimum: 50, strips: [['lemon'], ['cherry'], ['bell']] }, env);
+      sl.apply(loser, { type: 'pull', lineBet: 10 }, env);
+      expect(loser.net).toBe(0);
+      sl.apply(loser, { type: 'pull', lineBet: 10 }, env);
+      expect(loser.net).toBe(-50);
+    });
+  });
+
   it('special chips need charges and do what they say', () => {
     const env = envWith('roulette', ['rubber_chip', 'golden_chip']);
     const s = rl.createSession({ bankroll: 10000, minimum: 100, chips: { rubber: 1, golden: 1 } });
     for (const p of s.wheel) p.weight = p.pocket === 17 ? 1 : 0;
     expect(rl.validateBets(s, [{ id: 'red', amount: 100, chip: 'rubber' }, { id: 'black', amount: 100, chip: 'rubber' }])).toMatch(/rubber/);
     rl.apply(s, { type: 'spin', bets: [{ id: 'straight:17', amount: 10, chip: 'golden' }, { id: 'red', amount: 100, chip: 'rubber' }] }, env);
-    // 17 is black: the straight pays 350 × 2; red loses and refunds 50.
-    expect(s.bankroll).toBe(10000 + 700 - 50);
+    // 17 is black: the straight pays 350 × 2; red loses. The spin is up $600, so the
+    // Rubber Chip's refund isn't paid (refunds never take a spin above $0).
+    expect(s.bankroll).toBe(10000 + 700 - 100);
     expect(s.charges).toEqual({ rubber: 0, golden: 0 });
+    const lose = rl.createSession({ bankroll: 10000, minimum: 100, chips: { rubber: 1 } });
+    for (const p of lose.wheel) p.weight = p.pocket === 17 ? 1 : 0;
+    rl.apply(lose, { type: 'spin', bets: [{ id: 'red', amount: 100, chip: 'rubber' }] }, env);
+    expect(lose.bankroll).toBe(10000 - 50);
   });
 });
 

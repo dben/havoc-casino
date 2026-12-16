@@ -93,7 +93,7 @@ docs/
 ## RNG
 
 - Use a small, fast seeded PRNG (e.g. `sfc32` or `mulberry32`) written in `core/rng.js`.
-- **Named streams** derived from the run seed. The run uses `map`, `sucker`, `offer`, `events`, `shop`, `rewards`, `heat`, `quirks`, `walkout` and `inbetween`, plus each game's own (`shoe`, `wheel`, `reels`).
+- **Named streams** derived from the run seed. The run uses `map`, `sucker`, `offer`, `events`, `shop`, `rewards`, `heat`, `quirks`, `walkout`, `inbetween` and `cheats` (P1: Bump and Kick; the catch roll uses `heat`), plus each game's own (`shoe`, `wheel`, `reels`).
   - Shopping or picking a different reward won't change the next shuffle. This is how Slay the Spire keeps seeds fair and makes daily runs comparable.
 - Seeds display as short codes (e.g. `GAE-7Q2K`) so runs can be shared.
 
@@ -109,12 +109,13 @@ export const rabbitsFoot = {
   rarity: 'common',
   tags: ['any'],
   hooks: {
-    'session:start': ({ self }) => { self.state.used = false; },
+    'session:start': ({ self }) => { self.state.used = false; self.state.offered = false; },
+    'round:start': ({ self }) => { self.state.offered = false; },
     'bet:lost': ({ self, bet, refund }) => {
-      if (!self.state.used) {
-        refund(bet.amount, "Rabbit's Foot");
-        self.state.used = true;
-      }
+      if (self.state.used || self.state.offered) return;
+      self.state.offered = true;
+      // Spent only if the refund is actually paid (roulette may cap it to $0).
+      refund(bet.amount, "Rabbit's Foot", () => { self.state.used = true; });
     },
   },
 };
@@ -143,7 +144,7 @@ export const rabbitsFoot = {
 
 Handlers run in a stable order: character → charms (in slot order) → rig items → drinks/favors. The UI can show charms triggering in that order, Balatro-style.
 
-Every handler's context has `self` (the item, with its saved `state` and `params`), `run`, `table`, `rng` and `note(text, source)`. Result hooks add `refund(amount, source)`. When the engine's env carries a `log` array, payouts (with each item's flat, Mult and ×Mult), refunds and notes are recorded there; the table screens show them under the result.
+Every handler's context has `self` (the item, with its saved `state` and `params`), `run`, `table`, `rng` and `note(text, source)`. Result hooks add `refund(amount, source, onPaid?)` (gives back lost stake; `onPaid` runs only if it is paid, for one-use items; a negative amount is an extra loss) and `pay(amount, source)` (a real payout on a lost bet, like Neighbors). Roulette's bet context also carries `bet.designated`, true only on the layout's first positive straight-up (`designatedStraight` in `games/roulette/engine.js`), the one bet Neighbors pays on. Roulette queues refunds and pays them after the spin, together never more than the spin lost (`settleRefunds` in `games/shared/settle.js`); other games pay them at once. Roulette also splits payout handlers: its own items pay per winning bet, everything else once per winning spin (see [05](05-roulette.md#rounds-bets-and-triggers)). When the engine's env carries a `log` array, payouts (with each item's flat, Mult and ×Mult), refunds and notes are recorded there; the table screens show them under the result.
 
 Items that change a session before it starts (rules, Move charges, Shoe Cards, strips, lines) use `setup(config, self)` instead of a hook. It runs when you sit down, so those changes apply from the next session.
 
@@ -179,6 +180,10 @@ The table screens don't know whether they're in free play or a run. Both `src/pl
 | `machines()`, `canSwitch()`, `switchMachine(id)` | Slot cabinets on this node |
 | `dealer()` | Dealer plaque (Sal at the boss table) |
 | `collect()`, `result()` | Run only: end the session and go to rewards |
+| `canCheat(type)`, `heatCost(type)`, `catchChance(type)` | Run only (P1): whether a cheat fits under the Heat ceiling, its Heat after modifiers, and the chance it gets you pulled aside |
+| `tableProgress()` | Run only (P1): the table rail's numbers: profit, comp rating and action to the next tier, bounty progress, distance to the rope or house |
+
+Pending decisions live in the session, so they save and reload like any other state: roulette's `review` phase holds `pendingSpin` until Keep or Bump, and slots' `adjust` phase holds the stopped reels until Collect. Engines only offer cheats when `session.cheats` is set, which the run does on every non-tutorial table; Free Play never sets it. Screens call `tableRail(fp, game, controls)` (`src/ui/table.js`) for the left column: in a run it adds the goals panel, in Free Play it returns the old controls and item list as one fragment.
 
 ## Balance simulator
 
@@ -200,7 +205,7 @@ Every decision in the game goes through a **policy** interface, so a bot is just
 | Random | Picks uniformly among legal choices everywhere: bets, actions, routes, rewards |
 | Casual | A typical tourist. Flat small bets, hits to 16 regardless of dealer card, red/black only, takes the first reward, ignores Heat, scrams the moment it can |
 | Skilled | Basic strategy adjusted for the rig. Sizes bets as a fraction of bankroll scaled to its edge. Scores rewards for build synergy and routes toward games it has built. Uses moves, nudges and holds well. Manages Heat, avoids expensive markers, scrams with a sensible cushion, turns back when the odds drop, passes correctly at In-Between |
-| Expert | Skilled, plus card counting, croupier-bias detection, and a lookahead over the act map when routing |
+| Expert | Skilled, plus card counting, croupier-bias detection, and a lookahead over the act map when routing. Built (P1): Hi-Lo counting of the cards it has seen (the whole pit with the Count Book) with a 1–8 unit spread of 2% of bankroll, index plays, staying on for one more hand at a true count of +2, routing to blackjack by the pit count with the Count Book, and a Bayesian read of the roulette board for the croupier's sector (`readCroupier`), bet as a sector bet. Map lookahead is not built |
 
 ### Decision points the policies cover
 
@@ -211,11 +216,13 @@ Route choice, reward picks, shop purchases, bet sizing, blackjack actions and mo
 | Bot | No unlocks | Mid unlocks | Full unlocks |
 |-----|------------|-------------|--------------|
 | Random | < 1% | ~1% | ~3% |
-| Casual | ~2% | ~5% | ~15% |
-| Skilled | ~10% | ~25% | ~50% |
-| Expert | ~15% | ~35% | ~65% |
+| Casual | ~5% | ~8% | ~15% |
+| Skilled | ~15% | ~25% | ~50% |
+| Expert | ~25% | ~35% | ~65% |
 
-M3 measured, no unlocks: Random 0.4%, Casual 4.9%, Skilled 11.5%, Expert 11.9% ([15](15-balance-report.md)).
+P1 raised the no-unlock targets for Casual, Skilled and Expert from about 2%, 10% and 15% (Expert first to 25%, then 20%, and back to 25% once the sector bet gave it edges of its own). P1 measured, no unlocks, 2,500 nights each: Random 0.24%, Casual 5.08%, Skilled 14.88%, Expert 19.16% ([15](15-balance-report.md)). With counting and croupier bias: Random 0.48%, Casual 5.6%, Skilled 15.84%, Expert 20.56% (`PACE` seeds); pooled over three seed sets about 16% and 19%. With the sector bet the Expert is at 26.04% (`PACE`), about 25% pooled.
+
+**Cheating bots (P1).** Bots decide from what a player can see. Each style keeps a Heat budget and stops cheating past it: Casual 25, Skilled 48, Expert 74 for Bump and 32 for Sleight and Kick. Bots Bump a losing roulette spin when a neighbor within two pockets would cover a bet. The Expert also uses Sleight on a hard 14–16, kicks a dead pull at $1,000+ machines, and bets 20% of its bankroll (instead of 5%) on an even-money spin while a Bump is still available, because that bet is strongly in its favor. Careful styles read the catch chance on the button: Skilled skips a cheat above 5%, the Expert accepts up to 12% (it's the riskier player). Casual and Random ignore it. A fifth style, **Cheater**, plays like the Expert but spends Heat up to 99. It ignores the catch chance too. It isn't a balance target: it measures how often heavy cheating ends in the Back Office.
 
 **Acceptance check:** Skilled should win at least 5× as often as Random and reach about one act farther on average. If a game shows little gap between Casual and Skilled, it doesn't offer enough real decisions and needs design work.
 

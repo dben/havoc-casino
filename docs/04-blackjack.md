@@ -88,7 +88,7 @@ Moves have charges that refill at the start of each blackjack session. You hold 
 
 | Move | Charges | Effect |
 |------|---------|--------|
-| Peek | 2 | See the dealer's hole card |
+| Peek | 2 | See the dealer's hole card. Without charges, Peek is still available in a run as a cheat for +5 Heat (P1) |
 | Burn | 2 | Discard the top card of the shoe |
 | Second Thoughts | 1 | Undo your last Hit |
 | Late Double | 1 | Double down on any total, any number of cards |
@@ -96,6 +96,8 @@ Moves have charges that refill at the start of each blackjack session. You hold 
 | Stack | 1 | Put one of your Shoe Cards on top of the shoe (Cheat, +3 Heat) |
 | Insurance Fraud | 1 | Insurance pays 4:1 this hand |
 | Walk Away | 1 | Surrender any hand at any point, lose half |
+
+**Active cheats (P1).** Without any Move, every run blackjack table offers Peek (+5 Heat, free while you have Peek charges) and **Sleight of Hand** (+15 Heat): once per round, replace the last card of the hand you're playing with the next card from the shoe. It counts as a hit for busting and Five-Card Charlie, never makes a natural blackjack (naturals are only checked on the deal), and isn't offered on split aces. A two-card hand can still double, split or surrender afterward. See [03](03-economy.md#cheating-at-the-table).
 
 ## Rule upgrades
 
@@ -116,9 +118,10 @@ The last two are rare and late, meant to feel outrageous.
 
 ## Card counting
 
-- **The pit shoe.** Each act's pit runs one 6-deck shoe, shared by every blackjack table on that act's map. It reshuffles at the cut card or a new act, not when you sit down. While you're elsewhere, other players are dealt from it (about 40 cards per map row), so the count drifts between your visits. Tables whose quirks change the deck count or penetration deal from their own fresh shoe.
-- **Count Book** (Black Book node): shows a Hi-Lo running count and true count on the HUD, and the pit's true count on the map, so you can pick when to sit down at blackjack.
-- **What counting is worth** (M0 sim, [15](15-balance-report.md)): with a fresh shoe every visit it barely helps. With the pit shoe, a counter who spreads 1–8 units and leaves cold shoes after hand 4 wins about 0.5% of money wagered. Sitting down only at a true count of +1 or better raises that to about 0.8%, and about 1.8% with Lazy Dealer's 90% penetration. Basic strategy alone still loses about 0.6%. Counting is a modest, steady edge; the rig is still what carries a run.
+- **The pit shoe.** Each act's pit runs one 4-deck shoe cut at 85%, shared by every blackjack table on that act's map (Free Play and the tutorial keep a 6-deck shoe cut at 75%). Fewer decks and a deeper cut make the count swing further and last longer. It reshuffles at the cut card or a new act, not when you sit down. While you're elsewhere, other players are dealt from it (about 40 cards per map row), so the count drifts between your visits. Tables whose quirks change the deck count or penetration deal from their own fresh shoe.
+- **Count Book** (uncommon blackjack aid; later also a Black Book node): shows a Hi-Lo running count and true count on the HUD, and the pit's true count on each blackjack table on the map, so you can pick when to sit down. Without it you can still count the cards you see, but not the ones dealt while you were away.
+- **One more hand.** At a regular run table, once a blackjack session's hands are played you may stay on, one hand at a time, up to 12. Each extra hand costs +2 Heat. A counter stays on a hot shoe and colors up on a cold one (Color Up is open from hand 3). Bosses, the tutorial and Free Play don't offer it.
+- **What counting is worth** (M0 sim, [15](15-balance-report.md)): with a fresh shoe every visit it barely helps. With the pit shoe, a counter who spreads 1–8 units and leaves cold shoes after hand 4 wins about 0.5% of money wagered. Sitting down only at a true count of +1 or better raises that to about 0.8%, and about 1.8% with Lazy Dealer's 90% penetration. Basic strategy alone still loses about 0.6%. Counting is a modest, steady edge; the rig is still what carries a run. With the run's 4-deck shoe cut at 85% the Expert wins about 1% of money wagered, and about 1.5% when it only sits down at +1 (see [15](15-balance-report.md) for the current numbers).
 - Count changes include Shoe Cards using their face value.
 - Raising your bet sharply between hands adds Heat (see [03](03-economy.md)). Counting works, but gets you watched.
 - Penetration matters: charms like "Lazy Dealer" deepen penetration.
@@ -141,6 +144,7 @@ On by default, but light after the tutorial so the player keeps thinking.
 | Full hints | Tutorial only | Highlights the basic-strategy play every hand |
 | Blunder warning | Default after the tutorial | Speaks up only for clear mistakes: hitting or doubling a hard 17+, doubling a hard 12+, standing on a hard 11 or less, splitting 10s or 5s. You can still go ahead. Off in Options |
 | Strategy Card | Item: Stan gives one in the tutorial, the Gift Shop sells them | A pocket basic-strategy chart you can open any time, like the cards real casinos sell |
+| Count Book | Uncommon item (P1) | Keeps the Hi-Lo count for you at the table and shows the pit shoe's count on the map |
 | The Professor | Rare charm / late Black Book node | Best play including your rig and the true count |
 
 None of these account for Shoe Cards except The Professor.

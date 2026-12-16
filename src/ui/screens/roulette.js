@@ -6,10 +6,10 @@ import { balance, flyChips, point, settleCash } from '../cashMotion.js';
 import { playTableMotion } from '../tableMotion.js';
 import { h } from '../dom.js';
 import { portraitImage } from '../portrait.js';
-import { btn, chip, CHIP_COLORS, chipRack, chipValues, statusPanel, heatBar, money, receiptLines, tableMessage, itemList } from '../widgets.js';
+import { btn, chip, CHIP_COLORS, chipRack, chipValues, statusPanel, heatBar, money, receiptLines, tableMessage } from '../widgets.js';
 import { layoutRows, colorOf } from '../../games/roulette/wheel.js';
-import { BET_BY_ID, betLimit, validateBets, spinWeights } from '../../games/roulette/engine.js';
-import { seat, sessionOver, tableItems, roundLabel, leaveLabel, leaveTitle } from '../table.js';
+import { BET_BY_ID, betLimit, validateBets, spinWeights, designatedStraight, wheelNeighbors, BUMP_ODDS, tableSpins } from '../../games/roulette/engine.js';
+import { tableRail, cheatLabel, cheatTitle, seat, sessionOver, tableItems, roundLabel, leaveLabel, leaveTitle } from '../table.js';
 
 const GAME = 'roulette';
 const GX = 24; // zero column left
@@ -82,7 +82,12 @@ export default {
       s = r.session;
       placed = [];
       value = s.minimum;
-      msg = { text: 'Place your bets. Click a line or corner for splits, streets and corners. Right-click a bet to remove it.' };
+      if (s.phase === 'review') {
+        placed = s.lastBets.map((b) => ({ ...b }));
+        showLanding();
+        return;
+      }
+      msg = { text: 'Place your bets. Click a line or corner for splits, streets and corners, or the wheel strip for a sector bet. Right-click a bet to remove it.' };
     }
 
     /** Placements merged per bet id. */
@@ -97,10 +102,20 @@ export default {
       return [...by.values()];
     }
     const total = () => placed.reduce((t, p) => t + p.amount, 0);
+    /** With Neighbors owned: the straight-up the engine will designate for this layout. */
+    function neighborsPick(owned) {
+      if (!s || !owned.some((it) => it.id === 'neighbors')) return null;
+      const layout = bets().filter((b) => b.amount > 0); // exactly what spin() sends
+      const i = designatedStraight(layout);
+      if (i < 0) return null;
+      const pocket = BET_BY_ID[layout[i].id].numbers[0];
+      return { pocket, sides: wheelNeighbors(s, pocket) };
+    }
     const chipsUsed = (c) => bets().filter((b) => b.chip === c).length;
 
     const location = (selector) => point(root, root.querySelector(selector));
-    const betSpot = (id) => location(`[data-bet="${id}"]`);
+    // Sector bets sit on the board's strip, at their center pocket.
+    const betSpot = (id) => (BET_BY_ID[id]?.kind === 'sector' ? location(`[data-sector="${BET_BY_ID[id].numbers[2]}"]`) : location(`[data-bet="${id}"]`));
     const rack = () => point(root, root.querySelector('.chip-rack .picked') ?? root.querySelector('.chip-rack'));
 
     function place(id) {
@@ -115,7 +130,10 @@ export default {
         armed = null;
       } else {
         if (room <= 0) { msg = { text: `The limit on this bet is ${money(limit)}.` }; draw(); return; }
-        placed.push({ id, amount: Math.min(value, room) });
+        // A sector bet splits evenly over its five pockets.
+        const amount = BET_BY_ID[id].kind === 'sector' ? Math.floor(Math.min(value, room) / 5) * 5 : Math.min(value, room);
+        if (amount <= 0) { msg = { text: 'Not enough left for a sector bet.' }; draw(); return; }
+        placed.push({ id, amount });
       }
       landed = null;
       draw();
@@ -131,10 +149,19 @@ export default {
     }
 
     function remove(id) {
+      if (s.phase !== 'bet') return;
       const amount = bets().find((b) => b.id === id)?.amount;
       placed = placed.filter((p) => p.id !== id);
       draw();
       flyChips(root, amount, betSpot(id), rack());
+    }
+
+    function showLanding() {
+      landed = s.pendingSpin.pocket;
+      const [l1, r1, l2, r2] = wheelNeighbors(s, landed, 2).map(pocketLabel);
+      const [stay, near, , far] = BUMP_ODDS;
+      msg = { text: `${pocketLabel(landed)}. Keep it or bump once this session: stays put ${stay}%, ` +
+        `${l1} or ${r1} ${near}% each, ${l2} or ${r2} ${far}% each.` };
     }
 
     async function spin() {
@@ -146,10 +173,34 @@ export default {
         return;
       }
       const bankroll = s.bankroll;
-      const r = fp.act(GAME, { type: 'spin', bets: layout });
-      const e = r.events.find((x) => x.type === 'spin');
-      await playTableMotion(root, () => spinWheel(root, s.wheel, e.pocket));
+      const r = fp.act(GAME, { type: 'spin', bets: layout, review: fp.canCheat?.('bump') && !s.bumped });
+      // With a Bump available the ball stops first and waits for Keep or Bump.
+      const pocket = s.phase === 'review' ? s.pendingSpin.pocket : r.events.find((x) => x.type === 'spin').pocket;
+      await playTableMotion(root, () => spinWheel(root, s.wheel, pocket));
       if (!root.isConnected) return;
+      if (s.phase === 'review') {
+        showLanding();
+        draw();
+        return;
+      }
+      settle(r, layout, bankroll);
+    }
+
+    /** Keep or Bump a stopped ball, then settle the layout it locked. */
+    async function decide(type) {
+      const layout = s.lastBets.map((b) => ({ ...b }));
+      const bankroll = s.bankroll; // what the counter shows: the stakes are already down
+      const r = fp.act(GAME, { type });
+      const e = r.events.find((x) => x.type === 'spin');
+      if (type === 'bump' && e.pocket !== landed) {
+        await playTableMotion(root, () => spinWheel(root, s.wheel, e.pocket));
+        if (!root.isConnected) return;
+      }
+      settle(r, layout, bankroll);
+    }
+
+    function settle(r, layout, bankroll) {
+      const e = r.events.find((x) => x.type === 'spin');
       landed = e.pocket;
       const half = e.results.some((x) => x.result === 'half');
       const pushed = e.results.some((x) => x.result === 'push');
@@ -160,6 +211,7 @@ export default {
         receipt: receiptLines(r.log),
       };
       placed = [];
+      armed = null;
       if (r.over) finished(r.summary);
       draw();
       settleCash(root, bankroll, s.bankroll, net);
@@ -204,6 +256,12 @@ export default {
       }
       const hers = fp.dealer()?.state?.pocket;
       if (hers !== undefined) mark(hers, 'VAL');
+      for (const b of bets()) if (BET_BY_ID[b.id].kind === 'sector') for (const p of BET_BY_ID[b.id].numbers) mark(p, 'S');
+      const nb = neighborsPick(owned);
+      if (nb) {
+        mark(nb.pocket, 'NB');
+        for (const p of nb.sides) mark(p, 'nb');
+      }
       const merged = new Map(bets().map((b) => [b.id, b]));
 
       const cell = (zz) => {
@@ -236,7 +294,7 @@ export default {
         onclick: () => place(zz.id),
         oncontextmenu: (e) => { e.preventDefault(); remove(zz.id); },
       });
-      const chips = [...merged.values()].map((b) => {
+      const chips = [...merged.values()].filter((b) => ZONE_BY_ID[b.id]).map((b) => {
         const zz = ZONE_BY_ID[b.id];
         const v = [...chipValues(s.minimum, s.maximum)].reverse().find((c) => c <= b.amount) ?? chipValues(s.minimum, s.maximum)[0];
         return h('div', { class: 'abs rl-chip', style: { left: `${zz.cx - 19}px`, top: `${zz.cy - 19}px` } },
@@ -266,6 +324,10 @@ export default {
         if (s.rules.laPartage) lines.push('La Partage');
         const hers = fp.dealer()?.state?.pocket;
         if (hers !== undefined) lines.push(`Valentina's number: ${hers}. It pays nothing.`);
+        if (owned.some((it) => it.id === 'neighbors')) {
+          const nb = neighborsPick(owned);
+          lines.unshift(nb ? `Neighbors: ${nb.pocket} (pays 1:1 on ${nb.sides.join(', ')})` : 'Neighbors: first straight-up bet');
+        }
       }
       const last = fp.state.spins.at(-1);
       return h('div', { class: 'abs bevel-in rl-board', style: { left: '20px' } },
@@ -277,17 +339,43 @@ export default {
 
     function board() {
       const host = fp.dealer() ?? { portrait: 'portrait.croupier', name: 'Croupier' };
-      const recent = fp.state.spins.slice(-8);
+      // Earlier players' spins at a croupier's table, then yours. Free Play has only yours.
+      const spins = s ? tableSpins(s) : fp.state.spins;
+      const recent = spins.slice(-8);
+      const chips = h('div', { class: 'row', style: { marginTop: '4px', gap: '2px' } },
+        recent.length ? recent.map((n, i) => h('div', {
+          class: 'rl-recent',
+          style: { background: { red: '#c8102e', black: '#111', green: '#13703a' }[colorOf(n)], outline: i === recent.length - 1 ? '2px solid #fff6a0' : 'none' },
+        }, String(n))) : h('div', { class: 'small' }, 'No spins yet.'));
+      const sectors = s ? bets().filter((x) => BET_BY_ID[x.id].kind === 'sector') : [];
+      const head = h('div', { class: 'row label small', title: 'Croupiers have habits: some stretch of the wheel comes up more than it should. Look for a cluster.' },
+        portraitImage(host.portrait, host.name, { width: '56px', height: '56px', flexShrink: 0 }),
+        h('div', { class: 'col grow', style: { gap: '2px' } },
+          h('span', { style: { letterSpacing: 'normal', font: 'bold 15px Georgia' } }, host.name),
+          h('span', {}, `${spins.length} SPIN${spins.length === 1 ? '' : 'S'}`),
+          sectors.length ? h('span', {}, `SECTOR ${money(sectors.reduce((t, x) => t + x.amount, 0))}`) : null));
+      if (!s) return h('div', { class: 'abs bevel-in rl-board', style: { right: '20px' } }, head, chips);
+      // Every spin at this table in wheel order (a croupier's habit shows as a cluster).
+      // It doubles as the racetrack: click a pocket for a sector bet on it and its neighbors.
+      const hits = new Map();
+      for (const n of spins) hits.set(n, (hits.get(n) ?? 0) + 1);
+      const covered = new Set(sectors.flatMap((x) => BET_BY_ID[x.id].numbers));
+      const centers = new Set(sectors.map((x) => BET_BY_ID[x.id].numbers[2]));
+      const betting = s.phase === 'bet';
       return h('div', { class: 'abs bevel-in rl-board', style: { right: '20px' } },
-        h('div', { class: 'row label small' },
-          portraitImage(host.portrait, host.name, { width: '78px', height: '78px', flexShrink: 0 }),
-          h('span', { class: 'grow', style: { letterSpacing: 'normal', font: 'bold 15px Georgia' } }, host.name)),
-          h('div', { class: 'small label' }, 'LAST 8 SPINS'),
-        h('div', { class: 'row', style: { marginTop: '6px', gap: '2px' } },
-          recent.length ? recent.map((n, i) => h('div', {
-            class: 'rl-recent',
-            style: { background: { red: '#c8102e', black: '#111', green: '#13703a' }[colorOf(n)], outline: i === recent.length - 1 ? '2px solid #fff6a0' : 'none' },
-          }, String(n))) : h('div', { class: 'small' }, 'No spins yet.')));
+        head,
+        h('div', { class: `rl-strip${betting ? ' live' : ''}` },
+          s.wheel.map(({ pocket }) => h('div', {
+            class: `rl-strip-col${covered.has(pocket) ? ' covered' : ''}${centers.has(pocket) ? ' center' : ''}`,
+            'data-sector': String(pocket),
+            title: `${pocket}: ${hits.get(pocket) ?? 0} of ${spins.length} spins.` + (betting ? ` Click for a sector bet on ${pocket} and two neighbors each side (${BET_BY_ID[`sector:${pocket}`].numbers.join(', ')}); right-click to take it back.` : ''),
+            onclick: betting ? () => place(`sector:${pocket}`) : null,
+            oncontextmenu: betting ? (e) => { e.preventDefault(); remove(`sector:${pocket}`); } : null,
+          }, h('div', { class: 'rl-strip-bar', style: {
+            height: `${Math.min(30, 5 * (hits.get(pocket) ?? 0))}px`,
+            background: { red: '#e0283f', black: '#d8d0c0', green: '#1fae5c' }[colorOf(pocket)],
+          } })))),
+        chips);
     }
 
     function felt() {
@@ -297,12 +385,12 @@ export default {
         h('div', { class: 'felt' }),
         h('div', { class: 'felt-rail square' }),
         h('div', { class: 'abs', style: { left: '50%', width: '640px', marginLeft: '-320px', top: 0, bottom: 0 } },
-          s ? wheelFace(s.wheel, fp.state.spins.at(-1)) : null,
+          s ? wheelFace(s.wheel, s.pendingSpin?.pocket ?? fp.state.spins.at(-1)) : null,
           wheelPanel(),
           board(),
           s ? layout() : null,
           tableMessage(msg, { style: { left: '70px', width: '500px', top: '430px' } }),
-          s ? h('div', { class: 'abs row', style: { left: 0, right: 0, top: '500px', justifyContent: 'center' } },
+          s?.phase === 'bet' ? h('div', { class: 'abs row', style: { left: 0, right: 0, top: '500px', justifyContent: 'center' } },
             chipRack(values, { selected: value, onpick: (v) => { value = v; armed = null; draw(); } }),
             special.map(([c, n]) => btn(`${CHIP_NAMES[c] ?? c} (${n - chipsUsed(c)})`, {
               class: armed === c ? 'armed' : '',
@@ -311,17 +399,23 @@ export default {
               onclick: () => { armed = armed === c ? null : c; draw(); },
             }))) : null,
           s ? h('div', { class: 'abs small', style: { left: 0, right: 0, top: '558px', textAlign: 'center', color: '#fff', textShadow: '1px 1px 0 #000' } },
-            `Straight-up limit ${money(betLimit(s, BET_BY_ID['straight:1']))} · outside bets ${money(s.minimum)}–${money(s.maximum)}${armed ? ` · placing a ${CHIP_NAMES[armed]} Chip` : ''}`) : null));
+            `Straight-up limit ${money(betLimit(s, BET_BY_ID['straight:1']))} · sector ${money(betLimit(s, BET_BY_ID['sector:0']))} · outside bets ${money(s.minimum)}–${money(s.maximum)}${armed ? ` · placing a ${CHIP_NAMES[armed]} Chip` : ''}`) : null));
     }
 
     function panel() {
       if (!s) return null;
       const betting = s.phase === 'bet';
+      const reviewing = s.phase === 'review';
       return h('div', { class: 'abs', style: { left: '4px', top: '4px' } },
         statusPanel(
           [['Bet', money(total())], ['Bankroll', balance(s.bankroll, true)], ['Net Result', money(s.net)],
-            ['Spin', roundLabel(s, false)], ['Heat', heatBar(fp.state.run.heat)]],
-          [
+            ['Spin', roundLabel(s, reviewing)], ['Heat ' + fp.state.run.heat, heatBar(fp.state.run.heat)]],
+          reviewing ? [
+            btn('Keep ' + s.pendingSpin.pocket, { class: 'wide', onclick: () => decide('keep') }),
+            btn(cheatLabel(fp, 'bump', 'Bump'), { class: 'wide', disabled: !fp.canCheat('bump'),
+              title: cheatTitle(fp, 'bump', `Once per table. The ball stays put ${BUMP_ODDS[0]}% of the time; otherwise it moves one pocket (${BUMP_ODDS[1]}% each way) or two (${BUMP_ODDS[3]}% each way).`),
+              onclick: () => decide('bump') }),
+          ] : [
             btn('Spin', { class: 'wide', disabled: !betting || !placed.length, onclick: spin }),
             btn('Repeat Bet', { class: 'wide', disabled: !betting || !s.lastBets.length, onclick: repeat }),
             btn('Undo', { class: 'wide', disabled: !placed.length, onclick: () => takeBack(false) }),
@@ -333,8 +427,7 @@ export default {
     function draw() {
       root.replaceChildren(
         felt(),
-        panel(),
-        h('div', { class: 'abs', style: { left: '4px', bottom: '4px' } }, itemList(tableItems(fp, GAME))),
+        tableRail(fp, GAME, panel()),
         dialog);
       refresh();
     }
@@ -352,6 +445,7 @@ function isZeroId(id) {
 function betTitle(id) {
   const b = BET_BY_ID[id];
   if (!b) return id;
-  const name = { straight: 'Straight', split: 'Split', street: 'Street', corner: 'Corner', line: 'Six line', dozen: 'Dozen', column: 'Column', even: 'Even money', trio: 'Trio', topline: 'Top line' }[b.kind];
+  const name = { sector: 'Sector', straight: 'Straight', split: 'Split', street: 'Street', corner: 'Corner', line: 'Six line', dozen: 'Dozen', column: 'Column', even: 'Even money', trio: 'Trio', topline: 'Top line' }[b.kind];
+  if (b.kind === 'sector') return `Sector bet on ${b.numbers[2]}: ${b.numbers.join(', ')} (a fifth of the stake on each; pays 35 to 1 on that fifth)`;
   return `${name} ${b.numbers.length <= 6 ? b.numbers.join('-') : ''} · pays ${b.pays} to 1`;
 }

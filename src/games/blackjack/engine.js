@@ -28,8 +28,9 @@ export const SESSION_DEFAULTS = { rounds: 8, minRounds: 4, maxRounds: 12 };
 const HI_LO = { 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 0, 8: 0, 9: 0, 10: -1, J: -1, Q: -1, K: -1, A: -1 };
 
 /**
- * @param {object} config { bankroll, minimum, maximum, rules?, rounds?, minRounds?, maxRounds?, shoe?, shoeCards?, charges? }
+ * @param {object} config { bankroll, minimum, maximum, rules?, rounds?, minRounds?, stayTo?, shoe?, shoeCards?, charges? }
  *   rounds: Infinity gives an endless session (the sim's edge test).
+ *   stayTo: hands you may stay for past `rounds` ("One more hand"), one at a time. Defaults to `rounds`.
  *   shoeCards: the player's Shoe Cards ({ rank, suit, sc }), shuffled into the top 40% of each new shoe.
  *   charges: Move charges for the session, e.g. { peek: 2, burn: 2 }.
  *   shoe: the act's pit shoe (see createPitShoe). Tables whose deck count or
@@ -44,6 +45,7 @@ export function createSession(config, env) {
     maximum: config.maximum ?? config.minimum * 50,
     rounds: config.rounds ?? SESSION_DEFAULTS.rounds,
     minRounds: config.minRounds ?? SESSION_DEFAULTS.minRounds,
+    stayTo: Math.max(config.stayTo ?? 0, config.rounds ?? SESSION_DEFAULTS.rounds),
     roundsPlayed: 0,
     action: 0, // total wagered, for comps
     net: 0,
@@ -175,14 +177,15 @@ export function legalActions(s) {
     }
     case 'insurance': {
       const acts = s.bankroll >= Math.floor(hand(s).bet / 2) ? [{ type: 'insure' }, { type: 'decline' }] : [{ type: 'decline' }];
-      if (s.charges.peek > 0 && !s.peeked) acts.push({ type: 'peek' });
+      if ((s.charges.peek > 0 || s.cheats) && !s.peeked && !s.holeShown) acts.push({ type: 'peek' });
       return acts;
     }
     case 'play': {
       const moves = [];
-      if (s.charges.peek > 0 && !s.peeked) moves.push({ type: 'peek' });
+      if ((s.charges.peek > 0 || s.cheats) && !s.peeked && !s.holeShown) moves.push({ type: 'peek' });
       if (s.charges.burn > 0) moves.push({ type: 'burn' });
       if (hand(s).splitAces) return [...(canSplit(s) ? [{ type: 'stand' }, { type: 'split' }] : [{ type: 'stand' }]), ...moves];
+      if (s.cheats && !s.swapped) moves.push({ type: 'sleight' });
       const acts = [{ type: 'hit' }, { type: 'stand' }];
       if (canDouble(s)) acts.push({ type: 'double' });
       if (canSplit(s)) acts.push({ type: 'split' });
@@ -211,7 +214,7 @@ export function apply(s, action, env) {
       deal(s, action.amount, env, events);
       break;
     case 'peek':
-      s.charges.peek--;
+      if (s.charges.peek > 0) s.charges.peek--;
       s.peeked = true;
       events.push({ type: 'peek', card: s.dealer[1] });
       break;
@@ -235,8 +238,13 @@ export function apply(s, action, env) {
       events.push({ type: action.type, amount: s.insurance });
       peek(s, env, events);
       break;
+    case 'sleight':
     case 'hit': {
       const h = hand(s);
+      if (action.type === 'sleight') {
+        s.swapped = true;
+        events.push({ type: 'sleight', card: h.cards.pop() });
+      }
       const card = draw(s, env);
       h.cards.push(card);
       events.push({ type: 'card', to: s.active, card });
@@ -310,6 +318,7 @@ function deal(s, amount, env, events) {
   s.lastBet = amount;
   s.insurance = 0;
   s.peeked = false;
+  s.swapped = false;
   s.holeShown = false;
   fire(env, 'round:start', { session: s });
   fire(env, 'bet:placed', { session: s, bet: { amount } });
@@ -409,5 +418,8 @@ function settle(s, env, events) {
   events.push({ type: 'settle', dealer: s.dealer.slice(), hands: s.hands.map((h) => ({ cards: h.cards.slice(), bet: h.bet, result: h.result })), net: roundNet });
   fire(env, 'bj:resolve', { session: s, net: roundNet });
   fire(env, 'round:end', { session: s, net: roundNet });
-  s.phase = s.roundsPlayed >= s.rounds || s.bankroll < s.minimum ? 'over' : 'bet';
+  s.phase = s.roundsPlayed >= (s.stayTo ?? s.rounds) || s.bankroll < s.minimum ? 'over' : 'bet';
 }
+
+/** Past the session's hands: each bet now is "one more hand", and you can color up any time. */
+export const extraHand = (s) => s.phase === 'bet' && s.roundsPlayed >= s.rounds;

@@ -48,16 +48,19 @@ export const drinks = [
     },
   },
   {
-    id: 'whiskey_sour', name: 'Whiskey Sour', price: 300, text: 'Your next losing bet is refunded.',
+    id: 'whiskey_sour', name: 'Whiskey Sour', price: 300, text: 'Your next losing bet is refunded. At roulette: on the next spin that loses money, up to that loss.',
     use({ effects }) {
       effects.whiskey_sour = {};
       return 'Your next losing bet is refunded.';
     },
+    // Like Rabbit's Foot: offered once a round, spent only when the refund is paid
+    // (at roulette, only on a spin that lost money, up to that loss).
     hooks: {
+      'round:start': ({ self }) => { self.state.offered = false; },
       'bet:lost': ({ self, bet, refund }) => {
-        if (self.state.done || !bet.amount) return;
-        refund(bet.amount, 'Whiskey Sour');
-        self.state.done = true;
+        if (self.state.done || self.state.offered || !(bet.amount > 0)) return;
+        self.state.offered = true;
+        refund(bet.amount, 'Whiskey Sour', () => { self.state.done = true; });
       },
     },
   },

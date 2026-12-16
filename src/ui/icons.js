@@ -110,6 +110,7 @@ export const itemArt = {
   peek: eye,
   burn: card('♦')+fire,
   strategy_card: box(4,3,24,26,cream)+path('M6 10H26M6 16H26M6 22H26M12 5V28M20 5V28','none','#27866c',2),
+  count_book: box(6,3,21,26,violet)+path('M9 4V28','none',ink,2)+text('+3',cream,11,18,15)+path('M12 20V26M15 20V26M18 20V26M21 20V26M11 25L23 21','none',cream,1.5),
   card_mechanic: fan,
   surrender_flag: path('M6 3V30','none',gold,3)+path('M7 5Q12 1 19 5T30 5L28 19Q23 23 16 19T7 19Z',cream),
   soft_touch: glove(cream),

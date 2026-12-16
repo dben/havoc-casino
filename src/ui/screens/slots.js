@@ -3,12 +3,12 @@
 import { balance, flyChips, point, settleCash } from '../cashMotion.js';
 import { playTableMotion } from '../tableMotion.js';
 import { h } from '../dom.js';
-import { plaque, btn, symbolSVG, money, receiptLines, itemList } from '../widgets.js';
+import { plaque, btn, symbolSVG, money, receiptLines } from '../widgets.js';
 import { asset } from '../../assets/assets.js';
 import { MACHINES, machinePaytable, stripCounts, gridFromStops, evaluateGrid, lineBetOptions, defaultLines, FREE_SPINS } from '../../games/slots/engine.js';
 import { createReels, buildStrip, spinGrid } from '../../games/slots/reels.js';
 import { createRng } from '../../core/rng.js';
-import { seat, sessionOver, tableItems, roundLabel, leaveLabel, leaveTitle } from '../table.js';
+import { tableRail, cheatLabel, cheatTitle, seat, sessionOver, roundLabel, leaveLabel, leaveTitle } from '../table.js';
 
 const GAME = 'slots';
 const LOOK = {
@@ -207,6 +207,7 @@ export default {
     let s = null;
     let lineBet = 0;
     let holdMode = false;
+    let pause = true;
     let held = new Set();
     let lastWins = null; // { wins, lit: Set of line indexes }
     let paid = 0;
@@ -221,6 +222,10 @@ export default {
       }
       s = r.session;
       lineBet = s.lineBet || s.unit;
+      if (s.phase === 'adjust') {
+        msg = result({ events: [], log: [] });
+        return;
+      }
       fixBet();
       msg = { text: `${MACHINES[s.machine].name}. ${money(s.unit)} a line, ${s.lines.length} lines.` };
     }
@@ -238,6 +243,7 @@ export default {
       const parts = [];
       let tone = '';
       for (const e of r.events) {
+        if (e.type === 'kick') parts.push('Shifted ' + e.moves.map((m) => 'reel ' + (m.reel + 1) + (m.dir > 0 ? ' ↑' : ' ↓')).join(', ') + '.');
         if (e.type === 'pull' && e.free) parts.push('Free spin.');
         if (e.type === 'settle') {
           lastWins = { wins: e.wins, lit: new Set(e.wins.map((w) => w.line)) };
@@ -253,7 +259,7 @@ export default {
         const pre = evaluateGrid(s.grid, s.lines, s.paytable);
         lastWins = { wins: pre.wins, lit: new Set(pre.wins.map((w) => w.line)) };
         paid = 0;
-        parts.push(`Nudge a reel or collect. Pays ${money(pre.pays * s.lineBet)} as it stands.`);
+        parts.push(`Pays ${money(pre.pays * s.lineBet)} as it stands.`);
       }
       return { text: parts.join(' '), tone, receipt: receiptLines(r.log) };
     }
@@ -272,7 +278,7 @@ export default {
       }
       msg = result(r);
       if (r.over) finished(r.summary);
-      else fixBet();
+      else if (s.phase === 'bet') fixBet();
       draw();
       const settled = r.events.find((event) => event.type === 'settle');
       settleCash(root, bankroll, s.bankroll, settled?.net, settled?.paid);
@@ -290,7 +296,23 @@ export default {
       }
       holdMode = false;
       held = new Set();
-      return act({ type: 'pull', lineBet: s.freeSpins > 0 ? s.lineBet : lineBet, ...(hold.length ? { hold } : {}) });
+      return act({ type: 'pull', review: pause && fp.canCheat?.('kick'), lineBet: s.freeSpins > 0 ? s.lineBet : lineBet, ...(hold.length ? { hold } : {}) });
+    }
+
+    /** Collect the waiting pull, then pull again at the same bet. Both results stay in the message. */
+    function collectAndSpin() {
+      if (s?.phase !== 'adjust') return undefined;
+      const r = fp.act(GAME, { type: 'collect' });
+      const first = result(r);
+      if (r.over) {
+        msg = first;
+        finished(r.summary);
+        return draw();
+      }
+      fixBet();
+      spin();
+      msg = { ...msg, text: first.text + ' ' + msg.text, receipt: [...(first.receipt ?? []), ...(msg.receipt ?? [])] };
+      return draw();
     }
 
     function switchMachine(id) {
@@ -355,6 +377,8 @@ export default {
             key('HOLD', '#3fd8d8', { note: `${s.charges.hold} left`, disabled: !canHold, on: holdMode, title: 'Hold reels for the next pull',
               onclick: () => { holdMode = !holdMode; held = new Set(); msg = { text: holdMode ? 'Click the reels to hold, then spin.' : 'Hold cancelled.' }; draw(); } }),
             key('NUDGE', '#3fd8d8', { note: `${s.charges.nudge} left`, disabled: !nudging, on: nudging, title: 'After a pull, use the arrows on a reel' }),
+            // Lights up while a pull waits for Kick, Nudge or Collect: take the pay and pull again.
+            key('COLLECT & SPIN', '#ff8a1e', { lit: adjust, disabled: !adjust, title: 'Collect this pull, then pull again at the same bet', onclick: collectAndSpin }),
             key(adjust ? 'COLLECT' : free ? 'FREE SPIN' : 'SPIN', '#3ccf4e', { big: true, lit: true, disabled: !(betting || adjust), onclick: spin })),
           h('div', { class: 'cab-tray' })),
         h('button', { class: 'cab-lever', html: LEVER, title: adjust ? 'Collect' : 'Pull', onclick: spin }));
@@ -365,9 +389,17 @@ export default {
         h('h3', {}, 'Session'),
         h('div', {}, h('span', { class: 'label' }, 'Pull: '), roundLabel(s, s.phase === 'adjust')),
         s.freeSpins ? h('div', {}, h('span', { class: 'label' }, 'Free spins: '), String(s.freeSpins)) : null,
-        h('div', {}, h('span', { class: 'label' }, 'Lines: '), `${s.lines.length} · 3×3 grid`),
+        h('div', {}, h('span', { class: 'label' }, 'Lines: '), `${s.lines.length} · ${s.reels.length}×${s.rows} grid`),
         h('div', {}, h('span', { class: 'label' }, 'Bankroll: '), balance(s.bankroll)),
         h('div', {}, h('span', { class: 'label' }, 'Net: '), money(s.net)),
+        s.cheats ? h('div', { class: 'col' },
+          h('b', {}, 'Heat ' + fp.state.run.heat),
+          s.phase === 'adjust' ? btn(cheatLabel(fp, 'kick', 'Kick'), {
+            title: cheatTitle(fp, 'kick', 'Shift one or two random reels by one stop. Repeat until you collect or hit the Heat cap.'),
+            disabled: !fp.canCheat('kick'), onclick: () => act({ type: 'kick' }),
+          }) : h('label', { title: 'Pause after each pull to decide whether to kick the machine.' },
+            h('input', { type: 'checkbox', checked: pause, onchange: (e) => { pause = e.target.checked; } }), ' Pause for kicks'),
+          s.phase === 'adjust' ? h('div', { class: 'small' }, 'Kick moves 1–2 random reels one stop. Collect to lock in the result.') : null) : null,
         msg ? h('div', { class: `bevel-in slot-msg ${msg.tone ?? ''}` },
           h('div', {}, msg.text),
           msg.receipt?.length ? h('div', { class: 'receipt' }, msg.receipt.join(' · ')) : null) : null);
@@ -383,8 +415,7 @@ export default {
           h('div', { class: 'abs', style: { right: '4px', bottom: '16px', transform: 'scale(.75)', transformOrigin: 'bottom right', pointerEvents: 'none' } },
             plaque({ portrait: 'portrait.old_lady', name: 'Lucky Lady', sub: 'Next machine' })),
           s ? cabinet() : null),
-        s ? sessionPanel() : null,
-        h('div', { class: 'abs', style: { left: '4px', bottom: '4px' } }, itemList(tableItems(fp, GAME))),
+        tableRail(fp, GAME, s ? sessionPanel() : null),
         dialog);
       refresh();
     }

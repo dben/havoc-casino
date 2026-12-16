@@ -167,6 +167,16 @@ export const blackjackItems = [
     tags: ['blackjack'],
     unlock: 'start',
   },
+  {
+    id: 'count_book',
+    name: 'Count Book',
+    text: "Keeps the Hi-Lo count for you: the running and true count at every blackjack table, and the pit shoe's true count on the map.",
+    game: 'blackjack',
+    family: 'aid',
+    rarity: 'uncommon',
+    tags: ['blackjack'],
+    unlock: 'start',
+  },
   // ---------- M3 additions ----------
   {
     id: 'card_mechanic',

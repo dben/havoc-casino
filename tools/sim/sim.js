@@ -69,6 +69,8 @@ if (only === 'all' || only === 'blackjack') {
     ['Pit shoe, sits down only at +1', { route: true }],
     ['Pit shoe, 90% penetration (Lazy Dealer)', { penetration: 0.9 }],
     ['Pit shoe, 90%, sits down only at +1', { route: true, penetration: 0.9 }],
+    ['Run pit shoe: 4 decks, 85%', { decks: 4, penetration: 0.85 }],
+    ['Run pit shoe, sits down only at +1 (Count Book)', { decks: 4, penetration: 0.85, route: true }],
   ]) {
     for (const b of ['casual', 'skilled', 'expert']) {
       const r = sim.blackjackPit(b, V, { ...o, seed });
@@ -77,7 +79,7 @@ if (only === 'all' || only === 'blackjack') {
   }
   section(`Blackjack: the pit shoe across a night (${V.toLocaleString()} table visits)`, timed(() => table(
     ['Shoe', 'Bot', 'Player edge per $', 'Net per visit', 'Visits played', 'Hands per session'], rows,
-  )) + '\n\nOne 6-deck shoe per act, shared by every blackjack table. Other players are dealt 40 cards between visits. Expert counts (Hi-Lo), spreads 1–8 units, leaves at a true count of −1 after hand 4 and, where noted, only sits down at +1 or better. Skipped visits count as $0.');
+  )) + '\n\nOne shoe per act, shared by every blackjack table: 6 decks cut at 75% unless noted (runs now use 4 decks cut at 85%). Other players are dealt 40 cards between visits. Expert counts (Hi-Lo), spreads 1–8 units, leaves at a true count of −1 after hand 4 and, where noted, only sits down at +1 or better. Skipped visits count as $0.');
 }
 
 if (only === 'all' || only === 'roulette') {
@@ -215,7 +217,7 @@ if (only === 'all' || only === 'run') {
     return table(
       ['Bot', 'Won', 'Scrammed', 'Dawn win', 'Dawn short', 'Collected', 'Rope refused', 'Busted', 'Cut Off', 'Net worth p10', 'Median', 'p90', 'Rounds'], rows,
     );
-  }) + `\n\nWon is Scrammed plus Dawn win. Skilled wins ${won.random ? `${(won.skilled / won.random).toFixed(0)}×` : 'infinitely more often than'} as often as Random${won.random ? '' : ' (Random never won)'}.\n\nStyles (tools/sim/run-bot.js): random picks everything at random and scrams half the times it can; casual plays Casual bots at flat minimums, wanders the map and never scrams; skilled plays Skilled bots at about 5% of bankroll, prefers friendly tables, scores rewards and Walk Out games, and scrams whenever it can; bold is skilled at about 15%; expert counts cards at blackjack. The ropes are ${ROPES[2] * 100}% (Act 2) and ${ROPES[3] * 100}% (Act 3) of the house price.`);
+  }) + `\n\nWon is Scrammed plus Dawn win. Skilled wins ${won.random ? `${(won.skilled / won.random).toFixed(0)}×` : 'infinitely more often than'} as often as Random${won.random ? '' : ' (Random never won)'}.\n\nStyles (tools/sim/run-bot.js): random picks everything at random and scrams half the times it can; casual plays Casual bots at flat minimums, wanders the map and never scrams; skilled plays Skilled bots at about 5% of bankroll, prefers friendly tables, scores rewards and Walk Out games, and scrams whenever it can; bold is skilled at about 15%; expert counts cards at blackjack (spreading 1–8 units of 2% of bankroll, staying on a hot shoe, routing by the pit count with the Count Book) and reads croupiers' habits from the roulette board. The ropes are ${ROPES[2] * 100}% (Act 2) and ${ROPES[3] * 100}% (Act 3) of the house price.`);
   section('Whole nights: how far they got', table(
     ['Bot', 'Ended in Act 1', 'Act 2', 'Act 3', 'Mean act', 'High Water milestones per win'], reach,
   ));

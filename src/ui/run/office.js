@@ -32,7 +32,9 @@ export function office(run, ui) {
   const can = (t) => legal.some((a) => a.type === t);
   const last = o.lastEvents.find((e) => e.type === 'call');
   const passed = o.lastEvents.find((e) => e.type === 'pass');
-  let line = '"Mr. Gaetano don\'t like cheats in his house. Sit. We play a little In-Between."';
+  const heatAfter = S.run.heat < 40 ? `Heat stays at ${S.run.heat}.` : 'Heat drops to 40.';
+  let line = o.caught ? '"The eye in the sky saw your hands. Mr. Gaetano don\'t like cheats in his house. Sit. We play a little In-Between."'
+    : '"Mr. Gaetano don\'t like cheats in his house. Sit. We play a little In-Between."';
   if (last) line = last.win ? '"Huh. Lucky."' : `"That's ${money(Math.floor(s.lost / Math.max(1, s.losses)))} you don't have anymore."`;
   if (passed) line = '"Pass. Sure. You got a few of those."';
   if (over) {
@@ -59,7 +61,7 @@ export function office(run, ui) {
         pips('Passes', s.passesLeft, Math.max(s.passesLeft, 3), '#f0c020'),
         h('div', { class: 'row' }, h('span', { class: 'label grow' }, 'Bankroll'), h('b', {}, money(s.bankroll)), s.lost ? h('span', { class: 'small' }, `(lost ${money(s.lost)})`) : null),
         over && o.penalty && !o.penalty.paid
-          ? [h('div', { class: 'bevel-in paper' }, `You lose. Heat drops to 40. Carmine wants one of your Cheat items, or a marker for ${money(o.penalty.marker)} (a quarter of what you walked in with).`),
+          ? [h('div', { class: 'bevel-in paper' }, `You lose. ${heatAfter} Carmine wants one of your Cheat items, or a marker for ${money(o.penalty.marker)} (a quarter of what you walked in with).`),
             h('div', { class: 'col', style: { gap: '4px' } },
               S.items.map((e, i) => (ITEM_BY_ID[e.id]?.tags.includes('cheat')
                 ? btn(`Give up ${itemLabel(e)}`, { class: 'wide', onclick: ui.do(() => run.officePay({ item: i })) }) : null)),
@@ -67,8 +69,8 @@ export function office(run, ui) {
                 title: 'A marker: 25% vig each act, and Collection if you owe past your credit line' }))]
           : over
           ? [h('div', { class: 'bevel-in paper' }, s.won
-            ? `You win. Heat drops to 40.`
-            : `You lose. Heat drops to 40. ${o.penalty?.paid === 'marker' ? `You owe Gaetano ${money(o.penalty.marker)} more.`
+            ? `You win. ${heatAfter}`
+            : `You lose. ${heatAfter} ${o.penalty?.paid === 'marker' ? `You owe Gaetano ${money(o.penalty.marker)} more.`
               : o.taken.length ? `Carmine keeps your ${o.taken.map((id) => ITEM_BY_ID[id].name).join(', ')}.` : 'You had no Cheat items, so Carmine settles for the cash.'}`),
           h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Back to the floor', { onclick: ui.do(() => run.leaveOffice()) }))]
           : h('div', { class: 'row' },

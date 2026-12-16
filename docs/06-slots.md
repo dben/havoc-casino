@@ -119,9 +119,11 @@ Machines start with Spin only. Rig items add controls with charges per session:
 | Nudge | 1 (+1 per upgrade) | After a spin, move one reel up or down one stop. Strong: one charge is worth about +4% to +22% return ([15](15-balance-report.md)) |
 | Hold | 2 | Keep one or more reels in place for the next pull |
 | Respin | 1 | Spin a single reel again |
-| Kick the Machine | 1 | Respin every reel that isn't part of a win (Cheat, +3 Heat) |
+| Kick the Machine | — | Built in P1 as an active cheat, not an item control (below) |
 
 Nudge and Hold turn slots into a light puzzle on the right build.
+
+**Kick the Machine (P1 active cheat).** In a run, a pull can pause before it pays ("Pause for kicks", on by default). Each kick shifts one or two different reels, picked at random, one stop up or down at random, for +8 Heat. Kick as often as Heat allows, then Collect, or press **Collect & Spin** (the orange key beside Bet Max, lit while a pull waits) to take the pay and pull again at the same bet. Nudge stays the precise, charge-based control: kicks don't use or refill Nudge charges. You can't switch machines while a pull is waiting. See [03](03-economy.md#cheating-at-the-table).
 
 **At Sal's Walk Out** ([02](02-run-structure.md)) Nudge and Hold work too, with one session's charges for the whole attempt. Nudge is capped at 1 per attempt (Lever Arm and upgrades don't add more there), because any paying line wins the round, so a nudge is worth a lot. Measured chance an exit pull wins:
 
@@ -135,7 +137,7 @@ Wider grids lose the 2-Cherry pay, so without controls they exit worse than 3×3
 
 ## Session
 
-- 20 pulls, must play 10, hard cap 30. Free spins don't count toward the cap.
+- 10 pulls, must play 5, hard cap 30 (P1; was 20, 10 and 30). Free spins don't count toward the cap.
 - Autoplay available (stops on any bonus or big win).
 
 ## Bonus rounds
