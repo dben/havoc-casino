@@ -1157,6 +1157,25 @@ describe('expert edges: the pit shoe, one more hand, the Count Book and croupier
     expect(fp.sit('roulette').bias).toBe(null);
   });
 
+  it('pays a sector bet like five straight-ups, with its own limit and stakes in fifths', () => {
+    const { createSession, apply, validateBets, betLimit, BET_BY_ID, wheelNeighbors } = ENGINES.roulette;
+    const s = createSession({ bankroll: 100000, minimum: 100, maximum: 5000 });
+    const bet = BET_BY_ID['sector:17'];
+    expect(bet.numbers[2]).toBe(17);
+    expect(bet.numbers.filter((p) => p !== 17).sort()).toEqual(wheelNeighbors(s, 17, 2).sort());
+    expect(betLimit(s, bet)).toBe(5 * 300); // 3 minimums a pocket at a 50x table
+    expect(betLimit(s, BET_BY_ID['straight:17'])).toBe(100);
+    expect(validateBets(s, [{ id: 'sector:17', amount: 1505 }])).toMatch(/limit/);
+    expect(validateBets(s, [{ id: 'sector:17', amount: 502 }])).toMatch(/evenly/);
+    const land = (pocket) => { for (const p of s.wheel) p.weight = p.pocket === pocket ? 1 : 0; };
+    land(bet.numbers[0]);
+    const [win] = apply(s, { type: 'spin', bets: [{ id: 'sector:17', amount: 500 }] }, { rng: createRng('sector') });
+    expect(win.net).toBe(3100); // $100 of the $500 on the pocket pays 35:1, the other $400 lose
+    land(18);
+    const [loss] = apply(s, { type: 'spin', bets: [{ id: 'sector:17', amount: 500 }] }, { rng: createRng('sector') });
+    expect(loss.net).toBe(-500);
+  });
+
   it("lets a reader find a croupier's sector from a board that shows it", async () => {
     const { readCroupier } = await import('../src/games/roulette/policies.js');
     const { CROUPIER } = await import('../src/run/economy.js');
@@ -1165,6 +1184,11 @@ describe('expert edges: the pit shoe, one more hand, the Count Book and croupier
     const best = [...chances.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([p]) => p);
     // With a 36-spin board the read usually overlaps the true sector.
     expect(best.filter((p) => s.bias.pockets.includes(p)).length).toBeGreaterThan(0);
+    // The Expert bets its read as a sector bet.
+    const { policies } = await import('../src/games/roulette/policies.js');
+    const strong = { ...s, board: Array.from({ length: 40 }, (_, i) => s.bias.pockets[i % 5]), history: [] };
+    const layout = policies.expert({ ...strong, read: readCroupier(strong, CROUPIER) });
+    expect(layout.bets[0].id).toBe(`sector:${s.bias.pockets[0]}`);
     const fair = ENGINES.roulette.createSession({ bankroll: 1000, minimum: 10 });
     expect(Math.max(...readCroupier(fair, CROUPIER).values())).toBeCloseTo(1 / 38, 5);
   });

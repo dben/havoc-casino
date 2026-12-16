@@ -1,16 +1,20 @@
 // Roulette engine (docs/05-roulette.md). Same contract as the blackjack engine.
 // The ball is drawn from rng.stream('wheel') using each pocket's weight.
 
-import { createWheel, colorOf, RED, MAGNET_WEIGHT } from './wheel.js';
+import { createWheel, colorOf, RED, MAGNET_WEIGHT, AMERICAN_ORDER } from './wheel.js';
 import { settleParts, collectPayout, fireResult, settleRefunds, fire } from '../shared/settle.js';
 
 export const SESSION_DEFAULTS = { rounds: 8, minRounds: 4, maxRounds: 12 };
-export const DEFAULT_RULES = { laPartage: false, straightMaxShare: 0.02 };
+// sectorMaxShare: a sector bet's limit per pocket, as a share of the table max (3 minimums at 50× tables).
+export const DEFAULT_RULES = { laPartage: false, straightMaxShare: 0.02, sectorMaxShare: 0.06 };
 
 // ---------- The betting layout ----------
 
-const PAYS = { straight: 35, split: 17, street: 11, trio: 11, corner: 8, topline: 6, line: 5, dozen: 2, column: 2, even: 1 };
-const INSIDE = new Set(['straight', 'split', 'street', 'trio', 'corner', 'topline', 'line']);
+// A sector bet is five straight-ups at once (a fifth of the stake on each), so it pays 31:5.
+const PAYS = { straight: 35, split: 17, street: 11, trio: 11, corner: 8, topline: 6, line: 5, dozen: 2, column: 2, even: 1, sector: 31 / 5 };
+const INSIDE = new Set(['straight', 'split', 'street', 'trio', 'corner', 'topline', 'line', 'sector']);
+/** Pockets in a sector bet: the center and two neighbors either side on the wheel. */
+export const SECTOR_SPAN = 2;
 
 function makeBets() {
   const bets = [];
@@ -36,6 +40,13 @@ function makeBets() {
   add('even', nums.filter((n) => n % 2 === 0), 'even');
   add('even', nums.slice(0, 18), 'low');
   add('even', nums.slice(18), 'high');
+  // Racetrack sector bets: a number and its wheel neighbors, in wheel order.
+  const n = AMERICAN_ORDER.length;
+  AMERICAN_ORDER.forEach((center, i) => {
+    const pockets = [];
+    for (let d = -SECTOR_SPAN; d <= SECTOR_SPAN; d++) pockets.push(AMERICAN_ORDER[(i + d + n) % n]);
+    add('sector', pockets, `sector:${center}`);
+  });
   return bets;
 }
 
@@ -57,6 +68,10 @@ export const isSpinModifier = (owner) => !isBetModifier(owner);
  * bets are capped so they risk no more per number than a straight-up bet.
  */
 export function betLimit(s, bet) {
+  if (bet.kind === 'sector') {
+    const perPocket = Math.max(s.minimum, Math.floor(s.maximum * (s.rules.sectorMaxShare ?? DEFAULT_RULES.sectorMaxShare)));
+    return perPocket * bet.numbers.length;
+  }
   const straightMax = Math.max(s.minimum, Math.floor(s.maximum * s.rules.straightMaxShare));
   return isInside(bet) ? straightMax * bet.numbers.length : s.maximum;
 }
@@ -168,6 +183,7 @@ export function validateBets(s, bets) {
     if (!Number.isInteger(amount) || amount <= 0) return `Bad amount on ${id}`;
     if (amount > betLimit(s, bet)) return `Over the limit on ${id}`;
     if (!isInside(bet) && amount < s.minimum) return `Outside bets need the table minimum (${id})`;
+    if (bet.kind === 'sector' && amount % bet.numbers.length) return `A sector bet splits evenly over ${bet.numbers.length} pockets (${id})`;
     total += amount;
   }
   const used = {};
@@ -292,7 +308,7 @@ function settleSpin(s, env, start, pocket) {
     const check = { covered: bet.numbers.includes(pocket), push: false };
     fire(env, 'roulette:covers', { ...ctx, check });
     if (check.covered) {
-      const part = settleParts(env, b.amount * bet.pays, ctx, isBetModifier);
+      const part = settleParts(env, bet.kind === 'sector' ? (b.amount * 31) / 5 : b.amount * bet.pays, ctx, isBetModifier);
       const won = part.total;
       winners.push(part);
       s.bankroll += b.amount + won;

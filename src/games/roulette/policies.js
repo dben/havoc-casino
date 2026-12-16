@@ -9,6 +9,7 @@ const OUTSIDE_EVEN = BETS.filter((b) => b.kind === 'even');
 function fit(s, bet, want) {
   const cap = Math.min(betLimit(s, bet), want);
   if (!isInside(bet)) return Math.floor(cap / s.minimum) * s.minimum;
+  if (bet.kind === 'sector') return Math.floor(cap / bet.numbers.length) * bet.numbers.length;
   return Math.floor(cap);
 }
 
@@ -38,9 +39,16 @@ export function readCroupier(s, { sector, weight }) {
   return new Map(s.wheel.map((p, i) => [p.pocket, q.reduce((t, qc, c) => t + (qc / z) * (base[i] + (inSector(i, c) ? weight : 0)), 0) / total]));
 }
 
-/** Bets with positive EV on this wheel, best first. `chances`: a read of the wheel to use instead of its weights. */
+/**
+ * Bets with positive EV on this wheel, best first. `chances`: a read of the wheel to use
+ * instead of its weights; then bets rank by what they can win at their limit, so a
+ * sector bet comes ahead of the capped straight-ups inside it.
+ */
 function edgeBets(s, chances) {
-  if (chances) return BETS.map((b) => ({ bet: b, ev: betEV(s, b, chances) })).filter((x) => x.ev > 1e-9).sort((a, b) => b.ev - a.ev);
+  if (chances) {
+    return BETS.map((b) => ({ bet: b, ev: betEV(s, b, chances) })).filter((x) => x.ev > 1e-9)
+      .sort((a, b) => b.ev * betLimit(s, b.bet) - a.ev * betLimit(s, a.bet));
+  }
   const key = s.wheel.map((p) => p.weight).join(',');
   if (!edgeCache.has(key)) {
     const chances = pocketChances(s);

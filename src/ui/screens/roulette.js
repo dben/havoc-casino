@@ -116,7 +116,7 @@ export default {
         showLanding();
         return;
       }
-      msg = { text: 'Place your bets. Click a line or corner for splits, streets and corners. Right-click a bet to remove it.' };
+      msg = { text: 'Place your bets. Click a line or corner for splits, streets and corners, or the wheel strip for a sector bet. Right-click a bet to remove it.' };
     }
 
     /** Placements merged per bet id. */
@@ -154,7 +154,10 @@ export default {
         armed = null;
       } else {
         if (room <= 0) { msg = { text: `The limit on this bet is ${money(limit)}.` }; draw(); return; }
-        placed.push({ id, amount: Math.min(value, room) });
+        // A sector bet splits evenly over its five pockets.
+        const amount = BET_BY_ID[id].kind === 'sector' ? Math.floor(Math.min(value, room) / 5) * 5 : Math.min(value, room);
+        if (amount <= 0) { msg = { text: 'Not enough left for a sector bet.' }; draw(); return; }
+        placed.push({ id, amount });
       }
       landed = null;
       draw();
@@ -234,6 +237,7 @@ export default {
       }
       const hers = fp.dealer()?.state?.pocket;
       if (hers !== undefined) mark(hers, 'VAL');
+      for (const b of bets()) if (BET_BY_ID[b.id].kind === 'sector') for (const p of BET_BY_ID[b.id].numbers) mark(p, 'S');
       const nb = neighborsPick(owned);
       if (nb) {
         mark(nb.pocket, 'NB');
@@ -271,7 +275,7 @@ export default {
         onclick: () => place(zz.id),
         oncontextmenu: (e) => { e.preventDefault(); remove(zz.id); },
       });
-      const chips = [...merged.values()].map((b) => {
+      const chips = [...merged.values()].filter((b) => ZONE_BY_ID[b.id]).map((b) => {
         const zz = ZONE_BY_ID[b.id];
         const v = [...chipValues(s.minimum, s.maximum)].reverse().find((c) => c <= b.amount) ?? chipValues(s.minimum, s.maximum)[0];
         return h('div', { class: 'abs rl-chip', style: { left: `${zz.cx - 19}px`, top: `${zz.cy - 19}px` } },
@@ -312,27 +316,33 @@ export default {
     }
 
     function board() {
-      // A croupier's table keeps its own board: earlier players' spins, then yours.
-      const spins = s?.board?.length ? tableSpins(s) : null;
-      const recent = (spins ?? fp.state.spins).slice(-8);
+      // The board: earlier players' spins at a croupier's table, then yours. Free Play has only yours.
+      const spins = s ? tableSpins(s) : fp.state.spins;
+      const recent = spins.slice(-8);
       const chips = h('div', { class: 'row', style: { marginTop: '4px', gap: '4px' } },
         recent.length ? recent.map((n, i) => h('div', {
           class: 'rl-recent',
           style: { background: { red: '#c8102e', black: '#111', green: '#13703a' }[colorOf(n)], outline: i === recent.length - 1 ? '2px solid #fff6a0' : 'none' },
         }, String(n))) : h('div', { class: 'small' }, 'No spins yet.'));
-      if (!spins) {
-        return h('div', { class: 'abs bevel-in rl-board', style: { right: '14px', width: '234px' } },
-          h('div', { class: 'small label' }, 'LAST 8 SPINS'), chips);
-      }
-      // Every spin at this table, laid out in wheel order: a croupier's habit shows as a cluster.
+      if (!s) return h('div', { class: 'abs bevel-in rl-board', style: { right: '14px', width: '234px' } }, h('div', { class: 'small label' }, 'LAST 8 SPINS'), chips);
+      // Every spin at this table in wheel order (a croupier's habit shows as a cluster).
+      // It doubles as the racetrack: click a pocket for a sector bet on it and its neighbors.
       const hits = new Map();
       for (const n of spins) hits.set(n, (hits.get(n) ?? 0) + 1);
+      const sectors = bets().filter((x) => BET_BY_ID[x.id].kind === 'sector');
+      const covered = new Set(sectors.flatMap((x) => BET_BY_ID[x.id].numbers));
+      const centers = new Map(sectors.map((x) => [BET_BY_ID[x.id].numbers[2], x.amount]));
+      const betting = s.phase === 'bet';
       return h('div', { class: 'abs bevel-in rl-board', style: { right: '14px', width: '234px' } },
-        h('div', { class: 'small label', title: 'Croupiers have habits: some stretch of the wheel comes up more than it should. Look for a cluster.' },
-          `THIS WHEEL · ${spins.length} SPINS`),
-        h('div', { class: 'rl-strip', title: 'Every spin at this table, in wheel order' },
+        h('div', { class: 'small label row', title: 'Croupiers have habits: some stretch of the wheel comes up more than it should. Look for a cluster.' },
+          h('span', { class: 'grow' }, `${sectors.length ? '' : 'THIS WHEEL · '}${spins.length} SPIN${spins.length === 1 ? '' : 'S'}`),
+          sectors.length ? h('span', {}, `SECTOR ${money(sectors.reduce((t, x) => t + x.amount, 0))}`) : null),
+        h('div', { class: `rl-strip${betting ? ' live' : ''}` },
           s.wheel.map(({ pocket }) => h('div', {
-            class: 'rl-strip-col', title: `${pocket}: ${hits.get(pocket) ?? 0}`,
+            class: `rl-strip-col${covered.has(pocket) ? ' covered' : ''}${centers.has(pocket) ? ' center' : ''}`,
+            title: `${pocket}: ${hits.get(pocket) ?? 0} of ${spins.length} spins.` + (betting ? ` Click for a sector bet on ${pocket} and two neighbors each side (${BET_BY_ID[`sector:${pocket}`].numbers.join(', ')}); right-click to take it back.` : ''),
+            onclick: betting ? () => place(`sector:${pocket}`) : null,
+            oncontextmenu: betting ? (e) => { e.preventDefault(); remove(`sector:${pocket}`); } : null,
           }, h('div', { class: 'rl-strip-bar', style: {
             height: `${Math.min(30, 5 * (hits.get(pocket) ?? 0))}px`,
             background: { red: '#e0283f', black: '#d8d0c0', green: '#1fae5c' }[colorOf(pocket)],
@@ -361,7 +371,7 @@ export default {
               onclick: () => { armed = armed === c ? null : c; draw(); },
             }))) : null,
           s ? h('div', { class: 'abs small', style: { left: 0, right: 0, top: '546px', textAlign: 'center', color: '#fff', textShadow: '1px 1px 0 #000' } },
-            `Straight-up limit ${money(betLimit(s, BET_BY_ID['straight:1']))} · outside bets ${money(s.minimum)}–${money(s.maximum)}${armed ? ` · placing a ${CHIP_NAMES[armed]} Chip` : ''}`) : null));
+            `Straight-up limit ${money(betLimit(s, BET_BY_ID['straight:1']))} · sector ${money(betLimit(s, BET_BY_ID['sector:0']))} · outside bets ${money(s.minimum)}–${money(s.maximum)}${armed ? ` · placing a ${CHIP_NAMES[armed]} Chip` : ''}`) : null));
     }
 
     function panel() {
@@ -407,6 +417,7 @@ function isZeroId(id) {
 function betTitle(id) {
   const b = BET_BY_ID[id];
   if (!b) return id;
-  const name = { straight: 'Straight', split: 'Split', street: 'Street', corner: 'Corner', line: 'Six line', dozen: 'Dozen', column: 'Column', even: 'Even money', trio: 'Trio', topline: 'Top line' }[b.kind];
+  const name = { sector: 'Sector', straight: 'Straight', split: 'Split', street: 'Street', corner: 'Corner', line: 'Six line', dozen: 'Dozen', column: 'Column', even: 'Even money', trio: 'Trio', topline: 'Top line' }[b.kind];
+  if (b.kind === 'sector') return `Sector bet on ${b.numbers[2]}: ${b.numbers.join(', ')} (a fifth of the stake on each; pays 35 to 1 on that fifth)`;
   return `${name} ${b.numbers.length <= 6 ? b.numbers.join('-') : ''} · pays ${b.pays} to 1`;
 }
