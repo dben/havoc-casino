@@ -8,6 +8,7 @@ import './ui/styles/base.css';
 import './ui/styles/blackjack.css';
 import './ui/styles/slots.css';
 import './ui/styles/run.css';
+import './ui/styles/terms.css';
 
 import { h } from './ui/dom.js';
 import { setStage, getStage } from './assets/assets.js';
@@ -18,6 +19,7 @@ import { createRun } from './run/run.js';
 import { clockLabel, heatState } from './run/economy.js';
 import { loadProfile } from './meta/profile.js';
 import { loadSettings } from './ui/settings.js';
+import { installTermTips } from './ui/terms.js';
 
 import title from './ui/screens/title.js';
 import blackjack from './ui/screens/blackjack.js';
@@ -42,6 +44,7 @@ const app = document.getElementById('app');
 const fp = createFreePlay();
 const run = createRun();
 const settings = loadSettings();
+installTermTips();
 
 function currentId() {
   const id = location.hash.slice(1);

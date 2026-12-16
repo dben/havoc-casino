@@ -6,7 +6,8 @@ import { btn, money, modal } from '../widgets.js';
 import { asset } from '../../assets/assets.js';
 import { COLS } from '../../run/map.js';
 import { rowClock, clockLabel, ACT_NAMES, ACT_BG, BOSSES } from '../../run/economy.js';
-import { NODE_COLOR, nodeName, nodeLines, statusBlock, drinkRow, ownedList, tutorialTip } from './common.js';
+import { NODE_COLOR, nodeName, nodeLines, statusBlock, drinkRow, ownedList, tutorialTip, talk } from './common.js';
+import { describe } from '../terms.js';
 
 const W = 392;
 const H = 512;
@@ -108,7 +109,7 @@ function choiceCard(run, ui, c) {
     venueBadge(n),
     h('div', { class: 'col grow', style: { gap: '0' } },
       h('div', { style: { font: 'bold 14px Georgia, serif' } }, nodeName(n)),
-      nodeLines(n, run).map((l) => h('div', { class: 'small' }, l))),
+      nodeLines(n, run).map((l) => h('div', { class: 'small' }, describe(l)))),
     btn(c.ok ? 'Go' : `Need ${money(c.cost)}`, { disabled: !c.ok, onclick: ui.do(() => run.enter(c.id)) }));
 }
 
@@ -120,8 +121,8 @@ export function floor(run, ui) {
   let dialog = null;
   if (stuck?.lend) {
     dialog = modal("Gaetano's Booth sends a note", h('div', { class: 'col' },
-      h('p', {}, '"I hear you\'re a little short. Nobody leaves my casino early on account of money."'),
-      h('p', { class: 'small' }, `Borrow ${money(stuck.lend)} on a marker. Markers take 25% vig at the start of each new act.`)),
+      h('p', {}, talk(run, 'gaetano.lend')),
+      h('p', { class: 'small' }, describe(`Borrow ${money(stuck.lend)} on a marker. Markers take 25% vig at the start of each new act.`))),
     [['Call it a night', ui.do(() => run.end('busted'))], [`Borrow ${money(stuck.lend)}`, ui.do(() => run.borrow(stuck.lend))]]);
   } else if (stuck?.busted) {
     dialog = modal('Busted', h('p', {}, 'You can\'t cover a seat at any table ahead, and Gaetano has stopped taking your markers.'),
@@ -138,7 +139,7 @@ export function floor(run, ui) {
       boss ? portraitImage(boss.portrait, boss.name, { width: '62px', height: '62px', flexShrink: 0 }) : venueBadge(n),
       h('div', { class: 'grow' },
         h('b', {}, nodeName(n)), h('span', { class: 'small' }, ' · ' + clock),
-        h('div', { class: 'small' }, nodeLines(n, run).join(n.type === 'table' || n.type === 'highroller' ? ' · ' : ' '))));
+        h('div', { class: 'small' }, describe(nodeLines(n, run).join(n.type === 'table' || n.type === 'highroller' ? ' · ' : ' ')))));
   }
   preview();
   return h('div', { class: 'screen', style: { backgroundImage: `url(${asset(ACT_BG[act] ?? 'bg.lobby')})` } },

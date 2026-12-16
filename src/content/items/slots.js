@@ -7,7 +7,7 @@ export const slotsItems = [
   {
     id: 'nudge',
     name: 'Nudge',
-    text: 'Control, 1 per session. After a pull, move one reel up or down a stop.',
+    text: '1 use per session. After a pull, move one reel up or down a stop.',
     game: 'slots',
     family: 'control',
     rarity: 'uncommon',
@@ -19,7 +19,7 @@ export const slotsItems = [
   {
     id: 'hold',
     name: 'Hold',
-    text: 'Control, 2 per session. Keep reels in place for the next pull.',
+    text: '2 uses per session. Lock reels so they stay put on the next pull.',
     game: 'slots',
     family: 'control',
     rarity: 'common',
@@ -33,7 +33,7 @@ export const slotsItems = [
   {
     id: 'v_line',
     name: 'V Line',
-    text: 'Adds the V pattern line (one more line per pull).',
+    text: 'Adds a V-shaped payline. Each pull costs one more line bet.',
     game: 'slots',
     family: 'grid',
     rarity: 'common',
@@ -109,7 +109,7 @@ export const slotsItems = [
   {
     id: 'tenth_pull',
     name: 'Tenth Pull',
-    text: 'Every 10th paid pull of a session gets ×2 Mult.',
+    text: 'Every 10th pull each session gets ×2 Mult. Free spins don\'t count.',
     game: 'slots',
     family: 'mult',
     rarity: 'uncommon',
@@ -158,7 +158,7 @@ export const slotsItems = [
   {
     id: 'lever_arm',
     name: 'Lever Arm',
-    text: '+2 Nudge charges per session.',
+    text: '+2 Nudges per session.',
     game: 'slots',
     family: 'charm',
     rarity: 'rare',
@@ -180,7 +180,7 @@ export const slotsItems = [
   {
     id: 'zigzag_line',
     name: 'Zigzag Line',
-    text: 'Adds the zigzag pattern line (one more line per pull).',
+    text: 'Adds a zigzag payline. Each pull costs one more line bet.',
     game: 'slots',
     family: 'grid',
     rarity: 'uncommon',

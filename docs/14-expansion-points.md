@@ -27,6 +27,14 @@ Checklist for any new entry:
 4. Run the sim with a build that includes it; compare edge and Heat with and without.
 5. Add a unit test if it has its own logic.
 
+### Writing text
+
+- Item, drink, offer and encounter text goes through `describe()` in `src/ui/terms.js`. It styles game terms and gives each a tooltip: Heat, Mult, shoe and Shoe Cards, Chips, Nudge, Hold, markers, Cheat, Move and Control. Amounts stick to their term (`+0.5 Mult`, `Heat −5`, `+1 Heat`).
+- Terms match on spelling and case, so write `Heat`, `Chip`, `Nudge`, `Hold`, `Cheat`, `Move` and `Control` capitalized only when you mean the game term. `marker` and `shoe` match in either case.
+- Limited-use items say "N uses per session" instead of naming their family; the card shows the family.
+- To add a term, add an entry to `TERMS` and a `.term-<key>` style in `src/ui/styles/terms.css`.
+- Character dialogue lives in pools in `src/content/lines.js`, a few lines per situation. `say(path, key)` picks one from a key (the UI's `talk()` keys it to the night and the stop), so a line holds still while its screen redraws and changes on the next visit. Gaetano's offers carry their own `lines`.
+
 ## Per-system notes
 
 ### Charms

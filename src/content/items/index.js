@@ -13,7 +13,7 @@ export const ITEM_BY_ID = Object.fromEntries(ITEMS.map((it) => [it.id, it]));
 
 export const FAMILY_LABEL = {
   charm: 'Charm', shoe: 'Shoe Card', move: 'Move', aid: 'Aid',
-  pocket: 'Pocket mod', chip: 'Chip',
+  pocket: 'Wheel mod', chip: 'Chip',
   control: 'Control', grid: 'Reel kit', mult: 'Multiplier',
 };
 

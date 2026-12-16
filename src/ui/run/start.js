@@ -7,7 +7,9 @@ import { itemIcon } from '../icons.js';
 import { asset } from '../../assets/assets.js';
 import { OFFER_BY_ID } from '../../content/offers.js';
 import { HOUSES, VIG, ACT_NAMES, ACT_BG, clockLabel } from '../../run/economy.js';
-import { statusBlock, tutorialTip } from './common.js';
+import { statusBlock, tutorialTip, talk } from './common.js';
+import { describe } from '../terms.js';
+import { pickFrom } from '../../content/lines.js';
 
 const POCKETS = [0, '00', ...Array.from({ length: 36 }, (_, i) => i + 1)];
 const cap = (s) => `${s[0].toUpperCase()}${s.slice(1)}`;
@@ -37,7 +39,7 @@ export function shrine(run, ui) {
             width: '64px', height: '64px', border: a.chosen ? '3px solid var(--accent)' : '3px solid var(--chrome-dark)', filter: a.unlocked ? 'none' : 'grayscale(1)' }),
           h('div', { class: 'small center', style: { fontWeight: 'bold' } }, a.name),
           h('div', { class: 'small center' }, a.chosen ? 'Chosen' : a.unlocked ? 'Ready' : a.need > 1 ? `Locked · ${a.have}/${a.need} paid pulls` : 'Beat Sal in Act 1')))),
-        h('div', { class: 'small' }, `${run.archetype().twist} Starts with ${money(S.bankroll)}.`),
+        h('div', { class: 'small' }, describe(`${run.archetype().twist} Starts with ${money(S.bankroll)}.`)),
         h('div', { class: 'label' }, 'House'),
         h('div', { class: 'col', style: { gap: '2px' } },
           HOUSES.filter((ho) => !ho.hidden).map((ho) => h('label', { class: 'row small', style: { gap: '6px' } },
@@ -47,7 +49,7 @@ export function shrine(run, ui) {
         S.buildTest ? h('div', { class: 'row small', title: testNote }, h('span', { class: 'tag' }, 'TEST MODE'), 'Every build and archetype is open tonight. Unlocks are not saved.') : null,
         btn('Light a Candle', { class: 'wide', onclick: ui.do(() => run.lightCandle()) })),
       h('div', { class: 'abs col', style: { right: '16px', bottom: '16px', width: '250px', alignItems: 'flex-end' } },
-        h('div', { class: 'speech' }, '"Lovely night for it. You look like someone who could use a friend."'),
+        h('div', { class: 'speech' }, talk(run, 'gaetano.shrine')),
         plaque({ portrait: 'portrait.gaetano', name: 'Gaetano', sub: 'Already waiting' }))));
 }
 
@@ -73,15 +75,15 @@ function buildDetail(run, ui, c) {
       c.unlocked ? null : h('span', { class: 'tag' }, 'Locked')),
     h('div', { class: 'col', style: { gap: '6px', flex: '1 1 auto', minHeight: 0, overflowY: 'auto', paddingRight: '2px' } },
       h('div', { class: 'bevel-in paper', style: { fontSize: '13px', lineHeight: '1.3' } },
-        h('b', {}, st.name), ': ', st.text),
+        h('b', {}, st.name), ': ', describe(st.text)),
       terms.length ? h('div', { class: 'col', style: { gap: '2px' } },
         h('div', { class: 'label' }, 'Gaetano\'s terms, up front'),
-        terms.map((t) => h('div', { style: { fontSize: '12px' } }, `• ${t}`))) : null,
+        terms.map((t) => h('div', { style: { fontSize: '12px' } }, '• ', describe(t)))) : null,
       pa ? h('div', { class: 'col', style: { gap: '3px' } },
         h('div', { class: 'label' }, 'Later: first Silver-or-better table'),
         h('div', { class: 'row', style: { alignItems: 'flex-start', gap: '8px' } },
           itemIcon(pa.id, RARITY_COLOR[pa.rarity], 28),
-          h('div', { style: { fontSize: '12px', lineHeight: '1.3' } }, h('b', {}, pa.name), `: ${pa.text}`)),
+          h('div', { style: { fontSize: '12px', lineHeight: '1.3' } }, h('b', {}, pa.name), ': ', describe(pa.text))),
         h('div', { class: 'small', style: { fontStyle: 'italic' } }, 'Offered there instead of one of the regular rewards.')) : null,
       c.unlocked ? null : h('div', { style: { fontSize: '12px', color: '#a01818', fontWeight: 'bold' } }, `Locked. ${c.hint ?? ''}`)),
     btn(c.unlocked ? `Take ${c.name}` : 'Locked', {
@@ -127,8 +129,8 @@ export function offer(run, ui) {
     const mine = taken?.id === id;
     return h('div', { class: `run-card bevel-in col ${taken && !mine ? 'faded' : ''}`, style: { width: '220px', minHeight: '190px' } },
       h('div', { style: { font: 'bold 16px Georgia, serif' } }, o.name),
-      h('div', {}, o.text),
-      h('div', { class: 'small grow', style: { fontStyle: 'italic', color: '#444' } }, o.line),
+      h('div', {}, describe(o.text)),
+      h('div', { class: 'small grow', style: { fontStyle: 'italic', color: '#444' } }, pickFrom(o.lines, `${S.seed}|${o.id}`)),
       o.choose === 'pocket' && !taken
         ? h('label', { class: 'row small' }, 'Number:',
           h('select', { onchange: (e) => { pocket = e.target.value === '00' ? '00' : Number(e.target.value); } },
@@ -143,10 +145,7 @@ export function offer(run, ui) {
   const gaetano = h('div', { class: 'abs col', style: { left: '16px', top: '16px', width: '230px', alignItems: 'center' } },
     plaque({ portrait: 'portrait.gaetano', name: 'Gaetano', sub: clockLabel(Math.max(0, S.clock)) }),
     h('div', { class: 'speech', style: { marginTop: '10px' } },
-      tookBuild ? '"Now that\'s a plan. Go on in. I\'ll find you when it\'s time."'
-        : taken ? '"Good. Now go in and have some fun. I\'ll be around."'
-          : builds ? '"Or tell me what kind of night you want, and I\'ll set you up for it."'
-            : '"Before you go in. A man shouldn\'t walk into the Havoc empty-handed. Choose one."'));
+      talk(run, tookBuild ? 'gaetano.buildTaken' : taken ? 'gaetano.offerTaken' : builds ? 'gaetano.builds' : 'gaetano.offer')));
 
   // The switch between the regular offers and Gaetano's builds. Gone once anything is taken.
   const tab = (label, on, value) => btn(label, {
@@ -173,7 +172,7 @@ export function offer(run, ui) {
         itemIcon(c.starter.id, RARITY_COLOR[c.starter.rarity], 36), h('b', {}, c.starter.name),
         h('span', { class: 'small' }, 'now · then'),
         c.partner ? [itemIcon(c.partner.id, RARITY_COLOR[c.partner.rarity], 28), h('b', {}, c.partner.name)] : null) : null,
-      h('div', { class: 'bevel-in paper', style: { fontSize: '13px', lineHeight: '1.3' } }, taken.text),
+      h('div', { class: 'bevel-in paper', style: { fontSize: '13px', lineHeight: '1.3' } }, describe(taken.text)),
       S.buildTest ? h('div', { class: 'small' }, h('span', { class: 'tag' }, 'TEST MODE'), ' ', testNote) : null,
       h('div', { class: 'row' }, h('span', { class: 'grow' }), walkIn()));
   } else if (builds) {
@@ -183,7 +182,7 @@ export function offer(run, ui) {
       h('div', { class: 'abs row', style: { left: '16px', right: '16px', top: '270px', justifyContent: 'center', alignItems: 'stretch', gap: '14px' } },
         S.offers.map(card)),
       taken ? h('div', { class: 'abs panel bevel-out row', style: { left: '120px', right: '120px', top: '490px' } },
-        h('div', { class: 'grow' }, taken.text), walkIn()) : null,
+        h('div', { class: 'grow' }, describe(taken.text)), walkIn()) : null,
     ];
   }
   return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.shrine')})` } },
@@ -207,7 +206,7 @@ export function actEnd(run, ui) {
   const debt = S.markers + (deal?.credit ?? 0) + Math.round(S.markers * VIG);
   const dealPanel = deal && h('div', { class: 'abs panel bevel-out col', style: { left: '424px', width: '360px', top: '40px', gap: '4px' } },
     h('h3', {}, 'Gaetano has a deal'),
-    h('p', { class: 'small' }, `"I'll wave you past for the last ${money(deal.waived)}. Just this once."`),
+    h('p', { class: 'small' }, talk(run, 'gaetano.ropeDeal', '', money(deal.waived))),
     h('p', { class: 'small' }, `Borrow ${money(deal.credit)} and enter with ${money(S.bankroll + deal.credit)} in cash. After vig you'll owe ${money(debt)}.`),
     debt > S.credit ? h('b', { class: 'small' }, 'Over your credit limit. Collection starts immediately.') : null,
     deal.options.map((o) => btn(`${o.name}: ${o.cost}`, { class: 'wide', onclick: ui.do(() => run.takeDeal(o.id)) })),
@@ -221,9 +220,9 @@ export function actEnd(run, ui) {
         h('div', { class: 'row' }, h('span', { class: 'label grow' }, 'The rope'), h('b', {}, money(need))),
         S.safe.amount ? h('div', { class: 'small' }, `Your safe deposit box (${money(S.safe.amount)}) counts.`) : null,
         statusBlock(run),
-        S.markers ? h('p', { class: 'small' }, `Gaetano adds ${VIG * 100}% vig to your markers when the next act starts.`) : null,
+        S.markers ? h('p', { class: 'small' }, describe(`Gaetano adds ${VIG * 100}% vig to your markers when the next act starts.`)) : null,
         short > 0
-          ? h('p', { class: 'small' }, `You're ${money(short)} short. ${room >= short ? 'Gaetano will cover the gap with a marker.' : 'Your credit with Gaetano won\'t cover it.'}`)
+          ? h('p', { class: 'small' }, describe(`You're ${money(short)} short. ${room >= short ? 'Gaetano will cover the gap with a marker.' : 'Your credit with Gaetano won\'t cover it.'}`))
           : null,
         h('div', { class: 'col', style: { gap: '4px' } },
           run.canScram() ? btn('Scram (Sal\'s Walk Out)', { class: 'wide', onclick: ui.do(() => run.scram()) }) : null,
@@ -247,14 +246,13 @@ export function dawn(run, ui) {
       h('div', { class: 'abs col', style: { left: '16px', top: '16px', width: '220px', alignItems: 'center' } },
         plaque({ portrait: 'portrait.gaetano', name: 'Gaetano', sub: 'Dawn' }),
         h('div', { class: 'speech', style: { marginTop: '10px' } },
-          d.mustWalk ? '"You have the money. Sal will walk you out. If he wants to."'
-            : '"The sun is coming up. Let\'s settle what you owe, and see what\'s left."')),
+          talk(run, d.mustWalk ? 'gaetano.dawnWalk' : 'gaetano.dawnSettle'))),
       h('div', { class: 'abs panel bevel-out col', style: { left: '256px', right: '120px', top: '40px' } },
         h('h3', {}, `${clockLabel(S.clock)} · Dawn`),
         lines.map((l) => h('p', {}, l)),
         d.settled
           ? h('p', {}, `Markers repaid: ${money(d.repaid)}. You have ${money(run.netWorth())} for a ${money(price)} house.`)
-          : h('p', {}, `Markers due: ${money(S.markers)}. They come out of your cash first, then the safe deposit box.`),
+          : h('p', {}, describe(`Markers due: ${money(S.markers)}. They come out of your cash first, then the safe deposit box.`)),
         statusBlock(run),
         d.mustWalk
           ? [h('p', { class: 'small' }, 'You didn\'t beat Gaetano, so Sal stops you at the door. This Walk Out has no Turn Back.'),
@@ -273,45 +271,46 @@ export function door(run, ui) {
     h('div', { class: 'safe' },
       h('div', { class: 'abs col', style: { left: '16px', top: '16px', width: '200px', alignItems: 'center' } },
         plaque({ portrait: 'portrait.sal', name: 'Sal', sub: 'Pit boss' }),
-        h('div', { class: 'speech', style: { marginTop: '10px' } }, '"Leaving so soon? One for the road. House insists."')),
+        h('div', { class: 'speech', style: { marginTop: '10px' } }, talk(run, 'sal.door'))),
       h('div', { class: 'abs panel bevel-out col', style: { left: '236px', width: '380px', top: '40px' } },
         h('h3', {}, 'The Door'),
         h('p', {}, `The trailer is ${money(price)}. You have ${money(cash)}${S.markers ? `, and you owe Gaetano ${money(S.markers)}` : ''}.`),
         gap > 0
-          ? [h('p', { class: 'small' }, `You're ${money(gap)} short. Gaetano leans in: "I'll cover it. Pay me back whenever."`),
+          ? [h('p', { class: 'small' }, `You're ${money(gap)} short. Gaetano leans in: ${talk(run, 'gaetano.coverGap')}`),
             btn(`Take a ${money(gap)} marker`, { class: 'wide', onclick: ui.do(() => run.coverGap()) }),
             btn('Go home without the trailer', { class: 'wide', onclick: ui.do(() => run.end('short')) })]
           : btn('Walk Out past Sal', { class: 'wide', onclick: ui.do(() => run.scram()) })),
       tutorialTip(run, 'door')));
 }
 
+// Each ending's `line` is a pool in src/content/lines.js.
 const ENDINGS = {
   scrammed: { title: 'Scrammed', bg: 'bg.exterior', who: 'Gaetano', portrait: 'portrait.gaetano',
     story: (S, e) => (e.markers
       ? `${S.sucker.name} walks past Sal with ${money(e.bankroll)}. The house is theirs again, and Gaetano holds a marker for ${money(e.markers)} on it.`
       : `${S.sucker.name} walks past Sal and out into the parking lot with ${money(e.bankroll)}. The house is theirs again.`),
-    line: '"Leaving already? Come back soon. Everyone does."' },
+    line: 'gaetano.scrammed' },
   dawnWin: { title: 'Dawn', bg: 'bg.exterior', who: 'Gaetano', portrait: 'portrait.gaetano',
     story: (S, e) => `${S.sucker.name} beat Gaetano at his own table and walked out at sunrise with ${money(e.bankroll)}. Nobody stopped them.`,
-    line: '"Well played. Truly. I\'ll see you again."' },
+    line: 'gaetano.dawnWin' },
   dawnShort: { title: 'Sunrise', bg: 'bg.exterior', who: 'Stan', portrait: 'portrait.stan',
     story: (S, e) => `The sun comes up on ${S.sucker.name} with ${money(e.netWorth)}, short of the ${money(e.house)} house.`,
-    line: '"You made it to morning. That\'s more than most. Go get some breakfast."' },
+    line: 'stan.dawnShort' },
   collected: { title: 'Collected', bg: 'bg.office', who: 'Carmine', portrait: 'portrait.carmine',
     story: (S, e) => `At dawn ${S.sucker.name} owes Gaetano ${money(e.markers)} and can't cover it. Carmine walks them to a car with no plates.`,
-    line: '"Gaetano says no hard feelings. I have some, though."' },
+    line: 'carmine.collected' },
   cutOff: { title: 'Cut Off', bg: 'bg.lobby', who: 'Sal', portrait: 'portrait.sal',
     story: (S) => `Sal stops ${S.sucker.name} ten feet from the door. Security counts out the chips. The night is over.`,
-    line: '"House rules. Nothing personal."' },
+    line: 'sal.cutOff' },
   busted: { title: 'Busted', bg: 'bg.lobby', who: 'Gaetano', portrait: 'portrait.gaetano',
     story: (S) => `${S.sucker.name} is out of chips and out of credit at ${clockLabel(S.clock)}.`,
-    line: '"Nobody\'s luck lasts all night. Mine does."' },
+    line: 'gaetano.busted' },
   rope: { title: 'Rope Refused', bg: 'bg.highlimit', who: 'Gaetano', portrait: 'portrait.gaetano',
     story: (S, e) => `The bouncer at the rope into ${ACT_NAMES[e.act + 1] ?? 'the next room'} doesn't look at ${S.sucker.name} twice. ${money(e.bankroll)} doesn't get you past.`,
-    line: '"Next time, ask me first. I always have something for a friend."' },
+    line: 'gaetano.rope' },
   short: { title: 'Home Short', bg: 'bg.exterior', who: 'Stan', portrait: 'portrait.stan',
     story: (S, e) => `${S.sucker.name} goes home with ${money(e.bankroll)} and no trailer. At least there's no marker.`,
-    line: '"Smart. Come back when you\'re ready. I\'ll be here."' },
+    line: 'stan.short' },
 };
 
 const FEATS = {
@@ -335,7 +334,7 @@ export function ending(run, ui, go) {
         h('div', { class: 'bevel-in paper' }, end.story(S, e)),
         h('div', { class: 'row', style: { alignItems: 'flex-start' } },
           h('div', { style: { transform: 'scale(0.7)', transformOrigin: 'top left', width: '100px', height: '100px' } }, plaque({ portrait: end.portrait, name: end.who })),
-          h('div', { class: 'speech grow' }, end.line)),
+          h('div', { class: 'speech grow' }, talk(run, end.line, e.id))),
         h('div', { class: 'col', style: { gap: '2px', flex: '1 1 auto', minHeight: 0, overflowY: 'auto' } },
           stat('Bankroll', money(e.bankroll)),
           e.markers ? stat('Markers', `−${money(e.markers)}`) : null,

@@ -20,7 +20,7 @@ export const techniques = [
   {
     id: 'marked_deck',
     name: 'Marked Deck',
-    text: 'Aces and Kings are marked. While you play a hand, you can see when one is the next card in the shoe.',
+    text: 'Aces and Kings are marked. While you play a hand, you can tell when one is the next card in the shoe.',
     game: 'blackjack',
     family: 'charm',
     rarity: 'uncommon',
@@ -51,7 +51,7 @@ export const techniques = [
   {
     id: 'parts_bin',
     name: 'Parts Bin',
-    text: 'Control, 1 per session. After a pull, stash a symbol you can see. On a later pull, before you collect, swap it onto its reel; what it replaces goes in the bin. No Wilds, Coins or Sevens.',
+    text: '1 use per session. After a pull, stash one symbol you can see. On a later pull, swap it back onto its reel before you collect; the symbol it replaces goes in the bin. Wilds, Coins and Sevens can\'t be stashed.',
     game: 'slots',
     family: 'control',
     rarity: 'uncommon',
@@ -63,7 +63,7 @@ export const techniques = [
   {
     id: 'flywheel',
     name: 'Flywheel',
-    text: `Every ${FLYWHEEL_TURNS}th paid pull that pays nothing gives back a Parts Bin swap, Nudge or Hold you've spent this session (in that order). With none spent, you get a Nudge if you have none.`,
+    text: `Every ${FLYWHEEL_TURNS}th pull that pays nothing gives back one use you've spent: Parts Bin first, then Nudge, then Hold. Spent none and have no Nudge? You get one. Free spins don't count.`,
     game: 'slots',
     family: 'charm',
     rarity: 'rare',

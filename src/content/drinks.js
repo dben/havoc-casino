@@ -13,10 +13,10 @@ export const DRINK_SLOTS = 3;
 
 export const drinks = [
   {
-    id: 'espresso', name: 'Espresso', price: 150, text: '+2 rounds this session (up to the hard cap).',
+    id: 'espresso', name: 'Espresso', price: 150, text: '+2 rounds at this table (up to its round limit).',
     use({ session, caps }) {
       if (!session) throw new Error('Drink it at a table.');
-      if (session.rounds >= caps.maxRounds) throw new Error('This session is already at its hard cap.');
+      if (session.rounds >= caps.maxRounds) throw new Error('This table is already at its round limit.');
       session.rounds = Math.min(caps.maxRounds, session.rounds + 2);
       return `Session runs to ${session.rounds} rounds.`;
     },
@@ -48,7 +48,7 @@ export const drinks = [
     },
   },
   {
-    id: 'whiskey_sour', name: 'Whiskey Sour', price: 300, text: 'Your next losing bet is refunded. At roulette: on the next spin that loses money, up to that loss.',
+    id: 'whiskey_sour', name: 'Whiskey Sour', price: 300, text: 'Refunds your next losing bet. At roulette, it waits for a spin that loses money and refunds up to that loss.',
     use({ effects }) {
       effects.whiskey_sour = {};
       return 'Your next losing bet is refunded.';
@@ -72,7 +72,7 @@ export const drinks = [
     },
   },
   {
-    id: 'long_island', name: 'Long Island', price: 400, text: 'Next round: ×3 Mult if it wins, lose double if it loses.',
+    id: 'long_island', name: 'Long Island', price: 400, text: 'Next round: ×3 Mult if it wins, or you lose double if it loses.',
     use({ effects }) {
       effects.long_island = { live: false };
       return 'Next round: ×3 or double the loss.';
@@ -87,11 +87,11 @@ export const drinks = [
     },
   },
   {
-    id: 'bloody_mary', name: 'Bloody Mary', price: 250, text: 'Recharge all Moves, Chips and Controls this session.',
+    id: 'bloody_mary', name: 'Bloody Mary', price: 250, text: 'Refills every item with limited uses at this table.',
     use({ session, recharge }) {
       if (!session) throw new Error('Drink it at a table.');
       recharge();
-      return 'Charges restored.';
+      return 'Uses refilled.';
     },
   },
 ];
