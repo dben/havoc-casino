@@ -25,6 +25,7 @@ import { builds, buildById, buildReady } from '../content/builds.js';
 import { saveProfile, loadProfile, chooseArchetype, recordPaidPulls, recordSalBeaten, recordFeat, recordSeen, recordNight, shownStage } from '../meta/profile.js';
 import { feats as FEATS, FEAT_BY_ID } from '../content/feats.js';
 import { cloutFor, respectFor } from '../meta/clout.js';
+import { FAVORS, FAVOR_BY_ID, FRIENDLY_LIMIT, LUCKY_CUT } from '../content/favors.js';
 import { timesMult } from '../core/payout.js';
 import { generateMap, tutorialMap, isTable } from './map.js';
 import * as inbetween from '../games/inbetween/engine.js';
@@ -102,6 +103,10 @@ export function newRunState(seed, { house = 'starter', tutorial = false } = {}) 
     stage: 0,
     formers: [],
     cameos: {},
+    // Gaetano's Favor (src/content/favors.js): { id, stage: 'held' | 'owed', pocket? }, one at a time.
+    favor: null,
+    // A message for the next screen (a favor coming due at the rope, say). The screen clears it.
+    notice: null,
     rng: null,
   };
 }
@@ -300,6 +305,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       stage: S.stage ?? 0,
       former: S.node?.former ?? null,
       cameoOpen,
+      forced: !!S.node?.forced,
     };
   }
 
@@ -527,9 +533,12 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       const a = api();
       const fits = (e) => (!e.acts || e.acts.includes(actNo())) && (e.stage ?? 0) <= (S.stage ?? 0) && (!e.available || e.available(a));
       const open = pool.filter(fits);
-      const ev = S.run.heat >= HEAT.marked ? securitySweep : rng.stream('events').pick(open.length ? open : encounters.filter(fits));
+      // A Word with the Pit Boss: his errand comes before anything else, even a security sweep.
+      const due = S.favor?.id === 'pit_boss' && S.favor.stage === 'owed';
+      const ev = due ? ENCOUNTER_BY_ID.errand
+        : S.run.heat >= HEAT.marked ? securitySweep : rng.stream('events').pick(open.length ? open : encounters.filter(fits));
       if (ev.id !== 'security') S.seenEvents.push(ev.id);
-      S.node = { id, type: 'encounter', event: ev.id, result: null };
+      S.node = { id, type: 'encounter', event: ev.id, result: null, ...(due ? { forced: true } : {}) };
       if (ev.former) S.node.former = cameo();
       S.screen = 'encounter';
     } else if (node.type === 'bar') {
@@ -557,7 +566,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       discover([...S.node.stock.items.map((x) => x.id), ...S.node.stock.drinks.map((x) => x.id)]);
       S.screen = 'shop';
     } else if (node.type === 'booth') {
-      S.node = { id, type: 'booth' };
+      S.node = { id, type: 'booth', favors: S.tutorial ? [] : rng.stream('favor').shuffle(FAVORS.map((f) => f.id)).slice(0, 2), favorTaken: false };
       S.screen = 'booth';
     }
     save();
@@ -577,6 +586,11 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       result: null, rewards: null, stage: null,
     };
     if (node.type === 'boss') S.node.bossState = bossPick({ id: node.boss ?? boss().id });
+    // A held Favor that fires at the next (regular) table.
+    if (S.favor?.stage === 'held' && node.type !== 'boss') {
+      if (S.favor.id === 'friendly_dealer' && node.game === 'blackjack') { S.node.friendly = true; S.favor = null; }
+      else if (S.favor.id === 'lucky_table') { S.node.lucky = true; S.favor = null; }
+    }
     if (node.game === 'roulette' && node.type !== 'boss' && !S.tutorial) S.node.croupier = croupier();
     if (node.game === 'slots' && node.type !== 'boss' && !S.tutorial) S.node.former = cameo(0.4);
     S.session = ENGINES[node.game].createSession(configFor(node.game), envFor(node.game));
@@ -654,6 +668,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     const regular = !walk && !isBoss;
     if (game === 'blackjack' && regular && book('floor_man')) base.rules.surrender = true;
     if (game === 'blackjack' && regular && book('soft_rules')) base.rules.doubleAfterSplit = true;
+    if (game === 'blackjack' && !walk && S.node?.lucky) Object.assign(base.rules, { surrender: true, doubleAfterSplit: true });
+    if (game === 'roulette' && !walk && S.node?.lucky) base.rules.laPartage = true;
     // Regular blackjack tables let you stay on past the session's hands, one at a time.
     if (game === 'blackjack' && !walk && !isBoss && !S.tutorial) base.stayTo = caps.maxRounds;
     if (game === 'roulette') Object.assign(base, { rules: {}, chips: {} });
@@ -700,6 +716,16 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     const q = S.walkout ? null : nodeQuirk();
     if (q?.hooks) hooks.register(q, 'quirk');
     if (bs?.id === 'valentina' && game === 'roulette') hooks.register(valentinaHooks(bs.pocket), 'quirk');
+    if (game === 'slots' && S.node?.lucky && !S.walkout) {
+      hooks.register({ id: 'favor:lucky', name: 'Lucky Table', state: {}, hooks: { 'payout:xmult': ({ payout }) => timesMult(payout, 1.1, 'Lucky Table') } }, 'quirk');
+    }
+    // The Fix: the next spin lands on Gaetano's number.
+    if (game === 'roulette' && S.favor?.id === 'the_fix' && S.favor.stage === 'held' && !S.walkout) {
+      const target = String(S.favor.pocket);
+      hooks.register({ id: 'favor:fix', name: 'The Fix', state: {}, hooks: {
+        'roulette:weights': ({ weights, pockets }) => { pockets.forEach((p, i) => { weights[i] = String(p) === target ? 1e9 : 0; }); },
+      } }, 'quirk');
+    }
     const loose = book('loose_2') ? 1.04 : book('loose_1') ? 1.02 : 0;
     if (game === 'slots' && loose && !S.walkout) {
       hooks.register({ id: 'book:loose', name: 'Black Book', state: {}, hooks: { 'payout:xmult': ({ payout }) => timesMult(payout, loose, 'Loose machines') } }, 'quirk');
@@ -738,6 +764,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
 
   function cheatCost(type) {
     if (type === 'peek' && S.session?.charges.peek > 0) return 0;
+    if (type === 'peek' && S.node?.friendly) return 0; // Friendly Dealer
     const cost = CHEAT_HEAT[type] ?? 0;
     return cost && S.run.heat >= HEAT.backedOff && owns('inside_man') && S.node?.bossState?.taken !== 'inside_man'
       ? Math.ceil(cost / 2) : cost;
@@ -872,6 +899,10 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     }
 
     if (events.some((e) => ['settle', 'spin', 'freeSpins'].includes(e.type))) featCheck('round', { game, events, action }, log);
+    if (game === 'roulette' && S.favor?.id === 'the_fix' && S.favor.stage === 'held' && events.some((e) => e.type === 'spin' || e.type === 'land')) {
+      S.favor.stage = 'owed';
+      log.push({ type: 'note', text: `${S.favor.pocket}, as promised. Carmine will want a charm`, source: 'The Fix' });
+    }
     if (S.node.bossState && events.some((e) => e.type === 'settle' || e.type === 'spin')) S.node.bossState = bossPick(S.node.bossState);
 
     const b = S.node.bounty;
@@ -917,6 +948,11 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       S.bankroll -= partnerCutTaken;
       S.deal.cut = (S.deal.cut ?? 0) + partnerCutTaken;
     }
+    // Favors that came due at this table.
+    const luckyCut = n.lucky && !caught && s.net > 0 ? Math.min(Math.ceil(s.net * LUCKY_CUT), Math.max(0, S.bankroll)) : 0;
+    S.bankroll -= luckyCut;
+    const friendlyCost = n.friendly && s.net > FRIENDLY_LIMIT * n.minimum ? 10 : 0;
+    if (friendlyCost) S.stats.respectAdj = (S.stats.respectAdj ?? 0) - friendlyCost;
     const comp = compStatus(s);
     const tier = caught ? 0 : comp.tier;
     n.result = {
@@ -925,6 +961,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       office: S.run.heat >= HEAT.office || caught, caught, confiscated, fine,
       boss: n.type === 'boss', beaten: n.type === 'boss' && s.net > 0 && !caught,
       broke: s.bankroll < n.minimum, errand, partnerCut: partnerCutTaken,
+      ...(luckyCut ? { favorCut: luckyCut } : {}), ...(friendlyCost ? { favorRespect: -friendlyCost } : {}),
     };
     unlockBuilds();
     featCheck('table', { result: n.result });
@@ -1068,6 +1105,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (c.when && !c.when(a)) fail('Not possible');
     S.node.choice = i;
     S.node.result = c.run(a);
+    if (S.node.forced) S.favor = null; // the errand is run: the favor is paid
     save();
     return S.node.result;
   }
@@ -1224,6 +1262,36 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     S.markers -= a;
     S.bankroll -= a;
     save();
+  }
+
+  // ---------- Favors ----------
+
+  /** Take one of the two Favors on offer at this Booth. `pocket` for The Fix. */
+  function takeFavor(id, pocket) {
+    if (S.screen !== 'booth' || !S.node.favors?.includes(id)) fail('Gaetano isn\'t offering that');
+    if (S.favor) fail(`You still owe him for ${FAVOR_BY_ID[S.favor.id].name}`);
+    if (S.node.favorTaken) fail('One favor a visit');
+    const f = FAVOR_BY_ID[id];
+    if (f.pocket && ![0, '00', ...Array.from({ length: 36 }, (_, i) => i + 1)].some((p) => String(p) === String(pocket))) fail('Pick a number');
+    S.favor = { id, stage: 'held', ...(f.pocket ? { pocket: String(pocket) === '00' ? '00' : Number(pocket) } : {}) };
+    if (id === 'pit_boss') {
+      S.run.heat = 0;
+      S.favor.stage = 'owed';
+    }
+    S.node.favorTaken = true;
+    S.stats.favors = (S.stats.favors ?? 0) + 1;
+    save();
+    return `${f.name}. ${f.cost}`;
+  }
+
+  /** The Fix comes due at the next rope or dawn: Carmine takes a random charm. */
+  function collectFix() {
+    if (S.favor?.id !== 'the_fix' || S.favor.stage !== 'owed') return;
+    const charms = S.items.filter((e) => ITEM_BY_ID[e.id]?.family === 'charm').map((e) => e.id);
+    const taken = charms.length ? rng.stream('favor').pick(charms) : null;
+    if (taken) removeItem(taken);
+    S.favor = null;
+    S.notice = taken ? `The Fix comes due. Carmine takes your ${name(taken)}.` : 'The Fix comes due, but you have no charms. Carmine shrugs.';
   }
 
   // ---------- The Cage ----------
@@ -1713,6 +1781,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
    * `graceFor`: markers taken at the rope just now, which skip this act's vig.
    */
   function nextAct({ graceFor = 0 } = {}) {
+    collectFix();
     S.acts.push({ act: actNo(), netWorth: netWorth(), clock: S.clock });
     S.run.act++;
     const vig = Math.round(Math.max(0, S.markers - graceFor) * VIG);
@@ -1736,6 +1805,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
 
   /** After Gaetano's table. */
   function toDawn() {
+    collectFix();
     const n = S.node;
     S.stats.nodes = (S.stats.nodes ?? 0) + 1;
     S.done.push(n.id);
@@ -1801,6 +1871,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       leftBehind: left,
       mood: S.walkout?.mood ?? null,
     };
+    // A Word with the Pit Boss, never run: Gaetano remembers.
+    if (S.favor?.id === 'pit_boss' && S.favor.stage === 'owed') S.stats.respectAdj = (S.stats.respectAdj ?? 0) - 5;
     featCheck('end', { ending: S.ending });
     // Feats done for the first time tonight, in the order they happened.
     S.ending.feats = [...(S.feats ?? [])];
@@ -1914,6 +1986,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     reroll,
     borrow,
     repay,
+    takeFavor,
+    clearNotice() { if (S) { S.notice = null; save(); } },
     clearHeat,
     deposit,
     withdraw,

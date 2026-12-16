@@ -185,7 +185,7 @@ export const encounters = [
           return `It's full of casino chips that don't belong to this casino, and a ${id ? api.name(id) : 'gold lighter'}. You keep the second thing. Somebody knows. Heat +20.`;
         },
       },
-      { label: 'Hand it back', run: () => '"Another time, then." He doesn\'t seem surprised.' },
+      { label: 'Hand it back', when: (api) => !api.forced, run: () => '"Another time, then." He doesn\'t seem surprised.' },
     ],
   },
   {

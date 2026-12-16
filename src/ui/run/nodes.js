@@ -1,5 +1,6 @@
 // Node screens: the reward pick, Encounters, Stan's Bar, the Gift Shop, Gaetano's Booth, the Cage.
 import { FEAT_BY_ID } from '../../content/feats.js';
+import { FAVOR_BY_ID } from '../../content/favors.js';
 import { portraitImage } from '../portrait.js';
 import { itemIcon } from '../icons.js';
 import { h } from '../dom.js';
@@ -207,11 +208,36 @@ export function booth(run, ui) {
         h('div', { class: 'row', style: { flexWrap: 'wrap' } }, h('span', { class: 'label' }, 'Repay'),
           btn(money(1000), { disabled: S.markers <= 0 || S.bankroll <= 0, onclick: ui.do(() => run.repay(1000)) }),
           btn('All of it', { disabled: S.markers <= 0 || S.bankroll <= 0, onclick: ui.do(() => run.repay(S.markers)) })),
+        favorSection(run, ui),
         h('h3', {}, 'A word with security'),
         h('div', { class: 'small' }, describe(`Gaetano makes a call and your Heat goes to 0. ${money(clear)}.`)),
         h('div', { class: 'row' }, btn(`Clear Heat (${money(clear)})`, { disabled: S.run.heat <= 0 || clear > S.bankroll, onclick: ui.do(() => run.clearHeat()) })),
         h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Back to the floor', { onclick: ui.do(() => run.leaveNode()) }))),
       sidePanel(run, ui)));
+}
+
+/** Gaetano's Favors at the Booth: two on offer, one held at a time. */
+function favorSection(run, ui) {
+  const S = run.state;
+  const n = S.node;
+  if (!n.favors?.length) return null;
+  const held = S.favor ? FAVOR_BY_ID[S.favor.id] : null;
+  let pocket = 17;
+  const pockets = [0, '00', ...Array.from({ length: 36 }, (_, i) => i + 1)];
+  return [
+    h('h3', {}, 'A favor'),
+    held ? h('div', { class: 'small' }, `You hold ${held.name}. One at a time.`) : null,
+    n.favors.map((id) => {
+      const f = FAVOR_BY_ID[id];
+      return h('div', { class: 'bevel-in paper col', style: { padding: '3px 6px', gap: '2px' } },
+        h('div', { class: 'row' }, h('b', { class: 'grow' }, f.name),
+          f.pocket ? h('select', { onchange: (e) => { pocket = e.target.value; } },
+            pockets.map((p) => h('option', { value: String(p), selected: String(p) === String(pocket) }, String(p)))) : null,
+          btn('Take it', { class: 'tiny', disabled: !!S.favor || n.favorTaken, onclick: ui.do(() => run.takeFavor(id, pocket), true) })),
+        h('div', { class: 'small' }, describe(f.when)),
+        h('div', { class: 'small', style: { color: '#a01010' } }, describe(`He'll want: ${f.cost}`)));
+    }),
+  ];
 }
 
 // ---------- The Cage ----------

@@ -34,7 +34,7 @@ export function cloutFor(S, tier = 1) {
 
 /**
  * Gaetano's Respect for one night (docs/10-gaetano-and-story.md): bosses beaten and markers
- * paid in full earn it; losing to Carmine and getting Collected cost it.
+ * paid in full earn it; losing to Carmine, getting Collected and stiffing a Favor cost it.
  */
 export function respectFor(S) {
   const e = S.ending;
@@ -43,5 +43,6 @@ export function respectFor(S) {
   if (S.stats.borrowed && !e.markers && e.id !== 'collected') r += 3; // borrowed and paid it all back
   r -= 2 * (S.stats.officeLosses ?? 0);
   if (e.id === 'collected') r -= 5;
+  r += S.stats.respectAdj ?? 0; // Favors that came due
   return r;
 }

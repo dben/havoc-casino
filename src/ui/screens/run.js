@@ -81,6 +81,11 @@ export default {
     } else {
       el = VIEWS[S.screen](run, ui);
     }
+    // A one-time notice from the run (a Favor coming due at the rope, say).
+    if (!flash && S.notice) {
+      flash = { text: S.notice };
+      run.clearNotice();
+    }
     if (flash) {
       const f = flash;
       el.append(modal(f.error ? 'Not now' : null, h('p', {}, f.text), [['OK', () => { flash = null; rerender(); }]]));

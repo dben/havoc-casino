@@ -8,6 +8,7 @@ import { QUIRK_BY_ID } from '../../content/quirks.js';
 import { BOUNTY_BY_ID, BOUNTY_PAY } from '../../content/bounties.js';
 import { TUTORIAL_TIPS } from '../../content/tutorial.js';
 import { say, pool } from '../../content/lines.js';
+import { FAVOR_BY_ID } from '../../content/favors.js';
 import { describe } from '../terms.js';
 import { GAME_NAMES, BOSSES, nodeMinimum, heatState, clockLabel } from '../../run/economy.js';
 
@@ -134,7 +135,9 @@ export function statusBlock(run) {
     h('div', { class: 'small' }, `${house.name}: ${money(house.price)}`),
     ropeLine(run),
     h('div', { class: 'row' }, h('span', { class: 'label grow' }, `Heat ${S.run.heat}`), h('span', { class: 'small' }, hs.name)),
-    heatBar(S.run.heat));
+    heatBar(S.run.heat),
+    S.favor ? h('div', { class: 'small', title: FAVOR_BY_ID[S.favor.id].cost },
+      h('b', {}, 'Favor: '), FAVOR_BY_ID[S.favor.id].name, S.favor.pocket !== undefined ? ` (${S.favor.pocket})` : '', S.favor.stage === 'owed' ? ' · owed' : '') : null);
 }
 
 /** The drinks you hold, with Use buttons. */
