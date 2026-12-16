@@ -434,6 +434,14 @@ export default {
           msg.receipt?.length ? h('div', { class: 'receipt' }, msg.receipt.join(' · ')) : null) : null);
     }
 
+    // A past sucker at the next machine (runs only), else the Lucky Lady.
+    function neighborPlaque() {
+      const who = fp.neighbor?.();
+      return h('div', { class: 'abs col', style: { right: '4px', bottom: '16px', transform: 'scale(.75)', transformOrigin: 'bottom right', pointerEvents: 'none', alignItems: 'flex-end' } },
+        who ? h('div', { class: 'speech', style: { maxWidth: '260px', marginBottom: '6px' } }, who.line) : null,
+        plaque(who ? { portrait: who.portrait, name: who.name, sub: 'Next machine' } : { portrait: 'portrait.old_lady', name: 'Lucky Lady', sub: 'Next machine' }));
+    }
+
     function draw() {
       const others = fp.machines().filter((m) => m !== (s?.machine ?? fp.state.machine));
       root.replaceChildren(
@@ -441,8 +449,7 @@ export default {
         h('div', { class: 'safe' },
           others[0] ? neighbor(others[0], -356, () => switchMachine(others[0])) : null,
           others[1] ? neighbor(others[1], 696, () => switchMachine(others[1])) : null,
-          h('div', { class: 'abs', style: { right: '4px', bottom: '16px', transform: 'scale(.75)', transformOrigin: 'bottom right', pointerEvents: 'none' } },
-            plaque({ portrait: 'portrait.old_lady', name: 'Lucky Lady', sub: 'Next machine' })),
+          neighborPlaque(),
           s ? cabinet() : null),
         tableRail(fp, GAME, s ? sessionPanel() : null),
         dialog);

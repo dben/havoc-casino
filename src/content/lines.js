@@ -242,6 +242,59 @@ export const LINES = {
       '"Nothing personal. Mr. Gaetano just likes his money where he can see it."',
     ],
   },
+  // Gaetano once corruption reaches Renovations (stage 1): his first odd tells.
+  stage1: {
+    shrine: [
+      'The candles on the shrine all lean toward him, though there\'s no wind. "Lovely night for it."',
+      '"There you are." Nobody saw him walk up. "I had a feeling you\'d come tonight."',
+      'He lights a candle off his fingertip, or a lighter you didn\'t see. "It can\'t hurt. Then come see me."',
+      '"You look like somebody about to win it all back." The neon behind him dims while he talks.',
+    ],
+    offer: [
+      'He signs the marker pad without looking. The ink is a little too red. "Choose one."',
+      '"I put a few things aside for you." His reading glasses don\'t seem to have lenses.',
+      '"These are on me. Mostly." The dealers behind him are all wearing his pinky ring.',
+    ],
+  },
+  // Past suckers (docs/10-gaetano-and-story.md, "Former players"), by how their night ended.
+  former: {
+    busted: [
+      '"I may live under a bridge now, but my big break is coming up any day."',
+      '"Went broke before midnight. Came back to see if the money missed me."',
+      '"I had a system. The system had me."',
+    ],
+    cutOff: [
+      '"I had it. I was at the door. I could see the parking lot."',
+      '"Sal. Ten feet from the door. I still dream about his tie."',
+      '"Never walk out on a hot table. Or do. I don\'t know anymore."',
+    ],
+    collected: [
+      '(staring at nothing) "He said it was a loan. It\'s always a loan."',
+      '"Don\'t sign anything Gaetano hands you. Don\'t even look at the pen."',
+      '"Carmine drove me home. Took the scenic route. Through the desert."',
+    ],
+    rope: [
+      '"They wouldn\'t let me past the rope. I wasn\'t dressed for losing that much."',
+      '"Bouncer looked at my chips and laughed. Laughed!"',
+    ],
+    dawnShort: [
+      '"Made it to sunrise. Didn\'t make it to the house."',
+      '"Played Gaetano at dawn. Lost the house by a few chips. A few chips!"',
+    ],
+    short: [
+      '"Didn\'t get the trailer back. Got a nice tan in the parking lot, though."',
+      '"Frankie said quit while you\'re ahead. I was never ahead."',
+    ],
+    scrammed: [
+      '"Got the house back. Bought a boat. Came back to win a bigger boat."',
+      '"Walked right past Sal. Felt like a movie. Back for the sequel."',
+      '"I won, so I\'m playing with the house\'s money now. That\'s how it works, right?"',
+    ],
+    dawnWin: [
+      '"Beat him at his own table. Don\'t know why I came back."',
+      '"Gaetano shook my hand at sunrise. My hand\'s been cold ever since."',
+    ],
+  },
 };
 
 /** The pool at a dotted path such as 'gaetano.booth', or undefined. */

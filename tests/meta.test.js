@@ -187,3 +187,45 @@ describe('the Black Book', () => {
     expect(tut.state.book).toEqual([]);
   });
 });
+
+describe('corruption and former players', () => {
+  const history = [
+    { name: 'Ray Ortiz', job: 'a roofer', archetype: 'exdealer', ending: 'scrammed', won: true, netWorth: 260000, act: 2 },
+    { name: 'Denise Albright', job: 'a dental hygienist', archetype: 'regular', ending: 'busted', won: false, netWorth: 0, act: 1 },
+  ];
+
+  it('reads the stage and past suckers from the profile at the shrine', () => {
+    const store = storage();
+    saveProfile({ corruption: 7, history }, store);
+    const run = onFloor(store, 'FORMER-1');
+    expect(run.state.stage).toBe(1);
+    expect(run.state.formers.map((f) => f.name)).toEqual(['Ray Ortiz', 'Denise Albright']);
+    expect(run.encounterApi().cameoOpen()).toBe(true);
+  });
+
+  it('puts at most one past sucker in each act, with a line from their ending', () => {
+    const store = storage();
+    saveProfile({ corruption: 0, history }, store);
+    let found = null;
+    for (let i = 0; i < 30 && !found; i++) {
+      const run = onFloor(store, `FORMER-${i}`);
+      const S = run.state;
+      const bar = Object.values(S.map.nodes).find((n) => n.type === 'bar');
+      if (!bar) continue;
+      S.at = Object.values(S.map.nodes).find((n) => n.next.includes(bar.id))?.id ?? null;
+      run.enter(bar.id);
+      if (S.node.former) found = { run, former: S.node.former };
+    }
+    expect(found).toBeTruthy();
+    expect(found.former.line.length).toBeGreaterThan(5);
+    expect(found.former.portrait).toMatch(/^portrait\./);
+    expect(found.run.encounterApi().cameoOpen()).toBe(false); // one an act
+  });
+
+  it('keeps Renovations out of the pool until stage 1, and A Familiar Face until someone is in the history', async () => {
+    const { ENCOUNTER_BY_ID } = await import('../src/content/encounters.js');
+    expect(ENCOUNTER_BY_ID.renovations.stage).toBe(1);
+    const run = onFloor(null, 'FORMER-X');
+    expect(ENCOUNTER_BY_ID.familiar_face.available(run.encounterApi())).toBe(false);
+  });
+});

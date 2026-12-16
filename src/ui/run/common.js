@@ -7,7 +7,7 @@ import { DRINK_BY_ID } from '../../content/drinks.js';
 import { QUIRK_BY_ID } from '../../content/quirks.js';
 import { BOUNTY_BY_ID, BOUNTY_PAY } from '../../content/bounties.js';
 import { TUTORIAL_TIPS } from '../../content/tutorial.js';
-import { say } from '../../content/lines.js';
+import { say, pool } from '../../content/lines.js';
 import { describe } from '../terms.js';
 import { GAME_NAMES, BOSSES, nodeMinimum, heatState, clockLabel } from '../../run/economy.js';
 
@@ -18,7 +18,9 @@ import { GAME_NAMES, BOSSES, nodeMinimum, heatState, clockLabel } from '../../ru
  */
 export function talk(run, path, extra = '', ...args) {
   const S = run.state;
-  return say(path, `${S.seed}|${S.screen}|${S.node?.id ?? ''}|${S.run?.act ?? ''}|${extra}`, ...args);
+  // From corruption stage 1, Gaetano's lines show his first tells where a staged pool exists.
+  const staged = path.startsWith('gaetano.') && (S.stage ?? 0) >= 1 ? `stage1.${path.slice(8)}` : null;
+  return say(staged && pool(staged) ? staged : path, `${S.seed}|${S.screen}|${S.node?.id ?? ''}|${S.run?.act ?? ''}|${extra}`, ...args);
 }
 
 export const NODE_COLOR = {

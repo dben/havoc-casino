@@ -1,5 +1,6 @@
 // Node screens: the reward pick, Encounters, Stan's Bar, the Gift Shop, Gaetano's Booth, the Cage.
 import { FEAT_BY_ID } from '../../content/feats.js';
+import { portraitImage } from '../portrait.js';
 import { itemIcon } from '../icons.js';
 import { h } from '../dom.js';
 import { btn, plaque, money, RARITY_COLOR } from '../widgets.js';
@@ -79,13 +80,14 @@ export function encounter(run, ui) {
   const S = run.state;
   const ev = ENCOUNTER_BY_ID[S.node.event];
   const api = run.encounterApi();
+  const character = typeof ev.character === 'function' ? ev.character(api) : ev.character;
   return h('div', { class: 'screen', style: { backgroundImage: `url(${actBg(run)})` } },
     h('div', { class: 'dim' }),
     h('div', { class: 'safe' },
-      ev.character ? h('div', { class: 'abs', style: { left: '60px', top: '60px' } }, plaque(ev.character)) : null,
-      h('div', { class: 'abs panel bevel-out col', style: { left: ev.character ? '230px' : '60px', width: ev.character ? '360px' : '480px', top: '60px' } },
+      character ? h('div', { class: 'abs', style: { left: '60px', top: '60px' } }, plaque(character)) : null,
+      h('div', { class: 'abs panel bevel-out col', style: { left: character ? '230px' : '60px', width: character ? '360px' : '480px', top: '60px' } },
         h('h3', {}, ev.title),
-        h('div', { class: 'bevel-in paper' }, describe(ev.text)),
+        h('div', { class: 'bevel-in paper' }, describe(typeof ev.text === 'function' ? ev.text(api) : ev.text)),
         S.node.result
           ? [h('div', { class: 'speech' }, describe(S.node.result)),
             S.node.note ? h('div', { class: 'small', style: { color: '#a01010' } }, describe(S.node.note)) : null,
@@ -139,6 +141,9 @@ export function bar(run, ui) {
           btn('Buy', { class: 'tiny', onclick: ui.do(() => run.buyStan(id)) }))),
         n.gift ? h('div', { class: 'small' }, `Stan gave you the ${ITEM_BY_ID[n.gift].name}.`) : null,
         (n.feats ?? []).map((id) => h('b', { class: 'small' }, `Feat · ${FEAT_BY_ID[id].name}`)),
+        n.former ? h('div', { class: 'row bevel-in paper', style: { padding: '3px 6px', alignItems: 'flex-start' } },
+          portraitImage(n.former.portrait, n.former.name, { width: '40px', height: '40px', flexShrink: 0 }),
+          h('div', { class: 'small' }, h('b', {}, `${n.former.name}, on the next stool: `), n.former.line)) : null,
         h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Back to the floor', { onclick: ui.do(() => run.leaveNode()) }))),
       tutorialTip(run, 'bar'),
       sidePanel(run, ui)));

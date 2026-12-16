@@ -22,7 +22,7 @@ import { generateSucker } from '../content/suckers.js';
 import { say } from '../content/lines.js';
 import { archetypes, ARCHETYPE_BY_ID, unlockProgress, isUnlocked } from '../content/archetypes.js';
 import { builds, buildById, buildReady } from '../content/builds.js';
-import { saveProfile, loadProfile, chooseArchetype, recordPaidPulls, recordSalBeaten, recordFeat, recordSeen, recordNight } from '../meta/profile.js';
+import { saveProfile, loadProfile, chooseArchetype, recordPaidPulls, recordSalBeaten, recordFeat, recordSeen, recordNight, shownStage } from '../meta/profile.js';
 import { feats as FEATS, FEAT_BY_ID } from '../content/feats.js';
 import { cloutFor, respectFor } from '../meta/clout.js';
 import { timesMult } from '../core/payout.js';
@@ -98,6 +98,10 @@ export function newRunState(seed, { house = 'starter', tutorial = false } = {}) 
     featTrack: {},
     // Black Book nodes bought before tonight (src/content/blackbook.js).
     book: [],
+    // The corruption stage the casino shows tonight, and past suckers who might turn up (one per act).
+    stage: 0,
+    formers: [],
+    cameos: {},
     rng: null,
   };
 }
@@ -252,6 +256,24 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     return heat.gain;
   }
 
+  /**
+   * A past sucker turns up (docs/10-gaetano-and-story.md, "Former players"): at most one an act,
+   * at the Bar, a slot bank or an encounter. `chance` is skipped for encounters, which choose it.
+   */
+  function cameo(chance = 1) {
+    S.cameos ??= {};
+    const left = (S.formers ?? []).filter((f) => !f.seen);
+    if (!left.length || S.cameos[actNo()]) return null;
+    const stream = rng.stream('former');
+    if (stream.next() >= chance) return null;
+    const f = stream.pick(left);
+    f.seen = true;
+    S.cameos[actNo()] = true;
+    const a = ARCHETYPE_BY_ID[f.archetype] ?? ARCHETYPE_BY_ID.regular;
+    return { ...f, portrait: a.portrait, line: say(`former.${f.ending}`, `${S.seed}|${f.name}`) || say('former.busted', f.name) };
+  }
+  const cameoOpen = () => (S.formers ?? []).some((f) => !f.seen) && !S.cameos?.[actNo()];
+
   /** The api encounters and offers act through (src/content/encounters.js). */
   function api() {
     const stream = rng.stream('events');
@@ -275,6 +297,9 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       owns,
       money: formatMoney,
       effect(k, v) { S.effects[k] = v; },
+      stage: S.stage ?? 0,
+      former: S.node?.former ?? null,
+      cameoOpen,
     };
   }
 
@@ -295,6 +320,10 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     S.known = Object.keys(p.feats ?? {}).filter((id) => FEAT_BY_ID[id]);
     if (S.buildTest) S.known = FEATS.map((f) => f.id);
     S.book = S.tutorial ? [] : [...(p.book ?? [])];
+    if (!S.tutorial) {
+      S.stage = shownStage(p.corruption ?? 0);
+      S.formers = (p.history ?? []).slice(0, 8).map((x) => ({ name: x.name, job: x.job, archetype: x.archetype, ending: x.ending, won: x.won }));
+    }
     S.nightId = `${seed}:${Date.now().toString(36)}`;
     save();
     return S;
@@ -495,11 +524,13 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     }
     else if (node.type === 'encounter') {
       const pool = encounters.filter((e) => !S.seenEvents.includes(e.id));
-      const fits = (e) => !e.acts || e.acts.includes(actNo());
+      const a = api();
+      const fits = (e) => (!e.acts || e.acts.includes(actNo())) && (e.stage ?? 0) <= (S.stage ?? 0) && (!e.available || e.available(a));
       const open = pool.filter(fits);
       const ev = S.run.heat >= HEAT.marked ? securitySweep : rng.stream('events').pick(open.length ? open : encounters.filter(fits));
       if (ev.id !== 'security') S.seenEvents.push(ev.id);
       S.node = { id, type: 'encounter', event: ev.id, result: null };
+      if (ev.former) S.node.former = cameo();
       S.screen = 'encounter';
     } else if (node.type === 'bar') {
       const stream = rng.stream('shop');
@@ -516,6 +547,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
         S.node.gift = 'strategy_card';
         S.node.stan = S.node.stan.filter((x) => x !== 'strategy_card');
       }
+      if (!S.tutorial) S.node.former = cameo(0.6);
       S.screen = 'bar';
       discover([...S.node.drinks, ...S.node.stan]);
       const fresh = featCheck('bar');
@@ -546,6 +578,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     };
     if (node.type === 'boss') S.node.bossState = bossPick({ id: node.boss ?? boss().id });
     if (node.game === 'roulette' && node.type !== 'boss' && !S.tutorial) S.node.croupier = croupier();
+    if (node.game === 'slots' && node.type !== 'boss' && !S.tutorial) S.node.former = cameo(0.4);
     S.session = ENGINES[node.game].createSession(configFor(node.game), envFor(node.game));
     S.session.cheats = !S.tutorial;
     const e = envFor(node.game);
@@ -1804,6 +1837,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     item: (id) => S.items.find((e) => e.id === id),
     canCheat, heatCost, catchChance, tableProgress,
     croupierTell: () => (book('croupiers_tell') && S.node?.croupier ? S.node.croupier.bias.pockets : null),
+    /** A past sucker at the next machine, if one turned up here. */
+    neighbor: () => S.node?.former ?? null,
     canLeave: (s) => s.roundsPlayed >= s.minRounds,
     machines: () => (S.node ? mapNode(S.node.id)?.machines ?? [] : []),
     canSwitch: () => !!S.session && S.session.game === 'slots' && S.session.phase === 'bet' && S.session.roundsPlayed === 0 && !S.session.freeSpins,
