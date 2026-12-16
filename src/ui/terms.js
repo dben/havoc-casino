@@ -78,7 +78,7 @@ export const TERMS = {
     ],
   },
   vig: {
-    match: /\b[Vv]ig\b/,
+    match: /\d+%\s?vig\b|\b[Vv]ig\b/,
     title: 'Vig',
     lines: [
       'Gaetano\'s interest on markers.',

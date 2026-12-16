@@ -19,7 +19,7 @@ group('game terms in descriptions', () => {
     expect(keys('A Chip, 2 per session.')).toEqual([['chip', 'Chip']]);
     expect(keys('+2 Nudges per session.')).toEqual([['nudge', 'Nudges']]);
     expect(keys('Marker +$600. Repay your markers.')).toEqual([['marker', 'Marker'], ['marker', 'markers']]);
-    expect(keys('Markers take 25% vig. Vig starts with Act 2.')).toEqual([['marker', 'Markers'], ['vig', 'vig'], ['vig', 'Vig']]);
+    expect(keys('Markers take 25% vig. Vig starts with Act 2.')).toEqual([['marker', 'Markers'], ['vig', '25% vig'], ['vig', 'Vig']]);
   });
 
   it('leaves ordinary words alone', () => {

@@ -140,7 +140,7 @@
 .term-tip-title { margin-bottom: 4px; font-size: 13px; }
 .term-tip-title .term { cursor: default; }
 
-/* Vig: a line from Gaetano's ledger, with the percent he takes. */
+/* Vig: a line from Gaetano's ledger. */
 .term-vig {
   font: bold 0.95em 'Courier New', monospace;
   color: #1d4d1d;
@@ -148,4 +148,3 @@
   border: 1px solid #5a8a4a;
   border-radius: 2px;
 }
-.term-vig::after { content: '%'; font-size: 0.75em; vertical-align: super; margin-left: 1px; color: #a01010; }
