@@ -21,8 +21,8 @@
 export const encounters = [
   {
     id: 'old_lady',
+    character: { portrait: 'portrait.old_lady', name: 'Lucky Lady' },
     title: 'The Lucky Old Lady',
-    portrait: null,
     text: 'An old woman at the nickel slots waves you over. A troll doll with neon hair sits on her machine. "He\'s never lost me a dime. Go on, rub his head."',
     choices: [
       {
@@ -51,6 +51,7 @@ export const encounters = [
   },
   {
     id: 'mechanic',
+    character: { portrait: 'portrait.mechanic', name: 'Card Mechanic' },
     title: 'Bathroom Card Mechanic',
     text: 'A man in the far stall talks through the door. "Marked cards. They go in the shoe, they come out where you want them. Four hundred, cash."',
     choices: [
@@ -79,6 +80,7 @@ export const encounters = [
   },
   {
     id: 'lounge_singer',
+    character: { portrait: 'portrait.lounge_singer', name: 'Lounge Singer' },
     title: 'The Lounge Singer',
     text: 'Between sets, the singer at the piano bar asks if you have a request. The tip jar is a brandy snifter with one dollar in it.',
     choices: [
@@ -203,6 +205,7 @@ export const encounters = [
   // ---------- M3 additions. `acts` limits an encounter to those acts. ----------
   {
     id: 'whale',
+    character: { portrait: 'portrait.whale', name: 'The Whale' },
     title: 'The Whale',
     acts: [2, 3],
     text: 'A big man in a gold watch has a stack of black chips and nobody to talk to. "Bet with me. Same number, same time. Brothers."',
@@ -347,6 +350,7 @@ export const encounters = [
   },
   {
     id: 'gaetano_drink',
+    character: { portrait: 'portrait.gaetano', name: 'Gaetano' },
     title: 'A Drink with Gaetano',
     acts: [2, 3],
     text: 'Gaetano waves you into a booth. Two glasses are already poured. "You\'re doing well. Let me help you do better. A gift, between friends."',
@@ -376,6 +380,7 @@ export const encounters = [
   },
   {
     id: 'dealer_break',
+    character: { portrait: 'portrait.dealer', name: 'Dealer' },
     title: 'Dealer on Break',
     text: 'A dealer on her smoke break recognizes you from her table. "You play like my uncle. He lost a car. Want a trick?"',
     choices: [
@@ -402,6 +407,7 @@ export const encounters = [
   },
   {
     id: 'fortune_teller',
+    character: { portrait: 'portrait.fortune_teller', name: 'Fortune Teller' },
     title: 'The Fortune Teller',
     acts: [3],
     text: 'In a back corridor that wasn\'t there an hour ago, a woman with a deck of Italian cards sits behind a card table. "Cut the deck. Three times the minimum."',
@@ -451,6 +457,7 @@ export const encounters = [
 /** Forced at every Encounter node while Heat is 75 or more (Marked). */
 export const securitySweep = {
   id: 'security',
+  character: { portrait: 'portrait.sal', name: 'Sal' },
   title: 'Security Sweep',
   text: 'Two guards with earpieces fall in step beside you. "Got a minute? Just a couple of questions."',
   choices: [
@@ -490,8 +497,8 @@ export const securitySweep = {
 /** At the start of an act, when markers are past your credit line (docs/03-economy.md, "Markers"). */
 export const collection = {
   id: 'collection',
+  character: { portrait: 'portrait.carmine', name: 'Carmine', sub: "Gaetano's man" },
   title: 'Collection',
-  portrait: 'portrait.carmine',
   text: 'Carmine is waiting at the top of the stairs. "Gaetano says you owe more than he lends. He\'s a patient man. I\'m not. Pick one."',
   choices: [
     {

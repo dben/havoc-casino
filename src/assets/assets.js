@@ -13,13 +13,18 @@ export function getStage() {
   return currentStage;
 }
 
-export function resolveAsset(id, stage = currentStage, table = manifest) {
+export function assetStage(id, stage = currentStage, table = manifest) {
   const entry = table[id];
   if (!entry) throw new Error(`Unknown asset id: ${id}`);
   for (let s = stage; s >= 1; s--) {
-    if (entry[`stage-${s}`]) return entry[`stage-${s}`];
+    if (entry[`stage-${s}`]) return s;
   }
-  return entry.default;
+  return 0;
+}
+
+export function resolveAsset(id, stage = currentStage, table = manifest) {
+  const resolved = assetStage(id, stage, table);
+  return resolved ? table[id][`stage-${resolved}`] : table[id].default;
 }
 
 /** Full URL for use in src/url(), respecting Vite's base path. */
