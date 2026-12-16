@@ -474,7 +474,7 @@ describe('run: drinks', () => {
     run.drink(0);
     run.drink(0);
     expect(run.state.session.rounds).toBe(12);
-    expect(() => run.drink(0)).toThrow(/cap/);
+    expect(() => run.drink(0)).toThrow(/round limit/);
   });
 
   it('Whiskey Sour refunds the next losing bet', () => {

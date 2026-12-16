@@ -7,7 +7,8 @@ import { ITEM_BY_ID } from '../../content/items/index.js';
 import { ENCOUNTER_BY_ID } from '../../content/encounters.js';
 import { DRINK_BY_ID } from '../../content/drinks.js';
 import { RATINGS, itemPrice, drinkPrice, BAR, BOOTH, CAGE, VIG, TRIM_SYMBOLS, upgradable, GAME_NAMES, ACT_BG } from '../../run/economy.js';
-import { itemCard, ownedList, statusBlock, drinkRow, tutorialTip } from './common.js';
+import { itemCard, ownedList, statusBlock, drinkRow, tutorialTip, talk } from './common.js';
+import { describe } from '../terms.js';
 
 const actBg = (run) => asset(ACT_BG[run.state.run.act] ?? 'bg.lobby');
 
@@ -57,17 +58,13 @@ export function reward(run, ui) {
         h('div', { class: 'grow', style: { font: 'bold 22px Georgia, serif', textAlign: 'center', paddingTop: '14px' } }, money(o.amount)),
         btn('Take it', { class: 'wide', onclick: ui.do(() => run.takeReward(i)) }))));
   const sign = r.net > 0 ? `up ${money(r.net)}` : r.net < 0 ? `down ${money(-r.net)}` : 'even';
-  const bossLine = {
-    sal: 'Sal slides something across the felt without looking at you. "Take one. Then get out of my pit."',
-    valentina: 'The Countess opens a velvet case. "You play like someone with nothing to lose. Choose something to lose next."',
-  };
   return h('div', { class: 'screen', style: { backgroundImage: `url(${actBg(run)})` } },
     h('div', { class: 'dim' }),
     h('div', { class: 'safe' },
       h('div', { class: 'abs panel bevel-out col', style: { left: '8px', right: '206px', top: '8px' } },
         h('h3', {}, boss ? `${who.name}'s charm: choose 1` : `Comps: ${RATINGS[r.tier]}`),
         h('div', {}, boss
-          ? bossLine[who.id] ?? bossLine.sal
+          ? talk(run, `${who.id === 'valentina' ? 'valentina' : 'sal'}.reward`)
           : `${GAME_NAMES[r.game]}: ${r.rounds} rounds, ${sign}. Action ${money(r.action)}.${r.bounty ? ` Bounty paid ${money(r.bounty)}.` : ''} Pick one.`),
         h('div', { class: 'row', style: { flexWrap: 'wrap', alignItems: 'stretch', gap: '8px', justifyContent: 'center', padding: '6px 0' } }, options),
         h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Skip', { onclick: ui.do(() => run.takeReward(null)) }))),
@@ -87,10 +84,10 @@ export function encounter(run, ui) {
       ev.character ? h('div', { class: 'abs', style: { left: '60px', top: '60px' } }, plaque(ev.character)) : null,
       h('div', { class: 'abs panel bevel-out col', style: { left: ev.character ? '230px' : '60px', width: ev.character ? '360px' : '480px', top: '60px' } },
         h('h3', {}, ev.title),
-        h('div', { class: 'bevel-in paper' }, ev.text),
+        h('div', { class: 'bevel-in paper' }, describe(ev.text)),
         S.node.result
-          ? [h('div', { class: 'speech' }, S.node.result),
-            S.node.note ? h('div', { class: 'small', style: { color: '#a01010' } }, S.node.note) : null,
+          ? [h('div', { class: 'speech' }, describe(S.node.result)),
+            S.node.note ? h('div', { class: 'small', style: { color: '#a01010' } }, describe(S.node.note)) : null,
             h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Continue', { onclick: ui.do(() => run.leaveNode()) }))]
           : h('div', { class: 'col', style: { gap: '4px' } }, ev.choices.map((c, i) => {
             const cost = c.cost ?? c.costFn?.(api) ?? 0;
@@ -112,15 +109,14 @@ export function bar(run, ui) {
   const rowItem = (title, text, price, button) => h('div', { class: 'row bevel-in paper', style: { padding: '3px 6px' } },
     h('b', { class: 'row', style: { flex: '0 0 115px' } },
       DRINK_BY_ID[title] || ITEM_BY_ID[title] ? itemIcon(title, RARITY_COLOR[ITEM_BY_ID[title]?.rarity], 24) : null,
-      DRINK_BY_ID[title]?.name ?? ITEM_BY_ID[title]?.name ?? title), h('span', { class: 'grow small' }, text), price != null ? h('b', {}, money(price)) : null, button);
+      DRINK_BY_ID[title]?.name ?? ITEM_BY_ID[title]?.name ?? title), h('span', { class: 'grow small' }, describe(text)), price != null ? h('b', {}, money(price)) : null, button);
   const tunable = S.items.map((e, i) => ({ e, i })).filter(({ e }) => upgradable(e));
   return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.bar')})` } },
     h('div', { class: 'safe' },
       h('div', { class: 'abs col', style: { left: '12px', top: '12px', width: '170px', alignItems: 'center' } },
         plaque({ portrait: 'portrait.stan', name: 'S.TAN', sub: 'Bartender' }),
         h('div', { class: 'speech', style: { marginTop: '10px' } },
-          n.advice ?? (n.gift ? '"First time? Here. Keep this in your pocket at the blackjack tables. On the house."'
-            : '"Sooner or later, the house wins. If you\'re ahead, there\'s no shame in going home."')),
+          describe(n.advice ?? talk(run, n.gift ? 'stan.gift' : 'stan.greeting'))),
         btn('Ask for advice', { class: 'wide', onclick: ui.do(() => run.advice()) })),
       h('div', { class: 'abs panel bevel-out col', style: { left: '192px', right: '206px', top: '12px', gap: '3px' } },
         h('h3', {}, 'On the Menu'),
@@ -131,7 +127,7 @@ export function bar(run, ui) {
         rowItem('Tune-Up', tunable.length
           ? h('select', { onchange: (e) => { tune = Number(e.target.value); } },
             tunable.map(({ e, i }) => h('option', { value: String(i), selected: i === tune }, ITEM_BY_ID[e.id].name)))
-          : 'More charges for a Move, Chip or Control, or a level on a Magnet.', BAR.tuneUp,
+          : '+1 use on an item with limited uses, or +1 level on a Magnet.', BAR.tuneUp,
         btn('Buy', { class: 'tiny', disabled: n.tuned || !tunable.length, onclick: ui.do(() => run.tuneUp(tune)) })),
         rowItem('Trim the reels', h('span', {}, 'Remove one ',
           h('select', { onchange: (e) => { symbol = e.target.value; } }, TRIM_SYMBOLS.map((t) => h('option', { value: t, selected: t === symbol }, SYMBOL_NAME[t]))),
@@ -193,19 +189,19 @@ export function booth(run, ui) {
       h('div', { class: 'abs col', style: { left: '12px', top: '12px', width: '200px', alignItems: 'center' } },
         plaque({ portrait: 'portrait.gaetano', name: 'Gaetano', sub: 'His usual booth' }),
         h('div', { class: 'speech', style: { marginTop: '10px' } },
-          S.markers ? '"You remember what you owe. Good. I remember too."' : '"Sit, sit. How is my casino treating you?"')),
+          talk(run, S.markers ? 'gaetano.boothOwed' : 'gaetano.boothClear'))),
       h('div', { class: 'abs panel bevel-out col', style: { left: '224px', right: '206px', top: '12px' } },
         h('h3', {}, 'Markers'),
         h('div', { class: 'row' }, h('span', { class: 'label grow' }, 'You owe'), h('b', {}, money(S.markers))),
         h('div', { class: 'row' }, h('span', { class: 'label grow' }, 'Credit line'), h('b', {}, money(S.credit))),
-        h('div', { class: 'small' }, `Markers take ${VIG * 100}% vig at the start of each new act. Owe more than your credit line then, and Carmine comes to collect. Repay any amount here or at the Cage.`),
+        h('div', { class: 'small' }, describe(`Markers take ${VIG * 100}% vig at the start of each new act. Owe more than your credit line then, and Carmine comes to collect. Repay any amount here or at the Cage.`)),
         h('div', { class: 'row', style: { flexWrap: 'wrap' } }, h('span', { class: 'label' }, 'Borrow'),
           BOOTH.borrow.map((a) => btn(money(a), { disabled: a > room, onclick: ui.do(() => run.borrow(a)) }))),
         h('div', { class: 'row', style: { flexWrap: 'wrap' } }, h('span', { class: 'label' }, 'Repay'),
           btn(money(1000), { disabled: S.markers <= 0 || S.bankroll <= 0, onclick: ui.do(() => run.repay(1000)) }),
           btn('All of it', { disabled: S.markers <= 0 || S.bankroll <= 0, onclick: ui.do(() => run.repay(S.markers)) })),
         h('h3', {}, 'A word with security'),
-        h('div', { class: 'small' }, `Gaetano makes a call and your Heat goes to 0. ${money(clear)}.`),
+        h('div', { class: 'small' }, describe(`Gaetano makes a call and your Heat goes to 0. ${money(clear)}.`)),
         h('div', { class: 'row' }, btn(`Clear Heat (${money(clear)})`, { disabled: S.run.heat <= 0 || clear > S.bankroll, onclick: ui.do(() => run.clearHeat()) })),
         h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Back to the floor', { onclick: ui.do(() => run.leaveNode()) }))),
       sidePanel(run, ui)));

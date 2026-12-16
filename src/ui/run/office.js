@@ -9,6 +9,8 @@ import { handValue } from '../../games/blackjack/cards.js';
 import { MOODS } from '../../run/walkout.js';
 import { milestoneList } from '../../run/economy.js';
 import { WALK_BETS } from '../../run/run.js';
+import { talk } from './common.js';
+import { describe } from '../terms.js';
 
 const pip = (on, color) => h('div', { class: 'pip', style: { background: on ? color : '#444' } });
 const pips = (label, n, total, color) => h('div', { class: 'row' },
@@ -33,25 +35,24 @@ export function office(run, ui) {
   const last = o.lastEvents.find((e) => e.type === 'call');
   const passed = o.lastEvents.find((e) => e.type === 'pass');
   const heatAfter = S.run.heat < 40 ? `Heat stays at ${S.run.heat}.` : 'Heat drops to 40.';
-  let line = o.caught ? '"The eye in the sky saw your hands. Mr. Gaetano don\'t like cheats in his house. Sit. We play a little In-Between."'
-    : '"Mr. Gaetano don\'t like cheats in his house. Sit. We play a little In-Between."';
-  if (last) line = last.win ? '"Huh. Lucky."' : `"That's ${money(Math.floor(s.lost / Math.max(1, s.losses)))} you don't have anymore."`;
-  if (passed) line = '"Pass. Sure. You got a few of those."';
+  // Keyed to the office visit and how far the game has gone, so each call gets its own line.
+  const turn = `${S.stats.offices}|${s.wins}|${s.losses}|${s.passesLeft}`;
+  let line = talk(run, o.caught ? 'carmine.caught' : 'carmine.open', S.stats.offices);
+  if (last) line = last.win ? talk(run, 'carmine.callWin', turn) : talk(run, 'carmine.callLoss', turn, money(Math.floor(s.lost / Math.max(1, s.losses))));
+  if (passed) line = talk(run, 'carmine.pass', turn);
   if (over) {
-    line = s.won ? '"Fine. Go. Heat\'s off you, for now."'
-      : o.penalty && !o.penalty.paid ? '"One of the toys stays here. Or you owe Mr. Gaetano. Your pick."'
-        : o.penalty?.paid === 'marker' ? '"Mr. Gaetano will be glad to hear it. Go on, back to your fun."'
-          : '"The toy stays here. Go on, back to your fun."';
+    line = talk(run, s.won ? 'carmine.won' : o.penalty && !o.penalty.paid ? 'carmine.penalty'
+      : o.penalty?.paid === 'marker' ? 'carmine.paidMarker' : 'carmine.tookItem', S.stats.offices);
   }
   return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.office')})` } },
     h('div', { class: 'dim' }),
     h('div', { class: 'safe' },
       h('div', { class: 'abs col', style: { left: '16px', top: '16px', width: '220px', alignItems: 'center' } },
         plaque({ portrait: 'portrait.carmine', name: 'Carmine', sub: 'The Back Office' }),
-        h('div', { class: 'speech', style: { marginTop: '10px' } }, line)),
+        h('div', { class: 'speech', style: { marginTop: '10px' } }, describe(line))),
       h('div', { class: 'abs panel bevel-out col', style: { left: '256px', width: '500px', top: '16px' } },
         h('h3', {}, 'In-Between'),
-        h('div', { class: 'small' }, `Call if the next card lands strictly between Carmine's two, or Call Outside if it lands outside them. A card matching either one loses. Win ${s.rules.wins} calls before you lose ${s.rules.losses}. Each lost call costs ${s.rules.lossShare * 100}% of your bankroll. Lose, and Carmine keeps one of your Cheat items, or you owe Gaetano a quarter of what you walked in with.`),
+        h('div', { class: 'small' }, describe(`Call if the next card lands strictly between Carmine's two, or Call Outside if it lands outside them. A card matching either one loses. Win ${s.rules.wins} calls before you lose ${s.rules.losses}. Each lost call costs ${s.rules.lossShare * 100}% of your bankroll. Lose, and Carmine keeps one of your Cheat items, or you owe Gaetano a quarter of what you walked in with.`)),
         h('div', { class: 'row walk-felt', style: { justifyContent: 'center', gap: '18px', padding: '14px', border: '2px solid #000' } },
           over && last ? [cardSVG(last.pair[0]), cardSVG(last.third), cardSVG(last.pair[1])]
             : [cardSVG(s.pair[0]), h('div', { class: 'card-slot' }), cardSVG(s.pair[1])]),
@@ -61,17 +62,17 @@ export function office(run, ui) {
         pips('Passes', s.passesLeft, Math.max(s.passesLeft, 3), '#f0c020'),
         h('div', { class: 'row' }, h('span', { class: 'label grow' }, 'Bankroll'), h('b', {}, money(s.bankroll)), s.lost ? h('span', { class: 'small' }, `(lost ${money(s.lost)})`) : null),
         over && o.penalty && !o.penalty.paid
-          ? [h('div', { class: 'bevel-in paper' }, `You lose. ${heatAfter} Carmine wants one of your Cheat items, or a marker for ${money(o.penalty.marker)} (a quarter of what you walked in with).`),
+          ? [h('div', { class: 'bevel-in paper' }, describe(`You lose. ${heatAfter} Carmine wants one of your Cheat items, or a marker for ${money(o.penalty.marker)} (a quarter of what you walked in with).`)),
             h('div', { class: 'col', style: { gap: '4px' } },
               S.items.map((e, i) => (ITEM_BY_ID[e.id]?.tags.includes('cheat')
                 ? btn(`Give up ${itemLabel(e)}`, { class: 'wide', onclick: ui.do(() => run.officePay({ item: i })) }) : null)),
               btn(`Owe Gaetano ${money(o.penalty.marker)}`, { class: 'wide', onclick: ui.do(() => run.officePay({ marker: true })),
-                title: 'A marker: 25% vig each act, and Collection if you owe past your credit line' }))]
+                title: 'A marker: 25% interest each act, and Carmine collects if you owe past your credit line' }))]
           : over
-          ? [h('div', { class: 'bevel-in paper' }, s.won
+          ? [h('div', { class: 'bevel-in paper' }, describe(s.won
             ? `You win. ${heatAfter}`
             : `You lose. ${heatAfter} ${o.penalty?.paid === 'marker' ? `You owe Gaetano ${money(o.penalty.marker)} more.`
-              : o.taken.length ? `Carmine keeps your ${o.taken.map((id) => ITEM_BY_ID[id].name).join(', ')}.` : 'You had no Cheat items, so Carmine settles for the cash.'}`),
+              : o.taken.length ? `Carmine keeps your ${o.taken.map((id) => ITEM_BY_ID[id].name).join(', ')}.` : 'You had no Cheat items, so Carmine settles for the cash.'}`)),
           h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Back to the floor', { onclick: ui.do(() => run.leaveOffice()) }))]
           : h('div', { class: 'row' },
             h('span', { class: 'small grow' }, `Spread ${spread(s.pair)} · Between ${pct(callChance(s))} · Outside ${pct(callChance(s, true))}`),
@@ -97,7 +98,7 @@ function takeHome(run, ui) {
       h('div', { class: 'abs col', style: { left: '16px', top: '16px', width: '200px', alignItems: 'center' } },
         plaque({ portrait: 'portrait.sal', name: 'Sal', sub: 'Pit boss' }),
         h('div', { class: 'speech', style: { marginTop: '10px' } },
-          '"You came in here for a house. I\'m offering you a house. Now you\'re telling me you want a swimming pool?"')),
+          talk(run, 'sal.takeHome'))),
       h('div', { class: 'abs panel bevel-out col', style: { left: '232px', width: '540px', top: '16px' } },
         h('h3', {}, 'Take-home'),
         h('div', { class: 'small' }, `Net worth ${money(w.netWorth)}, house ${money(house)}. Carry out less and Sal goes easier. Get out, and the rest stays with the casino. Get cut off, and it's all gone.`),
@@ -187,9 +188,9 @@ export function walkout(run, ui) {
   }
 
   const lastRound = w.history.at(-1);
-  const sal = w.phase === 'play'
-    ? (lastRound ? { win: '"Hm."', loss: '"House insists."', replay: '"Again."' }[lastRound.result] : '"Leaving so soon? One for the road. House insists."')
-    : '';
+  const sal = w.phase !== 'play' ? ''
+    : lastRound ? talk(run, `sal.${lastRound.result}`, w.history.length)
+      : talk(run, 'sal.door');
   return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.lobby')})` } },
     h('div', { class: 'dim' }),
     h('div', { class: 'safe' },
@@ -199,12 +200,12 @@ export function walkout(run, ui) {
       h('div', { class: 'abs panel bevel-out col', style: { left: '232px', width: '540px', top: '16px' } },
         h('h3', {}, "Sal's Walk Out"),
         h('div', { class: 'small' }, `${mood.name}: win ${w.need} before you lose ${w.limit}. No money changes hands; your whole stack (${money(run.netWorth())}) rides on it. One round at a time, any game.${w.pen ? " Sal's Pen: one mood calmer." : ''}${w.leave ? ` Get out and you take home ${money(w.takeHome)}; ${money(w.leave)} stays with the casino.` : ''}`),
-        h('div', { class: 'small' }, [
+        h('div', { class: 'small' }, describe([
           w.rules.tiesGoToPlayer ? 'Blackjack ties go to you.' : 'Sal is furious: blackjack ties replay.',
           '0 and 00 replay unless your bet covers them.', 'Any paying slot line wins; your Nudge and Hold work, one session\'s worth for the whole Walk Out.',
           w.key ? 'Your House Key counts one win.' : '',
           w.disabled.length ? `Disabled tonight: ${w.disabled.map((id) => ITEM_BY_ID[id].name).join(', ')}.` : '',
-        ].filter(Boolean).join(' ')),
+        ].filter(Boolean).join(' '))),
         pips('Wins', w.wins, w.need, '#2ecc40'),
         pips('Losses', w.losses, w.limit, '#e0302a'),
         h('div', { class: 'small' }, `About ${pct(odds.blackjack)} a round at blackjack, ${pct(odds.roulette)} at roulette, ${pct(odds.slots)} at slots${odds.slotNudge ? ' (counting a nudge)' : ''}. Chance to get out from here: about ${pct(odds.overall)}.`),

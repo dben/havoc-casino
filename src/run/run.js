@@ -19,6 +19,7 @@ import { encounters, securitySweep, collection, ENCOUNTER_BY_ID } from '../conte
 import { offers, OFFER_BY_ID } from '../content/offers.js';
 import { drinks, DRINK_BY_ID, DRINK_SLOTS } from '../content/drinks.js';
 import { generateSucker } from '../content/suckers.js';
+import { say } from '../content/lines.js';
 import { archetypes, ARCHETYPE_BY_ID, unlockProgress, isUnlocked } from '../content/archetypes.js';
 import { builds, buildById, buildReady } from '../content/builds.js';
 import { saveProfile, loadProfile, chooseArchetype, recordPaidPulls, recordSalBeaten } from '../meta/profile.js';
@@ -995,13 +996,16 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     const price = house().price;
     const lines = [];
     const nw = netWorth();
-    if (nw >= price) lines.push('"You have the house money. Most people who stay past that point leave with less."');
-    else lines.push(`"You need ${formatMoney(price - nw)} more for the house. Bet bigger where the rules are kind to you, and don't chase."`);
-    if (S.run.heat >= HEAT.watched) lines.push(`"They're watching you. Heat ${S.run.heat}. Cheat items start to fail past 25."`);
-    if (S.markers) lines.push(`"You owe Gaetano ${formatMoney(S.markers)}. He'll add a quarter to it every act."`);
+    // Asking again gets the same facts in different words.
+    S.node.asked = (S.node.asked ?? 0) + 1;
+    const key = `${S.seed}|${S.node.id}|${S.node.asked}`;
+    if (nw >= price) lines.push(say('stan.haveHouse', key));
+    else lines.push(say('stan.needMore', key, formatMoney(price - nw)));
+    if (S.run.heat >= HEAT.watched) lines.push(say('stan.heat', key));
+    if (S.markers) lines.push(say('stan.markers', key, formatMoney(S.markers)));
     const ahead = mapNode(S.node.id).next.map(mapNode).filter((n) => isTable(n));
     const kind = ahead.find((n) => ['la_partage', 'das', 'surrender', 'hot_machine', 'loose_wild', 'extra_line', 'rookie'].includes(n.quirk?.id));
-    if (kind) lines.push(`"The ${kind.game} table past here is a friendly one."`);
+    if (kind) lines.push(say('stan.friendly', key, kind.game));
     S.node.advice = lines.join(' ');
     save();
     return S.node.advice;

@@ -15,7 +15,7 @@ export const blackjackItems = [
   {
     id: 'lazy_dealer',
     name: 'Lazy Dealer',
-    text: 'Shoe penetration 90%.',
+    text: 'The dealer deals 90% of the shoe before reshuffling, not 75%.',
     game: 'blackjack',
     family: 'charm',
     rarity: 'common',
@@ -55,7 +55,7 @@ export const blackjackItems = [
   {
     id: 'splitsville',
     name: 'Splitsville',
-    text: 'Split hands that both win get ×2 Mult.',
+    text: 'When both split hands win, they get ×2 Mult.',
     game: 'blackjack',
     family: 'charm',
     rarity: 'uncommon',
@@ -71,7 +71,7 @@ export const blackjackItems = [
   {
     id: 'five_card_charlie',
     name: 'Five-Card Charlie',
-    text: 'A 5-card hand that hasn\'t busted wins at once.',
+    text: 'A 5-card hand that hasn\'t busted wins on the spot.',
     game: 'blackjack',
     family: 'charm',
     rarity: 'rare',
@@ -84,7 +84,7 @@ export const blackjackItems = [
   {
     id: 'gilded_ace',
     name: 'Gilded Ace',
-    text: 'Shoe Card (Ace). Winning hands holding it get +0.5 Mult.',
+    text: 'Adds a gold Ace to the shoe. Winning hands holding it get +0.5 Mult.',
     game: 'blackjack',
     family: 'shoe',
     rarity: 'common',
@@ -99,7 +99,7 @@ export const blackjackItems = [
   {
     id: 'silver_ten',
     name: 'Silver Ten',
-    text: 'Shoe Card (10). Winning hands holding it get +$ equal to the table minimum.',
+    text: 'Adds a silver 10 to the shoe. Winning hands holding it pay an extra table minimum.',
     game: 'blackjack',
     family: 'shoe',
     rarity: 'common',
@@ -114,7 +114,7 @@ export const blackjackItems = [
   {
     id: 'lucky_seven',
     name: 'Lucky Seven',
-    text: 'Shoe Card (7). A winning hand of three 7s with it pays 7:1.',
+    text: 'Adds a lucky 7 to the shoe. A winning hand with three 7s, this one included, pays 7:1.',
     game: 'blackjack',
     family: 'shoe',
     rarity: 'common',
@@ -134,7 +134,7 @@ export const blackjackItems = [
   {
     id: 'peek',
     name: 'Peek',
-    text: "Move, 2 per session. See the dealer's hole card.",
+    text: "2 uses per session. See the dealer's hole card.",
     game: 'blackjack',
     family: 'move',
     rarity: 'common',
@@ -146,7 +146,7 @@ export const blackjackItems = [
   {
     id: 'burn',
     name: 'Burn',
-    text: 'Move, 2 per session. Discard the top card of the shoe.',
+    text: '2 uses per session. Throw away the top card of the shoe.',
     game: 'blackjack',
     family: 'move',
     rarity: 'common',
@@ -160,7 +160,7 @@ export const blackjackItems = [
   {
     id: 'strategy_card',
     name: 'Strategy Card',
-    text: 'A pocket basic-strategy chart. Open it at any blackjack table.',
+    text: 'A pocket chart of the best play for every hand. Open it at any blackjack table.',
     game: 'blackjack',
     family: 'aid',
     rarity: 'common',
@@ -170,7 +170,7 @@ export const blackjackItems = [
   {
     id: 'count_book',
     name: 'Count Book',
-    text: "Keeps the Hi-Lo count for you: the running and true count at every blackjack table, and the pit shoe's true count on the map.",
+    text: "Counts cards for you (Hi-Lo): the running and true count at every blackjack table, and the pit shoe's true count on the map.",
     game: 'blackjack',
     family: 'aid',
     rarity: 'uncommon',
@@ -181,7 +181,7 @@ export const blackjackItems = [
   {
     id: 'card_mechanic',
     name: 'Card Mechanic',
-    text: '+1 charge on every Move you own.',
+    text: '+1 use per session on every Move you own (Peek, Burn).',
     game: 'blackjack',
     family: 'charm',
     rarity: 'rare',
@@ -196,7 +196,7 @@ export const blackjackItems = [
   {
     id: 'surrender_flag',
     name: 'White Flag',
-    text: 'Late surrender is allowed at every table: give up a hand for half the bet back.',
+    text: 'Late surrender at every table: give up a hand and get half the bet back.',
     game: 'blackjack',
     family: 'charm',
     rarity: 'common',
@@ -218,7 +218,7 @@ export const blackjackItems = [
   {
     id: 'iron_queen',
     name: 'Iron Queen',
-    text: 'Shoe Card (Queen). A losing hand holding it refunds half the bet.',
+    text: 'Adds an iron Queen to the shoe. A losing hand holding it gets half the bet back.',
     game: 'blackjack',
     family: 'shoe',
     rarity: 'common',
@@ -233,7 +233,7 @@ export const blackjackItems = [
   {
     id: 'golden_king',
     name: 'Golden King',
-    text: 'Shoe Card (King). Winning hands holding it get ×1.5 Mult.',
+    text: 'Adds a gold King to the shoe. Winning hands holding it get ×1.5 Mult.',
     game: 'blackjack',
     family: 'shoe',
     rarity: 'uncommon',

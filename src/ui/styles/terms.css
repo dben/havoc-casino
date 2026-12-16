@@ -1,0 +1,148 @@
+/* Game terms in descriptions (src/ui/terms.js). Each one is a small badge with its own
+   background, so it reads the same on paper, panels and speech bubbles. */
+
+.term {
+  display: inline-block;
+  padding: 0 3px;
+  margin: 0;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: help;
+  font-style: normal;
+  vertical-align: baseline;
+}
+.term:focus-visible { outline: 2px solid var(--accent, #ffde5a); outline-offset: 1px; }
+
+/* Heat: a flame-hot gradient. */
+.term-heat {
+  font-weight: bold;
+  color: #fff;
+  background: linear-gradient(180deg, #ffd23a 0%, #ff7a00 45%, #c41a00 100%);
+  border: 1px solid #6a0a00;
+  border-radius: 3px 3px 6px 6px;
+  text-shadow: 0 1px 0 #6a0a00, 0 0 4px #ff5a00;
+}
+
+/* Mult: a lit multiplier lamp off a slot cabinet. */
+.term-mult {
+  font: bold 0.95em 'Courier New', monospace;
+  color: #ffde5a;
+  background: #2a0a40;
+  border: 1px solid #ffde5a;
+  border-radius: 2px;
+  text-shadow: 0 0 4px #ffb400;
+  letter-spacing: 0.02em;
+}
+
+/* Shoe and Shoe Cards: the gold-framed card with its star. */
+.term-shoe {
+  font: bold 1em Georgia, 'Times New Roman', serif;
+  color: #6a4a00;
+  background: #fffbe6;
+  border: 1px solid #c89a1a;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px #f4e2a0;
+}
+.term-shoe::before { content: '✦'; color: #c89a1a; margin-right: 2px; font-size: 0.85em; }
+
+/* Chips: a roulette chip with a dashed edge. */
+.term-chip {
+  font-weight: bold;
+  color: #fff;
+  background: #c4302b;
+  border: 1px dashed #fff;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px #c4302b;
+  padding: 0 6px;
+  text-shadow: 0 1px 0 #600;
+}
+
+/* Nudge: the cyan cabinet key, with its arrows. */
+.term-nudge {
+  font: bold 0.9em Tahoma, Verdana, sans-serif;
+  text-transform: uppercase;
+  color: #002a2a;
+  background: linear-gradient(180deg, #9ff4f4, #3fd8d8);
+  border: 1px solid #000;
+  border-radius: 3px;
+  box-shadow: 0 1px 0 #000;
+}
+.term-nudge::before { content: '▲▼'; font-size: 0.6em; letter-spacing: -1px; margin-right: 3px; vertical-align: 1px; }
+
+/* Hold: the HELD tag on a locked reel. */
+.term-hold {
+  font: bold 0.9em Tahoma, Verdana, sans-serif;
+  text-transform: uppercase;
+  color: #3fd8d8;
+  background: #0a2e2e;
+  border: 1px dashed #3fd8d8;
+  border-radius: 2px;
+}
+.term-hold::before { content: '■'; font-size: 0.7em; margin-right: 3px; vertical-align: 1px; }
+
+/* Markers: an IOU in red pen. */
+.term-marker {
+  font: italic bold 1em 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
+  color: #a01010;
+  background: #f8d6d0;
+  border-left: 3px solid #a01010;
+  border-radius: 0 2px 2px 0;
+}
+
+/* Cheat: shifty, in shades. */
+.term-cheat {
+  font: bold 0.9em 'Courier New', monospace;
+  color: #a6ff9a;
+  background: #111;
+  border-radius: 2px;
+  transform: skewX(-10deg);
+  letter-spacing: 0.05em;
+}
+
+/* Move: a card trick on green felt. */
+.term-move {
+  font: italic bold 1em Georgia, 'Times New Roman', serif;
+  color: #fff;
+  background: #13703a;
+  border: 1px solid #0b3d20;
+  border-radius: 3px;
+}
+.term-move::before { content: '♠'; margin-right: 3px; font-style: normal; }
+
+/* Control: an orange arcade button. */
+.term-control {
+  font: bold 0.85em Tahoma, Verdana, sans-serif;
+  text-transform: uppercase;
+  color: #2a1000;
+  background: radial-gradient(circle at 40% 30%, #ffc27a, #ff8a1e 60%, #c45a00);
+  border: 1px solid #5a2a00;
+  border-radius: 8px;
+}
+
+/* The floating tooltip. Lives on <body>, outside the scaled frame. */
+.term-tip {
+  display: none;
+  position: fixed;
+  z-index: 10000;
+  max-width: 250px;
+  padding: 6px 8px;
+  background: #fffbe6;
+  color: #111;
+  border: 1px solid #000;
+  border-radius: 3px;
+  box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.5);
+  font: 12px/1.35 Tahoma, Verdana, sans-serif;
+  pointer-events: none;
+}
+.term-tip > div + div { margin-top: 3px; }
+.term-tip-title { margin-bottom: 4px; font-size: 13px; }
+.term-tip-title .term { cursor: default; }
+
+/* Vig: a line from Gaetano's ledger. */
+.term-vig {
+  font: bold 0.95em 'Courier New', monospace;
+  color: #1d4d1d;
+  background: repeating-linear-gradient(180deg, #eef6e4 0 5px, #cfe3bf 5px 6px);
+  border: 1px solid #5a8a4a;
+  border-radius: 2px;
+}

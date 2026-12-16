@@ -6,6 +6,7 @@ import { asset } from '../../assets/assets.js';
 import { ITEMS, FAMILY_LABEL } from '../../content/items/index.js';
 import { BANKROLLS, TABLE_MINIMUMS, SLOT_MACHINES, GAME_NAMES, tableFor } from '../../play/freeplay.js';
 import { MACHINES } from '../../games/slots/engine.js';
+import { describe } from '../terms.js';
 
 const POCKETS = [0, '00', ...Array.from({ length: 36 }, (_, i) => i + 1)];
 const parsePocket = (v) => (v === '00' ? '00' : Number(v));
@@ -30,14 +31,14 @@ export default {
         'pocket' in def.params ? select(params.pocket, POCKETS.map((p) => [p, `#${p}`]), (v) => { fp.setItem(def.id, true, { pocket: parsePocket(v) }); draw(); }, { title: 'Pocket' }) : null,
         'level' in def.params ? select(params.level, [1, 2, 3, 4, 5].map((l) => [l, `L${l}`]), (v) => { fp.setItem(def.id, true, { level: Number(v) }); draw(); }, { title: 'Magnet level' }) : null,
       ] : [];
-      return h('div', { class: 'fp-item', onclick: toggle, title: def.text },
+      return h('div', { class: 'fp-item', onclick: toggle },
         h('input', { type: 'checkbox', checked: !!owned, onclick: (e) => { e.stopPropagation(); toggle(); } }),
         h('div', { class: 'nm' },
           itemIcon(def.id, RARITY_COLOR[def.rarity]),
           def.name,
-          h('span', { class: 'fam' }, FAMILY_LABEL[def.family]),
+          h('span', { class: 'fam' }, describe(FAMILY_LABEL[def.family])),
           owned ? paramControls : null),
-        h('div', { class: 'tx' }, def.text));
+        h('div', { class: 'tx' }, describe(def.text)));
     }
 
     function column(game) {

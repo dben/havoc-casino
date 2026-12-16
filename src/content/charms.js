@@ -7,7 +7,7 @@ export const charms = [
   {
     id: 'rabbits_foot',
     name: "Rabbit's Foot",
-    text: 'First losing bet each session is refunded. At roulette: on the first spin that loses money, up to that loss.',
+    text: 'Refunds your first losing bet each session. At roulette, it waits for a spin that loses money and refunds up to that loss.',
     game: 'any',
     family: 'charm',
     rarity: 'common',
@@ -32,7 +32,7 @@ export const charms = [
   {
     id: 'lucky_penny',
     name: 'Lucky Penny',
-    text: 'Each winning round gets +$ equal to an eighth of the table minimum.',
+    text: 'Each winning round pays an extra eighth of the table minimum.',
     game: 'any',
     family: 'charm',
     rarity: 'common',
@@ -141,7 +141,7 @@ export const charms = [
   {
     id: 'cool_head',
     name: 'Cool Head',
-    text: 'Heat drops 5 per node moved, not 2.',
+    text: 'Heat drops 5 for each stop you move, not 2.',
     game: 'any',
     family: 'charm',
     rarity: 'uncommon',
@@ -178,7 +178,7 @@ export const charms = [
   {
     id: 'velvet_glove',
     name: 'Velvet Glove',
-    text: 'Each winning round gets +$ equal to a third of the table minimum. Cheat: +1 Heat each time.',
+    text: 'Each winning round pays an extra third of the table minimum. Cheat: +1 Heat each time.',
     game: 'any',
     family: 'charm',
     rarity: 'rare',
@@ -242,7 +242,7 @@ export const charms = [
   {
     id: 'two_dollar_watch',
     name: 'Two-Dollar Watch',
-    text: 'Table sessions last 2 extra rounds (up to the hard cap).',
+    text: 'Every table runs 2 rounds longer (up to its round limit).',
     game: 'any',
     family: 'charm',
     rarity: 'uncommon',
@@ -292,7 +292,7 @@ export const charms = [
   {
     id: 'big_score',
     name: 'The Big Score',
-    text: '×1.5 Mult on bets of 20% of your bankroll or more.',
+    text: '×1.5 Mult on winning bets of a fifth of your bankroll or more.',
     game: 'any',
     family: 'charm',
     rarity: 'rare',

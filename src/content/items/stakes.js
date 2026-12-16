@@ -74,7 +74,7 @@ export const stakes = [
   {
     id: 'grudge',
     name: 'Grudge',
-    text: 'Each losing round banks a third of what it lost (up to 3× the table minimum). It only pays out as +$ on a win that bets more than the round that last fed it.',
+    text: 'Losing rounds bank a third of what they lost (up to 3× the table minimum). The bank pays out on your next win that bets more than the last losing round.',
     game: 'any',
     family: 'charm',
     rarity: 'common',
@@ -114,7 +114,7 @@ export const stakes = [
   {
     id: 'last_laugh',
     name: 'Last Laugh',
-    text: '×1.5 Mult on a winning round once you\'ve lost twice its stake since your last win.',
+    text: '×1.5 Mult on a win, if you\'ve lost at least twice that round\'s bet since your last win.',
     game: 'any',
     family: 'charm',
     rarity: 'uncommon',
@@ -150,7 +150,7 @@ export const stakes = [
   {
     id: 'loan_shark',
     name: 'Loan Shark',
-    text: '+0.1 Mult on wins for every $2,500 you owe Gaetano (up to +0.3).',
+    text: '+0.1 Mult on wins for every $2,500 in markers you owe Gaetano (up to +0.3).',
     game: 'any',
     family: 'charm',
     rarity: 'common',
@@ -166,7 +166,7 @@ export const stakes = [
   {
     id: 'credit_line',
     name: 'Line of Credit',
-    text: 'While you owe Gaetano $7,500 or more, comps count your action ×2.',
+    text: 'While you owe Gaetano $7,500 or more in markers, comps count your action ×2.',
     game: 'any',
     family: 'charm',
     rarity: 'uncommon',
@@ -199,7 +199,7 @@ export const stakes = [
   {
     id: 'all_in',
     name: 'All In',
-    text: 'Winning rounds where you risk half your bankroll or more get +$ equal to a fifth of what you risked.',
+    text: 'Winning rounds where you risk half your bankroll or more pay an extra fifth of what you risked.',
     game: 'any',
     family: 'charm',
     rarity: 'uncommon',

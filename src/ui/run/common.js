@@ -7,7 +7,19 @@ import { DRINK_BY_ID } from '../../content/drinks.js';
 import { QUIRK_BY_ID } from '../../content/quirks.js';
 import { BOUNTY_BY_ID, BOUNTY_PAY } from '../../content/bounties.js';
 import { TUTORIAL_TIPS } from '../../content/tutorial.js';
+import { say } from '../../content/lines.js';
+import { describe } from '../terms.js';
 import { GAME_NAMES, BOSSES, nodeMinimum, heatState, clockLabel } from '../../run/economy.js';
+
+/**
+ * A line of dialogue from src/content/lines.js. The pick is keyed to the night, the screen
+ * and the stop, so it holds still while the screen redraws and changes on the next visit.
+ * `extra` tells apart several picks on one screen (a round number, say).
+ */
+export function talk(run, path, extra = '', ...args) {
+  const S = run.state;
+  return say(path, `${S.seed}|${S.screen}|${S.node?.id ?? ''}|${S.run?.act ?? ''}|${extra}`, ...args);
+}
 
 export const NODE_COLOR = {
   table: '#13703a', highroller: '#7a2bb5', encounter: '#2a6fd6', bar: '#b5651d', shop: '#c4302b', booth: '#25222f', cage: '#2f7d4a',
@@ -49,7 +61,7 @@ export function nodeLines(n, run) {
     return [`Min ${money(nodeMinimum(n, bankroll, act))} (10% of your bankroll, at least ${money(floor)})`, ...(BOSS_LINES[n.boss] ?? BOSS_LINES.sal)];
   }
   return {
-    encounter: ['Something happens.', 'Choices, risks, Heat.'],
+    encounter: ['Someone wants a word.', 'Choices can win or cost cash, items or Heat.'],
     bar: ['Drinks, cool off Heat,', 'tune a rig item.', '"Have a seat, friend."'],
     shop: ['Charms, rig items, drinks.', 'Remove an item, reroll stock.'],
     booth: ['Take or repay markers.', 'Pay to clear your Heat.'],
@@ -74,8 +86,8 @@ export function itemCard(id, { params, extra, width = '170px' } = {}) {
       itemIcon(id, drink ? undefined : RARITY_COLOR[rarity], 36),
       h('div', {}, h('b', {}, def?.name ?? drink?.name ?? id),
         h('div', { class: 'small' }, drink ? 'Drink' : `${rarity[0].toUpperCase()}${rarity.slice(1)}`))),
-    h('div', { class: 'small', style: { color: '#555' } }, drink ? 'One use' : `${FAMILY_LABEL[def.family] ?? def.family}${def.game !== 'any' ? ` · ${GAME_NAMES[def.game]}` : ''}`),
-    h('div', { class: 'small grow' }, def?.text ?? drink?.text, params?.pocket !== undefined ? ` On ${params.pocket}.` : ''),
+    h('div', { class: 'small', style: { color: '#555' } }, drink ? 'One use' : describe(`${FAMILY_LABEL[def.family] ?? def.family}${def.game !== 'any' ? ` · ${GAME_NAMES[def.game]}` : ''}`)),
+    h('div', { class: 'small grow' }, describe(def?.text ?? drink?.text), params?.pocket !== undefined ? ` On ${params.pocket}.` : ''),
     extra ?? null);
 }
 
@@ -145,6 +157,6 @@ export function tutorialTip(run, key, style = {}, { inline = false } = {}) {
   const el = h('div', { class: `${inline ? '' : 'abs '}panel bevel-out col tutorial-tip`, style: { ...place, ...style } },
     h('div', { class: 'row' }, h('h3', { class: 'grow' }, 'How it works'),
       btn('Got it', { onclick: () => { dismissed.add(key); el.remove(); } })),
-    tips.map((t) => h('div', { class: 'small' }, t)));
+    tips.map((t) => h('div', { class: 'small' }, describe(t))));
   return el;
 }

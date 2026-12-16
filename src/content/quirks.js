@@ -34,7 +34,7 @@ export const quirks = [
     setup: (cfg) => { cfg.rules.blackjackPays = 1.2; },
   },
   {
-    id: 'eye_bj', name: 'Eye in the sky', text: 'Every winning hand of 5× the minimum or more: +1 Heat.', game: 'blackjack', harsh: true,
+    id: 'eye_bj', name: 'Eye in the sky', text: '+1 Heat on every winning hand that bets 5× the minimum or more.', game: 'blackjack', harsh: true,
     hooks: {
       'bet:won': ({ bet, table, run, note }) => {
         if (bet.amount >= table.minimum * 5) {
@@ -55,7 +55,7 @@ export const quirks = [
     setup: (cfg) => { cfg.rules.straightMaxShare = 0.01; },
   },
   {
-    id: 'worn_wheel', name: 'Worn wheel', text: 'One sector of five pockets lands a little more often.', game: 'roulette',
+    id: 'worn_wheel', name: 'Worn wheel', text: 'Five numbers in a row on the wheel come up a little more often.', game: 'roulette',
     params: { pocket: 0 },
     hooks: {
       'roulette:weights': ({ self, weights, pockets }) => {
@@ -77,7 +77,7 @@ export const quirks = [
     },
   },
   {
-    id: 'eye_rl', name: 'Eye in the sky', text: 'Every straight-up win: +2 Heat.', game: 'roulette', harsh: true,
+    id: 'eye_rl', name: 'Eye in the sky', text: '+2 Heat on every straight-up win.', game: 'roulette', harsh: true,
     hooks: {
       'bet:won': ({ bet, run, note }) => {
         if (bet.kind === 'straight') {

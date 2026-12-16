@@ -12,7 +12,7 @@ export const rouletteItems = [
   {
     id: 'magnet',
     name: 'Magnet',
-    text: 'Pocket mod. +2 weight per level on one pocket (+20% chance each). Cheat: +1 Heat when the ball lands there.',
+    text: 'The ball lands on this number more often: each level makes it about 20% likelier. Cheat: +1 Heat each time it lands there.',
     game: 'roulette',
     family: 'pocket',
     rarity: 'common',
@@ -41,7 +41,7 @@ export const rouletteItems = [
   {
     id: 'gold_leaf',
     name: 'Gold Leaf',
-    text: 'Pocket mod. Straight-up wins on this pocket get +1 Mult.',
+    text: 'Straight-up wins on this number get +1 Mult.',
     game: 'roulette',
     family: 'pocket',
     rarity: 'common',
@@ -57,7 +57,7 @@ export const rouletteItems = [
   {
     id: 'lucky_charm_pocket',
     name: 'Lucky Charm Pocket',
-    text: 'Pocket mod. When the ball lands here, every winning bet gets +$ equal to the table minimum.',
+    text: 'When the ball lands on this number, every winning bet pays an extra table minimum.',
     game: 'roulette',
     family: 'pocket',
     rarity: 'uncommon',
@@ -73,7 +73,7 @@ export const rouletteItems = [
   {
     id: 'hot_sector',
     name: 'Hot Sector',
-    text: 'Pocket mod. Every Magnet also gives +1 weight to both of its neighbors on the wheel.',
+    text: 'Each Magnet also makes the numbers on either side of it on the wheel about 10% likelier.',
     game: 'roulette',
     family: 'pocket',
     rarity: 'rare',
@@ -101,7 +101,7 @@ export const rouletteItems = [
   {
     id: 'neighbors',
     name: 'Neighbors',
-    text: 'The first straight-up bet you place each spin (marked NB) also pays 1:1 when the ball lands right next to its number on the wheel.',
+    text: 'Your first straight-up bet each spin (marked NB) also pays 1:1 if the ball lands next to its number on the wheel.',
     game: 'roulette',
     family: 'charm',
     rarity: 'uncommon',
@@ -137,7 +137,7 @@ export const rouletteItems = [
   {
     id: 'the_physicist',
     name: 'The Physicist',
-    text: 'Magnets give +3 weight per level instead of +2.',
+    text: 'Magnets pull harder: about 30% likelier per level, not 20%.',
     game: 'roulette',
     family: 'charm',
     rarity: 'rare',
@@ -152,7 +152,7 @@ export const rouletteItems = [
   {
     id: 'rubber_chip',
     name: 'Rubber Chip',
-    text: 'Chip, 2 per session. If the bet it sits on loses, refund half. Refunds never take a spin above $0.',
+    text: 'A Chip, 2 per session. If its bet loses, you get half back. Refunds can\'t turn a losing spin into a winner.',
     game: 'roulette',
     family: 'chip',
     rarity: 'common',
@@ -168,7 +168,7 @@ export const rouletteItems = [
   {
     id: 'golden_chip',
     name: 'Golden Chip',
-    text: 'Chip, 1 per session. If the bet it sits on wins, ×2 Mult.',
+    text: 'A Chip, 1 per session. If its bet wins, ×2 Mult.',
     game: 'roulette',
     family: 'chip',
     rarity: 'uncommon',
@@ -185,7 +185,7 @@ export const rouletteItems = [
   {
     id: 'lucky_17',
     name: 'Lucky 17',
-    text: '17 gets +2 weight on every wheel, like a free Magnet with no Heat.',
+    text: '17 comes up more often on every wheel, like a free Magnet with no Heat.',
     game: 'roulette',
     family: 'charm',
     rarity: 'uncommon',
@@ -232,7 +232,7 @@ export const rouletteItems = [
   {
     id: 'copper_pocket',
     name: 'Copper Pocket',
-    text: 'Pocket mod. When the ball lands here, losing bets refund half. Refunds never take a spin above $0.',
+    text: 'When the ball lands on this number, losing bets give back half. Refunds can\'t turn a losing spin into a winner.',
     game: 'roulette',
     family: 'pocket',
     rarity: 'common',
@@ -248,7 +248,7 @@ export const rouletteItems = [
   {
     id: 'silver_chip',
     name: 'Silver Chip',
-    text: 'Chip, 3 per session. If the bet it sits on wins, +$ equal to the table minimum.',
+    text: 'A Chip, 3 per session. If its bet wins, it pays an extra table minimum.',
     game: 'roulette',
     family: 'chip',
     rarity: 'common',
