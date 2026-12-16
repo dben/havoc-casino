@@ -10,6 +10,10 @@ import { HOUSES, VIG, ACT_NAMES, ACT_BG, clockLabel } from '../../run/economy.js
 import { statusBlock, tutorialTip, talk } from './common.js';
 import { describe } from '../terms.js';
 import { pickFrom } from '../../content/lines.js';
+import { FEAT_BY_ID } from '../../content/feats.js';
+import { ITEM_BY_ID } from '../../content/items/index.js';
+import { DRINK_BY_ID } from '../../content/drinks.js';
+import { CORRUPTION } from '../../meta/profile.js';
 
 const POCKETS = [0, '00', ...Array.from({ length: 36 }, (_, i) => i + 1)];
 const cap = (s) => `${s[0].toUpperCase()}${s.slice(1)}`;
@@ -313,10 +317,13 @@ const ENDINGS = {
     line: 'stan.short' },
 };
 
-const FEATS = {
-  icarus: { name: 'Icarus', text: 'Reached $1M (or 4× the house), then crashed. Opens Wax Wings once feats arrive.' },
-  flameout: { name: 'Flameout', text: 'Cut Off with Sal calling Gaetano. Opens Ashes once feats arrive.' },
-};
+/** A feat's line on the ending card: what you did, and what it opened. */
+function featLine(id) {
+  const f = FEAT_BY_ID[id];
+  if (!f) return null;
+  const opens = f.unlocks.map((x) => ITEM_BY_ID[x]?.name ?? DRINK_BY_ID[x]?.name ?? x);
+  return h('div', { class: 'small' }, h('b', {}, f.name), `: ${f.hint.replace(/\.$/, '')}.`, opens.length ? ` Opens ${opens.join(', ')}.` : '');
+}
 
 export function ending(run, ui, go) {
   const S = run.state;
@@ -349,10 +356,15 @@ export function ending(run, ui, go) {
           stat('Back Office visits', String(S.stats.offices)),
           e.milestones?.length ? h('h3', {}, 'High Water') : null,
           (e.milestones ?? []).map((m) => stat(m.label, m.awarded ? 'Kept' : 'Lost with the night')),
-          e.feats?.length ? h('h3', {}, 'Feats') : null,
-          (e.feats ?? []).map((f) => h('div', { class: 'small' }, h('b', {}, FEATS[f].name), `: ${FEATS[f].text}`)),
+          e.feats?.length ? h('h3', {}, 'New feats') : null,
+          (e.feats ?? []).map(featLine),
+          e.clout ? h('h3', {}, `Clout +${e.clout.total}`) : null,
+          (e.clout?.lines ?? []).map((l) => stat(l.label, `+${l.amount}`)),
+          e.respect ? stat('Gaetano\'s Respect', `${e.respect > 0 ? '+' : ''}${e.respect}`) : null,
+          S.tutorial ? null : stat('Corruption', `+${won ? CORRUPTION.win : CORRUPTION.loss}`),
           stat('Seed', S.seed)),
         h('div', { class: 'row' }, h('span', { class: 'grow' }),
           btn('Title Screen', { onclick: () => go('title') }),
+          btn('Black Book', { onclick: () => go('book') }),
           btn('New Night', { onclick: ui.do(() => run.start()) })))));
 }

@@ -22,7 +22,9 @@ import { generateSucker } from '../content/suckers.js';
 import { say } from '../content/lines.js';
 import { archetypes, ARCHETYPE_BY_ID, unlockProgress, isUnlocked } from '../content/archetypes.js';
 import { builds, buildById, buildReady } from '../content/builds.js';
-import { saveProfile, loadProfile, chooseArchetype, recordPaidPulls, recordSalBeaten } from '../meta/profile.js';
+import { saveProfile, loadProfile, chooseArchetype, recordPaidPulls, recordSalBeaten, recordFeat, recordSeen, recordNight } from '../meta/profile.js';
+import { feats as FEATS, FEAT_BY_ID } from '../content/feats.js';
+import { cloutFor, respectFor } from '../meta/clout.js';
 import { generateMap, tutorialMap, isTable } from './map.js';
 import * as inbetween from '../games/inbetween/engine.js';
 import { createWheel } from '../games/roulette/wheel.js';
@@ -30,8 +32,8 @@ import { MOODS, moodFor, takeHomeOptions, createWalkOut, record, judgeRound, wal
 import {
   ENGINES, HOUSES, START_BANKROLL, CREDIT_LINE, ACTS, ROPES, VIG, BOSSES, BOSS_MINIMUM, rowMinimum, nodeMinimum, nodeMaximum, seatFee,
   SESSION, BOSS_SESSION, BOSS_RULES, PIT_RULES, CROUPIER, EXTRA_HAND_HEAT, CHEAT_HEAT, CAUGHT, RATING_AT, RATINGS, PICKS, compTier, rollRewards, bossCharms, pickItem, randomPocket,
-  shopStock, itemPrice, drinkPrice, REMOVE_PRICE, REROLL_PRICE, BAR, TRIM_SYMBOLS, CHARGED, upgradable,
-  BOOTH, CAGE, CHARM_SLOTS, ACTIVE_SLOTS, LIMITED, HEAT, HEAT_DECAY, BIG_WIN, COUNTING_JUMP, heatState, rowClock, ACT_MINUTES, OFFICE_MARKER, milestoneList, icarusLine,
+  shopStock, itemPrice, drinkPrice, isOpen, REMOVE_PRICE, REROLL_PRICE, BAR, TRIM_SYMBOLS, CHARGED, upgradable,
+  BOOTH, CAGE, CHARM_SLOTS, ACTIVE_SLOTS, LIMITED, HEAT, HEAT_DECAY, BIG_WIN, COUNTING_JUMP, heatState, rowClock, ACT_MINUTES, OFFICE_MARKER, milestoneList,
 } from './economy.js';
 
 const KEY = 'havoc:run:v2';
@@ -60,7 +62,7 @@ export function newRunState(seed, { house = 'starter', tutorial = false } = {}) 
     bankroll: START_BANKROLL,
     markers: 0,
     credit: CREDIT_LINE,
-    run: { act: 1, heat: 0, row: 0, actStart: START_BANKROLL },
+    run: { act: 1, heat: 0, row: 0, actStart: START_BANKROLL, housePrice: HOUSES.find((h) => h.id === house)?.price ?? HOUSES[0].price },
     items: [],
     drinks: [],
     effects: {},
@@ -89,6 +91,10 @@ export function newRunState(seed, { house = 'starter', tutorial = false } = {}) 
     dawn: null,
     stats: { rounds: 0, wagered: 0, biggestWin: 0, peak: START_BANKROLL, tables: 0, fees: 0, offices: 0, tableNet: 0, rewardCash: 0, bounties: 0, vig: 0 },
     ending: null,
+    // Feats (src/content/feats.js): done before tonight (from the profile), done tonight, and tonight's counters.
+    known: [],
+    feats: [],
+    featTrack: {},
     rng: null,
   };
 }
@@ -98,6 +104,8 @@ export function newRunState(seed, { house = 'starter', tutorial = false } = {}) 
  */
 export function createRun(storage = globalThis.localStorage ?? null, {
   buildTest = new URLSearchParams(globalThis.location?.search).get('builds') === '1',
+  // Every feat item open from the first night (the sim's ceiling line).
+  unlockAll = false,
 } = {}) {
   const saveKey = buildTest ? KEY + ':builds' : KEY;
   let S = load(storage, saveKey);
@@ -108,6 +116,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   function save() {
     if (!S) return;
     S.rng = rng.save();
+    S.run.housePrice ??= house().price;
+    if (S.markers > 0) S.stats.borrowed = true;
     S.run.heat = Math.max(0, Math.min(owns('mirror_shades') ? HEAT.marked - 1 : HEAT.office, S.run.heat));
     S.bankroll = Math.max(0, S.bankroll);
     S.stats.peak = Math.max(S.stats.peak, netWorth());
@@ -130,6 +140,39 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   const name = (id) => ITEM_BY_ID[id]?.name ?? DRINK_BY_ID[id]?.name ?? id;
   const cheats = () => S.items.filter((e) => ITEM_BY_ID[e.id]?.tags.includes('cheat')).map((e) => e.id);
   const runBus = () => busFor(S.items, 'run');
+  /** Is an item or drink in tonight's pool: open from the start, or a feat (before or tonight) opened it. */
+  const openPool = (def) => isOpen(def, unlockAll ? 'all' : new Set([...(S.known ?? []), ...(S.feats ?? [])]));
+  const openDrinks = () => drinks.filter(openPool);
+  /** Profile writes are off for build tests (and for the sim, which has no storage). */
+  const keeps = () => !!storage && !S.buildTest;
+  /** Items the player has now seen, for the Collection. */
+  function discover(ids) {
+    if (keeps()) recordSeen(ids.filter(Boolean), storage);
+  }
+
+  /**
+   * Check the feats for one trigger (src/content/feats.js). A feat done for the first time is
+   * saved to the profile at once; its unlocks join tonight's pool. Returns the new feats.
+   */
+  function featCheck(trigger, ctx = {}, log = null) {
+    S.featTrack ??= {};
+    S.feats ??= [];
+    const done = new Set([...(S.known ?? []), ...S.feats]);
+    const fresh = [];
+    for (const f of FEATS) {
+      if (f.trigger !== trigger) continue;
+      // Counters still run after the feat is done, so a feat's check never depends on order.
+      const hit = f.check({ S, track: S.featTrack, ...ctx });
+      if (!hit || done.has(f.id)) continue;
+      S.feats.push(f.id);
+      fresh.push(f);
+      if (keeps()) recordFeat(f.id, S.sucker.name, storage);
+      const opens = f.unlocks.map(name);
+      log?.push({ type: 'note', text: f.name + (opens.length ? ` · ${opens.join(', ')} can turn up now` : ''), source: 'Feat' });
+      if (S.node && S.screen === 'table') (S.node.feats ??= []).push(f.id);
+    }
+    return fresh;
+  }
 
   function fail(msg) {
     throw new Error(msg);
@@ -156,6 +199,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   /** Add an item. When its slots are full, `replace` names the owned item (index) it pushes out. */
   function giveItem(id, params, { replace } = {}) {
     if (!ITEM_BY_ID[id]) fail(`Unknown item ${id}`);
+    discover([id]);
     const clash = slotClash(id);
     if (clash) {
       if (replace === undefined || !clash.includes(replace)) fail(ITEM_BY_ID[id].family === 'charm' ? `Your ${CHARM_SLOTS} charm slots are full` : `You carry ${ACTIVE_SLOTS} of those for this game already`);
@@ -181,8 +225,9 @@ export function createRun(storage = globalThis.localStorage ?? null, {
 
   function giveDrink(id) {
     if (S.drinks.length >= DRINK_SLOTS) return null;
-    const d = id ?? rng.stream('events').pick(drinks).id;
+    const d = id ?? rng.stream('events').pick(openDrinks()).id;
     S.drinks.push(d);
+    discover([d]);
     return d;
   }
 
@@ -211,7 +256,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       heat: addHeat,
       give: giveIfRoom,
       drink: giveDrink,
-      pick: ({ allowOwned, ...filter }) => pickItem(stream, { ...filter, exclude: allowOwned ? new Set() : owned() }),
+      pick: ({ allowOwned, ...filter }) => pickItem(stream, { ...filter, open: openPool, exclude: allowOwned ? new Set() : owned() }),
       marker(n) { S.markers += n; },
       roll: () => stream.next(),
       cheats,
@@ -237,6 +282,10 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       S.buildPool = builds.filter(b => S.buildTest || buildReady(b, p)).map(b => b.id);
       if (isUnlocked(p.archetype, p)) S.archetype = p.archetype;
     }
+    // Feats done on earlier nights open their items tonight. Build test nights open everything.
+    const p = loadProfile(storage);
+    S.known = Object.keys(p.feats ?? {}).filter((id) => FEAT_BY_ID[id]);
+    if (S.buildTest) S.known = FEATS.map((f) => f.id);
     S.nightId = `${seed}:${Date.now().toString(36)}`;
     save();
     return S;
@@ -432,7 +481,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       if (stream.next() < BAR.houseKeyChance) stan.push('house_key');
       S.node = {
         id, type: 'bar',
-        drinks: stream.shuffle(drinks.map((d) => d.id)).slice(0, 3),
+        drinks: stream.shuffle(openDrinks().map((d) => d.id)).slice(0, 3),
         stan: stan.filter((x) => !owns(x)),
         tuned: false, trimmed: false, advice: null,
       };
@@ -442,8 +491,12 @@ export function createRun(storage = globalThis.localStorage ?? null, {
         S.node.stan = S.node.stan.filter((x) => x !== 'strategy_card');
       }
       S.screen = 'bar';
+      discover([...S.node.drinks, ...S.node.stan]);
+      const fresh = featCheck('bar');
+      if (fresh.length) S.node.feats = fresh.map((f) => f.id);
     } else if (node.type === 'shop') {
       S.node = { id, type: 'shop', stock: giftStock({ extra: owns('matchbook') ? 1 : 0 }) };
+      discover([...S.node.stock.items.map((x) => x.id), ...S.node.stock.drinks.map((x) => x.id)]);
       S.screen = 'shop';
     } else if (node.type === 'booth') {
       S.node = { id, type: 'booth' };
@@ -687,6 +740,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     const shownCost = cost && heatCost(action.type);
     if (cost && !canCheat(action.type)) fail('Too much Heat to cheat again');
     const caughtOdds = catchChance(action.type);
+    // A Move or a cheat used here (Clean Hands at Sal's table).
+    if (['peek', 'burn', 'sleight', 'kick', 'bump'].includes(action.type)) S.node.moved = true;
     const skip = rollFizzle(game, log);
     const events = ENGINES[game].apply(s, action, envFor(game, log, skip));
     endEffects();
@@ -695,6 +750,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     let gain = S.run.heat - heatBefore + cost;
     if (cost) {
       S.stats.cheats = (S.stats.cheats ?? 0) + 1;
+      featCheck('cheat', { type: action.type }, log);
       log.push({ type: 'note', text: '+' + shownCost + ' Heat', source: action.type[0].toUpperCase() + action.type.slice(1) });
       // Rolled on its own stream after the action, so the cheat's result never depends on it.
       if (!S.run.caught && rng.stream('heat').next() < caughtOdds) {
@@ -741,6 +797,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       }
     }
 
+    if (events.some((e) => ['settle', 'spin', 'freeSpins'].includes(e.type))) featCheck('round', { game, events, action }, log);
     if (S.node.bossState && events.some((e) => e.type === 'settle' || e.type === 'spin')) S.node.bossState = bossPick(S.node.bossState);
 
     const b = S.node.bounty;
@@ -796,7 +853,9 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       broke: s.bankroll < n.minimum, errand, partnerCut: partnerCutTaken,
     };
     unlockBuilds();
+    featCheck('table', { result: n.result });
     if (n.unlocks) n.result.unlocks = n.unlocks;
+    if (n.feats) n.result.feats = n.feats.map((id) => FEAT_BY_ID[id].name);
     if (!S.buildTest && !S.tutorial && n.result.beaten && boss().id === 'sal') recordSalBeaten(storage);
     S.session = null;
     S.stats.tables++;
@@ -837,7 +896,11 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   function collect() {
     const n = S.node;
     if (S.screen !== 'table' || !n?.result) fail('No session to collect');
-    if (n.type === 'boss') S.bosses[boss().id] = { beaten: n.result.beaten, net: n.result.net };
+    if (n.type === 'boss') {
+      S.bosses[boss().id] = { beaten: n.result.beaten, net: n.result.net };
+      // Past the boss: the Velvet Rope, or dawn.
+      featCheck('rope');
+    }
     if (n.type === 'boss' && actNo() >= ACTS) return toDawn();
     const reward = { count: PICKS[n.result.tier], tierBonus: 0 };
     runBus().fire('run:reward', { reward, run: S.run });
@@ -855,7 +918,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     const minimum = n.game === 'slots' ? n.minimum * 4 : n.minimum;
     n.rewards = rollRewards(rng.stream('rewards'), {
       game: n.game, tier: n.result.tier, minimum, owned: owned(),
-      count: reward.count, tierBonus: reward.tierBonus, highRoller: n.type === 'highroller', legendary,
+      count: reward.count, tierBonus: reward.tierBonus, highRoller: n.type === 'highroller', legendary, open: openPool,
     });
     // Replace one ordinary pick, preserving the first guaranteed Legendary
     // and the RNG stream. Declining the partner spends the invitation too.
@@ -866,6 +929,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     }
     n.stage = 'pick';
     if (n.result.beaten) n.bossCharms = bossCharms(boss().id).filter((id) => !owns(id));
+    discover([...n.rewards.filter((o) => o.kind === 'item').map((o) => o.id), ...(n.bossCharms ?? [])]);
     S.screen = 'reward';
     save();
     officeCheck('reward');
@@ -885,6 +949,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
         S.stats.rewardCash += opt.amount;
       }
       n.taken = opt;
+      if (i === null) S.stats.skips = (S.stats.skips ?? 0) + 1;
       if (n.bossCharms?.length) {
         n.stage = 'boss';
         save();
@@ -899,6 +964,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   function completeNode() {
     const n = S.node;
     if (n.id) {
+      S.stats.nodes = (S.stats.nodes ?? 0) + 1;
       S.done.push(n.id);
       S.at = n.id;
       S.scramLock = false;
@@ -1014,7 +1080,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   // ---------- Gift Shop ----------
 
   function giftStock(options) {
-    const stock = shopStock(rng.stream('shop'), owned(), options);
+    const stock = shopStock(rng.stream('shop'), owned(), { ...options, open: openPool });
     if (!S.build) return stock;
     // Keep the three game slots and the regular shop stream. One general
     // slot lets players branch out without duplicating their pair.
@@ -1064,6 +1130,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     spend(rerollPrice());
     S.shopUses.reroll++;
     S.node.stock = giftStock();
+    discover([...S.node.stock.items.map((x) => x.id), ...S.node.stock.drinks.map((x) => x.id)]);
     save();
   }
 
@@ -1138,7 +1205,13 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (S.session && midRound(S.session.game)) fail('Finish the round first');
     if (!['table', 'map', 'reward', 'encounter', 'bar', 'shop', 'booth', 'cage', 'actEnd'].includes(S.screen)) fail('Not now');
     const session = S.screen === 'table' ? S.session : null;
-    const text = DRINK_BY_ID[id].use({ run: S.run, session, caps: caps(), effects: S.effects, recharge: () => recharge(session) });
+    const take = (share) => {
+      const amount = Math.floor((session ? session.bankroll : S.bankroll) * share / 10) * 10;
+      if (session) session.bankroll -= amount;
+      else S.bankroll -= amount;
+      return amount;
+    };
+    const text = DRINK_BY_ID[id].use({ run: S.run, session, caps: caps(), effects: S.effects, recharge: () => recharge(session), take });
     S.drinks.splice(index, 1);
     save();
     officeCheck(S.screen);
@@ -1180,6 +1253,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     S.bankroll = o.session.bankroll;
     if (inbetween.isOver(o.session)) {
       // Lost, with Cheat items: Carmine wants one of them, or a marker for a quarter of what you walked in with.
+      if (!o.session.won) S.stats.officeLosses = (S.stats.officeLosses ?? 0) + 1;
       if (!o.session.won && cheats().length) o.penalty = { marker: Math.max(1, Math.ceil((o.entry ?? S.bankroll) * OFFICE_MARKER)), paid: null };
       // Pulled aside below 40 Heat? Carmine doesn't add any.
       S.run.heat = Math.min(S.run.heat, HEAT.afterOffice);
@@ -1590,6 +1664,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   /** After Gaetano's table. */
   function toDawn() {
     const n = S.node;
+    S.stats.nodes = (S.stats.nodes ?? 0) + 1;
     S.done.push(n.id);
     S.at = n.id;
     S.scramLock = false;
@@ -1639,15 +1714,6 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     return gap;
   }
 
-  /** Burnout feats and the milestones you get to keep. */
-  function feats(id) {
-    const out = [];
-    const peak = S.stats.peak;
-    if (!S.tutorial && ['busted', 'cutOff', 'collected'].includes(id) && peak >= icarusLine(house().price)) out.push('icarus');
-    if (id === 'cutOff' && S.walkout?.mood === 'gaetano') out.push('flameout');
-    return out;
-  }
-
   function end(id) {
     const won = ['scrammed', 'dawnWin'].includes(id);
     // Money left behind at the Walk Out takes the milestones above what you carried out with it.
@@ -1660,9 +1726,20 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       clock: S.clock, act: actNo(), rows: node?.row ?? 0, tutorial: S.tutorial,
       milestones: S.milestones.map((m) => ({ ...m, awarded: kept(m) })),
       leftBehind: left,
-      feats: feats(id),
       mood: S.walkout?.mood ?? null,
     };
+    featCheck('end', { ending: S.ending });
+    // Feats done for the first time tonight, in the order they happened.
+    S.ending.feats = [...(S.feats ?? [])];
+    S.ending.clout = cloutFor(S, house().tier ?? 1);
+    S.ending.respect = respectFor(S);
+    if (keeps()) {
+      const a = archetype();
+      recordNight(S.nightId, {
+        clout: S.ending.clout.total, respect: S.ending.respect, won, tutorial: S.tutorial,
+        entry: { name: S.sucker.name, job: S.sucker.job, archetype: a.id, ending: id, won, netWorth: S.ending.netWorth, act: actNo() },
+      }, storage);
+    }
     S.session = null;
     S.screen = 'end';
     save();
@@ -1716,6 +1793,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     house,
     netWorth,
     cash,
+    featCheck,
+    openPool,
     owns,
     name,
     slotClash,

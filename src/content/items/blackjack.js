@@ -49,7 +49,7 @@ export const blackjackItems = [
     family: 'charm',
     rarity: 'uncommon',
     tags: ['blackjack'],
-    unlock: 'start',
+    unlock: 'feat:back_to_back',
     setup: (cfg) => { cfg.rules.blackjackPays = 2; },
   },
   {
@@ -60,7 +60,7 @@ export const blackjackItems = [
     family: 'charm',
     rarity: 'uncommon',
     tags: ['blackjack'],
-    unlock: 'start',
+    unlock: 'feat:split_sweep',
     hooks: {
       'payout:xmult': ({ session, payout }) => {
         const won = (h) => h.result === 'win' || h.result === 'charlie';
@@ -76,7 +76,7 @@ export const blackjackItems = [
     family: 'charm',
     rarity: 'rare',
     tags: ['blackjack'],
-    unlock: 'start',
+    unlock: 'feat:five_cards',
     setup: (cfg) => { cfg.rules.charlie = 5; },
   },
 
@@ -119,7 +119,7 @@ export const blackjackItems = [
     family: 'shoe',
     rarity: 'common',
     tags: ['blackjack'],
-    unlock: 'start',
+    unlock: 'feat:three_card_21',
     card: { rank: '7', suit: 'H' },
     setup: shoeCard('7', 'H', 'lucky_seven'),
     hooks: {
@@ -186,7 +186,7 @@ export const blackjackItems = [
     family: 'charm',
     rarity: 'rare',
     tags: ['blackjack'],
-    unlock: 'start',
+    unlock: 'feat:clean_sal',
     hooks: {
       'session:start': ({ session }) => {
         for (const k of Object.keys(session.charges)) if (session.charges[k] > 0) session.charges[k] += 1;

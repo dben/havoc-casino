@@ -88,6 +88,9 @@ export const itemArt = {
   two_dollar_watch: watch(silver)+text('2',ink,12,14,21),
   hot_hand: fire+tilt('<g transform="translate(6 8) scale(.74)">'+glove(gold)+'</g>',-20),
   comeback_kid: disc(16,16,12,'none',mint,3)+tilt(arrow,-45),
+  // Icarus's charm: two feathered wings, one dripping wax.
+  wax_wings: path('M15 12Q8 2 2 6Q3 15 10 18Q12 19 15 16Z',cream)+path('M17 12Q24 2 30 6Q29 15 22 18Q20 19 17 16Z',cream)+
+    path('M5 8L11 15M8 6L13 14M27 8L21 15M24 6L19 14','none',gold,1.2)+disc(16,15,2.4,gold)+path('M23 18V24','none',gold,2)+disc(23,26,2,gold,'none'),
   mirror_shades: path('M2 11H30L28 20Q22 28 17 17H15Q10 28 4 20Z',sky)+path('M7 18L11 13M20 18L24 13','none',cream,2),
   big_score: bills+starPin,
   sals_pen: tilt(path('M13 3H20V24L16 30 13 24Z',gold)+box(12,4,9,12,sky),35),
@@ -156,6 +159,9 @@ export const itemArt = {
   champagne: path('M9 3H23L21 17Q16 23 11 17Z',gold)+path('M16 19V29M10 29H22','none',cream,2)+disc(15,8,2,cream),
   long_island: glass(gold,mint),
   bloody_mary: glass(red,mint),
+  // Flameout's drink: a tumbler of grey ash with one ember still going.
+  ashes: path('M7 9H25L23 28H9Z','#8a8496',cream)+path('M8 15Q16 12 24 15','none',ink,1.2)+disc(13,22,1.8,'#5b5566','none')+
+    disc(19,20,2.6,red,'none')+disc(19,20,1.2,gold,'none')+path('M15 7Q13 4 16 2M20 7Q18 4 21 2','none',silver,1.4),
 
   // Gaetano's builds: one starter and one partner per direction.
   // Losses charge a win: brass knuckles sparking, and the comedy mask that laughs last.

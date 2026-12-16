@@ -1,4 +1,5 @@
 // Node screens: the reward pick, Encounters, Stan's Bar, the Gift Shop, Gaetano's Booth, the Cage.
+import { FEAT_BY_ID } from '../../content/feats.js';
 import { itemIcon } from '../icons.js';
 import { h } from '../dom.js';
 import { btn, plaque, money, RARITY_COLOR } from '../widgets.js';
@@ -137,6 +138,7 @@ export function bar(run, ui) {
         n.stan.map((id) => rowItem(id, ITEM_BY_ID[id].text, BAR.items[id],
           btn('Buy', { class: 'tiny', onclick: ui.do(() => run.buyStan(id)) }))),
         n.gift ? h('div', { class: 'small' }, `Stan gave you the ${ITEM_BY_ID[n.gift].name}.`) : null,
+        (n.feats ?? []).map((id) => h('b', { class: 'small' }, `Feat · ${FEAT_BY_ID[id].name}`)),
         h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Back to the floor', { onclick: ui.do(() => run.leaveNode()) }))),
       tutorialTip(run, 'bar'),
       sidePanel(run, ui)));

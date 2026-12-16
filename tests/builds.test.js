@@ -73,8 +73,8 @@ describe('Gaetano’s build offers', () => {
 
   it('keeps test night progress separate and applies the loan exactly once', () => {
     const store = storage();
-    const profile = loadProfile(store);
     start(store).takeBuild('sharp');
+    const profile = loadProfile(store);
     const r = start(store, true);
     r.takeBuild('debtor');
     expect(r.state).toMatchObject({ bankroll: 15000, markers: 5000 });

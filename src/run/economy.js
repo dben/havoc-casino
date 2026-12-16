@@ -113,9 +113,22 @@ export function compTier(action, minimum) {
   return tier;
 }
 
-/** Items the reward pool can offer: unlocked at start, not Stan's or a boss's. */
+/**
+ * Is an item or drink in this player's pool? Open from the start, or opened by a feat in
+ * `feats` (a Set of feat ids, or 'all'). Boss and build items have their own ways in.
+ */
+export const isOpen = (def, feats = new Set()) => (def.unlock ?? 'start') === 'start'
+  || (def.unlock.startsWith('feat:') && (feats === 'all' || feats.has(def.unlock.slice(5))));
+/** The first-boot pool: what a new profile can find. */
+export const FIRST_BOOT = (def) => isOpen(def);
+
+/**
+ * Items the reward pool can offer: open (filter.open, a predicate; the first-boot pool
+ * without one), not Stan's or a boss's.
+ */
 function pool(filter = {}) {
-  return ITEMS.filter((it) => it.unlock === 'start' && !it.tags.includes('stan')
+  const open = filter.open ?? FIRST_BOOT;
+  return ITEMS.filter((it) => open(it) && !it.tags.includes('stan')
     && (!filter.family || it.family === filter.family)
     && (!filter.game || it.game === filter.game)
     && (!filter.rarity || it.rarity === filter.rarity)
@@ -140,7 +153,7 @@ export const randomPocket = (stream) => stream.pick([0, '00', ...Array.from({ le
 /**
  * Roll a reward pick.
  * @param stream   rng.stream('rewards')
- * @param opts     { game, tier, minimum, owned: Set of ids, count?, tierBonus?, highRoller?, legendary? }
+ * @param opts     { game, tier, minimum, owned: Set of ids, count?, tierBonus?, highRoller?, legendary?, open? }
  * @returns        options: { kind: 'item', id, params? } | { kind: 'cash', amount }, plus Skip in the UI
  */
 export function rollRewards(stream, opts) {
@@ -148,6 +161,7 @@ export function rollRewards(stream, opts) {
   const count = (opts.count ?? PICKS[Math.min(3, opts.tier)]) + (opts.extra ?? 0);
   const odds = ODDS[tier];
   const exclude = new Set(opts.owned);
+  const open = opts.open;
   const out = [];
   const addItem = (id) => {
     if (!id) return false;
@@ -158,11 +172,11 @@ export function rollRewards(stream, opts) {
   };
   const rarity = (min = 0) => RARITIES[Math.max(min, stream.weighted(odds))];
 
-  if (opts.legendary) addItem(pickItem(stream, { rarity: 'legendary', exclude, tag: 'boss' }));
+  if (opts.legendary) addItem(pickItem(stream, { rarity: 'legendary', exclude, tag: 'boss', open }));
   if (opts.highRoller) {
-    addItem(pickItem(stream, { rarity: rarity(), family: 'charm', exclude }));
+    addItem(pickItem(stream, { rarity: rarity(), family: 'charm', exclude, open }));
     while (out.length < count) {
-      if (!addItem(pickItem(stream, { rarity: rarity(2), game: opts.game, exclude }))) break;
+      if (!addItem(pickItem(stream, { rarity: rarity(2), game: opts.game, exclude, open }))) break;
     }
   }
   let cash = false;
@@ -172,9 +186,9 @@ export function rollRewards(stream, opts) {
       cash = true;
       out.push({ kind: 'cash', amount: Math.round(((CASH_REWARD[0] + stream.int(CASH_REWARD[1] - CASH_REWARD[0] + 1)) * opts.minimum) / 10) * 10 });
     } else if (r < 0.4) {
-      addItem(pickItem(stream, { rarity: rarity(), family: 'charm', game: 'any', exclude }));
+      addItem(pickItem(stream, { rarity: rarity(), family: 'charm', game: 'any', exclude, open }));
     } else {
-      addItem(pickItem(stream, { rarity: rarity(), game: opts.game, exclude }));
+      addItem(pickItem(stream, { rarity: rarity(), game: opts.game, exclude, open }));
     }
   }
   return out;
@@ -198,20 +212,20 @@ export const drinkPrice = (id, act = 1) => Math.round((drinks.find((d) => d.id =
 export const REMOVE_PRICE = { base: 500, step: 250 };
 export const REROLL_PRICE = { base: 200, step: 100 };
 
-/** Gift Shop stock: 3 charms (+extra), one rig item per game, 2 drinks. */
-export function shopStock(stream, owned, { rarityOdds = ODDS[1], extra = 0 } = {}) {
+/** Gift Shop stock: 3 charms (+extra), one rig item per game, 2 drinks. `open`: the pool predicate. */
+export function shopStock(stream, owned, { rarityOdds = ODDS[1], extra = 0, open = FIRST_BOOT } = {}) {
   const exclude = new Set(owned);
   const rarity = () => RARITIES[stream.weighted(rarityOdds)];
   const items = [];
   for (let i = 0; i < 3 + extra; i++) {
-    const id = pickItem(stream, { rarity: rarity(), family: 'charm', game: 'any', exclude });
+    const id = pickItem(stream, { rarity: rarity(), family: 'charm', game: 'any', exclude, open });
     if (id) { exclude.add(id); items.push(id); }
   }
   for (const game of ['blackjack', 'roulette', 'slots']) {
-    const id = pickItem(stream, { rarity: rarity(), game, exclude });
+    const id = pickItem(stream, { rarity: rarity(), game, exclude, open });
     if (id) { exclude.add(id); items.push(id); }
   }
-  const ds = stream.shuffle(drinks.map((d) => d.id)).slice(0, 2);
+  const ds = stream.shuffle(drinks.filter(open).map((d) => d.id)).slice(0, 2);
   return {
     items: items.map((id) => ({ id, params: ITEM_BY_ID[id].params?.pocket !== undefined ? { pocket: randomPocket(stream) } : undefined, sold: false })),
     drinks: ds.map((id) => ({ id, sold: false })),

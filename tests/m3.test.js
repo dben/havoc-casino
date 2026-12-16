@@ -238,7 +238,7 @@ describe('High Water and feats', () => {
     const safe = onFloor('HW-4');
     safe.state.bankroll = 1_100_000;
     safe.save();
-    expect(safe.end('scrammed').feats).toEqual([]);
+    expect(safe.end('scrammed').feats).not.toContain('icarus');
   });
 });
 
