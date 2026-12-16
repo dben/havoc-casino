@@ -622,7 +622,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   /**
    * The boss's move before each round.
    * Valentina names a pocket that pays nothing, often one you've rigged.
-   * Gaetano pockets one of your items for the hand.
+   * Gaetano pockets one of your charms for the hand.
    */
   function bossPick(st) {
     const stream = rng.stream('boss');
@@ -631,7 +631,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       return { id: st.id, pocket: mine.length && stream.next() < 0.5 ? stream.pick(mine) : randomPocket(stream) };
     }
     if (st.id === 'gaetano') {
-      const pool = itemsFor(S.items, 'blackjack').filter((it) => it.hooks && !it.tags.includes('run'));
+      const pool = itemsFor(S.items, boss().game).filter((it) => it.hooks && !it.tags.includes('run'));
       return { id: st.id, taken: pool.length ? stream.pick(pool).id : null };
     }
     return { id: st.id };

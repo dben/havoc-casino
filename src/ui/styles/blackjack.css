@@ -95,3 +95,19 @@
 .bj-table .bet-presets { left: 128px; }
 .bj-table .hand-box:has(~ .hand-box) .hand:has(.card:nth-child(6)) .card + .card,
 .bj-table .hand-box + .hand-box .hand:has(.card:nth-child(6)) .card + .card { margin-left: -45px; }
+
+/* Sette e Mezzo: Gaetano's table reuses the blackjack felt. */
+.sm-print {
+  position: absolute;
+  left: 0; right: 0; top: 150px;
+  pointer-events: none;
+  text-align: center;
+  color: var(--plaque-gold);
+  text-shadow: 0 1px 1px #001b11;
+  font-family: Georgia, serif;
+}
+.sm-title { font-size: 19px; font-weight: bold; letter-spacing: 3px; }
+.sm-pays { margin-top: 6px; font-size: 16px; font-weight: bold; color: var(--felt-line); }
+.sm-rules { margin-top: 8px; font-size: 13px; color: var(--felt-line); }
+.sm-table .card svg { display: block; }
+.result-tag.natural { background: #b8860b; }

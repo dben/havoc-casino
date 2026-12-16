@@ -142,12 +142,12 @@ describe('bosses', () => {
     expect(run.state.session?.net ?? r.summary.net).toBe(-10000);
   });
 
-  it('Gaetano holds one of your blackjack items each hand, and his table leads to dawn', () => {
+  it('Gaetano deals Sette e Mezzo, holds one of your charms each hand, and his table leads to dawn', () => {
     const run = toAct(onFloor('GAE-1'), 3);
     run.state.items = [{ id: 'lucky_penny', state: {} }];
     run.state.bankroll = 100000;
     enterType(run, 'boss');
-    expect(run.state.session.game).toBe('blackjack');
+    expect(run.state.session.game).toBe('settemezzo');
     expect(run.state.node.bossState.taken).toBe('lucky_penny');
     expect(run.ctl.dealer().sub).toBe('Holding your Lucky Penny');
     // A held item adds nothing: play out and check no Lucky Penny payout shows.
@@ -155,8 +155,8 @@ describe('bosses', () => {
     let r;
     do {
       const ses = run.state.session;
-      const a = ses.phase === 'bet' ? { type: 'bet', amount: ses.minimum } : ses.phase === 'insurance' ? { type: 'decline' } : { type: 'stand' };
-      r = run.ctl.act('blackjack', a);
+      const a = ses.phase === 'bet' ? { type: 'bet', amount: ses.minimum } : { type: 'stand' };
+      r = run.ctl.act('settemezzo', a);
       for (const e of r.log ?? []) if (e.source) sources.push(e.source);
     } while (!r.over);
     expect(sources).not.toContain('Lucky Penny');

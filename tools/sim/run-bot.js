@@ -18,6 +18,7 @@ import { policies as bjBots } from '../../src/games/blackjack/policies.js';
 import { policies as rlBots, readCroupier } from '../../src/games/roulette/policies.js';
 import { policies as slBots } from '../../src/games/slots/policies.js';
 import { policies as ibBots } from '../../src/games/inbetween/policies.js';
+import { policies as smBots } from '../../src/games/settemezzo/policies.js';
 import { ENCOUNTER_BY_ID } from '../../src/content/encounters.js';
 import { ITEM_BY_ID } from '../../src/content/items/index.js';
 import { QUIRK_BY_ID } from '../../src/content/quirks.js';
@@ -148,7 +149,7 @@ function tableAction(run, s, legal, stream, st) {
   return action;
 }
 
-const BOTS = { blackjack: bjBots, roulette: rlBots, slots: slBots };
+const BOTS = { blackjack: bjBots, roulette: rlBots, slots: slBots, settemezzo: smBots };
 export const RUN_STYLES = {
   random: { bot: 'random', share: 0, scram: 0.5, randomPicks: true },
   casual: { bot: 'casual', share: 0, scram: 0 },
@@ -172,7 +173,7 @@ function sized(game, s, action, share, st = {}) {
     const unit = Math.max(s.minimum, Math.floor((s.bankroll * st.spreadUnit) / s.minimum) * s.minimum);
     return { type: 'bet', amount: Math.max(s.minimum, Math.min(s.maximum, s.bankroll, Math.min(units, st.maxUnits ?? 8) * unit)) };
   }
-  if (game === 'blackjack' && action.type === 'bet') {
+  if ((game === 'blackjack' || game === 'settemezzo') && action.type === 'bet') {
     const amount = Math.min(s.maximum, s.bankroll, Math.floor(target / s.minimum) * s.minimum);
     return { type: 'bet', amount: Math.max(s.minimum, amount) };
   }

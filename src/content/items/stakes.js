@@ -22,6 +22,7 @@ export function roundStake(session, state = {}) {
   if (session.game === 'roulette') return sum(session.lastBets ?? [], (b) => b.amount);
   if (session.game === 'blackjack') return sum(session.hands ?? [], (h) => h.bet);
   if (session.game === 'slots') return session.pending?.bet ?? 0;
+  if (session.game === 'settemezzo') return session.bet ?? 0;
   return state.placed ?? 0;
 }
 

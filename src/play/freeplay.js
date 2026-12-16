@@ -9,7 +9,7 @@ import * as roulette from '../games/roulette/engine.js';
 import * as slots from '../games/slots/engine.js';
 
 export const ENGINES = { blackjack, roulette, slots };
-export const GAME_NAMES = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots' };
+export const GAME_NAMES = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots', settemezzo: 'Sette e Mezzo' };
 export const TABLE_MINIMUMS = [25, 100, 500];
 export const BANKROLLS = [1000, 10000, 50000, 250000];
 export const SLOT_MACHINES = ['luckySevens', 'fruitStand', 'standard'];

@@ -238,7 +238,7 @@ if (only === 'all' || only === 'run') {
   section('Whole nights: where the money comes from (mean per night)', table(
     ['Bot', 'Table play', 'Cash rewards', 'Bounties', 'Seat fees', 'Vig'], money2,
   ));
-  const GAME = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots' };
+  const GAME = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots', settemezzo: 'Sette e Mezzo' };
   const gameRows = Object.entries(games).sort(([x], [y]) => x.localeCompare(y)).map(([k, g]) => {
     const [name, act] = k.split(/:(?=\d$)/);
     const [game, boss] = name.split(':');

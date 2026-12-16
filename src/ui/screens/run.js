@@ -8,6 +8,7 @@ import { sessionOver } from '../table.js';
 import blackjack from './blackjack.js';
 import roulette from './roulette.js';
 import slots from './slots.js';
+import settemezzo from './settemezzo.js';
 import { shrine, offer, actEnd, dawn, door, ending } from '../run/start.js';
 import { floor } from '../run/map.js';
 import { reward, encounter, bar, shop, booth, cage } from '../run/nodes.js';
@@ -16,7 +17,7 @@ import { nodeName, tutorialTip } from '../run/common.js';
 import { ACT_NAMES } from '../../run/economy.js';
 import { markTutorialDone } from '../../meta/profile.js';
 
-const TABLES = { blackjack, roulette, slots };
+const TABLES = { blackjack, roulette, slots, settemezzo };
 const VIEWS = { shrine, offer, map: floor, reward, encounter, bar, shop, booth, cage, office, walkout, actEnd, dawn, door };
 
 const TITLES = {

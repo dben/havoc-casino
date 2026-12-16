@@ -39,7 +39,7 @@ export function nodeName(n) {
 const BOSS_LINES = {
   sal: ['Reshuffles every hand, hits soft 17', 'Play all 8 hands. Finish ahead to win his charm'],
   valentina: ['Names a number before each spin: if the ball lands there, nothing pays', 'Play all 8 spins. Finish ahead to win her charm'],
-  gaetano: ['Dawn. Each hand he pockets one of your items', 'Beat him and walk out with everything'],
+  gaetano: ['Dawn. Sette e Mezzo: closest to 7½', 'Each hand he pockets one of your charms', 'Play all 8 hands. Finish ahead to win'],
 };
 
 /** Short lines describing a node, for map cards and tooltips. */

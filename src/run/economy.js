@@ -6,9 +6,10 @@ import { drinks } from '../content/drinks.js';
 import * as blackjack from '../games/blackjack/engine.js';
 import * as roulette from '../games/roulette/engine.js';
 import * as slots from '../games/slots/engine.js';
+import * as settemezzo from '../games/settemezzo/engine.js';
 
-export const ENGINES = { blackjack, roulette, slots };
-export const GAME_NAMES = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots' };
+export const ENGINES = { blackjack, roulette, slots, settemezzo };
+export const GAME_NAMES = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots', settemezzo: 'Sette e Mezzo' };
 
 export const HOUSES = [
   { id: 'starter', name: 'The Starter Home', price: 250000, tier: 1 },
@@ -30,7 +31,7 @@ export const ACT_BG = { 1: 'bg.lobby', 2: 'bg.highlimit', 3: 'bg.backroom' };
 export const BOSSES = {
   1: { id: 'sal', name: 'Sal', title: 'Sal, the Pit Boss', game: 'blackjack', portrait: 'portrait.sal', sub: 'Pit boss · Act 1 boss' },
   2: { id: 'valentina', name: 'Countess Valentina', title: 'Countess Valentina', game: 'roulette', portrait: 'portrait.valentina', sub: 'High Limit Salon · Act 2 boss' },
-  3: { id: 'gaetano', name: 'Gaetano', title: "Gaetano's Table", game: 'blackjack', portrait: 'portrait.gaetano', sub: 'Dawn · His table, his rules' },
+  3: { id: 'gaetano', name: 'Gaetano', title: "Gaetano's Table", game: 'settemezzo', portrait: 'portrait.gaetano', sub: 'Dawn · His table, his rules' },
 };
 
 // ---------- Minimums ----------
