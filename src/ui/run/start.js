@@ -207,7 +207,7 @@ export function actEnd(run, ui) {
   const dealPanel = deal && h('div', { class: 'abs panel bevel-out col', style: { left: '424px', width: '360px', top: '40px', gap: '4px' } },
     h('h3', {}, 'Gaetano has a deal'),
     h('p', { class: 'small' }, talk(run, 'gaetano.ropeDeal', '', money(deal.waived))),
-    h('p', { class: 'small' }, `Borrow ${money(deal.credit)} and enter with ${money(S.bankroll + deal.credit)} in cash. After vig you'll owe ${money(debt)}.`),
+    h('p', { class: 'small' }, describe(`Borrow ${money(deal.credit)} and enter with ${money(S.bankroll + deal.credit)} in cash. After vig you'll owe ${money(debt)}.`)),
     debt > S.credit ? h('b', { class: 'small' }, 'Over your credit limit. Collection starts immediately.') : null,
     deal.options.map((o) => btn(`${o.name}: ${o.cost}`, { class: 'wide', onclick: ui.do(() => run.takeDeal(o.id)) })),
     h('p', { class: 'small' }, 'Or call it a night.'));
@@ -323,7 +323,7 @@ export function ending(run, ui, go) {
   const e = S.ending;
   const end = ENDINGS[e.id] ?? ENDINGS.busted;
   const won = e.won;
-  const stat = (label, value) => h('div', { class: 'row' }, h('span', { class: 'label grow' }, label), h('b', {}, value));
+  const stat = (label, value) => h('div', { class: 'row' }, h('span', { class: 'label grow' }, describe(label)), h('b', {}, value));
   const where = e.id === 'dawnWin' || e.id === 'dawnShort' || e.id === 'collected' ? 'Dawn, Gaetano\'s table'
     : e.rows > (S.map?.rows ?? 10) ? `Act ${e.act} boss` : e.rows ? `Act ${e.act}, row ${e.rows}` : `The start of Act ${e.act}`;
   return h('div', { class: 'screen', style: { backgroundImage: `url(${asset(end.bg)})` } },

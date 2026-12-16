@@ -13,7 +13,7 @@ export const LINES = {
       '"Lovely night for it. You look like someone who could use a friend."',
       '"There you are. I had a feeling you\'d come tonight."',
       '"Light a candle. It can\'t hurt. Then come see me before you go in."',
-      '"San Gaetano looks after people like you. So do I, for a small consideration."',
+      '"San Gaetano looks after people like you. I\'m happy to help, for a small consideration."',
       '"You have the look of somebody about to win it all back. I like that look."',
     ],
     offer: [
@@ -172,9 +172,9 @@ export const LINES = {
       (m) => `"You're ${m} short of the house. Bet big where the rules help you and small everywhere else."`,
     ],
     heat: [
-      (h) => `"They're watching you. Heat ${h}. Cheat items start to fail past 25."`,
-      (h) => `"Security keeps looking this way. You're at ${h} Heat, and Cheat items can fizzle past 25."`,
-      (h) => `"Heat ${h}. The eye in the sky knows your face now, so expect a few Cheat items to misfire."`,
+      '"They\'re watching you. Cheat items start to fail past 25 Heat."',
+      '"Security keeps looking this way. Past 25 Heat, Cheat items can fizzle."',
+      '"The eye in the sky knows your face now. Expect a few Cheat items to misfire."',
     ],
     markers: [
       (m) => `"You owe Gaetano ${m}. He'll add a quarter to it every act."`,

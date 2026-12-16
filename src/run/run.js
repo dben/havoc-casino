@@ -1001,7 +1001,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     const key = `${S.seed}|${S.node.id}|${S.node.asked}`;
     if (nw >= price) lines.push(say('stan.haveHouse', key));
     else lines.push(say('stan.needMore', key, formatMoney(price - nw)));
-    if (S.run.heat >= HEAT.watched) lines.push(say('stan.heat', key, S.run.heat));
+    if (S.run.heat >= HEAT.watched) lines.push(say('stan.heat', key));
     if (S.markers) lines.push(say('stan.markers', key, formatMoney(S.markers)));
     const ahead = mapNode(S.node.id).next.map(mapNode).filter((n) => isTable(n));
     const kind = ahead.find((n) => ['la_partage', 'das', 'surrender', 'hot_machine', 'loose_wild', 'extra_line', 'rookie'].includes(n.quirk?.id));

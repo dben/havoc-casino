@@ -72,9 +72,18 @@ export const TERMS = {
     title: 'Markers',
     lines: [
       'Money you owe Gaetano.',
-      '+25% vig at the start of each act.',
+      '+25% interest (vig) at the start of each act.',
       'Owe more than your credit line then, and Carmine comes to collect.',
       'Repay at the Booth or the Cage. All due at dawn.',
+    ],
+  },
+  vig: {
+    match: /\b[Vv]ig\b/,
+    title: 'Vig',
+    lines: [
+      'Gaetano\'s interest on markers.',
+      '+25% of what you owe, added when each new act starts.',
+      'A marker taken at the Velvet Rope skips its first one.',
     ],
   },
   cheat: {

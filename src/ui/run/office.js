@@ -67,7 +67,7 @@ export function office(run, ui) {
               S.items.map((e, i) => (ITEM_BY_ID[e.id]?.tags.includes('cheat')
                 ? btn(`Give up ${itemLabel(e)}`, { class: 'wide', onclick: ui.do(() => run.officePay({ item: i })) }) : null)),
               btn(`Owe Gaetano ${money(o.penalty.marker)}`, { class: 'wide', onclick: ui.do(() => run.officePay({ marker: true })),
-                title: 'A marker: 25% vig each act, and Collection if you owe past your credit line' }))]
+                title: 'A marker: 25% interest each act, and Carmine collects if you owe past your credit line' }))]
           : over
           ? [h('div', { class: 'bevel-in paper' }, describe(s.won
             ? `You win. ${heatAfter}`
