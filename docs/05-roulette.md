@@ -132,9 +132,9 @@ One spin settles several bets at once, so "a win" can mean a winning bet or a wi
 | Generic payout bonuses | Once per spin, only if the spin's net is above $0 (details below) | Any-game charms (Sal's Pen, Gold Cufflinks, Lucky Penny, Velvet Glove, Troll Doll, Four-Leaf Clover, Pinky Ring, Loaded Dice, The Big Score, Comeback Kid, Diamond Cufflinks, Black Pearl) and drinks (Martini, Long Island) |
 | Winning bet | Each winning bet separately | Roulette's own items: Lucky Charm Pocket, Red Dress, Gold Leaf, Déjà Vu, chips |
 | Refunds | Each losing bet can earn them, but together they never take the spin above $0 | Rabbit's Foot, Whiskey Sour, Copper Pocket, Rubber Chip |
-| Losing bet, no money | Each losing bet separately | Cheap Cigar |
+| Losing round | Once after refunds | Cheap Cigar |
 | Real payout on a lost bet | Paid in full, never capped | Neighbors |
-| Comps | Every chip on the layout | — |
+| Comps | Exposed action under rule 5 | — |
 
 ### What broke
 
@@ -144,9 +144,9 @@ One spin settles several bets at once, so "a win" can mean a winning bet or a wi
 | Red + Black, plus 0 and 00 | Rabbit's Foot | The losing side was refunded: $10,000 Red + $10,000 Black + $500 each on 0 and 00 made a sure $7,000–$9,000 on the first spin of every session. **Fixed** by the refund cap |
 | Red + Black | Lucky Penny, Velvet Glove | Counted as a winning round on 36 of 38 pockets at no risk; Velvet Glove also added +1 Heat per spin. **Fixed:** they need a spin that made money |
 | All 38 straight-ups; three dozens + 0 + 00 | Sal's Pen | +0.1 Mult on each winning bet made a covered wheel a sure profit. **Fixed:** generic bonuses pay on the spin's net |
-| 10 straight-ups at the minimum | Cheap Cigar | About −9.7 Heat per spin for the cost of the house edge on 10 units. Open |
+| 10 straight-ups at the minimum | Cheap Cigar | Fixed. A loss removes 3 Heat once |
 | Every bet that covers 17 | Lucky Charm Pocket | +1 table minimum per covering bet when 17 hits. Open |
-| Red + Black | Comps | Gold comps with almost no variance. Costs the same edge per dollar as any bet, so this one is minor. Open |
+| Red + Black | Comps | Fixed. Matched wagers earn no comps |
 
 ### Proposed rules
 
@@ -161,14 +161,14 @@ One spin settles several bets at once, so "a win" can mean a winning bet or a wi
 
 3. **Round-scope effects work on the round, not each bet.** A round-scope flat bonus is paid once. A round-scope Mult applies to the round's base net, shown as one line in the payout tally.
 4. **Refunds can't make a round profitable.** All refunds in one round together can't lift its net above $0. Paying wins (Neighbors) aren't refunds and aren't capped.
-5. **Opposing even-money bets cancel for comps.** Red against Black, Odd against Even, and 1–18 against 19–36 count only the difference between the two. Leave other hedges alone unless the sim finds a problem.
+5. **Hedges cancel for comps (built).** Subtract the smallest base return including stakes across pockets 1–36 from total action. A layout with no profitable outcome on any of the 38 pockets earns nothing. This leaves actual wagers and payouts unchanged.
 
 ### Item changes
 
 | Item | Today | Proposed |
 |------|-------|----------|
 | Rabbit's Foot | ~~First losing bet each session is refunded~~ | **Built (narrower than first proposed):** the first spin each session that loses money gets its first losing bet back, up to that spin's loss. Not the whole loss |
-| Cheap Cigar | −1 Heat per losing bet | −1 Heat per losing round |
+| Cheap Cigar | −1 Heat per losing bet | **Built.** −3 Heat once per losing round after refunds |
 | Lucky Penny, Velvet Glove | Any winning bet makes it a winning round | **Built:** winning round = spin's net > $0 (after roulette's own items) |
 | Troll Doll | +1 Mult on every winning bet of the first spin with a win | **Built:** first spin with net > $0, on that net |
 | Four-Leaf Clover | ×1.5 on every winning bet of every third spin with a win | **Built:** every third spin with net > $0, on that net |

@@ -166,7 +166,7 @@ export function floor(run, ui) {
           h('div', { class: 'panel bevel-out col floor-inventory', style: { width: '170px' } },
             h('h3', {}, 'Drinks'),
             drinkRow(run, ui),
-            h('h3', {}, 'Items'),
+            h('h3', {}, S.build && !S.partnerOffered ? 'Items · Silver for ' + run.buildChoices().find(b => b.id === S.build)?.partner.name : 'Items'),
             h('div', { class: 'scroll-list' }, ownedList(run)))),
         details)),
     dialog);

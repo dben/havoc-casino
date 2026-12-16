@@ -31,14 +31,19 @@ export function sessionOver(ctx, summary, again) {
   if (fp.mode !== 'run') return summaryModal(summary, { again, leave: () => go('freeplay') });
   const sign = summary.net > 0 ? `Up ${money(summary.net)}` : summary.net < 0 ? `Down ${money(-summary.net)}` : 'Even';
   const fee = summary.fee ?? 0;
-  const profit = summary.net + summary.bounty - fee - (summary.confiscated ?? 0) - (summary.fine ?? 0);
+  const cut = summary.partnerCut ?? 0;
+  const profit = summary.net + summary.bounty - fee - (summary.confiscated ?? 0) - (summary.fine ?? 0) - cut;
   const credits = Object.entries(summary.credits ?? {});
   const boss = summary.bossName ?? 'the boss';
   const lines = [
     h('p', {}, `${summary.rounds} ${UNIT[summary.game]}. ${sign}.`),
-    h('p', { class: 'small' }, `Action ${money(summary.action)} · Comps: ${summary.rating}`),
+    h('p', { class: 'small' }, `Action ${money(summary.action)}` +
+      (summary.compAction != null && summary.compAction !== summary.action ? ` (${money(summary.compAction)} counts for comps; hedges cancel)` : '') +
+      ` · Comps: ${summary.rating}`),
+    summary.unlocks?.length ? h('b', {}, 'Unlocked for next night · ' + summary.unlocks.join(', ')) : null,
     summary.bounty ? h('p', { class: 'small' }, `Bounty met: +${money(summary.bounty)}`) : null,
     fee ? h('p', {}, 'Seat fee −' + money(fee)) : null,
+    cut ? h('p', {}, 'Gaetano\'s cut (The Partnership) −' + money(cut)) : null,
     h('b', {}, 'Session profit ' + money(profit)),
     credits.length ? h('div', { class: 'bevel-in paper', style: { maxHeight: '170px', overflow: 'auto' } },
       h('b', {}, 'Direct item effects included above'),
@@ -66,6 +71,11 @@ export function summaryModal(summary, { again, leave }) {
 /** Owned items that apply to this game (game items first, then any-game charms). */
 export const tableItems = (fp, game) => itemsFor(fp.state.items, game).sort((a, b) => (a.game === 'any') - (b.game === 'any'));
 
+const COMP_HELP = {
+  any: 'Comps rate your action: everything you wager this session.',
+  roulette: 'Comps rate your action. A layout counts its stake less what it is sure to get back on 1–36, so Red against Black counts nothing, and a layout that can never win counts nothing.',
+};
+
 // Keep all the run information in one column. Only the item list scrolls.
 export function tableRail(fp, game, controls) {
   const items = itemList(tableItems(fp, game));
@@ -79,10 +89,12 @@ export function tableRail(fp, game, controls) {
   return h('div', { class: 'abs table-rail' }, controls,
     p ? h('div', { class: 'panel bevel-out table-goals' },
       h('h3', {}, 'This stop'),
-      h('div', { class: 'row', title: 'Settled rounds plus earned bounty, less ' + money(p.fee) + ' seat fee' },
+      h('div', { class: 'row', title: 'Settled rounds plus earned bounty, less ' + money(p.fee) + ' seat fee' + (p.partner ? ' and Gaetano\'s cut' : '') },
         h('span', { class: 'grow' }, 'Profit'), h('b', {}, money(p.profit))),
+      p.partner ? h('div', { class: 'row', title: `The Partnership: Gaetano takes ${p.partner.share * 100}% of each winning table's net, rounded up, until Act ${p.partner.until} ends. Bounties don't count; none if you're caught.` },
+        h('span', { class: 'grow' }, `Gaetano ${p.partner.share * 100}% · Act ${p.partner.until}`), h('b', {}, '−' + money(p.partner.cut))) : null,
       h('div', { class: 'row' }, h('span', { class: 'grow' }, p.goal), h('b', {}, p.gap ? money(p.gap) + ' left' : 'Ready')),
-      h('div', { class: 'goal-line' }, h('b', {}, 'Comps · ' + p.rating),
+      h('div', { class: 'goal-line', title: game === 'roulette' ? COMP_HELP.roulette : COMP_HELP.any }, h('b', {}, 'Comps · ' + p.rating),
         p.next ? h('div', {}, money(p.left) + ' to ' + p.next) : null),
       p.bounty ? h('div', { class: 'goal-line' },
         h('b', {}, (p.met ? 'Earned ' : 'Bounty ') + money(p.bounty)),

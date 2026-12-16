@@ -74,6 +74,35 @@ function counted(s, book) {
   return { ...s, count: { ...s.count, running: s.count.running - k.base } };
 }
 
+// Use only visible cards and symbols. Leave the regular policies alone for other kits.
+function buildMove(s, legal) {
+  if (s.game === 'blackjack' && s.marked && legal.some(a => a.type === 'hit')) {
+    const card = ENGINES.blackjack.markedNext(s);
+    if (!card) return null;
+    const cards = s.hands[s.active].cards;
+    const next = handValue([...cards, card]).total;
+    if (next > 21 || (next <= handValue(cards).total && next >= 17)) return { type: 'stand' };
+    if (next >= 19 && legal.some(a => a.type === 'double')) return { type: 'double' };
+    return { type: 'hit' };
+  }
+  if (s.game !== 'slots' || !s.charges.swap) return null;
+  if (!s.bin) return legal.find(a => a.type === 'stash');
+  if (s.phase !== 'adjust') return null;
+  const pays = grid => ENGINES.slots.evaluateGrid(grid, s.lines, s.paytable).pays;
+  let best = pays(s.grid), pick = null;
+  for (const option of legal) {
+    if (option.type !== 'swap') continue;
+    const grid = s.grid.map(row => row.slice());
+    grid[option.row][s.bin.reel] = s.bin.sym;
+    const score = pays(grid);
+    if (score > best) {
+      best = score;
+      pick = option;
+    }
+  }
+  return pick;
+}
+
 // Decide from public table information only. Save some Heat for later tables.
 function tableAction(run, s, legal, stream, st) {
   const expert = st.bot === 'expert';
@@ -158,15 +187,16 @@ function sized(game, s, action, share, st = {}) {
  * @param {string} seed
  * @param {object} opts { style, house, trace }
  */
-export function playRun(seed, { style = 'skilled', house = 'starter', trace = false, skipRewards = false, tutorial = false } = {}) {
+export function playRun(seed, { style = 'skilled', house = 'starter', trace = false, build = null, skipRewards = false, tutorial = false } = {}) {
   const st = RUN_STYLES[style];
-  const run = createRun(null);
+  const run = createRun(null, { buildTest: !!build });
   const stream = createRng(`${seed}:bot`).stream('bot');
   const log = [];
   const S = () => run.state;
   const opening = () => {
     const offer = skipRewards ? S().offers.find((o) => o === 'introductions') ?? S().offers[0] : S().offers[0];
-    run.takeOffer(offer, 17);
+    if (build && !tutorial) run.takeBuild(build);
+    else run.takeOffer(offer, 17);
     run.toFloor();
   };
   if (tutorial) run.startTutorial(seed);
@@ -219,7 +249,7 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
         if (!ses) { run.collect(); break; }
         const engine = ENGINES[ses.game];
         const legal = engine.legalActions(ses);
-        const action = tableAction(run, ses, legal, stream, st);
+        const action = (build && st.careful && buildMove(ses, legal)) || tableAction(run, ses, legal, stream, st);
         const r = run.ctl.act(ses.game, action);
         decisions[ses.game] = (decisions[ses.game] ?? 0) + 1;
         for (const e of r.events) if (e.type === 'settle' || e.type === 'spin') byGame[ses.game] = (byGame[ses.game] ?? 0) + 1;
@@ -229,6 +259,11 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
       case 'reward': {
         const n = s.node;
         const options = n.stage === 'boss' ? n.bossCharms : n.rewards;
+        if (build && !skipRewards && options.some(o => o.partner)) {
+          const i = options.findIndex(o => o.partner);
+          run.takeReward(i, { replace: run.slotClash(options[i].id)?.[0] });
+          break;
+        }
         if (skipRewards || !options.length) { run.takeReward(null); break; }
         if (st.careful) {
           const c = carefulPick(run, options, st);

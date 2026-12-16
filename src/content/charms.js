@@ -200,13 +200,20 @@ export const charms = [
   {
     id: 'cheap_cigar',
     name: 'Cheap Cigar',
-    text: '−1 Heat whenever a bet loses.',
+    text: '−3 Heat after each losing round.',
     game: 'any',
     family: 'charm',
     rarity: 'common',
     tags: ['any'],
     unlock: 'start',
-    hooks: { 'bet:lost': ({ run }) => { run.heat = Math.max(0, run.heat - 1); } },
+    // Round scope: once per settled round whose net (after refunds) is below $0. Pushes and wins don't count.
+    hooks: {
+      'round:end': ({ run, net, note }) => {
+        if (!(net < 0) || !run) return;
+        run.heat = Math.max(0, run.heat - 3);
+        note('−3 Heat', 'Cheap Cigar');
+      },
+    },
   },
   {
     id: 'rosary',

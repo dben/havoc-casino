@@ -93,7 +93,7 @@ export function minTablesOnPaths(map) {
   return Math.min(...map.start.map(walk));
 }
 
-function assignTypes(nodes, stream, items) {
+function assignTypes(nodes, stream, items, noHighRoller = []) {
   const parents = parentsOf(nodes);
   const weightsByGame = gameWeights(items);
   const ordered = [...nodes.values()].sort((a, b) => a.row - b.row || a.col - b.col);
@@ -118,8 +118,10 @@ function assignTypes(nodes, stream, items) {
     n.type = type;
     if (TABLES.has(type)) {
       const taken = new Set(sibs.filter((s) => s.type === type).map((s) => s.game));
-      const games = GAMES.filter((g) => !taken.has(g));
-      const pool = games.length ? games : GAMES;
+      // An archetype's banned High Roller games leave the pool; with no ban the draw is unchanged.
+      const allowed = type === 'highroller' && noHighRoller.length ? GAMES.filter((g) => !noHighRoller.includes(g)) : GAMES;
+      const games = allowed.filter((g) => !taken.has(g));
+      const pool = games.length ? games : allowed;
       n.game = pool[stream.weighted(pool.map((g) => weightsByGame[GAMES.indexOf(g)]))];
     }
   }
@@ -143,14 +145,15 @@ function decorate(map, stream) {
 /**
  * Generate an act map from the 'map' RNG stream.
  * @param {object} stream  rng.stream('map')
- * @param {object} opts    { act, items } items: owned entries, for game weights
+ * @param {object} opts    { act, items, noHighRoller } items: owned entries, for game weights;
+ *                         noHighRoller: games never made High Roller tables (an archetype rule)
  */
-export function generateMap(stream, { act = 1, items = [] } = {}) {
+export function generateMap(stream, { act = 1, items = [], noHighRoller = [] } = {}) {
   for (let attempt = 0; attempt < 200; attempt++) {
     const nodes = layout(stream);
     // A few tries at the types on this layout before laying out again.
     for (let t = 0; t < 5; t++) {
-      assignTypes(nodes, stream, items);
+      assignTypes(nodes, stream, items, noHighRoller);
       const map = toMap(nodes, act);
       if (valid(map)) {
         decorate(map, stream);

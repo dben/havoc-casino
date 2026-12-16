@@ -62,7 +62,7 @@ src/
   content/
     charms.js             ✓ any-game charms, run charms (comps, fees, Heat), Sal's prizes, Stan's aids
     items/                ✓ per-game items (10 each) and index.js: lookup, hook bus per game
-    archetypes.js         ✓ (MVP 3; the run uses The Regular so far)
+    archetypes.js         ✓ MVP 3, picked at the shrine; unlocks read from meta/profile.js
     suckers.js            ✓ random sucker generator
     quirks.js             ✓ table quirks (5 per game, 2 of them harsh for High Rollers)
     bounties.js           ✓ table bounties (3 per game)

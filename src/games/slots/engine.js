@@ -170,13 +170,47 @@ function buildReels(stream, reelCount, machine, config) {
   return reels;
 }
 
+// ---------- Parts Bin ----------
+// After a pull settles you may stash one symbol you can see (it stays on the reel). On a
+// later pull, before collecting, a swap charge puts it over a spot on the reel it came
+// from, and what was there goes into the bin. The swapped symbol rides its strip stop,
+// so a Nudge or Kick carries it along. Wilds, Coins and Sevens never go in the bin.
+
+export const UNBINNABLE = new Set(['wild', 'scatter', 'seven']);
+export const binnable = (sym) => !UNBINNABLE.has(sym);
+
+/** The grid for the current stops, with a swapped-in symbol if one is on view. */
+export function currentGrid(s) {
+  const grid = gridFromStops(s.reels, s.stops, s.rows);
+  const p = s.patch;
+  if (p) {
+    const len = s.reels[p.reel].length;
+    const row = (p.idx - s.stops[p.reel] + len) % len;
+    if (row < s.rows) grid[row][p.reel] = p.sym;
+  }
+  return grid;
+}
+
+const hasBin = (s) => s.charges.swap !== undefined;
+
+export function canStash(s, reel, row) {
+  const sym = s.grid?.[row]?.[reel];
+  return hasBin(s) && s.phase === 'bet' && !!sym && binnable(sym) && !(s.bin?.sym === sym && s.bin.reel === reel);
+}
+
+export function canSwap(s, row) {
+  if (s.phase !== 'adjust' || !s.bin || !(s.charges.swap > 0)) return false;
+  const sym = s.grid?.[row]?.[s.bin.reel];
+  return !!sym && binnable(sym) && sym !== s.bin.sym;
+}
+
 export function createSession(config, env) {
   const machine = MACHINES[config.machine ?? 'standard'];
   const reelCount = config.reels ?? 3;
   const rows = config.rows ?? 3;
   const lines = defaultLines(reelCount, rows, config.extraLines);
   const unit = Math.max(1, Math.ceil(config.minimum / lines.length));
-  return {
+  const s = {
     game: 'slots',
     machine: config.machine ?? 'standard',
     paytable: machinePaytable(machine),
@@ -200,6 +234,11 @@ export function createSession(config, env) {
     grid: null,
     pending: null,
   };
+  if (config.swaps) {
+    s.charges.swap = config.swaps;
+    s.bin = null;
+  }
+  return s;
 }
 
 export const isOver = (s) => s.phase === 'over';
@@ -222,11 +261,15 @@ export function legalActions(s) {
       }
     }
     if (s.roundsPlayed >= s.minRounds && s.freeSpins === 0) acts.push({ type: 'colorUp' });
+    if (hasBin(s) && s.grid) {
+      for (let row = 0; row < s.rows; row++) for (let reel = 0; reel < s.reels.length; reel++) if (canStash(s, reel, row)) acts.push({ type: 'stash', reel, row });
+    }
     return acts;
   }
   if (s.phase === 'adjust') {
     const acts = [{ type: 'collect' }];
     if (s.cheats) acts.push({ type: 'kick' });
+    for (let row = 0; row < s.rows; row++) if (canSwap(s, row)) acts.push({ type: 'swap', row });
     if (s.charges.nudge > 0) {
       for (let reel = 0; reel < s.reels.length; reel++) acts.push({ type: 'nudge', reel, dir: 1 }, { type: 'nudge', reel, dir: -1 });
     }
@@ -256,7 +299,7 @@ export function apply(s, action, env) {
         s.stops[reel] = (s.stops[reel] + dir + len) % len;
         return { reel, dir };
       });
-      s.grid = gridFromStops(s.reels, s.stops, s.rows);
+      s.grid = currentGrid(s);
       events.push({ type: 'kick', moves, grid: s.grid });
       break;
     }
@@ -265,8 +308,25 @@ export function apply(s, action, env) {
       const len = s.reels[action.reel].length;
       s.stops[action.reel] = (s.stops[action.reel] + (action.dir > 0 ? 1 : len - 1)) % len;
       s.charges.nudge--;
-      s.grid = gridFromStops(s.reels, s.stops, s.rows);
+      s.grid = currentGrid(s);
       events.push({ type: 'nudge', reel: action.reel, dir: action.dir, grid: s.grid });
+      break;
+    }
+    case 'stash': {
+      if (!canStash(s, action.reel, action.row)) throw new Error('Nothing to stash there');
+      s.bin = { sym: s.grid[action.row][action.reel], reel: action.reel };
+      events.push({ type: 'stash', ...s.bin });
+      break;
+    }
+    case 'swap': {
+      if (!canSwap(s, action.row)) throw new Error('Nothing to swap there');
+      const { reel, sym } = s.bin;
+      const out = s.grid[action.row][reel];
+      s.patch = { reel, idx: (s.stops[reel] + action.row) % s.reels[reel].length, sym };
+      s.bin = { sym: out, reel };
+      s.charges.swap--;
+      s.grid = currentGrid(s);
+      events.push({ type: 'swap', reel, row: action.row, sym, out, grid: s.grid });
       break;
     }
     case 'collect':
@@ -305,7 +365,7 @@ function pull(s, action, env, events) {
   events.push({ type: 'pull', grid: s.grid, held: hold, free });
   fire(env, 'slots:stop', { session: s });
 
-  if (s.charges.nudge > 0 || (s.cheats && action.review)) s.phase = 'adjust';
+  if (s.charges.nudge > 0 || (s.charges.swap > 0 && s.bin) || (s.cheats && action.review)) s.phase = 'adjust';
   else settle(s, env, events);
 }
 
@@ -334,6 +394,7 @@ function settle(s, env, events) {
   events.push({ type: 'settle', wins: e.wins, paid: won, net });
   fire(env, 'round:end', { session: s, net });
   s.pending = null;
+  delete s.patch; // a swapped-in symbol only lasts for its pull
   const broke = s.freeSpins === 0 && s.bankroll < s.unit * s.lines.length;
   s.phase = (s.roundsPlayed >= s.rounds && s.freeSpins === 0) || broke ? 'over' : 'bet';
 }

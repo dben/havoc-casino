@@ -1,12 +1,14 @@
 // Every run item, by id, and how an owned item turns into hook handlers.
 
+import { techniques } from './techniques.js';
+import { stakes } from './stakes.js';
 import { charms } from '../charms.js';
 import { blackjackItems } from './blackjack.js';
 import { rouletteItems } from './roulette.js';
 import { slotsItems } from './slots.js';
 import { createHookBus } from '../../core/hooks.js';
 
-export const ITEMS = [...charms, ...blackjackItems, ...rouletteItems, ...slotsItems];
+export const ITEMS = [...charms, ...blackjackItems, ...rouletteItems, ...slotsItems, ...techniques, ...stakes];
 export const ITEM_BY_ID = Object.fromEntries(ITEMS.map((it) => [it.id, it]));
 
 export const FAMILY_LABEL = {
