@@ -1,6 +1,7 @@
 // Shared UI pieces: buttons, plaques, cards, chips, slot symbols.
+import { itemIcon } from './icons.js';
 import { h } from './dom.js';
-import { asset } from '../assets/assets.js';
+import { portraitImage } from './portrait.js';
 import { SUIT_GLYPH, isRed } from '../games/blackjack/cards.js';
 import { formatMoney } from '../core/money.js';
 import { ITEM_BY_ID, FAMILY_LABEL } from '../content/items/index.js';
@@ -10,7 +11,7 @@ export const btn = (label, props = {}) => h('button', { class: `btn bevel-out ${
 /** Portrait in a wood frame over a gold name plate (the 90s casino plaque). */
 export function plaque({ portrait, name, sub }) {
   return h('div', { class: 'plaque' },
-    portrait ? h('img', { src: asset(portrait), alt: name }) : h('div', { class: 'silhouette' }),
+    portrait ? portraitImage(portrait, name) : h('div', { class: 'silhouette' }),
     h('div', { class: 'plate' }, h('div', {}, name, sub ? h('div', { class: 'sub' }, sub) : null)),
   );
 }
@@ -53,7 +54,7 @@ export function chip(value, props = {}) {
 
 export function chipRack(values = [25, 100, 500, 1000, 5000], { selected, onpick } = {}) {
   return h('div', { class: 'chip-rack bevel-in', style: { background: 'var(--felt-dark)' } },
-    values.map((v) => chip(v, { class: `chip ${selected === v ? 'picked' : ''}`, onclick: onpick ? () => onpick(v) : null, title: onpick ? `${formatMoney(v)} chip` : null })));
+    values.map((v) => chip(v, { class: `chip ${selected === v ? 'picked' : ''}`, onclick: onpick ? (e) => onpick(v, e.currentTarget) : null, title: onpick ? `${formatMoney(v)} chip` : null })));
 }
 
 /** Chip denominations for a table: from a quarter of the minimum up to the max. */
@@ -72,6 +73,7 @@ export function chipStack(amount, values = Object.keys(CHIP_COLORS).map(Number))
       left -= v;
     }
   }
+  if (left > 0 && parts.length < 6) parts.push(left);
   return h('div', { class: 'chip-stack' },
     parts.reverse().map((v, i) => chip(v, { style: { '--c': CHIP_COLORS[v] ?? '#b22', bottom: `${i * 4}px` } })),
     amount ? h('div', { class: 'chip-stack-amt' }, formatMoney(amount)) : null);
@@ -124,7 +126,7 @@ export function itemList(items, title = 'Items') {
     h('h3', {}, title),
     items.length
       ? items.map((it) => h('div', { class: 'item-row', title: `${FAMILY_LABEL[it.family] ?? ''}: ${it.text}` },
-        h('span', { class: 'rarity-dot', style: { background: RARITY_COLOR[it.rarity] } }), it.name))
+        itemIcon(it.id, RARITY_COLOR[it.rarity], 18), h('span', {}, it.name)))
       : h('div', { class: 'small' }, 'None.'));
 }
 

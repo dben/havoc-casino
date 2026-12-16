@@ -27,24 +27,52 @@
 
 /* ---------- Map ---------- */
 
-.map-box { line-height: 0; box-shadow: inset 0 0 0 2px var(--plaque-gold), inset 0 0 28px #0008; }
-.map-edge { stroke: rgba(255, 255, 255, 0.28); stroke-width: 2; }
-.map-edge.walked { stroke: #e9cf6a; stroke-width: 3; }
-.map-time { fill: rgba(255, 255, 255, 0.85); font: 10px Arial, sans-serif; }
-.map-node circle { stroke: #000; stroke-width: 1.5; }
-.map-node .map-icon { fill: #fff; font: 15px 'Segoe UI Symbol', 'Noto Sans Symbols2', Arial, sans-serif; text-anchor: middle; pointer-events: none; }
-.map-node.done circle { fill: #555; }
-.map-node.done .map-icon { opacity: 0.5; }
-.map-node.here circle { stroke: #e9cf6a; stroke-width: 4; }
-.map-node.next { cursor: pointer; }
-.map-node.next circle { stroke: var(--neon-2); stroke-width: 3.5; animation: map-pulse 1.2s ease-in-out infinite alternate; }
-.map-node.short circle { stroke: #e0302a; stroke-width: 3; stroke-dasharray: 3 2; }
-.map-node.next:hover circle { stroke: #fff; }
-@keyframes map-pulse { from { stroke-opacity: 1; } to { stroke-opacity: 0.35; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .map-node.next circle { animation: none; }
+.floor-board {
+  left: 8px; top: 8px; height: 584px; gap: 0;
+  background: linear-gradient(130deg,#57290e,#29150d 25%,#4a2010 65%,#21110c);
+  border: 2px solid #321703;
+  padding: 0 6px;
+  color: #fff4cb;
+  box-shadow: inset 0 0 0 1px #d89f46, inset 0 0 0 4px #341809, 3px 5px 10px #0009;
 }
+.map-title { height: 36px; padding: 0 5px; }
+.map-title b { font: bold 17px Georgia, serif; color: #ffdf8f; }
+.map-title .tag { background: #130c0b; color: #ffdf8f; border: 1px solid #ba8741; }
+.map-box { line-height: 0; box-shadow: inset 0 0 0 1px #d89f46, inset 0 0 58px #0009; }
+.map-box > svg { background: #04131f60; }
+.map-edge { fill: none; stroke: #dbf4ec88; stroke-width: 2; }
+.map-edge.walked { stroke: #ffcf58; stroke-width: 4; }
+.map-edge.open { stroke: #6dffd5; stroke-width: 4; stroke-dasharray: 5 3; }
+.map-edge.past, .map-node.past { opacity: .34; }
+.map-time { fill: #dedcd3; font: bold 11px Arial,sans-serif; }
+.map-time.lit { fill: #89ffda; }
+.map-caption { font: bold 13px Georgia,serif; fill: #fff4cb; }
+.map-rim { fill: #21150e; stroke: #dbb671; stroke-width: 1.3; }
+.map-face { stroke: #0006; }
+.map-node.done .map-rim { stroke: #ffcf58; stroke-width: 2; }
+.map-node.done:not(.here) .map-face { fill: #493722; }
+.map-node.here .map-rim { stroke: #ffcf58; stroke-width: 4; }
+.map-node.next { cursor: pointer; }
+.map-node.next .map-rim { stroke: #65ffd0; stroke-width: 3; filter: drop-shadow(0 0 4px #55ffc6); }
+.map-node.short .map-rim { stroke: #ff6c63; stroke-width: 3; stroke-dasharray: 4 2; }
+.map-node:is(.linked,:hover,:focus-visible) .map-rim { stroke: white; stroke-width: 4; }
+.map-node:focus-visible { outline: none; }
+.map-key { display: flex; height: 32px; font: 11px Tahoma,sans-serif; align-items: center; justify-content: space-around; }
+.map-key span::before { content: ''; display: inline-block; margin-right: 5px; width: 8px; height: 8px; border: 2px solid #65ffd0; border-radius: 50%; vertical-align: -2px; }
+.map-key span:nth-child(2)::before { border-color: #ffcf58; }
+.map-key span:nth-child(3)::before { transform: rotate(45deg); border: none; border-radius: 0; background: #ffce55; vertical-align: 0; }
+.map-key span:nth-child(4)::before { border-color: #ff6c63; border-style: dashed; }
+.route-panel { min-height: 112px; }
+.route-list { min-height: 0; overflow-y: auto; gap: 4px; }
+.route-choice { flex: none; gap: 7px; }
+.route-choice:is(.linked,:hover,:focus-within) { background: #fff3b2; box-shadow: inset 0 0 0 2px #c79435; }
+.venue-badge { width: 36px; height: 36px; flex: none; background: #241b22; border: 2px solid #be914f; border-radius: 50%; padding: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .map-edge.open { animation: route-lights .9s linear infinite; }
+  .map-node.next .map-rim { animation: route-halo 1.5s ease-in-out infinite alternate; }
+}
+@keyframes route-lights { to { stroke-dashoffset: -16; } }
+@keyframes route-halo { to { filter: drop-shadow(0 0 1px #55ffc6); } }
 
 /* ---------- Back Office and Walk Out ---------- */
 
@@ -67,3 +95,32 @@
   letter-spacing: 1px;
 }
 .ending-title.won { color: #2f7d4a; }
+
+.floor-side > .row { flex: none; }
+.floor-side .scroll-list { max-height: 174px; }
+.floor-inventory { max-height: 280px; }
+.floor-inventory > :not(.scroll-list) { flex: none; }
+.floor-side .panel { min-width: 0; }
+.floor-side .route-choice button { flex: none; }
+.floor-side .route-choice .grow { min-width: 0; }
+
+.floor-side .panel h3 {
+  background: linear-gradient(100deg, #3d1b11, #78401f);
+  color: #ffeaac;
+  font: bold 14px Georgia, serif;
+  margin: -5px -5px 0;
+  padding: 4px 6px;
+}
+.route-details {
+  flex: 0 0 94px;
+  margin-top: auto;
+  background: linear-gradient(135deg, #321e1a, #150e14);
+  color: #fff5dc;
+  border: 2px solid #ac783a;
+  box-shadow: inset 0 0 0 2px #301604, 2px 3px 6px #0008;
+  padding: 6px 9px;
+  gap: 10px;
+}
+.route-details b { font: bold 15px Georgia, serif; color: #ffde87; }
+.route-details .portrait { border: 1px solid #b98c4a; }
+.route-details div.small { line-height: 1.25; margin-top: 3px; }

@@ -1,4 +1,5 @@
 // Shared bits for the run screens: node labels, item cards, the status block.
+import { itemIcon } from '../icons.js';
 import { h } from '../dom.js';
 import { btn, heatBar, money, RARITY_COLOR } from '../widgets.js';
 import { ITEM_BY_ID, FAMILY_LABEL } from '../../content/items/index.js';
@@ -8,16 +9,10 @@ import { BOUNTY_BY_ID, BOUNTY_PAY } from '../../content/bounties.js';
 import { TUTORIAL_TIPS } from '../../content/tutorial.js';
 import { GAME_NAMES, BOSSES, nodeMinimum, heatState, clockLabel } from '../../run/economy.js';
 
-export const NODE_ICON = {
-  blackjack: '🂡', roulette: '◎', slots: '🎰', highroller: '★', encounter: '?', bar: '🍸', shop: '🛍', booth: '🎩', cage: '💵',
-  boss: '♛', offer: '🎩', walkout: '🚪',
-};
 export const NODE_COLOR = {
   table: '#13703a', highroller: '#7a2bb5', encounter: '#2a6fd6', bar: '#b5651d', shop: '#c4302b', booth: '#25222f', cage: '#2f7d4a',
   boss: '#d9a400', offer: '#25222f', walkout: '#a01010',
 };
-
-export const nodeIcon = (n) => (n.type === 'table' ? NODE_ICON[n.game] : NODE_ICON[n.type]);
 
 export function nodeName(n) {
   if (n.type === 'table') return `${GAME_NAMES[n.game]}${n.game === 'slots' ? ' Bank' : ' Table'}`;
@@ -75,9 +70,10 @@ export function itemCard(id, { params, extra, width = '170px' } = {}) {
   const drink = DRINK_BY_ID[id];
   const rarity = def?.rarity ?? 'common';
   return h('div', { class: 'run-card bevel-in col', style: { width, borderTop: `5px solid ${RARITY_COLOR[rarity]}` } },
-    h('div', { class: 'row', style: { justifyContent: 'space-between' } },
-      h('b', {}, def?.name ?? drink?.name ?? id),
-      h('span', { class: 'small' }, drink ? 'Drink' : `${rarity[0].toUpperCase()}${rarity.slice(1)}`)),
+    h('div', { class: 'row' },
+      itemIcon(id, drink ? undefined : RARITY_COLOR[rarity], 36),
+      h('div', {}, h('b', {}, def?.name ?? drink?.name ?? id),
+        h('div', { class: 'small' }, drink ? 'Drink' : `${rarity[0].toUpperCase()}${rarity.slice(1)}`))),
     h('div', { class: 'small', style: { color: '#555' } }, drink ? 'One use' : `${FAMILY_LABEL[def.family] ?? def.family}${def.game !== 'any' ? ` · ${GAME_NAMES[def.game]}` : ''}`),
     h('div', { class: 'small grow' }, def?.text ?? drink?.text, params?.pocket !== undefined ? ` On ${params.pocket}.` : ''),
     extra ?? null);
@@ -89,7 +85,7 @@ export function ownedList(run, { onpick, pickLabel, filter } = {}) {
   if (!items.length) return h('div', { class: 'small' }, 'None yet.');
   return h('div', { class: 'col', style: { gap: '2px' } },
     items.map(({ e, i, def }) => h('div', { class: 'item-row row', title: `${FAMILY_LABEL[def.family] ?? ''}: ${def.text}` },
-      h('span', { class: 'rarity-dot', style: { background: RARITY_COLOR[def.rarity] } }),
+      itemIcon(def.id, RARITY_COLOR[def.rarity]),
       h('span', { class: 'grow' }, def.name, e.up ? ` +${e.up}` : '', e.params?.level > 1 ? ` (level ${e.params.level})` : '',
         e.params?.pocket !== undefined ? ` · ${e.params.pocket}` : ''),
       onpick ? btn(pickLabel, { class: 'tiny', onclick: () => onpick(i) }) : null)));
@@ -132,7 +128,7 @@ export function drinkRow(run, ui) {
   const S = run.state;
   return h('div', { class: 'row', style: { gap: '4px', flexWrap: 'wrap' } },
     S.drinks.length
-      ? S.drinks.map((id, i) => btn(DRINK_BY_ID[id].name, { class: 'tiny', title: `${DRINK_BY_ID[id].text} Click to drink.`, onclick: ui.do(() => run.drink(i), true) }))
+      ? S.drinks.map((id, i) => btn([itemIcon(id, undefined, 16), DRINK_BY_ID[id].name], { class: 'tiny drink-btn', title: `${DRINK_BY_ID[id].text} Click to drink.`, onclick: ui.do(() => run.drink(i), true) }))
       : h('span', { class: 'small' }, 'No drinks.'));
 }
 

@@ -13,11 +13,62 @@
   "bg.backroom": { "default": "img/bg/backroom.jpg" },
   "bg.bar": { "default": "img/bg/bar.jpg" },
   "bg.office": { "default": "img/bg/office.jpg" },
-  "portrait.gaetano": { "default": "img/portraits/gaetano.png" },
+  "portrait.old_lady": {
+    "default": "img/portraits/old_lady.png",
+    "stage-1": "img/portraits/old_lady-stage1.png",
+    "stage-5": "img/portraits/old_lady-stage5.png"
+  },
+  "portrait.mechanic": {
+    "default": "img/portraits/mechanic.png",
+    "stage-1": "img/portraits/mechanic-stage1.png",
+    "stage-5": "img/portraits/mechanic-stage5.png"
+  },
+  "portrait.lounge_singer": {
+    "default": "img/portraits/lounge_singer.png",
+    "stage-1": "img/portraits/lounge_singer-stage1.png",
+    "stage-5": "img/portraits/lounge_singer-stage5.png"
+  },
+  "portrait.whale": {
+    "default": "img/portraits/whale.png",
+    "stage-1": "img/portraits/whale-stage1.png",
+    "stage-5": "img/portraits/whale-stage5.png"
+  },
+  "portrait.croupier": {
+    "default": "img/portraits/croupier.png",
+    "stage-1": "img/portraits/croupier-stage1.png",
+    "stage-5": "img/portraits/croupier-stage5.png"
+  },
+  "portrait.dealer": {
+    "default": "img/portraits/dealer.png",
+    "stage-1": "img/portraits/dealer-stage1.png",
+    "stage-5": "img/portraits/dealer-stage5.png"
+  },
+  "portrait.fortune_teller": {
+    "default": "img/portraits/fortune_teller.png",
+    "stage-1": "img/portraits/fortune_teller-stage1.png",
+    "stage-5": "img/portraits/fortune_teller-stage5.png"
+  },
+  "portrait.gaetano": {
+    "default": "img/portraits/gaetano.png",
+    "stage-1": "img/portraits/gaetano-stage1.png",
+    "stage-5": "img/portraits/gaetano-stage5.png"
+  },
   "portrait.stan": { "default": "img/portraits/stan.png" },
-  "portrait.sal": { "default": "img/portraits/sal.png" },
-  "portrait.carmine": { "default": "img/portraits/carmine.png" },
-  "portrait.valentina": { "default": "img/portraits/valentina.png" },
+  "portrait.sal": {
+    "default": "img/portraits/sal.png",
+    "stage-1": "img/portraits/sal-stage1.png",
+    "stage-5": "img/portraits/sal-stage5.png"
+  },
+  "portrait.carmine": {
+    "default": "img/portraits/carmine.png",
+    "stage-1": "img/portraits/carmine-stage1.png",
+    "stage-5": "img/portraits/carmine-stage5.png"
+  },
+  "portrait.valentina": {
+    "default": "img/portraits/valentina.png",
+    "stage-1": "img/portraits/valentina-stage1.png",
+    "stage-5": "img/portraits/valentina-stage5.png"
+  },
   "portrait.frankie": { "default": "img/portraits/frankie.png" },
   "portrait.regular": { "default": "img/portraits/regular.png" },
   "portrait.exdealer": { "default": "img/portraits/exdealer.png" },

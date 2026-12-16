@@ -1,24 +1,40 @@
 // The Main Floor: the act map, where to next, your status, Scram.
+import { portraitImage } from '../portrait.js';
+import { venueArt, venueBadge } from '../icons.js';
 import { h } from '../dom.js';
 import { btn, money, modal } from '../widgets.js';
 import { asset } from '../../assets/assets.js';
 import { COLS } from '../../run/map.js';
-import { rowClock, clockLabel, ACT_NAMES, ACT_BG } from '../../run/economy.js';
-import { NODE_COLOR, nodeIcon, nodeName, nodeLines, statusBlock, drinkRow, ownedList, tutorialTip } from './common.js';
+import { rowClock, clockLabel, ACT_NAMES, ACT_BG, BOSSES } from '../../run/economy.js';
+import { NODE_COLOR, nodeName, nodeLines, statusBlock, drinkRow, ownedList, tutorialTip } from './common.js';
 
-const W = 380;
-const H = 548;
-const x = (col) => 48 + col * ((W - 70) / (COLS - 1));
+const W = 392;
+const H = 512;
+const x = (col) => 65 + col * ((W - 92) / (COLS - 1));
 /** Rows spread over the map's height: 10 rows plus the boss, or the tutorial's six. */
-const yFor = (rows) => (row) => H - 22 - (row - 1) * ((H - 44) / Math.max(5, rows));
+const yFor = (rows) => (row) => H - 26 - (row - 1) * ((H - 52) / Math.max(5, rows));
 
-function mapSVG(run, ui) {
+function inspect(target, node, preview, partner) {
+  const show = () => {
+    partner?.classList.add('linked');
+    if (partner?.classList.contains('route-choice')) partner.scrollIntoView({ block: 'nearest' });
+    preview(node);
+  };
+  const clear = () => {
+    partner?.classList.remove('linked');
+    preview();
+  };
+  for (const event of ['pointerenter', 'focusin']) target.addEventListener(event, show);
+  for (const event of ['pointerleave', 'focusout']) target.addEventListener(event, clear);
+}
+
+function mapSVG(run, ui, choices, cards, preview) {
   const S = run.state;
   const map = S.map;
   const rows = map.rows ?? 10;
   const y = yFor(map.boss ? rows : rows - 1);
-  const next = new Set(run.choices().filter((c) => c.ok).map((c) => c.id));
-  const nextAll = new Set(run.choices().map((c) => c.id));
+  const next = new Set(choices.filter((c) => c.ok).map((c) => c.id));
+  const nextAll = new Set(choices.map((c) => c.id));
   const done = new Set(S.done);
   const ns = 'http://www.w3.org/2000/svg';
   const el = (tag, attrs = {}, text) => {
@@ -28,23 +44,59 @@ function mapSVG(run, ui) {
     return e;
   };
   const svg = el('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}` });
-  // Row times down the left edge.
-  for (let r = 1; r <= rows + (map.boss ? 1 : 0); r++) svg.append(el('text', { x: 2, y: y(r) + 4, class: 'map-time' }, clockLabel(rowClock(r, map.act)).replace(/ [AP]M/, '')));
+  // Keep distant branches visible but dim paths that can no longer be taken.
+  const reachable = new Set(nextAll);
+  for (const id of reachable) for (const child of map.nodes[id].next) reachable.add(child);
+  const currentRow = S.at ? map.nodes[S.at].row : 0;
+  for (let r = 1; r <= rows + (map.boss ? 1 : 0); r++) {
+    const active = r === currentRow + 1;
+    svg.append(el('rect', { x: 1, y: y(r) - 21, width: W - 2, height: 42, rx: 5,
+      fill: active ? '#67ffce22' : r % 2 ? '#fff1' : 'transparent' }));
+    svg.append(el('text', { x: 6, y: y(r) + 4, class: active ? 'map-time lit' : 'map-time' },
+      clockLabel(rowClock(r, map.act)).split(' ')[0]));
+  }
   for (const n of Object.values(map.nodes)) {
     for (const c of n.next) {
       const m = map.nodes[c];
       const walked = done.has(n.id) && (done.has(c) || S.node?.id === c);
-      svg.append(el('line', { x1: x(n.col), y1: y(n.row), x2: x(m.col), y2: y(m.row), class: `map-edge ${walked ? 'walked' : ''}` }));
+      const kind = walked ? 'walked' : S.at === n.id && next.has(c) ? 'open' : reachable.has(n.id) ? '' : 'past';
+      const mid = (y(n.row) + y(m.row)) / 2;
+      svg.append(el('path', { d: `M${x(n.col)} ${y(n.row)} C${x(n.col)} ${mid} ${x(m.col)} ${mid} ${x(m.col)} ${y(m.row)}`,
+        class: `map-edge ${kind}` }));
     }
   }
   for (const n of Object.values(map.nodes)) {
     const cls = ['map-node', done.has(n.id) ? 'done' : '', S.at === n.id ? 'here' : '', next.has(n.id) ? 'next' : '', nextAll.has(n.id) && !next.has(n.id) ? 'short' : ''].join(' ');
     const g = el('g', { class: cls, transform: `translate(${x(n.col)} ${y(n.row)})`, 'data-node': n.id });
     g.append(el('title', {}, `${nodeName(n)}\n${nodeLines(n, run).join('\n')}`));
-    const r = n.type === 'boss' ? 19 : 14;
-    g.append(el('circle', { r, fill: NODE_COLOR[n.type] }));
-    g.append(el('text', { y: 5, class: 'map-icon' }, nodeIcon(n)));
-    if (next.has(n.id)) g.addEventListener('click', ui.do(() => run.enter(n.id)));
+    const r = n.type === 'boss' || S.tutorial ? 20 : 16;
+    if (!reachable.has(n.id) && !done.has(n.id)) g.classList.add('past');
+    g.append(el('circle', { r: r + 2, class: 'map-rim' }));
+    g.append(el('circle', { r, fill: NODE_COLOR[n.type], class: 'map-face' }));
+    const icon = el('g', { transform: `scale(${r / 17}) translate(-16 -16)` });
+    icon.innerHTML = venueArt(n);
+    g.append(icon);
+    if (n.bounty) g.append(el('path', { d: 'M12 -22l6 7-6 7-6-7Z', fill: '#ffce55', stroke: '#492109' }));
+    if (S.tutorial) {
+      const side = n.row % 2 ? 1 : -1;
+      g.append(el('text', { x: side * 31, y: 4, 'text-anchor': side > 0 ? 'start' : 'end', class: 'map-caption' }, nodeName(n)));
+    }
+    const card = cards[choices.findIndex((c) => c.id === n.id)];
+    inspect(g, n, preview, card);
+    if (card) inspect(card, n, preview, g);
+    if (next.has(n.id)) {
+      const enter = ui.do(() => run.enter(n.id));
+      g.setAttribute('tabindex', '0');
+      g.setAttribute('role', 'button');
+      g.setAttribute('aria-label', nodeName(n));
+      g.addEventListener('click', enter);
+      g.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          if (!event.repeat) enter();
+        }
+      });
+    }
     svg.append(g);
   }
   return svg;
@@ -52,9 +104,10 @@ function mapSVG(run, ui) {
 
 function choiceCard(run, ui, c) {
   const n = c.node;
-  return h('div', { class: 'run-card bevel-in row', style: { alignItems: 'center' } },
+  return h('div', { class: 'run-card bevel-in row route-choice' },
+    venueBadge(n),
     h('div', { class: 'col grow', style: { gap: '0' } },
-      h('div', { style: { font: 'bold 14px Georgia, serif' } }, `${nodeIcon(n)} ${nodeName(n)}`),
+      h('div', { style: { font: 'bold 14px Georgia, serif' } }, nodeName(n)),
       nodeLines(n, run).map((l) => h('div', { class: 'small' }, l))),
     btn(c.ok ? 'Go' : `Need ${money(c.cost)}`, { disabled: !c.ok, onclick: ui.do(() => run.enter(c.id)) }));
 }
@@ -62,6 +115,7 @@ function choiceCard(run, ui, c) {
 export function floor(run, ui) {
   const S = run.state;
   const choices = run.choices();
+  const cards = choices.map((c) => choiceCard(run, ui, c));
   const stuck = run.stuck();
   let dialog = null;
   if (stuck?.lend) {
@@ -75,16 +129,31 @@ export function floor(run, ui) {
   }
   const act = S.map.act;
   const rows = S.map.rows ?? 10;
+  const details = h('div', { class: 'route-details row' });
+  const destination = S.map.nodes[S.map.boss] ?? Object.values(S.map.nodes).find((n) => n.type === 'walkout');
+  function preview(n = destination) {
+    const boss = n.type === 'boss' ? BOSSES[act] : null;
+    const clock = clockLabel(rowClock(n.row, act));
+    details.replaceChildren(
+      boss ? portraitImage(boss.portrait, boss.name, { width: '62px', height: '62px', flexShrink: 0 }) : venueBadge(n),
+      h('div', { class: 'grow' },
+        h('b', {}, nodeName(n)), h('span', { class: 'small' }, ' · ' + clock),
+        h('div', { class: 'small' }, nodeLines(n, run).join(n.type === 'table' || n.type === 'highroller' ? ' · ' : ' '))));
+  }
+  preview();
   return h('div', { class: 'screen', style: { backgroundImage: `url(${asset(ACT_BG[act] ?? 'bg.lobby')})` } },
     h('div', { class: 'safe' },
-      h('div', { class: 'abs panel bevel-out col', style: { left: '8px', top: '8px', width: `${W + 8}px`, gap: '2px' } },
-        h('div', { class: 'row' }, h('span', { class: 'tag' }, S.tutorial ? 'TUTORIAL' : `ACT ${act}`), h('b', {}, S.tutorial ? "Frankie's Night" : ACT_NAMES[act]), h('span', { class: 'grow' }),
-          h('span', { class: 'small' }, S.at ? `Row ${S.map.nodes[S.at].row} of ${rows} cleared` : 'Pick a table to start')),
-        h('div', { class: 'map-box bevel-in' }, mapSVG(run, ui))),
-      h('div', { class: 'abs col', style: { left: `${W + 24}px`, right: '8px', top: '8px', bottom: '8px', gap: '6px' } },
-        h('div', { class: 'panel bevel-out col' },
+      h('div', { class: 'abs floor-board col', style: { width: `${W + 16}px` } },
+        h('div', { class: 'row map-title' }, h('span', { class: 'tag' }, S.tutorial ? 'TUTORIAL' : `ACT ${act}`), h('b', {}, S.tutorial ? "Frankie's Night" : ACT_NAMES[act]), h('span', { class: 'grow' }),
+          h('span', { class: 'small' }, S.at ? `Row ${S.map.nodes[S.at].row} of ${rows} cleared` : 'Start at the bottom ↑')),
+        h('div', { class: 'map-box' }, mapSVG(run, ui, choices, cards, preview)),
+        h('div', { class: 'map-key' },
+          h('span', {}, 'Next stop'), h('span', {}, 'Your path'),
+          h('span', {}, 'Bounty'), h('span', {}, 'Short on cash'))),
+      h('div', { class: 'abs col floor-side', style: { left: `${W + 30}px`, right: '8px', top: '8px', bottom: '8px', gap: '6px' } },
+        h('div', { class: 'panel bevel-out col route-panel' },
           h('h3', {}, 'Where to next?'),
-          h('div', { class: 'col', style: { gap: '4px' } }, choices.map((c) => choiceCard(run, ui, c)))),
+          h('div', { class: 'col route-list' }, cards)),
         tutorialTip(run, 'map', {}, { inline: true }),
         h('div', { class: 'row', style: { alignItems: 'stretch', gap: '6px' } },
           h('div', { class: 'panel bevel-out col grow' },
@@ -94,10 +163,11 @@ export function floor(run, ui) {
               class: 'wide', disabled: !run.canScram(), onclick: ui.do(() => run.scram()),
               title: run.scramLocked() ? 'You just turned back on Sal. Finish another stop before you try again.' : 'Try to leave with the money past Sal',
             })),
-          h('div', { class: 'panel bevel-out col', style: { width: '170px' } },
+          h('div', { class: 'panel bevel-out col floor-inventory', style: { width: '170px' } },
             h('h3', {}, 'Drinks'),
             drinkRow(run, ui),
             h('h3', {}, 'Items'),
-            h('div', { class: 'scroll-list' }, ownedList(run)))))),
+            h('div', { class: 'scroll-list' }, ownedList(run)))),
+        details)),
     dialog);
 }
