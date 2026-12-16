@@ -17,6 +17,8 @@ A table where you get caught doesn't count toward any unlock.
 
 The Ex-Dealer starts at 15 Heat, so the Inside Man build takes him to 50 at the door: the half-price cheats work from the first table. Watch this pairing in playtests.
 
+Ideas for more build items and new builds are in [future-unlockables.md](future-unlockables.md).
+
 ## Playtesting
 
 Start the dev server with `npm run dev`. Append `?builds=1` to the local URL before the hash, then start a **new night**. All six builds and every archetype are available. Test nights have a separate save slot and survive reloads. Test nights do not write unlock progress or the remembered archetype. Remove the query and reload to return to your regular save.
