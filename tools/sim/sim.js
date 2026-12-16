@@ -2,7 +2,7 @@
 // Balance simulator CLI. Prints markdown tables.
 //
 //   npm run sim                         every report, default sample sizes
-//   npm run sim -- --game blackjack     one game (blackjack, roulette, slots, inbetween, walkout, items, run)
+//   npm run sim -- --game blackjack     one game (blackjack, roulette, slots, inbetween, settemezzo, walkout, items, run)
 //   npm run sim -- --scale 0.1          quicker, noisier
 //   npm run sim -- --report docs/15-balance-report.md   also write the results into that doc
 
@@ -12,6 +12,7 @@ import { playRun, RUN_STYLES } from './run-bot.js';
 import { TUTORIAL_SEED } from '../../src/run/run.js';
 import { builds } from '../../src/content/builds.js';
 import { ROPES } from '../../src/run/economy.js';
+import { FEAT_BY_ID } from '../../src/content/feats.js';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -139,6 +140,24 @@ if (only === 'all' || only === 'inbetween') {
   )) + '\n\nTarget: about 30% careless, 50%+ careful. Casual never passes and makes whichever call covers more ranks.');
 }
 
+if (only === 'all' || only === 'settemezzo') {
+  const G = n(50_000);
+  const formats = [
+    ['Default: ties push, naturals 3 to 1', {}],
+    ['Naturals 2 to 1', { naturalPays: 2 }],
+    ['Traditional: ties to Gaetano, naturals 2 to 1', { naturalPays: 2, tiesTo: 'banker' }],
+  ];
+  const rows = [];
+  for (const [label, rules] of formats) {
+    const r = ['random', 'casual', 'skilled'].map((b) => sim.setteEMezzo(b, G, { rules, seed }));
+    const peek = sim.setteEMezzo('expert', G, { rules, peek: true, seed });
+    rows.push([label, ...[...r, peek].map((x) => `${pct(x.edge, 1)} · ${pct(x.ahead, 0)}`)]);
+  }
+  section(`Sette e Mezzo at Gaetano's table (${G.toLocaleString()} eight-hand sessions, no items)`, timed(() => table(
+    ['Rules', 'Random', 'Casual (stands on 6)', 'Skilled (stands on 5)', 'Expert (Peeks every hand)'], rows,
+  )) + '\n\nEach cell: return per $ wagered · share of sessions finished ahead (what beats Gaetano). Boss blackjack, for comparison, finishes ahead about 45% of the time with basic strategy.');
+}
+
 if (only === 'all' || only === 'walkout') {
   const R = n(200_000);
   const odds = {};
@@ -198,40 +217,54 @@ if (only === 'all' || only === 'run') {
   const money2 = [];
   const games = {};
   const won = {};
-  section(`Whole nights by bot style (Starter house, ${N.toLocaleString()} nights each)`, timed(() => {
-    for (const style of Object.keys(RUN_STYLES)) {
+  const meta = [];
+  section(`Whole nights by bot style (Starter house, first-boot item pool, ${N.toLocaleString()} nights each)`, timed(() => {
+    // The ceiling: the same bots with every feat-locked item and drink in the pools.
+    const lines = [...Object.keys(RUN_STYLES).map((style) => [style, false]), ['skilled', true], ['expert', true]];
+    for (const [style, unlockAll] of lines) {
+      const label = unlockAll ? `${style} (all unlocked)` : style;
       const src = { tableNet: 0, rewardCash: 0, bounties: 0, fees: 0, vig: 0 };
       const counts = Object.fromEntries(ENDINGS.map((e) => [e, 0]));
       const acts = [0, 0, 0, 0];
       const worth = [];
       let rounds = 0; let wins = 0; let milestones = 0;
+      const clout = { win: 0, loss: 0 }; let featNights = 0; let featCount = 0; let respect = 0;
       for (let i = 0; i < N; i++) {
-        const r = playRun(`${seed}:night:${style}:${i}`, { style });
+        const r = playRun(`${seed}:night:${style}:${i}`, { style, unlockAll });
         counts[r.ending] = (counts[r.ending] ?? 0) + 1;
         acts[r.act] += 1;
         if (r.won) { wins += 1; milestones += r.milestones; }
+        clout[r.won ? 'win' : 'loss'] += r.clout;
+        featCount += r.feats.length;
+        if (r.feats.some((id) => FEAT_BY_ID[id]?.unlocks.length)) featNights += 1;
+        respect += r.respect;
         worth.push(r.netWorth);
         rounds += r.rounds;
         for (const k of Object.keys(src)) src[k] += (r.stats[k] ?? 0) / N;
-        if (style === 'skilled') {
+        if (style === 'skilled' && !unlockAll) {
           for (const [k, v] of Object.entries(r.stats.byGame ?? {})) {
             const g = games[k] ??= { net: 0, action: 0, n: 0 };
             g.net += v.net; g.action += v.action; g.n += v.n;
           }
         }
       }
-      won[style] = wins / N;
-      money2.push([style, money(src.tableNet), money(src.rewardCash), money(src.bounties), money(-src.fees), money(-src.vig)]);
-      reach.push([style, pct(acts[1] / N, 0), pct(acts[2] / N, 0), pct(acts[3] / N, 0),
+      if (!unlockAll) won[style] = wins / N;
+      if (!unlockAll) meta.push([style, money((clout.win + clout.loss) / N).slice(1), wins ? (clout.win / wins).toFixed(0) : '–',
+        wins < N ? (clout.loss / (N - wins)).toFixed(0) : '–', (featCount / N).toFixed(2), pct(featNights / N, 0), (respect / N).toFixed(1)]);
+      money2.push([label, money(src.tableNet), money(src.rewardCash), money(src.bounties), money(-src.fees), money(-src.vig)]);
+      reach.push([label, pct(acts[1] / N, 0), pct(acts[2] / N, 0), pct(acts[3] / N, 0),
         ((acts[1] + 2 * acts[2] + 3 * acts[3]) / N).toFixed(2), wins ? (milestones / wins).toFixed(1) : '–']);
       worth.sort((x, y) => x - y);
       const q = (p) => money(worth[Math.min(N - 1, Math.floor(N * p))]);
-      rows.push([style, pct(wins / N, 1), ...ENDINGS.map((e) => pct(counts[e] / N, 0)), q(0.1), q(0.5), q(0.9), (rounds / N).toFixed(0)]);
+      rows.push([label, pct(wins / N, 1), ...ENDINGS.map((e) => pct(counts[e] / N, 0)), q(0.1), q(0.5), q(0.9), (rounds / N).toFixed(0)]);
     }
     return table(
       ['Bot', 'Won', 'Scrammed', 'Dawn win', 'Dawn short', 'Collected', 'Rope refused', 'Busted', 'Cut Off', 'Net worth p10', 'Median', 'p90', 'Rounds'], rows,
     );
-  }) + `\n\nWon is Scrammed plus Dawn win. Skilled wins ${won.random ? `${(won.skilled / won.random).toFixed(0)}×` : 'infinitely more often than'} as often as Random${won.random ? '' : ' (Random never won)'}.\n\nStyles (tools/sim/run-bot.js): random picks everything at random and scrams half the times it can; casual plays Casual bots at flat minimums, wanders the map and never scrams; skilled plays Skilled bots at about 5% of bankroll, prefers friendly tables, scores rewards and Walk Out games, and scrams whenever it can; bold is skilled at about 15%; expert counts cards at blackjack (spreading 1–8 units of 2% of bankroll, staying on a hot shoe, routing by the pit count with the Count Book) and reads croupiers' habits from the roulette board. The ropes are ${ROPES[2] * 100}% (Act 2) and ${ROPES[3] * 100}% (Act 3) of the house price.`);
+  }) + `\n\nWon is Scrammed plus Dawn win. ${won.random ? `Skilled wins ${(won.skilled / won.random).toFixed(0)}× as often as Random.` : 'Random never won.'}\n\nStyles (tools/sim/run-bot.js): random picks everything at random and scrams half the times it can; casual plays Casual bots at flat minimums, wanders the map and never scrams; skilled plays Skilled bots at about 5% of bankroll, prefers friendly tables, scores rewards and Walk Out games, and scrams whenever it can; bold is skilled at about 15%; expert counts cards at blackjack (spreading 1–8 units of 2% of bankroll, staying on a hot shoe, routing by the pit count with the Count Book) and reads croupiers' habits from the roulette board. The ropes are ${ROPES[2] * 100}% (Act 2) and ${ROPES[3] * 100}% (Act 3) of the house price.\n\nEvery line but the last two draws rewards, shop stock and drinks from the first-boot pool: feat-locked content stays out, as on a new profile. The \"all unlocked\" lines put it all back, as a ceiling once every feat is earned. No line uses the Black Book.`);
+  section('Whole nights: Clout, feats and Respect (fresh profile every night)', table(
+    ['Bot', 'Clout per night', 'Per win', 'Per loss', 'Feats per night', 'Nights that unlock an item', 'Respect per night'], meta,
+  ) + '\n\nEvery night starts from a new profile, so any feat counts as new. The goal in [09](09-meta-progression.md): each of the first 10 nights opens something.');
   section('Whole nights: how far they got', table(
     ['Bot', 'Ended in Act 1', 'Act 2', 'Act 3', 'Mean act', 'High Water milestones per win'], reach,
   ));

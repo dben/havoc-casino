@@ -7,7 +7,9 @@ Everything you collect during a single night. All of it is lost at dawn; the met
 > - **Later:** Made items (Respect 40), the full 150 charms, infernal items from corruption stage 3, more favors.
 > - **Expands via:** every item is a data entry plus hook handlers. See [14](14-expansion-points.md).
 >
-> **Built in M3:** 45 charms (26 any-game, 8 blackjack, 7 roulette, 4 slots; 6 of them boss charms), 15 items per game, 8 drinks. Charm slots (6) and active slots (3 per game) are enforced: a reward or purchase into a full slot asks which owned item to swap out, and an encounter gift that doesn't fit is skipped with a note. Most items were rescaled so one item adds about 3–10 points of return at minimum bets; the per-item numbers are in [15](15-balance-report.md). Favors aren't built.
+> **Built in M3:** 45 charms (26 any-game, 8 blackjack, 7 roulette, 4 slots; 6 of them boss charms), 15 items per game, 8 drinks. Charm slots (6) and active slots (3 per game) are enforced: a reward or purchase into a full slot asks which owned item to swap out, and an encounter gift that doesn't fit is skipped with a note. Most items were rescaled so one item adds about 3–10 points of return at minimum bets; the per-item numbers are in [15](15-balance-report.md). Favors weren't built until M4.
+>
+> **Built in M4:** feat-locked items (see [09](09-meta-progression.md#feats)), Wax Wings (charm) and Ashes (drink), and four Favors at Gaetano's Booth. Gift Shop stock, rewards and drinks come from the profile's open pool.
 
 ## Item families
 
@@ -156,6 +158,15 @@ Granted by Gaetano at the Booth or in Encounters. One held at a time. Each one s
 | Lucky Table | Choose the game and quirk of your next table node | 10% of that session's winnings |
 | Extension | Skip the next Velvet Rope check | +50% vig at dawn |
 | The Fix | One roulette spin lands on your chosen number | Lose a random charm at dawn |
+
+**As built (M4).** Each Booth visit offers two of four Favors (`src/content/favors.js`), free to take, one held at a time. The held Favor shows in the status block. Extension isn't built; bots don't take Favors.
+
+| Favor | Now | Later |
+|-------|-----|-------|
+| A Word with the Pit Boss | Heat to 0 | Next Encounter is his errand, and the bag can't go back. Never reach one: Respect −5 |
+| Friendly Dealer | Next blackjack table: Peek costs no Heat, can't get you caught | Finish that table over 10× the minimum ahead: Respect −10 |
+| Lucky Table | Next table: surrender and DAS at blackjack, La Partage at roulette, wins ×1.1 at slots | Gaetano takes 10% of that table's winnings |
+| The Fix | Pick a number; your next spin lands on it | Next rope or dawn: Carmine takes a random charm |
 
 ## Shops
 

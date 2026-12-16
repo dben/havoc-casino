@@ -188,9 +188,10 @@ function sized(game, s, action, share, st = {}) {
  * @param {string} seed
  * @param {object} opts { style, house, trace }
  */
-export function playRun(seed, { style = 'skilled', house = 'starter', trace = false, build = null, skipRewards = false, tutorial = false } = {}) {
+export function playRun(seed, { style = 'skilled', house = 'starter', trace = false, build = null, skipRewards = false, tutorial = false, unlockAll = false } = {}) {
   const st = RUN_STYLES[style];
-  const run = createRun(null, { buildTest: !!build });
+  // No storage: a first-boot profile, so only 'start' content is in the pools unless unlockAll.
+  const run = createRun(null, { buildTest: !!build, unlockAll });
   const stream = createRng(`${seed}:bot`).stream('bot');
   const log = [];
   const S = () => run.state;
@@ -384,6 +385,9 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
     won: !!s.ending?.won,
     act: s.ending?.act ?? s.run.act,
     milestones: s.ending?.milestones?.length ?? 0,
+    clout: s.ending?.clout?.total ?? 0,
+    respect: s.ending?.respect ?? 0,
+    feats: s.ending?.feats ?? [],
     netWorth: s.ending?.netWorth ?? run.netWorth(),
     rows: s.ending?.rows ?? 0,
     rounds: s.stats.rounds,

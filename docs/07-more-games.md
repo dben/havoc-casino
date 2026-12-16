@@ -39,6 +39,16 @@ A traditional Italian card game, used for Gaetano's Act 3 boss table and later u
 
 **MVP note:** if Sette e Mezzo isn't ready for the MVP, Gaetano's table can use blackjack with his house rules as a stand-in.
 
+**As built (M4).** `src/games/settemezzo/`. Gaetano's dawn table now deals Sette e Mezzo.
+
+- You get one card face up; Gaetano gets one face down. Hit or stand; over 7½ busts before he plays.
+- Gaetano draws below 5 and stands on 5 or more. Ties push. A two-card 7½ pays 3 to 1, unless he has one too (push).
+- The King of Coins takes the best value it can: ½ or 1–7.
+- The deck is reshuffled every hand, so there's nothing to count. Peek (a cheat, +Heat) shows his card.
+- Any-game charms apply; each hand he pockets one of them. The Mazzo rig and the Respect exemption wait.
+
+Standing on 5 returns about +0.9% with no items, and finishes 8 hands ahead about 42% of the time (boss blackjack: 45%). The traditional rules (ties to the banker, naturals 2 to 1) cost about 13% a hand. Numbers in [15](15-balance-report.md).
+
 ## Craps — "Back Alley Dice" (first post-MVP game)
 
 - Simplified table: Pass, Don't Pass, Come, Field, Place 6/8, Hardways, Any 7.
@@ -96,7 +106,7 @@ Later option: a **Hold'em-flavored variant** against the house (such as Ultimate
 | Order | Game | Reason |
 |-------|------|--------|
 | MVP | In-Between | Needed for Heat 100. Small engine |
-| MVP or soon after | Sette e Mezzo | Gaetano's table (blackjack stand-in until then) |
+| M4 (built) | Sette e Mezzo | Gaetano's table at dawn |
 | 1 | Craps | Fresh mechanic (dice), big fan appeal |
 | 2 | Three Card Poker | Your poker ask; reuses deck code from blackjack |
 | 3 | Baccarat | Easy engine, novel rig |

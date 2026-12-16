@@ -7,7 +7,9 @@
 
 > **Built in M2 (Act 1):** the Shrine (house choice, seed), Gaetano's Offer, the Act 1 map, tables with quirks and bounties, High Roller tables, Encounters, the Bar, Gift Shop, Booth, Heat and the Back Office, Sal at the boss table, the Velvet Rope, Sal's Walk Out and Turn Back, and the ending screen. The run uses The Regular and one generated sucker.
 >
-> **Built in M3:** Acts 2 and 3 with their own minimums, clock and backgrounds; ropes between acts; vig and Collection; the Cage; Countess Valentina and Gaetano's table; dawn; High Water milestones and the two burnout feats (recorded, not yet rewarded); the tutorial night. Not built yet: Favors, Sette e Mezzo. The M2 Test House is gone.
+> **Built in M3:** Acts 2 and 3 with their own minimums, clock and backgrounds; ropes between acts; vig and Collection; the Cage; Countess Valentina and Gaetano's table; dawn; High Water milestones and the two burnout feats (recorded, not yet rewarded); the tutorial night. The M2 Test House is gone.
+>
+> **Built in M4:** Favors at the Booth and Sette e Mezzo at Gaetano's dawn table; feats, Clout and corruption recorded at the end of every night.
 
 ## Overview of a run
 
@@ -60,7 +62,7 @@ The first run on a new profile is a short, scripted night. It's replayable from 
 - **The door counts cash, not net worth.** Everywhere else, winning needs net worth (cash + deposits − markers) at the house price, and borrowing doesn't raise net worth. The tutorial door is the one exception: Frankie needs the price in hand, so a marker does get him out, and he leaves owing Gaetano.
 - Ending the tutorial opens the shrine hub.
 
-**As built (M3):** the map is fixed (`tutorialMap()` in `src/run/map.js`), the seed is `FRANKIE-12`, chosen so the first blackjack hand is a natural. Row 3 is Gaetano's Offer itself, and row 6 is **The Door**: walk out past Sal at Annoyed (always Annoyed, checked against cash), take a marker for the gap, or go home without the trailer. Each screen shows a "How it works" note, and the basic-strategy play glows at blackjack. A finished tutorial sets `tutorialDone` in the profile; after that **New Night** goes to the Shrine. The shrine hub waits for M4.
+**As built (M3):** the map is fixed (`tutorialMap()` in `src/run/map.js`), the seed is `FRANKIE-12`, chosen so the first blackjack hand is a natural. Row 3 is Gaetano's Offer itself, and row 6 is **The Door**: walk out past Sal at Annoyed (always Annoyed, checked against cash), take a marker for the gap, or go home without the trailer. Each screen shows a "How it works" note, and the basic-strategy play glows at blackjack. A finished tutorial sets `tutorialDone` in the profile; after that **New Night** goes to the Shrine. The Black Book and the Collection open from the title screen. The Door is always the tutorial's last stop.
 
 ## Acts
 
@@ -145,7 +147,7 @@ A boss is a table with a personality, a special rule set, and a minimum bet tied
 |-----|------|------|----------------|
 | 1 | Sal, the Pit Boss | Blackjack | Reshuffles every hand; hits soft 17 |
 | 2 | Countess Valentina | Roulette | Chooses one pocket each spin that pays nothing |
-| 3 | Gaetano | Sette e Mezzo | His game, his rules (see [07](07-more-games.md)). M3 stand-in: blackjack with Sal's rules, and each hand he holds one of your blackjack items so it does nothing |
+| 3 | Gaetano | Sette e Mezzo | His game, his rules (see [07](07-more-games.md)). Each hand he holds one of your charms so it does nothing. Until M4 he dealt blackjack with Sal's rules |
 | 4 | The Chairman | Dealer's choice | Rotates games every 3 rounds |
 
 In M3, Valentina names her pocket before each spin and shows it on the layout; half the time she picks a pocket one of your items has rigged. Bosses rotate from a pool once more are made; the list above is the starting set. Sal is also the exit boss when you scram (see Winning), and he remembers whether you beat him in Act 1. Beating a boss gives a boss charm (choose 1 of 3) and a large Clout bonus.

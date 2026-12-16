@@ -44,16 +44,25 @@
 | Active cheats (P1) | Peek +5, Sleight of Hand +15 (once a round), Kick the Machine +8 (repeatable), Bump +18 (once a session; stays 60%, ±1 and ±2 pockets 10% each). Each paid cheat can get you caught: 0.15% per point of Heat above 20; caught costs the table's winnings, bounty, comps and a 10% fine. Not in the tutorial or Free Play; Mirror Shades only allows a cheat whose full cost fits under 74 | [03](03-economy.md#cheating-at-the-table) |
 | Session lengths (P1) | Blackjack 3/6/12, roulette 3/5/12, slots 5/10/30, bosses 8/8/10 (seat/base/cap). Target night 35–50 minutes | [02](02-run-structure.md#table-sessions) |
 | Comps and cash rewards (P1) | Bronze 5×, Silver 15×, Gold 35× the minimum; cash rewards 2–6× the minimum at 13% per roll; Act 3 rope 35% of the house price | [03](03-economy.md) |
+| Gaetano's game (M4) | Sette e Mezzo: he draws below 5, ties push, naturals 3 to 1, King of Coins wild, reshuffled every hand. Near boss blackjack's odds of finishing ahead (42% vs 45%) | [07](07-more-games.md) |
+| First-boot pool (M4) | Feat items, boss charms, build items and half the rares start locked: 54 of 88 items, 5 of 8 drinks open. The sim's headline numbers use this pool, with an "all unlocked" ceiling line | [09](09-meta-progression.md), [15](15-balance-report.md) |
 | Win rate targets (P1) | No unlocks: Random under 1%, Casual about 5%, Skilled about 15%, Expert about 25% (20% after P1's tuning; back to 25%, where it measures with the sector bet) | [11](11-tech-architecture.md), [15](15-balance-report.md) |
 
 ## Still open
 
 ### M2 and M3 leftovers
 
-- **Favors** aren't built.
+- **Favors.** Four built (Extension isn't). Bots don't take them, so the sim says nothing about their value yet.
 - **Archetypes.** All three are selectable ([09](09-meta-progression.md)). Nonna Rosa starts with Nudge and the V Line until Clover symbols exist. The unlock lines (beat Sal; 30 paid pulls) need playtesting.
 - **Walk Out slots.** Nudge and Hold work at the exit (one session's charges per attempt), with Nudge capped at 1 per attempt for now. A nudge lifts an exit pull from about 44% to 77% on 3×3 and from 25% to 65% on wider grids; uncapped, a Lever Arm build (3+ nudges) got out of Annoyed or Sore almost every time. Playtests should say whether the cap can rise, or whether a nudged win should replay instead. Without controls, wider grids still exit worse than 3×3.
-- **Sette e Mezzo** isn't built, so Act 2's Valentina plays roulette and Gaetano's dawn table is blackjack.
+- **Sette e Mezzo** is Gaetano's dawn table. Blackjack rig items go quiet there, so dawn wins dropped (Skilled about 8% → 4% of nights). The Mazzo (Italian Shoe Cards) would give rig builds something to bring.
+
+### M4
+
+- **Feat pace.** From a fresh profile, bots earn 3–5 feats a night, and six of them usually fire on night one. Clout then carries the next nights (about 120 a loss against nodes at 20–300). Playtests should say whether the easy six need a second condition.
+- **Respect** is counted and shown but spends on nothing until the Family branch.
+- **Keystones** need Deeds, which arrive with house tiers.
+- **Corruption** looks are capped at Stage 1; stages 2–5 need their content first.
 
 ### Story
 

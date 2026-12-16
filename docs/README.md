@@ -16,7 +16,7 @@ Blackjack, roulette and slots (3×3 to 5×3); tier 1 ($250k) over 3 acts; the tu
 | 04 | [Blackjack](04-blackjack.md) | Rules, the Shoe (your deck), moves, rule upgrades |
 | 05 | [Roulette](05-roulette.md) | Wheel weights, magnetic numbers, pocket mods, special chips |
 | 06 | [Slots](06-slots.md) | Reel strips, odds multipliers, nudges, jackpots |
-| 07 | [More Games](07-more-games.md) | Later games: craps, baccarat, video poker, Sette e Mezzo, others |
+| 07 | [More Games](07-more-games.md) | Sette e Mezzo (Gaetano's table), In-Between, and later games: craps, baccarat, video poker, others |
 | 08 | [Run Items](08-run-items.md) | Charms, rigs, drinks, favors, shops, rarity |
 | 09 | [Meta Progression](09-meta-progression.md) | Collection, feats, characters, house tiers, the Black Book tree |
 | 10 | [Gaetano & Story](10-gaetano-and-story.md) | Gaetano, the Shrine, the mystery, bosses, encounters, endings |
@@ -24,7 +24,7 @@ Blackjack, roulette and slots (3×3 to 5×3); tier 1 ($250k) over 3 acts; the tu
 | 12 | [Roadmap](12-roadmap.md) | Milestones from prototype to full game |
 | 13 | [Open Questions](13-open-questions.md) | Decisions made and still open |
 | 14 | [Expansion Points](14-expansion-points.md) | How each system grows after the MVP, content backlog |
-| 15 | [Balance Report](15-balance-report.md) | Simulator results: edges, RTP, In-Between and Walk Out odds |
+| 15 | [Balance Report](15-balance-report.md) | Simulator results: edges, RTP, In-Between, Sette e Mezzo and Walk Out odds, whole nights, Clout |
 | — | [Builds](builds.md) | Gaetano's build starters, partners and unlocks |
 | — | [Deals](deals.md) | Gaetano's rope deals |
 | — | [Future Unlockables](future-unlockables.md) | Unbuilt item and build ideas |

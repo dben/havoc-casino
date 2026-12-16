@@ -63,6 +63,8 @@ The Havoc changes across runs. **Corruption** is a meta counter. Winners are wha
 - Corruption changes art, music, text and the content pool. It doesn't raise difficulty by itself; house tiers and Terms do that.
 - Thresholds are first guesses. A player winning about a quarter of their runs reaches stage 5 around run 50. A player who has lost 20 in a row and won once sits at stage 2, so the casino still moves.
 
+**As built (M4).** The profile counts corruption (+6 a win, +1 a loss; the tutorial adds nothing). The look follows the stage, capped at Stage 1 until later stages are built; Options can preview stages 0, 1 and 5. Stage 1 adds the Renovations encounter and Gaetano's first tells in his shrine and Offer lines.
+
 ### Secret ending
 
 At stage 5, Stan unfolds his name tag. He stakes the sucker for one game against the impostor at his own table, for the Havoc itself. Winning restores the casino to Opening Night (with a small memorial plaque that stays), and corruption starts again from 0. Gaetano, being what he is, starts over.
@@ -138,6 +140,8 @@ Past suckers show up now and then as regulars: on the next stool at the Bar, at 
 - About one appearance per act, at Bar, Slots or Encounter nodes.
 - Usually just a line. Sometimes a small tip or a trade.
 - Their name, archetype and ending come from the profile's run history.
+
+**As built (M4).** The profile keeps the last 20 suckers. Each night picks from them: at most one appearance an act, each sucker once a night. Chances: 60% at the Bar, 40% at a slot bank (a plaque at the next machine), plus the Familiar Face encounter. Lines only, by ending (`former.*` in `src/content/lines.js`). Tips and trades wait.
 
 ## Repeat Offenders (post-MVP)
 

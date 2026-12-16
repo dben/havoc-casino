@@ -6,10 +6,12 @@ import * as bj from '../../src/games/blackjack/engine.js';
 import * as rl from '../../src/games/roulette/engine.js';
 import * as sl from '../../src/games/slots/engine.js';
 import * as ib from '../../src/games/inbetween/engine.js';
+import * as sm from '../../src/games/settemezzo/engine.js';
 import { policies as bjBots, wantsToSit } from '../../src/games/blackjack/policies.js';
 import { policies as rlBots } from '../../src/games/roulette/policies.js';
 import { policies as slBots } from '../../src/games/slots/policies.js';
 import { policies as ibBots, solve as solveInBetween } from '../../src/games/inbetween/policies.js';
+import { policies as smBots } from '../../src/games/settemezzo/policies.js';
 import { createWheel, MAGNET_WEIGHT } from '../../src/games/roulette/wheel.js';
 import { buildStrip, createReels } from '../../src/games/slots/reels.js';
 import { busFor } from '../../src/content/items/index.js';
@@ -279,4 +281,25 @@ export function itemValue(game, items, { units = 1, rounds = 20000, seed = 'sim'
   const base = play(null);
   const rigged = play(items);
   return { base: 1 + base.net / base.action, rigged: 1 + rigged.net / rigged.action, added: (rigged.net - base.net) / rigged.action };
+}
+
+// ---------- Sette e Mezzo ----------
+
+/**
+ * Gaetano's table: return per $ wagered (bots bet the minimum; Random bets at random), and the chance to finish
+ * an 8-hand boss session ahead (what beats him). `peek`: cheats on, for the Expert.
+ */
+export function setteEMezzo(bot, sessions, { rules = {}, peek = false, hands = 8, seed = 'sim' } = {}) {
+  const rng = createRng(`${seed}:settemezzo:${bot}:${JSON.stringify(rules)}:${peek}`);
+  const stream = rng.stream('bot');
+  let net = 0; let action = 0; let ahead = 0; let even = 0;
+  for (let i = 0; i < sessions; i++) {
+    const s = sm.createSession({ bankroll: BIG, minimum: MIN, maximum: BIG, rounds: hands, minRounds: hands, rules });
+    s.cheats = peek;
+    while (!sm.isOver(s)) playRound(sm, smBots[bot], s, { rng }, stream);
+    net += s.net;
+    action += s.action;
+    if (s.net > 0) ahead++; else if (s.net === 0) even++;
+  }
+  return { edge: net / action, ahead: ahead / sessions, even: even / sessions };
 }
