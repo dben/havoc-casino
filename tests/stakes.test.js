@@ -86,18 +86,32 @@ describe('risk and stake', () => {
 describe('The Martyr', () => {
   const bj = { game: 'blackjack', roundStart: 1000, bankroll: 900, hands: [{ bet: 100 }] };
 
-  it('Grudge banks a third of a real loss, capped, and pays it once on the next win', () => {
+  it('Grudge banks a third of a real loss, capped, and pays it once on a bigger winning bet', () => {
     const { env, by } = envWith(['grudge']);
+    const split = { ...bj, hands: [{ bet: 100 }, { bet: 100 }] };
     fire(env, 'session:start', { session: bj });
     round(env, bj, { net: -45 });
     expect(by.grudge.state.bank).toBe(15);
     round(env, bj, { net: -100 });
     expect(by.grudge.state.bank).toBe(30); // 3× the $10 minimum
+    expect(by.grudge.state.bar).toBe(100);
     round(env, bj, { net: 0 }); // a push banks nothing
     expect(by.grudge.state.bank).toBe(30);
-    // A split: two winning hands, the bank pays on the first only.
-    expect(round(env, bj, { wins: [100, 100], net: 200 })).toEqual([130, 100]);
+    // A split stakes $200, over the $100 bar: the bank pays on the first hand only.
+    expect(round(env, split, { wins: [100, 100], net: 200 })).toEqual([130, 100]);
     expect(round(env, bj, { wins: [100], net: 100 })).toEqual([100]);
+  });
+
+  it('Grudge only pays when you chase it: a win at the same stake keeps the bank', () => {
+    const { env, by } = envWith(['grudge']);
+    const at = (bet) => ({ ...bj, hands: [{ bet }] });
+    fire(env, 'session:start', { session: bj });
+    round(env, at(10), { net: -10 });
+    expect(by.grudge.state).toMatchObject({ bank: 4, bar: 10 });
+    expect(round(env, at(10), { wins: [10], net: 10 })).toEqual([10]);
+    expect(by.grudge.state.bank).toBe(4);
+    expect(round(env, at(20), { wins: [20], net: 20 })).toEqual([24]);
+    expect(by.grudge.state).toMatchObject({ bank: 0, bar: 0 });
   });
 
   it('Grudge: losing small on purpose banks little, and the bank clears at a new table', () => {
@@ -117,7 +131,8 @@ describe('The Martyr', () => {
     expect(by.grudge.state.bank).toBe(0);
     spin(s, env, 2, [{ id: 'red', amount: 60 }]);
     expect(by.grudge.state.bank).toBe(20);
-    expect(spin(s, env, 1, [{ id: 'red', amount: 60 }]).bonus).toBe(20);
+    expect(spin(s, env, 1, [{ id: 'red', amount: 60 }]).bonus).toBe(0);
+    expect(spin(s, env, 1, [{ id: 'red', amount: 70 }]).bonus).toBe(20);
   });
 
   it('Last Laugh needs losses of twice the stake since the last win', () => {
@@ -146,10 +161,9 @@ describe('The Martyr', () => {
   it('Last Laugh multiplies Grudge\'s +$ at roulette', () => {
     const { env } = envWith(['grudge', 'last_laugh']);
     const s = wheel(env);
-    spin(s, env, 2, [{ id: 'red', amount: 30 }]);
-    spin(s, env, 2, [{ id: 'red', amount: 30 }]); // down $60, bank $20
-    // Red $30: (30 + 20) × 1.5 = 75, so the spin pays $45 on top of the $30.
-    expect(spin(s, env, 1, [{ id: 'red', amount: 30 }]).bonus).toBe(45);
+    for (let i = 0; i < 3; i++) spin(s, env, 2, [{ id: 'red', amount: 30 }]); // down $90, bank $30
+    // Red $40 beats the $30 bar, and twice it is under $90: (40 + 30) × 1.5 = 105, so $65 on top.
+    expect(spin(s, env, 1, [{ id: 'red', amount: 40 }]).bonus).toBe(65);
   });
 });
 

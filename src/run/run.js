@@ -263,7 +263,9 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   /** The shrine's archetype list: each with its unlock progress from the profile. */
   function archetypeChoices() {
     const p = loadProfile(storage);
-    return archetypes.map((a) => ({ ...a, ...unlockProgress(a, p), chosen: a.id === archetype().id }));
+    // Build test nights open every archetype too; nothing is saved.
+    const open = (a) => (S.buildTest ? { ...unlockProgress(a, p), unlocked: true } : unlockProgress(a, p));
+    return archetypes.map((a) => ({ ...a, ...open(a), chosen: a.id === archetype().id }));
   }
 
   /** Pick an unlocked archetype at the shrine. Remembered in the profile for the next night. */
@@ -271,7 +273,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (S.screen !== 'shrine') fail('The archetype is chosen at the shrine');
     if (S.tutorial) fail('Frankie is who Frankie is');
     if (!ARCHETYPE_BY_ID[id]) fail(`Unknown archetype ${id}`);
-    if (!isUnlocked(id, loadProfile(storage))) fail(`${ARCHETYPE_BY_ID[id].name} is locked`);
+    if (!S.buildTest && !isUnlocked(id, loadProfile(storage))) fail(`${ARCHETYPE_BY_ID[id].name} is locked`);
     S.archetype = id;
     if (!S.buildTest) chooseArchetype(id, storage);
     save();
@@ -318,7 +320,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   }
 
   function unlockBuilds() {
-    if (!storage || S.tutorial || S.buildTest) return;
+    // A table you were caught at doesn't count as finished.
+    if (!storage || S.tutorial || S.buildTest || S.node.result?.caught) return;
     const profile = loadProfile(storage);
     const earned = builds.filter(b => b.earned?.(S) && !buildReady(b, profile));
     if (!earned.length) return;
@@ -1009,11 +1012,13 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   function giftStock(options) {
     const stock = shopStock(rng.stream('shop'), owned(), options);
     if (!S.build) return stock;
-    // Keep the three game slots and the regular shop stream. The third
-    // general slot lets players branch out without duplicating their pair.
+    // Keep the three game slots and the regular shop stream. One general
+    // slot lets players branch out without duplicating their pair.
     const pool = builds.filter(b => b.id !== S.build && S.buildPool.includes(b.id))
       .flatMap(b => [b.starter, b.partner]).filter(id => !owns(id));
-    if (pool.length) stock.items[2] = { id: rng.stream('buildShop').pick(pool), sold: false };
+    // The last any-game charm is a general slot, even if the charm pool ran short.
+    const slot = stock.items.findLastIndex((it) => ITEM_BY_ID[it.id]?.game === 'any');
+    if (pool.length && slot >= 0) stock.items[slot] = { id: rng.stream('buildShop').pick(pool), sold: false };
     return stock;
   }
 

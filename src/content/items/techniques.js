@@ -32,7 +32,7 @@ export const techniques = [
   {
     id: 'cold_read',
     name: 'Cold Read',
-    text: "Winning hands get +0.5 Mult if you saw the dealer's hole card, and +0.5 Mult for each card they drew that you saw coming.",
+    text: "Winning hands get +0.5 Mult if you saw the dealer's hole card, and +0.5 Mult for each card you drew that you saw coming.",
     game: 'blackjack',
     family: 'charm',
     rarity: 'uncommon',

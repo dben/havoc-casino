@@ -87,6 +87,30 @@ describe('Gaetano’s build offers', () => {
     expect(start(store).state.buildPool).toHaveLength(2);
   });
 
+  it('unlocks nothing from a table where you were caught', () => {
+    const store = storage();
+    const run = start(store);
+    run.takeOffer(run.state.offers[0], 17);
+    run.toFloor();
+    run.state.run.heat = 60;
+    run.state.run.caught = true;
+    settle(run, 20, true);
+    expect(loadProfile(store).builds).toBeUndefined();
+  });
+
+  it('opens every archetype on test nights without saving the pick', () => {
+    const store = storage();
+    const run = createRun(store, { buildTest: true });
+    run.start('BUILD-6');
+    expect(run.archetypeChoices().every(a => a.unlocked)).toBe(true);
+    run.setArchetype('nonna');
+    expect(run.archetype().id).toBe('nonna');
+    expect(loadProfile(store).archetype).toBe('regular');
+    const normal = createRun(store);
+    normal.start('BUILD-6');
+    expect(() => normal.setArchetype('nonna')).toThrow();
+  });
+
   it('mixes unlocked builds in shops and excludes owned items on reroll', () => {
     const r = start(null);
     r.takeBuild('martyr');

@@ -44,7 +44,7 @@ export function shrine(run, ui) {
             h('input', { type: 'radio', name: 'house', checked: S.house === ho.id, onchange: ui.do(() => run.setHouse(ho.id)) }),
             h('b', {}, ho.name), money(ho.price)))),
         h('div', { class: 'row small' }, h('span', { class: 'tag' }, 'Seed'), S.seed, h('span', { class: 'grow' }), '7:45 PM'),
-        S.buildTest ? h('div', { class: 'row small', title: testNote }, h('span', { class: 'tag' }, 'TEST MODE'), 'Every Gaetano build is open tonight. Unlocks are not saved.') : null,
+        S.buildTest ? h('div', { class: 'row small', title: testNote }, h('span', { class: 'tag' }, 'TEST MODE'), 'Every build and archetype is open tonight. Unlocks are not saved.') : null,
         btn('Light a Candle', { class: 'wide', onclick: ui.do(() => run.lightCandle()) })),
       h('div', { class: 'abs col', style: { right: '16px', bottom: '16px', width: '250px', alignItems: 'flex-end' } },
         h('div', { class: 'speech' }, '"Lovely night for it. You look like someone who could use a friend."'),
@@ -59,7 +59,7 @@ const viewFor = (S) => {
   return offerView.get(S);
 };
 const termList = (terms) => (Array.isArray(terms) ? terms : terms ? [terms] : []).filter(Boolean);
-const testNote = 'Build test: every build is open tonight. Nothing here counts toward your saved unlocks.';
+const testNote = 'Build test: every build and archetype is open tonight. Nothing here counts toward your saved unlocks.';
 
 function buildDetail(run, ui, c) {
   const st = c.starter, pa = c.partner;

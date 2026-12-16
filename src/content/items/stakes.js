@@ -74,7 +74,7 @@ export const stakes = [
   {
     id: 'grudge',
     name: 'Grudge',
-    text: 'Each losing round banks a third of what it lost (up to 3× the table minimum). Your next winning round adds it as +$.',
+    text: 'Each losing round banks a third of what it lost (up to 3× the table minimum). It only pays out as +$ on a win that bets more than the round that last fed it.',
     game: 'any',
     family: 'charm',
     rarity: 'common',
@@ -82,19 +82,32 @@ export const stakes = [
     unlock: 'build:martyr',
     // The bank is a share of real losses, so losing small on purpose banks little,
     // and it can never pay back more than was lost. It clears when you sit down.
+    // Drawback: you have to chase it. `bar` is the stake of the last losing round that
+    // fed the bank, and only a winning round that stakes more (hedges counted in full,
+    // doubles and splits included) cashes it. Flat minimum bets never collect.
     hooks: {
-      'session:start': ({ self }) => { self.state.bank = 0; },
-      'round:start': ({ self }) => { self.state.paid = false; },
-      'payout:flat': ({ self, payout }) => {
+      'session:start': ({ self }) => {
+        self.state.bank = 0;
+        self.state.bar = 0;
+      },
+      'round:start': ({ self }) => {
+        self.state.paid = false;
+        self.state.placed = 0;
+      },
+      'bet:placed': roundHooks['bet:placed'],
+      'payout:flat': ({ self, session, payout }) => {
         if (self.state.paid || !(self.state.bank > 0)) return;
+        if (!(roundStake(session, self.state) > (self.state.bar ?? 0))) return;
         self.state.paid = true;
         addFlat(payout, self.state.bank, 'Grudge');
         self.state.bank = 0;
+        self.state.bar = 0;
       },
-      'round:end': ({ self, net, table }) => {
+      'round:end': ({ self, net, session, table }) => {
         if (!(net < 0)) return;
         const cap = GRUDGE_CAP * (table?.minimum ?? 0);
         self.state.bank = Math.min(cap, (self.state.bank ?? 0) + Math.ceil(-net / GRUDGE_DIVISOR));
+        self.state.bar = roundStake(session, self.state);
       },
     },
   },
