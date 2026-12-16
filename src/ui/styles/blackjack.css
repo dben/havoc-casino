@@ -1,0 +1,97 @@
+.bj-print {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--plaque-gold);
+  text-shadow: 0 1px 1px #001b11;
+}
+.bj-shoe, .bj-tray {
+  position: absolute;
+  top: 22px;
+  width: 80px;
+  height: 106px;
+  border: 3px solid #421905;
+  border-radius: 7px;
+  background: #1a0a04;
+  box-shadow: 0 0 0 1px #dcaa59, 1px 4px 0 #260e04, 3px 7px 7px #0009;
+  display: grid;
+  place-items: center;
+}
+.bj-tray { left: 110px; transform: rotate(-12deg) scale(.77); }
+.bj-shoe { right: 110px; transform: rotate(22deg) scale(.84); }
+.bj-print .card { box-shadow: 0 2px #999, 0 4px #eee, 0 6px #888; border-radius: 5px; }
+.bj-shoe::after {
+  content: '♠';
+  position: absolute;
+  inset: -4px -5px 29px;
+  border: 2px solid #351606;
+  border-radius: 8px 8px 5px 5px;
+  box-shadow: inset 0 0 0 1px #da9957, inset 0 -6px 6px #1e0806, 0 4px 4px #0008;
+  background: repeating-linear-gradient(87deg,#23000024 0 2px,transparent 2px 5px),
+    linear-gradient(115deg,#401402,#aa5021 42%,#602308 70%,#381003);
+  text-align: center;
+  font: 40px/62px Georgia, serif;
+}
+.bj-light {
+  position: absolute;
+  top: 121px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 15px;
+  border: 1px solid var(--plaque-gold);
+  border-radius: 12px;
+  background: linear-gradient(#251b14,#100d09);
+  color: #ffdf86;
+  font: bold 11px Tahoma,sans-serif;
+  letter-spacing: 1px;
+  box-shadow: 0 2px 4px #0008;
+}
+.bj-light::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #fff7bc;
+  box-shadow: 0 0 6px 2px #ffbd28;
+}
+.bj-light.player::before { background: #c8ffac; box-shadow: 0 0 6px 2px #46ee40; }
+.bj-table .hand-box.active { box-shadow: 0 0 0 1px #fff4a0, 0 0 12px #ffe97d66; }
+.bj-table .hand { min-height: 90px; }
+.bj-table .hand-box { min-width: 106px; }
+.bj-table .hand-box .hand { justify-content: center; }
+.bj-table .bet-circle { border-style: dashed; background: #00190e40; }
+.bj-wager { position: relative; height: 76px; }
+.bj-wager > .chip-stack + .chip-stack { position: absolute; left: 44px; top: 0; }
+.bj-table .result-tag.blackjack {
+  color: #321804;
+  background: linear-gradient(#fff7a6,#dfa627);
+  border-color: #fff0ac;
+  box-shadow: 0 0 10px #ffd234;
+}
+.bj-table .table-msg { max-height: 48px; overflow: auto; }
+.bj-bank {
+  position: absolute;
+  left: 242px;
+  width: 156px;
+  top: -5px;
+  display: flex;
+  gap: 4px;
+  padding: 3px 5px;
+  background: #281608;
+  border: 1px solid #dbab56;
+  box-shadow: 0 2px 3px #000a;
+  border-radius: 4px;
+}
+.bj-bank span {
+  flex: 1;
+  height: 14px;
+  border-radius: 4px;
+  background-image: repeating-linear-gradient(#0005 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, #0007, transparent 16%, #fff9 24% 32%, transparent 34% 70%, #fff9 73% 80%, #0008);
+}
+.bj-table .bet-presets { left: 128px; }
+.bj-table .hand-box:has(~ .hand-box) .hand:has(.card:nth-child(6)) .card + .card,
+.bj-table .hand-box + .hand-box .hand:has(.card:nth-child(6)) .card + .card { margin-left: -45px; }

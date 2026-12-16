@@ -1,0 +1,165 @@
+// Small enamel-style illustrations shared by the floor and inventory.
+// All geometry and lettering below comes from this catalog, never save data.
+import { h } from './dom.js';
+
+const gold = '#ffcb54', cream = '#fff5cf', red = '#ee364b', ink = '#211831';
+const mint = '#5cedac', sky = '#78dfff', silver = '#ccd9ed', violet = '#cb94ff';
+const path = (d, fill = 'none', stroke = ink, width = 1.4) =>
+  `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
+const disc = (x, y, r, fill, stroke = ink, width = 1.3) =>
+  `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
+const box = (x, y, w, height, fill, r = 2) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${height}" rx="${r}" fill="${fill}" stroke="${ink}" stroke-width="1.5"/>`;
+const text = (label, color = ink, size = 16, x = 16, y = 22) =>
+  `<text x="${x}" y="${y}" fill="${color}" text-anchor="middle" font-family="Georgia,serif" font-size="${size}" font-weight="bold">${label}</text>`;
+const tilt = (svg, angle) => `<g transform="rotate(${angle} 16 16)">${svg}</g>`;
+const gem = (x, y, color) => `<g transform="translate(${x} ${y})">` +
+  path('M-9 0L-5 -5H5L9 0 0 10Z', color) + path('M-7 0H7M-3 -4L-4 0 0 8 4 0 2 -4', 'none', cream, 1) + '</g>';
+const card = (rank, color = cream, suit = red) => tilt(box(6, 3, 20, 26, color) + text(rank, suit), -12);
+const crown = path('M4 8L11 14 16 4 21 14 29 8 25 25H7Z', gold) +
+  path('M8 22H24') + disc(16, 17, 2.8, red);
+const wheel = disc(16,16,14,gold) + disc(16,16,11,ink) +
+  Array.from({length: 8}, (_,i) => tilt(path('M16 5V11','none',i ? red : mint,4), i*45)).join('') +
+  disc(16,16,4,gold) + disc(24,12,2.5,cream);
+const martini = path('M3 7H29L16 20Z', sky) + path('M16 20V28M9 28H23','none',cream,2.5) +
+  path('M22 11L28 3','none',gold,2) + disc(21,12,3,mint);
+const hat = path('M7 5H25L23 22H9Z', '#47304f', cream) + box(3,21,26,5,ink) + box(8,15,16,6,red,0) + path('M4 25H28','none',gold,2);
+const stars = path('M16 2L20 11 30 12 22 19 25 29 16 24 7 29 10 19 2 12 12 11Z',gold);
+const slot = box(2,7,26,21,red,4) + box(4,10,22,13,cream) + text('777',red,11,15,20) +
+  path('M28 19V6','none',silver,2) + disc(28,5,3,gold);
+const bills = tilt(box(2,7,28,18,mint) + box(5,10,22,12,'#289757') + disc(16,16,7,cream) + text('$',ink,14,16,21), -14);
+
+const venues = {
+  blackjack: card('A'), roulette: wheel, slots: slot,
+  encounter: text('?',cream,29,16,26), bar: martini, booth: hat, offer: hat, cage: bills, boss: crown,
+  shop: box(5,10,22,18,red) + path('M11 11V8a5 5 0 0 1 10 0V11','none',cream,2) + text('♦',cream,16,16,24),
+  walkout: box(6,3,20,26,gold) + box(9,6,14,21,ink) + path('M13 16H30M24 10L30 16 24 22','none',cream,3),
+};
+
+export function venueArt(n) {
+  if (n.type === 'highroller') return venues[n.game] + starPin;
+  return venues[n.type === 'table' ? n.game : n.type];
+}
+
+export function venueBadge(n) {
+  return h('span', { class: 'venue-badge', 'aria-hidden': 'true',
+    html: `<svg viewBox="0 0 32 32">${venueArt(n)}</svg>` });
+}
+
+const copper = '#f59a56';
+const coin = (color, mark) => disc(16,16,13,color) + disc(16,16,10,'none','#fff9') + text(mark);
+const ring = (color, stone) => disc(16,19,9,'none',color,4) + gem(16,8,stone);
+const watch = (color) => box(10,1,12,30,color) + disc(16,16,11,color) + disc(16,16,8,cream) + path('M16 10V16L21 19','none',ink,2);
+const fire = path('M16 2Q28 12 25 14L29 12Q32 29 16 30Q1 29 5 12L10 16Q8 10 16 2',red) +
+  path('M16 13Q29 27 16 29Q5 26 16 13',gold,'none');
+const eye = path('M2 16Q16 -3 30 16Q16 35 2 16',cream) + disc(16,16,7,sky) + disc(16,16,3,ink) + disc(18,14,1.5,cream,'none');
+const glove = (color) => path('M10 29L3 17Q2 12 6 13L10 17V6Q12 2 14 6V14 4Q16 0 18 4V13 5Q22 2 22 7V14 9Q26 6 26 11V20L22 29Z',color);
+const fan = tilt(box(5,5,17,23,sky),-18) + tilt(box(11,4,16,24,cream)+text('♦',red,16,19,21),15);
+const token = (color, label) => disc(16,16,14,color) +
+  '<circle cx="16" cy="16" r="12" fill="none" stroke="white" stroke-width="3" stroke-dasharray="4 5.42"/>' +
+  disc(16,16,9,color) + text(label,ink,13,16,21);
+const grid = (line) => box(2,4,28,24,ink) + path('M11 5V27M21 5V27M3 12H29M3 20H29','none','#90809a') + path(line,'none',red,4) + path(line,'none',cream,1.5);
+const cup = (color) => path('M6 6H26L23 29H9Z',color) + path('M9 11H23M11 14L12 24','none',cream,2);
+const glass = (color, garnish) => cup(color) + path('M16 18L24 2','none',cream,2) + disc(9,8,5,garnish);
+const bell = path('M4 24Q9 19 8 13Q8 6 16 5Q24 6 24 13Q23 19 28 24Z',gold) + disc(16,27,3,gold) + path('M12 11L11 18','none',cream,3);
+const lever = path('M10 26L24 8','none',silver,5) + disc(24,8,6,red) + disc(9,25,6,gold);
+const badge = (mark, color) => box(2,6,28,20,color) + path('M3 11H29','none',ink,4) + text(mark,ink,11,16,24);
+const clover = path('M14 16Q15 26 23 29','none',mint,3) +
+  [[10,10],[21,10],[10,21],[21,21]].map(([x,y]) => disc(x,y,6,mint)).join('') + disc(16,16,3,gold);
+const starPin = '<g transform="translate(15 15) scale(.53)">' + stars + '</g>';
+const arrow = path('M3 16H26M18 6L28 16 18 26','none',gold,5);
+
+export const itemArt = {
+  rabbits_foot: tilt(disc(16,6,4,'none',gold,2)+path('M10 10H22L25 22Q24 30 16 29Q6 29 7 20Z',cream)+box(9,8,14,5,gold)+path('M13 24V29M18 23V29'),24),
+  lucky_penny: coin(copper,'1'),
+  pinky_ring: ring(gold,red),
+  troll_doll: path('M8 18L2 5 11 9 15 1 19 10 29 3 23 20Z',mint)+disc(16,21,9,copper)+path('M12 19v3M20 19v3M13 25h6','none',ink,2),
+  cufflinks: path('M8 23L24 9','none',gold,5)+disc(9,22,7,silver)+disc(23,9,7,gold),
+  comp_card: tilt(badge('VIP',sky),-12),
+  four_leaf: clover,
+  whale_watch: watch(gold),
+  cool_head: path('M16 2V30M4 9L28 23M4 23L28 9M10 5L16 10 22 5M10 27L16 22 22 27','none',sky,3),
+  loaded_dice: tilt(box(5,5,22,22,red)+[[10,10],[22,10],[16,16],[10,22],[22,22]].map(([x,y])=>disc(x,y,2,cream,'none')).join(''),18),
+  silver_dollar: coin(silver,'$'),
+  velvet_glove: glove(violet),
+  cheap_cigar: tilt(box(2,14,28,9,copper)+box(4,14,7,9,gold)+box(25,14,5,9,red)+path('M27 13Q18 8 26 3','none',silver,2),-23),
+  rosary: path('M5 3Q6 22 16 18Q26 22 27 3','none',cream,3)+path('M16 16V30M10 22H22','none',gold,4),
+  matchbook: box(6,3,20,26,cream)+path('M11 7V21M16 7V21M21 7V21','none',red,3)+box(5,16,22,13,red),
+  two_dollar_watch: watch(silver)+text('2',ink,12,14,21),
+  hot_hand: fire+tilt('<g transform="translate(6 8) scale(.74)">'+glove(gold)+'</g>',-20),
+  comeback_kid: disc(16,16,12,'none',mint,3)+tilt(arrow,-45),
+  mirror_shades: path('M2 11H30L28 20Q22 28 17 17H15Q10 28 4 20Z',sky)+path('M7 18L11 13M20 18L24 13','none',cream,2),
+  big_score: bills+starPin,
+  sals_pen: tilt(path('M13 3H20V24L16 30 13 24Z',gold)+box(12,4,9,12,sky),35),
+  pit_pass: path('M8 2L16 14 24 2','none',red,3)+box(6,11,20,18,cream)+text('P',ink,15,16,25),
+  comp_king: badge('VIP',gold)+starPin,
+  diamond_cufflinks: gem(10,19,sky)+gem(22,9,cream),
+  black_pearl: disc(16,16,12,'#473363',silver,2)+disc(12,11,4,cream,'none'),
+  countess_ring: ring(silver,mint),
+  stans_medal: path('M5 2H27L20 19H12Z',red)+disc(16,20,10,gold)+text('S',ink,14,16,25),
+  house_key: tilt(path('M16 11V30M16 27H24M16 22H21','none',gold,4)+disc(16,9,6,'none',gold,4),-43),
+
+  lazy_dealer: card('Z',sky,ink),
+  dealers_friend: fan+starPin,
+  natural_talent: card('21',cream,ink),
+  splitsville: card('8')+tilt(card('8',silver,ink),40),
+  five_card_charlie: card('5')+starPin,
+  gilded_ace: card('A',gold),
+  silver_ten: card('10',silver,ink),
+  lucky_seven: card('7')+starPin,
+  peek: eye,
+  burn: card('♦')+fire,
+  strategy_card: box(4,3,24,26,cream)+path('M6 10H26M6 16H26M6 22H26M12 5V28M20 5V28','none','#27866c',2),
+  card_mechanic: fan,
+  surrender_flag: path('M6 3V30','none',gold,3)+path('M7 5Q12 1 19 5T30 5L28 19Q23 23 16 19T7 19Z',cream),
+  soft_touch: glove(cream),
+  iron_queen: card('Q',silver,ink),
+  golden_king: card('K',gold,ink),
+
+  magnet: tilt(path('M7 4V17a9 9 0 0 0 18 0V4','none',red,7)+path('M7 3V10M25 3V10','none',cream,7),27),
+  gold_leaf: path('M6 26Q0 6 28 3Q30 28 6 26',gold)+path('M3 30L24 8M13 19V10M13 19H22'),
+  lucky_charm_pocket: wheel+starPin,
+  hot_sector: wheel+'<g transform="translate(12 11) scale(.65)">'+fire+'</g>',
+  red_dress: path('M10 3L16 9 22 3 20 14 29 27Q16 32 3 27L12 14Z',red)+path('M12 14H20','none',gold,2),
+  neighbors: wheel+path('M4 8L13 4 21 5 28 11','none',mint,4),
+  zero_tolerance: token(mint,'00'),
+  the_physicist: [0,60,120].map(a=>tilt('<ellipse cx="16" cy="16" rx="14" ry="6" stroke="#94eaff" stroke-width="1.6" fill="none"/>',a)).join('')+disc(16,16,4,gold),
+  rubber_chip: token(violet,'R'),
+  golden_chip: token(gold,'$'),
+  lucky_17: token(red,'17'),
+  single_zero: token(mint,'0'),
+  deja_vu: wheel+path('M3 11L12 10 7 2Z',cream),
+  copper_pocket: token(copper,'¢'),
+  silver_chip: token(silver,'S'),
+
+  nudge: tilt(arrow,-90),
+  hold: path('M9 14V10a7 7 0 1 1 14 0V14','none',silver,4)+box(5,12,22,17,gold)+disc(16,20,3,ink),
+  v_line: grid('M4 7L16 24 28 7'),
+  wild_card: card('W',violet,ink),
+  cherry_picker: path('M8 22L18 5 24 23','none',mint,3)+disc(9,22,7,red)+disc(23,22,7,red)+path('M18 5Q26 1 30 9Z',mint),
+  top_shelf: grid('M4 8H28'),
+  hot_streak: fire+text('7',ink,14,16,26),
+  tenth_pull: lever+disc(12,13,10,cream)+text('10',ink,13,12,18),
+  full_house: path('M2 15L16 3 30 15H26V29H6V15Z',red)+box(13,17,7,12,cream),
+  coin_cup: cup(sky)+disc(10,9,6,gold)+disc(20,7,6,gold),
+  lever_arm: lever,
+  loose_machine: slot+disc(22,23,7,gold)+text('$',ink,11,22,27),
+  zigzag_line: grid('M4 23L12 7 20 23 28 7'),
+  bell_ringer: bell,
+  one_armed_bandit: slot+path('M3 11L28 13 26 21 4 19Z',ink)+path('M7 14L13 16M19 16H24','none',cream,2),
+
+  espresso: disc(24,17,6,'none',cream,3)+box(3,10,19,15,cream,5)+path('M3 27H27M11 8Q6 5 12 2M17 8Q12 5 18 2','none',silver,2),
+  club_soda: cup(sky)+disc(15,14,3,cream)+disc(19,4,2,cream),
+  martini,
+  whiskey_sour: glass(copper,gold),
+  champagne: path('M9 3H23L21 17Q16 23 11 17Z',gold)+path('M16 19V29M10 29H22','none',cream,2)+disc(15,8,2,cream),
+  long_island: glass(gold,mint),
+  bloody_mary: glass(red,mint),
+};
+
+export function itemIcon(id, color, size = 20) {
+  const art = itemArt[id] ?? stars;
+  return h('span', { class: 'item-icon', 'aria-hidden': 'true',
+    style: { width: size + 'px', height: size + 'px', borderColor: color ?? sky },
+    html: `<svg viewBox="0 0 32 32">${art}</svg>` });
+}

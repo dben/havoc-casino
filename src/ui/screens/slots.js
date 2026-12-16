@@ -1,7 +1,9 @@
 // Slot machine, played through the engine in free play.
 // The cabinet is drawn from the session: its reels, lines, pay table and meters.
+import { balance, flyChips, point, settleCash } from '../cashMotion.js';
+import { playTableMotion } from '../tableMotion.js';
 import { h } from '../dom.js';
-import { btn, symbolSVG, money, receiptLines, itemList } from '../widgets.js';
+import { plaque, btn, symbolSVG, money, receiptLines, itemList } from '../widgets.js';
 import { asset } from '../../assets/assets.js';
 import { MACHINES, machinePaytable, stripCounts, gridFromStops, evaluateGrid, lineBetOptions, defaultLines, FREE_SPINS } from '../../games/slots/engine.js';
 import { createReels, buildStrip, spinGrid } from '../../games/slots/reels.js';
@@ -49,10 +51,10 @@ const LEVER = `<svg viewBox="0 0 44 220" width="44" height="220" xmlns="http://w
     <radialGradient id="lvb" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffb0a0"/><stop offset=".35" stop-color="#e01a10"/><stop offset="1" stop-color="#4a0000"/></radialGradient>
   </defs>
   <rect x="0" y="140" width="20" height="74" rx="4" style="fill:url(#lvm)" stroke="#111"/>
-  <rect x="24" y="30" width="7" height="160" rx="3" style="fill:url(#lvm)" stroke="#111" transform="rotate(4 27 180)"/>
+  <rect class="lever-shaft" x="24" y="30" width="7" height="160" rx="3" style="fill:url(#lvm)" stroke="#111"/>
   <circle cx="22" cy="180" r="13" style="fill:url(#lvm)" stroke="#111"/>
   <circle cx="22" cy="180" r="5" fill="#333"/>
-  <circle cx="30" cy="26" r="13" fill="url(#lvb)" stroke="#2a0000"/></svg>`;
+  <circle class="lever-knob" cx="30" cy="26" r="13" fill="url(#lvb)" stroke="#2a0000"/></svg>`;
 
 const ptX = (reel) => reel * (REEL_W + GAP) + REEL_W / 2;
 const ptY = (row) => row * ROW + ROW / 2;
@@ -87,9 +89,9 @@ function lineTabs(lines, side) {
     tabs.map(([n, ty]) => h('div', { class: 'line-tab', style: { top: `${ty + 4}px`, background: LINE_COLOR[n] } }, String(n))));
 }
 
-function led(label, value, digits) {
+function led(label, value, digits, counter) {
   return h('div', { class: 'meter' },
-    h('div', { class: 'led' }, h('span', { class: 'ghost' }, '8'.repeat(digits)), h('span', { class: 'val' }, String(value))),
+    h('div', { class: 'led' }, h('span', { class: 'ghost' }, '8'.repeat(digits)), h('span', { class: 'val', 'data-led': counter, 'data-balance': counter === 'credits' }, String(value))),
     h('label', {}, label));
 }
 
@@ -147,6 +149,53 @@ function neighbor(machineId, x, onclick) {
       key('SPIN', '#3ccf4e', { big: true, disabled: true })),
     h('div', { class: 'cab-tray' })),
   h('div', { class: 'cab-lever', html: LEVER }));
+}
+
+// Build a temporary strip from the actual reel, including both visible windows.
+// A pull scrolls down, while a nudge can travel one stop in either direction.
+function spinReels(root, s, before, action) {
+  const cabinet = root.querySelector('.slot-cab:not(.neighbor)');
+  const pull = action.type === 'pull';
+  const motions = [];
+  if (pull) {
+    const timing = { duration: 420, easing: 'ease-in-out' };
+    // Foreshorten the shaft while keeping the knob round and the pivot fixed.
+    motions.push(cabinet.querySelector('.lever-shaft').animate([
+      { transform: 'rotate(4deg) scaleY(1)' },
+      { transform: 'rotate(4deg) scaleY(.44)', offset: .38 },
+      { transform: 'rotate(4deg) scaleY(1)' },
+    ], timing));
+    motions.push(cabinet.querySelector('.lever-knob').animate([
+      { transform: 'translateY(0) scale(1)' },
+      { transform: 'translateY(86px) scale(1.12)', offset: .38 },
+      { transform: 'translateY(0) scale(1)' },
+    ], timing));
+  }
+  root.querySelector('.slot-msg')?.remove();
+  cabinet.querySelectorAll('.hit').forEach((row) => row.classList.remove('hit'));
+  cabinet.querySelector('.lines').style.opacity = '.15';
+  cabinet.querySelectorAll('.reel').forEach((reel, i) => {
+    if (pull ? action.hold?.includes(i) : action.reel !== i) return;
+    const strip = s.reels[i];
+    const len = strip.length;
+    const up = !pull && action.dir > 0;
+    const distance = pull ? len + (before[i] - s.stops[i] + len) % len : 1;
+    const first = up ? before[i] : s.stops[i];
+    const track = h('div', { class: 'reel-track' },
+      Array.from({ length: distance + s.rows }, (_, j) =>
+        h('div', { html: symbolSVG(strip[(first + j) % len], 46) })));
+    reel.style.height = `${s.rows * ROW}px`;
+    reel.style.overflow = 'hidden';
+    reel.replaceChildren(track);
+    const travel = -distance * ROW;
+    const move = (y) => `translateY(${y}px)`;
+    motions.push(track.animate([
+      { transform: move(up ? 0 : travel), easing: pull ? 'cubic-bezier(.24,.08,.55,.98)' : 'ease-out' },
+      { transform: move(up ? travel - 2 : 3), offset: .93 },
+      { transform: move(up ? travel : 0) },
+    ], { duration: pull ? 880 + 245 * i : 190, fill: 'both' }));
+  });
+  return motions;
 }
 
 export default {
@@ -209,12 +258,25 @@ export default {
       return { text: parts.join(' '), tone, receipt: receiptLines(r.log) };
     }
 
-    function act(action) {
+    async function act(action) {
+      const before = [...s.stops];
+      const bankroll = s.bankroll;
+      const spot = (selector) => point(root, root.querySelector('.slot-cab:not(.neighbor) ' + selector));
+      if (action.type === 'pull' && !s.freeSpins) {
+        flyChips(root, action.lineBet * s.lines.length, spot('[data-led="credits"]'), spot('.bill-slot'));
+      }
       const r = fp.act(GAME, action);
+      if (action.type !== 'collect') {
+        await playTableMotion(root, () => spinReels(root, s, before, action));
+        if (!root.isConnected) return;
+      }
       msg = result(r);
       if (r.over) finished(r.summary);
       else fixBet();
       draw();
+      const settled = r.events.find((event) => event.type === 'settle');
+      settleCash(root, bankroll, s.bankroll, settled?.net, settled?.paid);
+      if (settled?.paid) flyChips(root, paid, spot('.cab-tray'), spot('[data-led="credits"]'));
     }
 
     function spin() {
@@ -281,10 +343,10 @@ export default {
               h('div', { class: 'bill-slot' }))),
           h('div', { class: 'cab-meters' },
             led('LINES', String(s.lines.length), 1),
-            led('CREDITS', String(s.bankroll), 6),
+            led('CREDITS', String(s.bankroll), 6, 'credits'),
             h('div', { class: 'meter' }, h('div', { class: 'denom' }, money(free ? s.lineBet : lineBet)), h('label', {}, 'PER LINE')),
             led('BET', String(free ? 0 : lineBet * s.lines.length), 4),
-            led('WINNER PAID', String(paid), 5)),
+            led('WINNER PAID', String(paid), 5, 'paid')),
           h('div', { class: 'cab-warning' }, 'MALFUNCTION VOIDS ALL PAYS AND PLAYS'),
           h('div', { class: 'cab-deck' },
             key(leaveLabel(s).toUpperCase(), '#e8e8e8', { disabled: !betting || free || !fp.canLeave(s), title: leaveTitle(fp, s), onclick: () => { finished(fp.leave(GAME)); draw(); } }),
@@ -304,7 +366,7 @@ export default {
         h('div', {}, h('span', { class: 'label' }, 'Pull: '), roundLabel(s, s.phase === 'adjust')),
         s.freeSpins ? h('div', {}, h('span', { class: 'label' }, 'Free spins: '), String(s.freeSpins)) : null,
         h('div', {}, h('span', { class: 'label' }, 'Lines: '), `${s.lines.length} · 3×3 grid`),
-        h('div', {}, h('span', { class: 'label' }, 'Bankroll: '), money(s.bankroll)),
+        h('div', {}, h('span', { class: 'label' }, 'Bankroll: '), balance(s.bankroll)),
         h('div', {}, h('span', { class: 'label' }, 'Net: '), money(s.net)),
         msg ? h('div', { class: `bevel-in slot-msg ${msg.tone ?? ''}` },
           h('div', {}, msg.text),
@@ -318,6 +380,8 @@ export default {
         h('div', { class: 'safe' },
           others[0] ? neighbor(others[0], -356, () => switchMachine(others[0])) : null,
           others[1] ? neighbor(others[1], 696, () => switchMachine(others[1])) : null,
+          h('div', { class: 'abs', style: { right: '4px', bottom: '16px', transform: 'scale(.75)', transformOrigin: 'bottom right', pointerEvents: 'none' } },
+            plaque({ portrait: 'portrait.old_lady', name: 'Lucky Lady', sub: 'Next machine' })),
           s ? cabinet() : null),
         s ? sessionPanel() : null,
         h('div', { class: 'abs', style: { left: '4px', bottom: '4px' } }, itemList(tableItems(fp, GAME))),

@@ -1,6 +1,7 @@
 // Node screens: the reward pick, Encounters, Stan's Bar, the Gift Shop, Gaetano's Booth, the Cage.
+import { itemIcon } from '../icons.js';
 import { h } from '../dom.js';
-import { btn, plaque, money } from '../widgets.js';
+import { btn, plaque, money, RARITY_COLOR } from '../widgets.js';
 import { asset } from '../../assets/assets.js';
 import { ITEM_BY_ID } from '../../content/items/index.js';
 import { ENCOUNTER_BY_ID } from '../../content/encounters.js';
@@ -83,8 +84,8 @@ export function encounter(run, ui) {
   return h('div', { class: 'screen', style: { backgroundImage: `url(${actBg(run)})` } },
     h('div', { class: 'dim' }),
     h('div', { class: 'safe' },
-      ev.portrait ? h('div', { class: 'abs', style: { left: '60px', top: '60px' } }, plaque({ portrait: ev.portrait, name: 'Carmine', sub: "Gaetano's man" })) : null,
-      h('div', { class: 'abs panel bevel-out col', style: { left: ev.portrait ? '230px' : '60px', width: ev.portrait ? '360px' : '480px', top: '60px' } },
+      ev.character ? h('div', { class: 'abs', style: { left: '60px', top: '60px' } }, plaque(ev.character)) : null,
+      h('div', { class: 'abs panel bevel-out col', style: { left: ev.character ? '230px' : '60px', width: ev.character ? '360px' : '480px', top: '60px' } },
         h('h3', {}, ev.title),
         h('div', { class: 'bevel-in paper' }, ev.text),
         S.node.result
@@ -109,7 +110,9 @@ export function bar(run, ui) {
   let tune = S.items.findIndex(upgradable);
   let symbol = 'lemon';
   const rowItem = (title, text, price, button) => h('div', { class: 'row bevel-in paper', style: { padding: '3px 6px' } },
-    h('b', { style: { width: '108px' } }, title), h('span', { class: 'grow small' }, text), price != null ? h('b', {}, money(price)) : null, button);
+    h('b', { class: 'row', style: { flex: '0 0 115px' } },
+      DRINK_BY_ID[title] || ITEM_BY_ID[title] ? itemIcon(title, RARITY_COLOR[ITEM_BY_ID[title]?.rarity], 24) : null,
+      DRINK_BY_ID[title]?.name ?? ITEM_BY_ID[title]?.name ?? title), h('span', { class: 'grow small' }, text), price != null ? h('b', {}, money(price)) : null, button);
   const tunable = S.items.map((e, i) => ({ e, i })).filter(({ e }) => upgradable(e));
   return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.bar')})` } },
     h('div', { class: 'safe' },
@@ -121,7 +124,7 @@ export function bar(run, ui) {
         btn('Ask for advice', { class: 'wide', onclick: ui.do(() => run.advice()) })),
       h('div', { class: 'abs panel bevel-out col', style: { left: '192px', right: '206px', top: '12px', gap: '3px' } },
         h('h3', {}, 'On the Menu'),
-        n.drinks.map((id) => rowItem(DRINK_BY_ID[id].name, DRINK_BY_ID[id].text, drinkPrice(id, S.run.act),
+        n.drinks.map((id) => rowItem(id, DRINK_BY_ID[id].text, drinkPrice(id, S.run.act),
           btn('Buy', { class: 'tiny', disabled: full, title: full ? 'Your drink slots are full' : null, onclick: ui.do(() => run.barDrink(id)) }))),
         rowItem('Cool Off', `Heat −${BAR.coolOff.heat}. Stan keeps it quiet.`, BAR.coolOff.price,
           btn('Buy', { class: 'tiny', disabled: S.run.heat <= 0, onclick: ui.do(() => run.coolOff()) })),
@@ -135,7 +138,7 @@ export function bar(run, ui) {
           ' from every reel tonight.'), BAR.trim,
         btn('Buy', { class: 'tiny', disabled: n.trimmed, onclick: ui.do(() => run.trim(symbol)) })),
         n.stan.length ? h('h3', {}, "Stan's shelf") : null,
-        n.stan.map((id) => rowItem(ITEM_BY_ID[id].name, ITEM_BY_ID[id].text, BAR.items[id],
+        n.stan.map((id) => rowItem(id, ITEM_BY_ID[id].text, BAR.items[id],
           btn('Buy', { class: 'tiny', onclick: ui.do(() => run.buyStan(id)) }))),
         n.gift ? h('div', { class: 'small' }, `Stan gave you the ${ITEM_BY_ID[n.gift].name}.`) : null,
         h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Back to the floor', { onclick: ui.do(() => run.leaveNode()) }))),

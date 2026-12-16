@@ -5,11 +5,13 @@ import './themes/stage-0.css';
 import './themes/stage-1.css';
 import './themes/stage-5.css';
 import './ui/styles/base.css';
+import './ui/styles/blackjack.css';
 import './ui/styles/slots.css';
 import './ui/styles/run.css';
 
 import { h } from './ui/dom.js';
 import { setStage, getStage } from './assets/assets.js';
+import { balance } from './ui/cashMotion.js';
 import { formatMoney } from './core/money.js';
 import { createFreePlay } from './play/freeplay.js';
 import { createRun } from './run/run.js';
@@ -90,13 +92,13 @@ function plate(screen) {
     const S = run.state;
     return h('div', { class: 'console-plate bevel-in', title: `${S.sucker.name}, ${S.sucker.job}` },
       h('b', {}, S.sucker.name),
-      h('span', {}, [formatMoney(run.cash()), S.markers ? ` (owes ${formatMoney(S.markers)})` : '',
-        ` · Heat ${S.run.heat}${S.run.heat >= 25 ? ` (${heatState(S.run.heat).name})` : ''}`].join('')));
+      h('span', {}, balance(run.cash()), S.markers ? ` (owes ${formatMoney(S.markers)})` : '',
+        ` · Heat ${S.run.heat}${S.run.heat >= 25 ? ` (${heatState(S.run.heat).name})` : ''}`));
   }
   if (FREE_PLAY.has(screen.id)) {
     return h('div', { class: 'console-plate bevel-in', title: 'Free play bankroll' },
       h('b', {}, 'Free Play'),
-      h('span', {}, `${formatMoney(fp.bankroll())}${fp.state.run.heat ? ` · Heat ${fp.state.run.heat}` : ''}`));
+      h('span', {}, balance(fp.bankroll()), fp.state.run.heat ? ` · Heat ${fp.state.run.heat}` : ''));
   }
   return h('div', { class: 'console-plate bevel-in' }, h('b', {}, 'Havoc Casino'));
 }

@@ -1,4 +1,5 @@
 // Free play setup: bankroll, table limits and which items you own.
+import { itemIcon } from '../icons.js';
 import { h } from '../dom.js';
 import { btn, money, RARITY_COLOR } from '../widgets.js';
 import { asset } from '../../assets/assets.js';
@@ -32,7 +33,7 @@ export default {
       return h('div', { class: 'fp-item', onclick: toggle, title: def.text },
         h('input', { type: 'checkbox', checked: !!owned, onclick: (e) => { e.stopPropagation(); toggle(); } }),
         h('div', { class: 'nm' },
-          h('span', { class: 'rarity-dot', style: { background: RARITY_COLOR[def.rarity] } }),
+          itemIcon(def.id, RARITY_COLOR[def.rarity]),
           def.name,
           h('span', { class: 'fam' }, FAMILY_LABEL[def.family]),
           owned ? paramControls : null),

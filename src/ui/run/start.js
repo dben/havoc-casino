@@ -1,3 +1,4 @@
+import { portraitImage } from '../portrait.js';
 // The start and the end of a night: the Shrine, Gaetano's Offer, the Velvet Rope between acts,
 // dawn after Gaetano's table, the tutorial's door, and the ending card.
 import { h } from '../dom.js';
@@ -24,8 +25,8 @@ export function shrine(run, ui) {
         h('div', { class: 'label' }, 'Archetype'),
         h('div', { class: 'row', style: { justifyContent: 'space-between' } },
           archetypes.map((a, i) => h('div', { class: 'col', style: { alignItems: 'center', width: '110px', opacity: i === 0 ? 1 : 0.55 } },
-            h('img', { src: asset(a.portrait), width: 64, height: 64,
-              style: { border: i === 0 ? '3px solid var(--accent)' : '3px solid var(--chrome-dark)', filter: i === 0 ? 'none' : 'grayscale(1)' } }),
+            portraitImage(a.portrait, a.name, {
+              width: '64px', height: '64px', border: i === 0 ? '3px solid var(--accent)' : '3px solid var(--chrome-dark)', filter: i === 0 ? 'none' : 'grayscale(1)' }),
             h('div', { class: 'small center', style: { fontWeight: 'bold' } }, a.name),
             h('div', { class: 'small center' }, i === 0 ? 'Ready' : 'Locked')))),
         h('div', { class: 'small' }, `${archetypes[0].twist} Starts with ${money(S.bankroll)}.`),

@@ -1,4 +1,8 @@
-// Blackjack table, played through the engine in free play.
+// Blackjack table shared by Free Play and the night run.
+import { blackjackArt } from '../blackjackArt.js';
+import { animateHand } from '../blackjackMotion.js';
+import { balance, flyChips, point, settleCash } from '../cashMotion.js';
+import { playTableMotion } from '../tableMotion.js';
 import { h } from '../dom.js';
 import {
   btn, plaque, cardSVG, cardBack, chipRack, chipStack, chipValues, statusPanel, heatBar, money,
@@ -46,7 +50,7 @@ function describe(s, events) {
   if (s.phase === 'play') {
     const hand = s.hands[s.active];
     const which = s.hands.length > 1 ? `Hand ${s.active + 1}: ` : '';
-    parts.push(`${which}${totalText(hand.cards)} against a ${s.dealer[0].rank}.`);
+    parts.push(`${which}${totalText(hand.cards)} against ${s.dealer[0].rank === 'A' ? 'an Ace' : 'a ' + s.dealer[0].rank}.`);
   }
   if (s.phase === 'bet' && !events.some((e) => e.type === 'settle')) parts.push('Place your bet.');
   return { text: parts.join(' '), tone };
@@ -80,7 +84,7 @@ export default {
       dialog = sessionOver(ctx, summary, () => { dialog = null; sitDown(); draw(); });
     }
 
-    function act(action, checked = false) {
+    async function act(action, checked = false) {
       if (!checked && settings.blunders) {
         const warning = blunder(s, action);
         if (warning) {
@@ -92,11 +96,27 @@ export default {
           return;
         }
       }
+      const active = s.active;
+      const bankroll = s.bankroll;
       const r = fp.act(GAME, action);
+      if (action.type !== 'burn') {
+        await playTableMotion(root, () => animateHand(root, felt(true, bankroll), action.type, active, s, r.log));
+        if (!root.isConnected) return;
+      }
       msg = { ...describe(s, r.events), receipt: receiptLines(r.log) };
       if (r.over) finished(r.summary);
       else if (s.phase === 'bet') resetBet();
       draw();
+      settleCash(root, bankroll, s.bankroll, r.events.find((event) => event.type === 'settle')?.net);
+    }
+
+    function changeBet(amount, source) {
+      const delta = amount - pending;
+      const rack = point(root, source);
+      const table = point(root, root.querySelector('.bet-circle'));
+      pending = amount;
+      draw();
+      flyChips(root, Math.abs(delta), delta > 0 ? rack : table, delta > 0 ? table : rack);
     }
 
     function leave() {
@@ -123,7 +143,7 @@ export default {
 
     // ---------- View ----------
 
-    function felt() {
+    function felt(moving = false, bankroll = s?.bankroll) {
       const rules = s?.rules;
       const inRound = s && (s.phase === 'insurance' || s.phase === 'play');
       const showHole = s && (!inRound || s.peeked || s.holeShown);
@@ -133,55 +153,47 @@ export default {
       const dealer = s?.dealer.length
         ? s.dealer.map((c, i) => (i === 1 && !showHole ? cardBack() : cardSVG(c, { class: i === 1 && inRound ? 'peeked' : '' })))
         : [];
-      const dealerTag = s?.dealer.length && !inRound ? h('div', { class: 'tag' }, `Dealer ${totalText(s.dealer)}`) : null;
+      if (dealer.length && !showHole) dealer[1].classList.add('bj-hole-down');
+      const turn = moving ? 'IN PLAY'
+        : inRound ? (s.phase === 'insurance' ? 'INSURANCE' : s.hands.length > 1 ? `YOUR TURN · HAND ${s.active + 1}` : 'YOUR TURN')
+        : dealer.length ? `DEALER · ${totalText(s.dealer)}` : 'BETS OPEN';
 
-      const hands = (s?.hands ?? []).map((hd, i) => h('div', { class: `hand-box ${inRound && i === s.active ? 'active' : ''}` },
+      const hands = (s?.hands ?? []).map((hd, i) => h('div', { class: `hand-box ${!moving && inRound && i === s.active ? 'active' : ''}` },
         h('div', { class: 'hand' }, hd.cards.map((c) => cardSVG(c))),
-        h('div', { class: 'row', style: { gap: '4px' } },
+        h('div', { class: 'row', style: { gap: '4px', visibility: moving ? 'hidden' : 'visible' } },
           h('div', { class: 'tag' }, totalText(hd.cards)),
           !inRound && hd.result ? h('div', { class: `result-tag ${hd.result}` }, RESULT[hd.result]) : null,
           hd.doubled ? h('div', { class: 'tag', style: { background: '#7a2bb5' } }, '×2') : null),
-        inRound ? h('div', { style: { height: '76px' } }, chipStack(hd.bet)) : null));
+        inRound || moving ? h('div', { class: 'bj-wager' }, chipStack(hd.bet)) : null));
 
-      const betting = s && s.phase === 'bet';
+      const betting = !moving && s && s.phase === 'bet';
       const values = s ? chipValues(s.minimum, s.maximum) : [];
 
-      return h('div', { class: 'abs', style: { left: '160px', top: 0, right: 0, bottom: 0 } },
+      return h('div', { class: 'abs bj-table', style: { left: '160px', top: 0, right: 0, bottom: 0 } },
         h('div', { class: 'felt' }),
         h('div', { class: 'felt-rail' }),
+        !fp.dealer() ? h('div', { class: 'abs', style: { left: '14px', top: '14px', transform: 'scale(0.75)', transformOrigin: 'top left' } },
+          plaque({ portrait: 'portrait.dealer', name: 'Dealer' })) : null,
         h('div', { class: 'abs', style: { right: '14px', top: '14px', transform: 'scale(0.75)', transformOrigin: 'top right' } },
           plaque(fp.dealer() ?? { portrait: 'portrait.sal', name: 'Sal', sub: 'Pit boss · watching' })),
         h('div', { class: 'abs', style: { left: '50%', width: '640px', marginLeft: '-320px', top: 0, bottom: 0 } },
-          h('div', { class: 'abs', style: { inset: 0 }, html: `<svg width="640" height="600" xmlns="http://www.w3.org/2000/svg">
-            <defs><path id="arc" d="M 90 150 Q 320 330 550 150"/></defs>
-            <g fill="none" style="stroke:var(--plaque-gold)">
-              <use href="#arc" transform="translate(0 -24)" stroke-width="2"/>
-              <use href="#arc" transform="translate(0 -29)"/>
-              <use href="#arc" transform="translate(0 6)"/>
-            </g>
-            <g text-anchor="middle" style="fill:var(--plaque-gold)" font-family="Georgia, serif">
-              <text x="320" y="179" font-weight="bold" letter-spacing="3" font-size="16">♦ HAVOC CASINO ♦</text>
-              <text x="78" y="131" font-size="28">♠</text>
-              <text x="562" y="131" font-size="28">♠</text>
-            </g>
-            <text font-family="Georgia, serif" font-weight="bold" font-size="19" style="fill:var(--felt-line)">
-              <textPath href="#arc" startOffset="50%" text-anchor="middle">BLACKJACK PAYS ${pays} · INSURANCE PAYS 2 TO 1</textPath></text>
-            <text x="320" y="262" text-anchor="middle" font-family="Georgia, serif" font-size="14" style="fill:var(--felt-line)">${ruleLine}</text></svg>` }),
-          h('div', { class: 'abs row', style: { left: 0, right: 0, top: '28px', justifyContent: 'center' } }, h('div', { class: 'hand' }, dealer)),
-          h('div', { class: 'abs row', style: { left: 0, right: 0, top: '124px', justifyContent: 'center' } }, dealerTag),
-          tableMessage(msg, { style: { left: '110px', width: '420px', top: '276px' } }),
-          h('div', { class: 'abs row', style: { left: 0, right: 0, top: '336px', justifyContent: 'center', alignItems: 'flex-start', gap: '28px' } }, hands),
-          betting ? h('div', { class: 'abs bet-circle', style: { left: '278px', top: '448px' } }, chipStack(pending, values)) : null,
+          blackjackArt(pays, ruleLine),
+          h('div', { class: 'abs row', style: { left: 0, right: 0, top: '22px', justifyContent: 'center' } },
+            h('div', { class: 'hand bj-dealer' }, dealer)),
+          h('div', { class: `bj-light ${!moving && inRound ? 'player' : ''}` }, turn),
+          moving ? null : tableMessage(msg, { style: { left: '90px', width: '460px', top: '276px' } }),
+          h('div', { class: 'abs row', style: { left: 0, right: 0, top: '326px', justifyContent: 'center', alignItems: 'flex-start', gap: '28px' } }, hands),
+          betting ? h('div', { class: 'abs bet-circle', style: { left: '278px', top: '450px' } }, chipStack(pending, values)) : null,
           betting ? h('div', { class: 'abs row', style: { left: 0, right: 0, top: '540px', justifyContent: 'center' } },
-            chipRack(values, { onpick: (v) => { pending = Math.min(pending + v, s.maximum, s.bankroll); draw(); } }),
-            btn('Clear', { onclick: () => { pending = 0; draw(); } })) : null,
+            chipRack(values, { onpick: (v, el) => changeBet(Math.min(pending + v, s.maximum, s.bankroll), el) }),
+            btn('Clear', { onclick: () => changeBet(0, root.querySelector('.chip-rack')) })) : null,
           betting ? h('div', { class: 'abs bet-presets' }, presets().map(([label, amount]) => btn(label, {
-            onclick: () => { pending = amount; draw(); }, disabled: amount < s.minimum, title: money(amount),
+            onclick: () => changeBet(amount, root.querySelector('.chip-rack')), disabled: amount < s.minimum, title: money(amount),
           }))) : null,
           h('div', { class: 'abs', style: { left: '0', top: '340px', transform: 'scale(0.8)', transformOrigin: 'top left' } },
-            plaque({ portrait: archetypes[0].portrait, name: 'You', sub: s ? money(s.bankroll) : '' })),
+            plaque({ portrait: fp.state.tutorial ? 'portrait.frankie' : archetypes[0].portrait, name: 'You', sub: s ? balance(bankroll) : '' })),
           h('div', { class: 'abs', style: { right: '0', top: '340px', transform: 'scale(0.8)', transformOrigin: 'top right' } },
-            plaque({ name: 'Ray D.', sub: 'Former player' })),
+            plaque({ portrait: 'portrait.whale', name: 'The Whale', sub: 'High roller' })),
         ));
     }
 
@@ -230,7 +242,7 @@ export default {
 
       return h('div', { class: 'abs', style: { left: '4px', top: '4px' } },
         statusPanel(
-          [['Bet', money(onTable)], ['Bankroll', money(s.bankroll)], ['Net Result', money(s.net)],
+          [['Bet', money(onTable)], ['Bankroll', balance(s.bankroll, true)], ['Net Result', money(s.net)],
             ['Hand', roundLabel(s, s.phase !== 'bet')], ['Heat', heatBar(fp.state.run.heat)]],
           buttons.filter(Boolean)));
     }
