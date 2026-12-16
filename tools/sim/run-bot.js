@@ -10,11 +10,12 @@
 //   expert   Expert bots (counting, best nudges), bets ~5% of bankroll, cheats at up to 12% catch risk, scrams when it can
 
 import { handValue } from '../../src/games/blackjack/cards.js';
+import { trueCount } from '../../src/games/blackjack/engine.js';
 import { createRng } from '../../src/core/rng.js';
 import { createRun } from '../../src/run/run.js';
-import { ENGINES } from '../../src/run/economy.js';
+import { ENGINES, CROUPIER } from '../../src/run/economy.js';
 import { policies as bjBots } from '../../src/games/blackjack/policies.js';
-import { policies as rlBots } from '../../src/games/roulette/policies.js';
+import { policies as rlBots, readCroupier } from '../../src/games/roulette/policies.js';
 import { policies as slBots } from '../../src/games/slots/policies.js';
 import { policies as ibBots } from '../../src/games/inbetween/policies.js';
 import { ENCOUNTER_BY_ID } from '../../src/content/encounters.js';
@@ -27,9 +28,11 @@ const RARITY_SCORE = { common: 2, uncommon: 4, rare: 6, legendary: 8 };
  * How much a careful player wants an item: rarity, any-game charms over single-game
  * items, games it already plays, and a dislike of Cheat items (Heat).
  */
-function itemScore(run, id) {
+function itemScore(run, id, st = {}) {
   const def = ITEM_BY_ID[id];
   if (!def) return 0;
+  // Only a counter has a use for the Count Book.
+  if (id === 'count_book') return st.bot === 'expert' ? 8 : 0;
   let v = RARITY_SCORE[def.rarity] ?? 2;
   if (def.game === 'any') v += 2;
   else v += Math.min(2, run.state.items.filter((e) => ITEM_BY_ID[e.id]?.game === def.game).length * 0.5);
@@ -38,7 +41,7 @@ function itemScore(run, id) {
 }
 
 /** Pick a reward like a careful player: the best-scoring option, replacing the weakest owned item if full. */
-function carefulPick(run, options) {
+function carefulPick(run, options, st) {
   const S = run.state;
   let best = null;
   options.forEach((o, i) => {
@@ -47,11 +50,11 @@ function carefulPick(run, options) {
     let replace;
     if (!id) score = (o.amount / Math.max(1, S.bankroll)) * 40; // cash matters more when you're short
     else {
-      score = itemScore(run, id);
+      score = itemScore(run, id, st);
       const clash = run.slotClash(id);
       if (clash) {
-        const weakest = clash.reduce((a, b) => (itemScore(run, S.items[a].id) <= itemScore(run, S.items[b].id) ? a : b));
-        score -= itemScore(run, S.items[weakest].id) + 1;
+        const weakest = clash.reduce((a, b) => (itemScore(run, S.items[a].id, st) <= itemScore(run, S.items[b].id, st) ? a : b));
+        score -= itemScore(run, S.items[weakest].id, st) + 1;
         replace = weakest;
       }
     }
@@ -61,14 +64,34 @@ function carefulPick(run, options) {
   return { pick: best.i, replace: best.replace };
 }
 
+// The Expert counts only cards it has seen: without the Count Book, the pit shoe's
+// count from before it sat down (other players' hands) is unknown, so it starts from zero.
+const seen = new WeakMap();
+function counted(s, book) {
+  let k = seen.get(s);
+  if (!k) seen.set(s, (k = { base: book ? 0 : s.count.running, shuffles: s.count.shuffles }));
+  if (k.shuffles !== s.count.shuffles) Object.assign(k, { base: 0, shuffles: s.count.shuffles });
+  return { ...s, count: { ...s.count, running: s.count.running - k.base } };
+}
+
 // Decide from public table information only. Save some Heat for later tables.
 function tableAction(run, s, legal, stream, st) {
   const expert = st.bot === 'expert';
+  if (s.game === 'blackjack') {
+    if (expert) s = counted(s, run.owns('count_book'));
+    // Past the session's hands: only the Expert stays, and only on a hot shoe.
+    if (ENGINES.blackjack.extraHand(s)) {
+      const stay = expert && trueCount(s) >= (st.stayAt ?? 2) && run.state.run.heat < (st.heatBudget ?? 60);
+      if (!stay) return { type: 'colorUp' };
+    }
+  }
   // Careful styles read the catch chance on the button and pass on risky cheats.
   const can = (type) => run.ctl.canCheat(type) && (!st.careful || run.ctl.catchChance(type) <= (st.maxCatch ?? 0.05));
   // Heat each style is willing to carry before it stops cheating (the cheater style spends it all).
   const budget = st.heatBudget ?? (expert ? 74 : st.careful ? 48 : 25);
   const risk = run.state.run.heat < budget;
+  // At a croupier's table the Expert reads the board for the croupier's habit.
+  if (expert && st.reads !== false && s.game === 'roulette' && s.board?.length && s.phase === 'bet') s = { ...s, read: readCroupier(s, CROUPIER) };
   if (s.phase === 'review') {
     const { pocket } = s.pendingSpin;
     const covers = (p) => s.lastBets.some((b) => ENGINES.roulette.BET_BY_ID[b.id].numbers.includes(p));
@@ -80,7 +103,7 @@ function tableAction(run, s, legal, stream, st) {
   const choices = legal.filter(allowed);
   // While a bump can rescue a losing even-money spin, the expert raises the stake.
   const protectedSpin = expert && risk && s.game === 'roulette' && !s.bumped && can('bump');
-  const action = sized(s.game, s, BOTS[s.game][st.bot](s, choices, stream), protectedSpin ? 0.20 : st.share);
+  const action = sized(s.game, s, BOTS[s.game][st.bot](s, choices, stream), protectedSpin ? 0.20 : st.share, st);
   if (risk && action.type === 'spin' && !s.bumped && can('bump')) action.review = true;
   if (risk && expert && run.state.run.heat < (st.heatBudget ?? 32)) {
     if (s.game === 'blackjack' && choices.some((a) => a.type === 'sleight')) {
@@ -103,16 +126,23 @@ export const RUN_STYLES = {
   skilled: { bot: 'skilled', share: 0.05, scram: 1, careful: true },
   bold: { bot: 'skilled', share: 0.15, scram: 1, careful: true },
   // The Expert takes more risk with cheats than Skilled: up to a 12% catch chance.
-  expert: { bot: 'expert', share: 0.05, scram: 1, careful: true, maxCatch: 0.12 },
+  // It spreads blackjack bets with the count (1–8 units of 2% of bankroll) and reads croupiers.
+  expert: { bot: 'expert', share: 0.05, scram: 1, careful: true, maxCatch: 0.12, spreadUnit: 0.02, maxUnits: 8 },
   // Expert play that cheats right up to the Back Office line. Not a balance target: it
   // measures what heavy cheating buys and how often it ends in the Back Office.
-  cheater: { bot: 'expert', share: 0.05, scram: 1, careful: true, heatBudget: 99, maxCatch: 1 },
+  cheater: { bot: 'expert', share: 0.05, scram: 1, careful: true, heatBudget: 99, maxCatch: 1, spreadUnit: 0.02, maxUnits: 8 },
 };
 
 /** Resize a bot's chosen bet toward a share of the bankroll. */
-function sized(game, s, action, share) {
+function sized(game, s, action, share, st = {}) {
   if (!share) return action;
   const target = Math.max(s.minimum, Math.floor(s.bankroll * share));
+  // The counter keeps its spread: the policy's units (1 at a neutral count, up to 8) times a base unit.
+  if (game === 'blackjack' && action.type === 'bet' && st.bot === 'expert' && st.spreadUnit) {
+    const units = Math.max(1, Math.round(action.amount / s.minimum));
+    const unit = Math.max(s.minimum, Math.floor((s.bankroll * st.spreadUnit) / s.minimum) * s.minimum);
+    return { type: 'bet', amount: Math.max(s.minimum, Math.min(s.maximum, s.bankroll, Math.min(units, st.maxUnits ?? 8) * unit)) };
+  }
   if (game === 'blackjack' && action.type === 'bet') {
     const amount = Math.min(s.maximum, s.bankroll, Math.floor(target / s.minimum) * s.minimum);
     return { type: 'bet', amount: Math.max(s.minimum, amount) };
@@ -171,7 +201,10 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
             if (n.type === 'table' || n.type === 'highroller') {
               const harsh = QUIRK_BY_ID[n.quirk?.id]?.harsh;
               const deep = s.bankroll >= (c.minimum ?? 0) * 30;
-              return (harsh ? 1 : 4) + (n.type === 'highroller' ? (deep ? 1 : -3) : 0);
+              // With the Count Book the Expert sits down at blackjack on a hot pit shoe and skips a cold one.
+              const pit = st.bot === 'expert' && n.game === 'blackjack' ? run.pitCount() : null;
+              const shoe = pit == null ? 0 : pit >= 1 ? 1 : pit <= -1 ? -2 : 0;
+              return (harsh ? 1 : 4) + shoe + (n.type === 'highroller' ? (deep ? 1 : -3) : 0);
             }
             return 2;
           };
@@ -198,7 +231,7 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
         const options = n.stage === 'boss' ? n.bossCharms : n.rewards;
         if (skipRewards || !options.length) { run.takeReward(null); break; }
         if (st.careful) {
-          const c = carefulPick(run, options);
+          const c = carefulPick(run, options, st);
           run.takeReward(c.pick, c.replace !== undefined ? { replace: c.replace } : {});
           break;
         }

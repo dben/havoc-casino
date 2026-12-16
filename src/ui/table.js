@@ -102,7 +102,11 @@ export function cheatTitle(fp, type, text) {
 }
 
 /** "3 of 8 (cap 12)" */
-export const roundLabel = (s, inRound) => `${Math.min(s.rounds, s.roundsPlayed + (inRound ? 1 : 0))} of ${s.rounds}`;
+export const roundLabel = (s, inRound) => {
+  const n = s.roundsPlayed + (inRound ? 1 : 0);
+  // Blackjack's extra hands ("One more hand") show past the count.
+  return n > s.rounds && s.stayTo > s.rounds ? `${s.rounds} of ${s.rounds} +${n - s.rounds}` : `${Math.min(s.rounds, n)} of ${s.rounds}`;
+};
 
 export const leaveLabel = (s) => (s.roundsPlayed >= s.minRounds ? 'Color Up' : 'Leave Table');
 

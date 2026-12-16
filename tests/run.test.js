@@ -946,6 +946,7 @@ describe('live table decisions', () => {
     const r = table('roulette', ['whale_watch', 'sals_pen']);
     const { session: s, node: n } = r.state;
     n.bounty = { id: 'rl_dozen', track: {}, met: false };
+    s.bias = null; // the croupier's habit would add weight elsewhere
     for (const p of s.wheel) p.weight = p.pocket === 1 ? 1 : 0;
     const start = r.ctl.tableProgress();
     expect(start.profit).toBe(-n.fee);
@@ -1077,5 +1078,94 @@ describe('live table decisions', () => {
     const { events } = fp2.act('roulette', { type: 'spin', bets: [{ id: 'red', amount: rl.minimum }], review: true });
     expect(events.some((e) => e.type === 'spin')).toBe(true);
     expect(rl.phase).not.toBe('review');
+  });
+});
+
+describe('expert edges: the pit shoe, one more hand, the Count Book and croupiers', () => {
+  function table(game, items = [], storage = null) {
+    const r = onFloor('EDGE-1', {}, storage);
+    r.state.items = items.map((id) => ({ id, state: {} }));
+    const node = enterType(r, 'table', { game, minRow: 1 });
+    expect(node).toBeTruthy();
+    r.state.node.bounty = null;
+    return r;
+  }
+
+  it('deals run blackjack from a 4-deck pit shoe cut at 85%, but Free Play keeps 6 decks', () => {
+    const s = table('blackjack').state.session;
+    expect(s.rules.decks).toBe(4);
+    expect(s.rules.penetration).toBe(0.85);
+    expect(s.pit).toBe(true);
+    const fp = createFreePlay(null);
+    expect(fp.sit('blackjack').rules.decks).toBe(6);
+  });
+
+  it('offers one more hand past the session for Heat, up to the max, and Free Play never does', () => {
+    const r = table('blackjack');
+    const s = r.state.session;
+    const { extraHand, legalActions } = ENGINES.blackjack;
+    const play = () => {
+      r.ctl.act('blackjack', { type: 'bet', amount: s.minimum });
+      while (s.phase === 'insurance' || s.phase === 'play') r.ctl.act('blackjack', { type: s.phase === 'insurance' ? 'decline' : 'stand' });
+    };
+    for (let i = 0; i < s.rounds; i++) play();
+    expect(s.phase).toBe('bet');
+    expect(extraHand(s)).toBe(true);
+    expect(legalActions(s).some((a) => a.type === 'colorUp')).toBe(true);
+    const heat = r.state.run.heat;
+    play();
+    expect(r.state.run.heat).toBe(heat + 2);
+    while (s.phase !== 'over') play();
+    expect(s.roundsPlayed).toBe(12);
+    const fp = createFreePlay(null);
+    const f = fp.sit('blackjack');
+    expect(f.stayTo).toBe(f.rounds);
+  });
+
+  it('shows the pit count only with the Count Book', () => {
+    expect(table('blackjack').pitCount()).toBe(null);
+    const r = table('blackjack', ['count_book']);
+    expect(r.pitCount()).toBeCloseTo(ENGINES.blackjack.trueCount(r.state.pit));
+  });
+
+  it('gives each run roulette table a hidden croupier sector that the odds never show', () => {
+    const storage = memoryStorage();
+    const r = table('roulette', [], storage);
+    const s = r.state.session;
+    const { wheelNeighbors, spinWeights, withBias } = ENGINES.roulette;
+    expect(s.bias.pockets).toHaveLength(5);
+    expect(wheelNeighbors(s, s.bias.pockets[0], 2).sort()).toEqual(s.bias.pockets.slice(1).sort());
+    expect(s.board).toHaveLength(36);
+    // The odds the table shows are the plain wheel's.
+    expect(new Set(spinWeights(s, null))).toEqual(new Set([10]));
+    expect(withBias(s, spinWeights(s, null)).filter((w) => w === 20)).toHaveLength(5);
+    // The board and the habit survive a reload.
+    const t = createRun(storage).state.session;
+    expect(t.board).toEqual(s.board);
+    expect(t.bias).toEqual(s.bias);
+    // The croupier's sector comes up about twice as often per pocket.
+    const rng = createRng('croupier-test');
+    const probe = ENGINES.roulette.createSession({ bankroll: 1e7, minimum: 1, maximum: 1e6, rounds: 4000, bias: s.bias });
+    for (let i = 0; i < 4000; i++) ENGINES.roulette.apply(probe, { type: 'spin', bets: [{ id: 'red', amount: 1 }] }, { rng });
+    const inSector = probe.history.filter((p) => s.bias.pockets.includes(p)).length / 4000;
+    expect(inSector).toBeGreaterThan(0.19);
+    expect(inSector).toBeLessThan(0.28);
+  });
+
+  it('keeps croupiers off Free Play tables', () => {
+    const fp = createFreePlay(null);
+    expect(fp.sit('roulette').bias).toBe(null);
+  });
+
+  it("lets a reader find a croupier's sector from a board that shows it", async () => {
+    const { readCroupier } = await import('../src/games/roulette/policies.js');
+    const { CROUPIER } = await import('../src/run/economy.js');
+    const s = table('roulette').state.session;
+    const chances = readCroupier(s, CROUPIER);
+    const best = [...chances.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([p]) => p);
+    // With a 36-spin board the read usually overlaps the true sector.
+    expect(best.filter((p) => s.bias.pockets.includes(p)).length).toBeGreaterThan(0);
+    const fair = ENGINES.roulette.createSession({ bankroll: 1000, minimum: 10 });
+    expect(Math.max(...readCroupier(fair, CROUPIER).values())).toBeCloseTo(1 / 38, 5);
   });
 });

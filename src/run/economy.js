@@ -74,6 +74,19 @@ export const SESSION = {
 };
 /** Bosses play all eight rounds. */
 export const BOSS_SESSION = { minRounds: 8, rounds: 8, maxRounds: 10 };
+/**
+ * The pit shoe at regular blackjack tables: 4 decks cut at 85%, so the count swings
+ * further and lasts longer than in a 6-deck shoe. Free Play keeps the 6-deck default.
+ */
+export const PIT_RULES = { decks: 4, penetration: 0.85 };
+/** "One more hand" past a blackjack session's hands, up to its maxRounds: Heat per extra hand. */
+export const EXTRA_HAND_HEAT = 2;
+/**
+ * Croupier bias (docs/05-roulette.md). Each regular roulette table's croupier favors a
+ * stretch of `sector` neighboring pockets by `weight` (pockets weigh 10). The board
+ * shows `board` earlier spins when you sit down.
+ */
+export const CROUPIER = { sector: 5, weight: 10, board: 36 };
 export const BOSS_RULES = { hitSoft17: true, penetration: 0 }; // penetration 0: reshuffles every hand
 /** Chance a regular table rolls a harsh quirk, by act. High Rollers always do. */
 export const HARSH_CHANCE = { 1: 0, 2: 0.4, 3: 0.6 };

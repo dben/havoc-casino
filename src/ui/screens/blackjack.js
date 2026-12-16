@@ -5,7 +5,8 @@ import {
   modal, receiptLines, tableMessage,
 } from '../widgets.js';
 import { handValue, isBlackjack, SUIT_GLYPH } from '../../games/blackjack/cards.js';
-import { legalActions, validBet } from '../../games/blackjack/engine.js';
+import { legalActions, validBet, extraHand, trueCount } from '../../games/blackjack/engine.js';
+import { EXTRA_HAND_HEAT } from '../../run/economy.js';
 import { strategyPlay } from '../../games/blackjack/policies.js';
 import { blunder, strategyChart } from '../../games/blackjack/advice.js';
 import { archetypes } from '../../content/archetypes.js';
@@ -75,6 +76,7 @@ export default {
       s = r.session;
       resetBet();
       msg = { text: s.phase === 'insurance' ? 'Insurance?' : s.phase === 'play' ? 'Your move.'
+        : extraHand(s) ? `Welcome back. One more hand costs +${EXTRA_HAND_HEAT} Heat.`
         : s.roundsPlayed ? 'Welcome back. Place your bet.' : 'Place your bet.' };
     }
 
@@ -96,6 +98,7 @@ export default {
       }
       const r = fp.act(GAME, action);
       msg = { ...describe(s, r.events), receipt: receiptLines(r.log) };
+      if (!r.over && extraHand(s)) msg.text += ` That's your ${s.rounds} hands. Color up, or stay for one more (+${EXTRA_HAND_HEAT} Heat).`;
       if (r.over) finished(r.summary);
       else if (s.phase === 'bet') resetBet();
       draw();
@@ -214,7 +217,10 @@ export default {
       let buttons;
       if (s.phase === 'bet') {
         buttons = [
-          btn('Deal', { class: 'wide', disabled: !validBet(s, pending), onclick: () => act({ type: 'bet', amount: pending }) }),
+          btn(extraHand(s) ? `One More Hand (+${EXTRA_HAND_HEAT} Heat)` : 'Deal', {
+            class: 'wide', disabled: !validBet(s, pending), onclick: () => act({ type: 'bet', amount: pending }),
+            title: extraHand(s) ? `You've played your ${s.rounds} hands. Stay on, one hand at a time, up to ${s.stayTo}.` : null,
+          }),
           charges('burn', 'Burn'),
           btn(leaveLabel(s), { class: 'wide', onclick: leave, disabled: !fp.canLeave(s), title: leaveTitle(fp, s) }),
         ];
@@ -238,7 +244,9 @@ export default {
       return h('div', { class: 'abs', style: { left: '4px', top: '4px' } },
         statusPanel(
           [['Bet', money(onTable)], ['Bankroll', money(s.bankroll)], ['Net Result', money(s.net)],
-            ['Hand', roundLabel(s, s.phase !== 'bet')], ['Heat ' + fp.state.run.heat, heatBar(fp.state.run.heat)]],
+            ['Hand', roundLabel(s, s.phase !== 'bet')],
+            fp.owns('count_book') ? ['Count', `${s.count.running >= 0 ? '+' : ''}${s.count.running} · true ${trueCount(s) >= 0 ? '+' : ''}${trueCount(s).toFixed(1)}`] : null,
+            ['Heat ' + fp.state.run.heat, heatBar(fp.state.run.heat)]].filter(Boolean),
           buttons.filter(Boolean)));
     }
 

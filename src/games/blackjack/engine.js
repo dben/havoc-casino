@@ -28,8 +28,9 @@ export const SESSION_DEFAULTS = { rounds: 8, minRounds: 4, maxRounds: 12 };
 const HI_LO = { 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 0, 8: 0, 9: 0, 10: -1, J: -1, Q: -1, K: -1, A: -1 };
 
 /**
- * @param {object} config { bankroll, minimum, maximum, rules?, rounds?, minRounds?, maxRounds?, shoe?, shoeCards?, charges? }
+ * @param {object} config { bankroll, minimum, maximum, rules?, rounds?, minRounds?, stayTo?, shoe?, shoeCards?, charges? }
  *   rounds: Infinity gives an endless session (the sim's edge test).
+ *   stayTo: hands you may stay for past `rounds` ("One more hand"), one at a time. Defaults to `rounds`.
  *   shoeCards: the player's Shoe Cards ({ rank, suit, sc }), shuffled into the top 40% of each new shoe.
  *   charges: Move charges for the session, e.g. { peek: 2, burn: 2 }.
  *   shoe: the act's pit shoe (see createPitShoe). Tables whose deck count or
@@ -44,6 +45,7 @@ export function createSession(config, env) {
     maximum: config.maximum ?? config.minimum * 50,
     rounds: config.rounds ?? SESSION_DEFAULTS.rounds,
     minRounds: config.minRounds ?? SESSION_DEFAULTS.minRounds,
+    stayTo: Math.max(config.stayTo ?? 0, config.rounds ?? SESSION_DEFAULTS.rounds),
     roundsPlayed: 0,
     action: 0, // total wagered, for comps
     net: 0,
@@ -416,5 +418,8 @@ function settle(s, env, events) {
   events.push({ type: 'settle', dealer: s.dealer.slice(), hands: s.hands.map((h) => ({ cards: h.cards.slice(), bet: h.bet, result: h.result })), net: roundNet });
   fire(env, 'bj:resolve', { session: s, net: roundNet });
   fire(env, 'round:end', { session: s, net: roundNet });
-  s.phase = s.roundsPlayed >= s.rounds || s.bankroll < s.minimum ? 'over' : 'bet';
+  s.phase = s.roundsPlayed >= (s.stayTo ?? s.rounds) || s.bankroll < s.minimum ? 'over' : 'bet';
 }
+
+/** Past the session's hands: each bet now is "one more hand", and you can color up any time. */
+export const extraHand = (s) => s.phase === 'bet' && s.roundsPlayed >= s.rounds;

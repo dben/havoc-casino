@@ -21,10 +21,11 @@ import { drinks, DRINK_BY_ID, DRINK_SLOTS } from '../content/drinks.js';
 import { generateSucker } from '../content/suckers.js';
 import { generateMap, tutorialMap, isTable } from './map.js';
 import * as inbetween from '../games/inbetween/engine.js';
+import { createWheel } from '../games/roulette/wheel.js';
 import { MOODS, moodFor, takeHomeOptions, createWalkOut, record, judgeRound, walkOutChanceWithNudges, ROUND_RULES } from './walkout.js';
 import {
   ENGINES, HOUSES, START_BANKROLL, CREDIT_LINE, ACTS, ROPES, VIG, BOSSES, rowMinimum, nodeMinimum, nodeMaximum, seatFee,
-  SESSION, BOSS_SESSION, BOSS_RULES, CHEAT_HEAT, CAUGHT, RATING_AT, RATINGS, PICKS, compTier, rollRewards, bossCharms, pickItem, randomPocket,
+  SESSION, BOSS_SESSION, BOSS_RULES, PIT_RULES, CROUPIER, EXTRA_HAND_HEAT, CHEAT_HEAT, CAUGHT, RATING_AT, RATINGS, PICKS, compTier, rollRewards, bossCharms, pickItem, randomPocket,
   shopStock, itemPrice, drinkPrice, REMOVE_PRICE, REROLL_PRICE, BAR, TRIM_SYMBOLS, CHARGED, upgradable,
   BOOTH, CAGE, CHARM_SLOTS, ACTIVE_SLOTS, LIMITED, HEAT, HEAT_DECAY, BIG_WIN, COUNTING_JUMP, heatState, rowClock, ACT_MINUTES, OFFICE_MARKER, milestoneList, icarusLine,
 } from './economy.js';
@@ -379,6 +380,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
       result: null, rewards: null, stage: null,
     };
     if (node.type === 'boss') S.node.bossState = bossPick({ id: node.boss ?? boss().id });
+    if (node.game === 'roulette' && node.type !== 'boss' && !S.tutorial) S.node.croupier = croupier();
     S.session = ENGINES[node.game].createSession(configFor(node.game), envFor(node.game));
     S.session.cheats = !S.tutorial;
     const e = envFor(node.game);
@@ -386,6 +388,18 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     S.screen = 'table';
     // Can't afford a single round here (extra slot lines raise the cheapest pull): over at once.
     if (ENGINES[node.game].isOver(S.session)) finishSession();
+  }
+
+  /** A roulette croupier's hidden habit and the spins already on the table's board. */
+  function croupier() {
+    const stream = rng.stream('croupier');
+    const wheel = createWheel();
+    const center = stream.pick(wheel).pocket;
+    const pockets = [center, ...ENGINES.roulette.wheelNeighbors({ wheel }, center, (CROUPIER.sector - 1) / 2)];
+    const bias = { pockets, weight: CROUPIER.weight };
+    const weights = ENGINES.roulette.withBias({ wheel, bias }, wheel.map((p) => p.weight));
+    const board = Array.from({ length: CROUPIER.board }, () => wheel[stream.weighted(weights)].pocket);
+    return { bias, board };
   }
 
   function tableLimits(game) {
@@ -437,8 +451,11 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     const caps = walk ? { rounds: 1, minRounds: 1 } : isBoss ? BOSS_SESSION : S.tutorial ? ENGINES[game].SESSION_DEFAULTS : SESSION[game];
     const base = { bankroll: walk ? WALK_STAKE * 100 : S.bankroll, minimum: t.minimum, maximum: t.maximum, rounds: caps.rounds, minRounds: caps.minRounds };
     if (!walk && !isBoss && owns('two_dollar_watch')) base.rounds = Math.min(caps.maxRounds, base.rounds + 2);
-    if (game === 'blackjack') Object.assign(base, { rules: isBoss ? { ...BOSS_RULES } : {}, shoeCards: [], charges: {} });
+    if (game === 'blackjack') Object.assign(base, { rules: isBoss ? { ...BOSS_RULES } : S.tutorial ? {} : { ...PIT_RULES }, shoeCards: [], charges: {} });
+    // Regular blackjack tables let you stay on past the session's hands, one at a time.
+    if (game === 'blackjack' && !walk && !isBoss && !S.tutorial) base.stayTo = caps.maxRounds;
     if (game === 'roulette') Object.assign(base, { rules: {}, chips: {} });
+    if (game === 'roulette' && !walk && S.node?.croupier) Object.assign(base, { bias: S.node.croupier.bias, board: S.node.croupier.board });
     if (game === 'slots') Object.assign(base, { machine: walk ? 'standard' : S.node?.machine ?? 'standard', extraLines: [], stripAdds: { ...S.trims }, middleAdds: {}, nudges: 0, holds: 0 });
     if (!walk) nodeQuirk()?.setup?.(base, nodeQuirk());
     for (const it of itemsFor(activeItems(), game)) {
@@ -447,10 +464,18 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     }
     if (game === 'blackjack' && !walk) {
       const rules = { ...ENGINES.blackjack.DEFAULT_RULES, ...base.rules };
-      S.pit ??= ENGINES.blackjack.createPitShoe({ rng }, ENGINES.blackjack.DEFAULT_RULES);
+      const pitRules = { ...ENGINES.blackjack.DEFAULT_RULES, ...(S.tutorial ? {} : PIT_RULES) };
+      if (S.pit && (S.pit.decks !== pitRules.decks || S.pit.penetration !== pitRules.penetration)) S.pit = null; // an older save's shoe
+      S.pit ??= ENGINES.blackjack.createPitShoe({ rng }, pitRules);
       if (rules.decks === S.pit.decks && rules.penetration === S.pit.penetration) base.shoe = S.pit;
     }
     return base;
+  }
+
+  /** The pit shoe's true count, with the Count Book (null without it). A fresh act's shoe reads 0. */
+  function pitCount() {
+    if (!owns('count_book')) return null;
+    return S.pit ? ENGINES.blackjack.trueCount(S.pit) : 0;
   }
 
   /** Items in play: all of them, less any the Walk Out has disabled. */
@@ -560,6 +585,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     const log = [];
     const heatBefore = S.run.heat;
     const lastBet = s.lastBet;
+    const extra = game === 'blackjack' && ENGINES.blackjack.extraHand(s);
     const actionBefore = s.action;
     const cost = cheatCost(action.type);
     const shownCost = cost && heatCost(action.type);
@@ -587,6 +613,10 @@ export function createRun(storage = globalThis.localStorage ?? null) {
         gain += 3;
         log.push({ type: 'note', text: '+3 Heat', source: 'Big win' });
       }
+    }
+    if (game === 'blackjack' && action.type === 'bet' && extra) {
+      gain += EXTRA_HAND_HEAT;
+      log.push({ type: 'note', text: `+${EXTRA_HAND_HEAT} Heat`, source: 'One more hand' });
     }
     if (game === 'blackjack' && action.type === 'bet' && lastBet && action.amount > COUNTING_JUMP * lastBet) {
       gain += 2;
@@ -1495,6 +1525,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     name,
     slotClash,
     choices,
+    pitCount,
     stuck,
     canScram,
     scramLocked,

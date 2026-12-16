@@ -64,8 +64,11 @@ export function betLimit(s, bet) {
 // ---------- Session ----------
 
 /**
- * @param {object} config { bankroll, minimum, maximum?, rules?, wheel?, rounds?, minRounds?, chips? }
+ * @param {object} config { bankroll, minimum, maximum?, rules?, wheel?, rounds?, minRounds?, chips?, bias?, board? }
  *   chips: special chip uses for the session, e.g. { rubber: 2, golden: 1 }.
+ *   bias: the croupier's hidden habit, { pockets, weight }: extra weight on a stretch of
+ *     the wheel. Never shown in the odds; only the board gives it away.
+ *   board: the table's earlier spins (other players), oldest first.
  */
 export function createSession(config) {
   return {
@@ -83,6 +86,8 @@ export function createSession(config) {
     phase: 'bet',
     lastBets: [],
     history: [],
+    bias: config.bias ?? null,
+    board: config.board ?? [],
     charges: { ...config.chips },
   };
 }
@@ -102,6 +107,16 @@ export function spinWeights(s, env) {
   fire(env, 'roulette:weights', { session: s, weights, pockets, mods });
   return weights;
 }
+
+/** Add the croupier's hidden sector to a spin's weights (in place). */
+export function withBias(s, weights) {
+  if (!s.bias) return weights;
+  s.wheel.forEach((p, i) => { if (s.bias.pockets.includes(p.pocket)) weights[i] += s.bias.weight; });
+  return weights;
+}
+
+/** Every spin this table has shown: the board from before you sat down, then yours. */
+export const tableSpins = (s) => [...(s.board ?? []), ...s.history];
 
 /**
  * Bump: where the ball ends up, in percent. Stays, one pocket either way, two either way
@@ -249,7 +264,7 @@ export function apply(s, action, env) {
 
   for (const b of action.bets) if (b.chip) s.charges[b.chip]--;
 
-  const weights = spinWeights(s, env);
+  const weights = withBias(s, spinWeights(s, env));
   const pocket = s.wheel[env.rng.stream('wheel').weighted(weights)].pocket;
   // Interactive runs can inspect the result. Lock the paid layout and settle it exactly once.
   if (s.cheats && action.review && !s.bumped) {

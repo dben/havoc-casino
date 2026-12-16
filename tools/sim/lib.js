@@ -72,11 +72,11 @@ export function blackjackSessions(bot, sessions, seed = 'sim') {
  * when the count is bad (the table is still there; the shoe keeps moving).
  * Measures money per opportunity, so skipping counts as a $0 visit.
  */
-export function blackjackPit(bot, visits, { shoe = 'pit', burn = 40, route = false, penetration = 0.75, seed = 'sim' } = {}) {
-  const rng = createRng(`${seed}:pit:${bot}:${shoe}:${route}:${burn}:${penetration}`);
+export function blackjackPit(bot, visits, { shoe = 'pit', burn = 40, route = false, penetration = 0.75, decks = 6, seed = 'sim' } = {}) {
+  const rng = createRng(`${seed}:pit:${bot}:${shoe}:${route}:${burn}:${penetration}${decks === 6 ? '' : `:${decks}`}`);
   const env = { rng };
   const stream = rng.stream('bot');
-  const rules = { ...bj.DEFAULT_RULES, penetration };
+  const rules = { ...bj.DEFAULT_RULES, penetration, decks };
   let pit = bj.createPitShoe(env, rules);
   let net = 0;
   let action = 0;

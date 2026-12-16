@@ -33,6 +33,8 @@ const BOSS_LINES = {
 };
 
 /** Short lines describing a node, for map cards and tooltips. */
+const signed = (x) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(1);
+
 export function nodeLines(n, run) {
   const bankroll = run.state.bankroll;
   const act = run.state.run.act;
@@ -44,7 +46,8 @@ export function nodeLines(n, run) {
       `Min ${money(min)} · Seat fee ${money(c?.fee ?? min)}`,
       `${q.name}${n.quirk.params?.pocket !== undefined ? ` (around ${n.quirk.params.pocket})` : ''}`,
       n.bounty ? `Bounty: ${BOUNTY_BY_ID[n.bounty].text} (+${money(BOUNTY_PAY * min)})` : n.type === 'highroller' ? 'Reward: a charm and rare items' : 'No bounty',
-    ];
+      n.game === 'blackjack' && run.pitCount?.() != null ? `Count Book: the pit shoe is at a true count of ${signed(run.pitCount())}` : null,
+    ].filter(Boolean);
   }
   if (n.type === 'boss') {
     const floor = nodeMinimum({ type: 'boss' }, 0, act);

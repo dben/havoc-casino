@@ -4,7 +4,7 @@
 import { h } from '../dom.js';
 import { btn, chip, CHIP_COLORS, chipRack, chipValues, statusPanel, heatBar, money, receiptLines, tableMessage } from '../widgets.js';
 import { layoutRows, colorOf } from '../../games/roulette/wheel.js';
-import { BET_BY_ID, betLimit, validateBets, spinWeights, designatedStraight, wheelNeighbors, BUMP_ODDS } from '../../games/roulette/engine.js';
+import { BET_BY_ID, betLimit, validateBets, spinWeights, designatedStraight, wheelNeighbors, BUMP_ODDS, tableSpins } from '../../games/roulette/engine.js';
 import { tableRail, cheatLabel, cheatTitle, seat, sessionOver, tableItems, roundLabel, leaveLabel, leaveTitle } from '../table.js';
 
 const GAME = 'roulette';
@@ -312,14 +312,32 @@ export default {
     }
 
     function board() {
-      const recent = fp.state.spins.slice(-8);
+      // A croupier's table keeps its own board: earlier players' spins, then yours.
+      const spins = s?.board?.length ? tableSpins(s) : null;
+      const recent = (spins ?? fp.state.spins).slice(-8);
+      const chips = h('div', { class: 'row', style: { marginTop: '4px', gap: '4px' } },
+        recent.length ? recent.map((n, i) => h('div', {
+          class: 'rl-recent',
+          style: { background: { red: '#c8102e', black: '#111', green: '#13703a' }[colorOf(n)], outline: i === recent.length - 1 ? '2px solid #fff6a0' : 'none' },
+        }, String(n))) : h('div', { class: 'small' }, 'No spins yet.'));
+      if (!spins) {
+        return h('div', { class: 'abs bevel-in rl-board', style: { right: '14px', width: '234px' } },
+          h('div', { class: 'small label' }, 'LAST 8 SPINS'), chips);
+      }
+      // Every spin at this table, laid out in wheel order: a croupier's habit shows as a cluster.
+      const hits = new Map();
+      for (const n of spins) hits.set(n, (hits.get(n) ?? 0) + 1);
       return h('div', { class: 'abs bevel-in rl-board', style: { right: '14px', width: '234px' } },
-        h('div', { class: 'small label' }, 'LAST 8 SPINS'),
-        h('div', { class: 'row', style: { marginTop: '6px', gap: '4px' } },
-          recent.length ? recent.map((n, i) => h('div', {
-            class: 'rl-recent',
-            style: { background: { red: '#c8102e', black: '#111', green: '#13703a' }[colorOf(n)], outline: i === recent.length - 1 ? '2px solid #fff6a0' : 'none' },
-          }, String(n))) : h('div', { class: 'small' }, 'No spins yet.')));
+        h('div', { class: 'small label', title: 'Croupiers have habits: some stretch of the wheel comes up more than it should. Look for a cluster.' },
+          `THIS WHEEL · ${spins.length} SPINS`),
+        h('div', { class: 'rl-strip', title: 'Every spin at this table, in wheel order' },
+          s.wheel.map(({ pocket }) => h('div', {
+            class: 'rl-strip-col', title: `${pocket}: ${hits.get(pocket) ?? 0}`,
+          }, h('div', { class: 'rl-strip-bar', style: {
+            height: `${Math.min(30, 5 * (hits.get(pocket) ?? 0))}px`,
+            background: { red: '#e0283f', black: '#d8d0c0', green: '#1fae5c' }[colorOf(pocket)],
+          } })))),
+        chips);
     }
 
     function felt() {
