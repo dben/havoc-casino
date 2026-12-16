@@ -205,7 +205,7 @@ Every decision in the game goes through a **policy** interface, so a bot is just
 | Random | Picks uniformly among legal choices everywhere: bets, actions, routes, rewards |
 | Casual | A typical tourist. Flat small bets, hits to 16 regardless of dealer card, red/black only, takes the first reward, ignores Heat, scrams the moment it can |
 | Skilled | Basic strategy adjusted for the rig. Sizes bets as a fraction of bankroll scaled to its edge. Scores rewards for build synergy and routes toward games it has built. Uses moves, nudges and holds well. Manages Heat, avoids expensive markers, scrams with a sensible cushion, turns back when the odds drop, passes correctly at In-Between |
-| Expert | Skilled, plus card counting, croupier-bias detection, and a lookahead over the act map when routing |
+| Expert | Skilled, plus card counting, croupier-bias detection, and a lookahead over the act map when routing. Built (P1): Hi-Lo counting of the cards it has seen (the whole pit with the Count Book) with a 1–8 unit spread of 2% of bankroll, index plays, staying on for one more hand at a true count of +2, routing to blackjack by the pit count with the Count Book, and a Bayesian read of the roulette board for the croupier's sector (`readCroupier`). Map lookahead is not built |
 
 ### Decision points the policies cover
 
@@ -220,7 +220,7 @@ Route choice, reward picks, shop purchases, bet sizing, blackjack actions and mo
 | Skilled | ~15% | ~25% | ~50% |
 | Expert | ~20% | ~35% | ~65% |
 
-P1 raised the no-unlock targets for Casual, Skilled and Expert from about 2%, 10% and 15% (Expert first to 25%, then 20%). P1 measured, no unlocks, 2,500 nights each: Random 0.24%, Casual 5.08%, Skilled 14.88%, Expert 19.16% ([15](15-balance-report.md)).
+P1 raised the no-unlock targets for Casual, Skilled and Expert from about 2%, 10% and 15% (Expert first to 25%, then 20%). P1 measured, no unlocks, 2,500 nights each: Random 0.24%, Casual 5.08%, Skilled 14.88%, Expert 19.16% ([15](15-balance-report.md)). With counting and croupier bias: Random 0.48%, Casual 5.6%, Skilled 15.84%, Expert 20.56% (`PACE` seeds); pooled over three seed sets about 16% and 19%.
 
 **Cheating bots (P1).** Bots decide from what a player can see. Each style keeps a Heat budget and stops cheating past it: Casual 25, Skilled 48, Expert 74 for Bump and 32 for Sleight and Kick. Bots Bump a losing roulette spin when a neighbor within two pockets would cover a bet. The Expert also uses Sleight on a hard 14–16, kicks a dead pull at $1,000+ machines, and bets 20% of its bankroll (instead of 5%) on an even-money spin while a Bump is still available, because that bet is strongly in its favor. Careful styles read the catch chance on the button: Skilled skips a cheat above 5%, the Expert accepts up to 12% (it's the riskier player). Casual and Random ignore it. A fifth style, **Cheater**, plays like the Expert but spends Heat up to 99. It ignores the catch chance too. It isn't a balance target: it measures how often heavy cheating ends in the Back Office.
 

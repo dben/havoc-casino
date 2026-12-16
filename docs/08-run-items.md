@@ -98,6 +98,7 @@ Offered as a choice of 1 of 3 after beating a boss.
 | White Flag | Common | Late surrender at every table: give up a hand for half the bet back |
 | Splitsville | Uncommon | Split hands that both win get ×2 Mult |
 | Natural Talent | Uncommon | Blackjacks pay 2:1 |
+| Count Book | Uncommon | Shows the Hi-Lo running and true count at the table, and the pit shoe's true count on each blackjack table on the map (an aid, P1) |
 | Soft Touch | Uncommon | Dealers stand on soft 17, Sal and Gaetano included |
 | Card Mechanic | Rare | +1 charge on every Move you own |
 | Five-Card Charlie | Rare | 5-card hands under 22 win automatically |

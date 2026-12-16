@@ -101,7 +101,13 @@ Chips are roulette's equivalent of blackjack Moves: you own a set, each with use
 
 ## Croupier bias
 
-Every roulette table has a hidden **croupier signature**: a sector of 5–9 neighboring pockets with +1 weight each. The board of recent results (shown at every table) hints at it. The "Croupier's Tell" upgrade reveals it. Observant players can find it by watching the board.
+> **Status: built (P1), without the reveal.** Croupier's Tell and Croupier's Wink are not built yet.
+
+Every regular run roulette table (not bosses, the tutorial or Free Play) has a hidden **croupier habit**: a stretch of 5 neighboring pockets that each get +10 weight (pockets weigh 10), so each of those pockets comes up twice as often. The odds panel never shows it.
+
+The table's board (**THIS WHEEL**) starts with the croupier's last 36 spins, then adds yours. It draws every spin as a bar in wheel order, so a habit shows up as a cluster. A board this short is noisy: from 30 spins the sim's Expert puts its first bet in the true sector about 80% of the time and wins about 1.4 table minimums per spin from it, betting straight-ups at the 1-minimum inside limit. The "Croupier's Tell" upgrade will reveal the habit outright.
+
+Tuning lives in `CROUPIER` in `src/run/economy.js` (sector size, weight, board length).
 
 ## Rounds, bets and triggers
 

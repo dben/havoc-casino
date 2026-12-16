@@ -147,6 +147,7 @@ Heat measures how much security is watching you.
 | Using an item tagged **Cheat** (per trigger) | +1 to +5 (listed on item) |
 | Active cheats at the table (P1) | +5 to +18, see below |
 | Betting more than 8× your previous bet in blackjack (looks like counting) | +2 |
+| One more hand: each blackjack hand past the session's count (up to 12) | +2 |
 | Turning Back from Sal's Walk Out | +15 |
 | Certain encounter choices | varies |
 
