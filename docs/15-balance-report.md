@@ -63,6 +63,7 @@ Settings: Bump 60/10/10/10/10, caught at 0.15% per point of Heat above 20 (costs
 | + Act 3 rope 35%, cash 2–6× | 0.24% | 4.92% | 14.72% | 16.96% | Cash rewards and ropes were the strongest levers |
 | + caught at 0.15%/pt, Expert accepts 12% risk | 0.24% | 5.08% | 14.88% | 19.16% | Softer catch only helps the risk-taker |
 | + counting (4-deck pit, one more hand, Count Book, real spread) and croupier bias | 0.48% | 5.6% | 15.84% | 20.56% | See [Expert edges](#expert-edges-card-counting-and-croupier-bias); pooled, the Expert still leads by about 3 points |
+| + sector bet (3 minimums a pocket) | 0.4% | 5.6% | 15.84% | 26.04% | Pooled lead about 9 points |
 
 **Economy levers, one at a time** (1,500 nights, about ±1 point of noise; percentage points against the step-three row above):
 
@@ -104,7 +105,8 @@ A full winning night lands inside the 35–50 minute target under these assumpti
 Two edges only a careful player uses, added after P1 to widen the gap between Skilled and Expert ([04](04-blackjack.md#card-counting), [05](05-roulette.md#croupier-bias)):
 
 - **Card counting.** Run blackjack deals from a 4-deck pit shoe cut at 85% (was 6 decks at 75%). **One more hand** lets you stay past a session's hands, up to 12, for +2 Heat each. The **Count Book** (uncommon aid) shows the count at the table and the pit's count on the map. The sim's Expert now actually spreads its bets in runs (1–8 units of 2% of bankroll; before, run sizing flattened its spread to 5%). It counts only the cards it has seen unless it owns the Count Book. It stays on at a true count of +2 and, with the book, picks blackjack tables by the pit count.
-- **Croupier bias.** Each regular run roulette table favors a hidden stretch of 5 pockets (+10 weight each, so twice as often). The board starts with the croupier's last 36 spins, drawn in wheel order. The Expert reads it with a Bayesian estimate (`readCroupier`) and bets straight-ups on its read.
+- **Croupier bias.** Each regular run roulette table favors a hidden stretch of 5 pockets (+10 weight each, so twice as often). The board starts with the croupier's last 36 spins, drawn in wheel order. The Expert reads it with a Bayesian estimate (`readCroupier`).
+- **Sector bet.** A racetrack bet on a number and its two wheel neighbors either side, with its own limit (3 minimums a pocket). The Expert bets its read as a sector bet, ranking bets by what they can win at their limit.
 
 What each is worth on its own:
 
@@ -125,9 +127,24 @@ Whole nights, 2,500 per bot, no unlocks:
 | Expert without the read or the spread | 17.84% | 18.48% | — | ~18.2% |
 | Cheater | 14.24% | — | 13.6% | ~14% |
 
-**The Expert's lead didn't grow.** The edges lift the Expert about 1.5 points over the same bot without them. But Skilled rose about 1.4 points too, on all three seed sets, so the pooled lead stays about 3 points. No single change explains Skilled's rise: removing the bias, the 4-deck shoe or the Count Book each moves it about 1 point, within noise. Part of it is real: the 4-deck shoe makes basic strategy lose less. The Expert also reaches the Back Office less (13% of nights, from 22%), because at a croupier's table it bets straight-ups instead of Bump-protected even money. Adding the protected even-money bet back on top of the read *lowered* it to 19.6% on `PACE`.
+**With the sector bet** (3 minimums a pocket unless noted):
 
-**Why the edges stay small.** Both are honest. Hi-Lo counting is worth 1–2% of money wagered, on about a third of a night's rounds. The croupier's edge is large per dollar, but straight-ups are capped at 2% of the table max (one minimum), so it's worth only a few minimums a session. To make them carry a night, the payoff has to grow: a racetrack **sector bet** with its own higher limit, a stronger habit, or a Count Book that pays more on a hot shoe. Those are design calls, open in [13](13-open-questions.md).
+| Bot | `PACE` | `ALT` | "havoc" (generated, 1,000) | Pooled |
+|-----|-------:|------:|---------------------------:|-------:|
+| Random | 0.4% | — | 0.4% | ~0.4% |
+| Casual | 5.6% | — | 4.6% | ~5.1% |
+| Skilled | 15.84% | 15.76% | 16.4% | ~16% |
+| Expert, sector limit 1 minimum a pocket | 24.4% | 24.24% | — | ~24.3% |
+| **Expert** | **26.04%** | **25.04%** | **24.8%** | **~25.3%** |
+| Expert, sector limit 5 minimums | 26.0% | 25.0% | — | ~25.5% |
+| Expert, new ranking but no sector bet | 20.4% | 21.2% | — | ~20.8% |
+| Cheater | 19.08% (Back Office 71%) | — | 17.1% | ~18% |
+
+The sector bet is what widens the gap: about +4.5 points for the Expert, nothing for anyone without a read. The limit barely matters (1 minimum a pocket gives about 24%, 3 or 5 about 25.5%), because the Expert sizes by edge and its budget (about 5% of bankroll) binds before the limit. The bet wins because it's five pockets at once: lower variance per dollar than one straight-up, so the same edge supports a bigger stake. The Expert now leads Skilled by about 9 points pooled, above its 20% target (the old target was 25%).
+
+**Before the sector bet, the Expert's lead didn't grow.** The edges lift the Expert about 1.5 points over the same bot without them. But Skilled rose about 1.4 points too, on all three seed sets, so the pooled lead stays about 3 points. No single change explains Skilled's rise: removing the bias, the 4-deck shoe or the Count Book each moves it about 1 point, within noise. Part of it is real: the 4-deck shoe makes basic strategy lose less. The Expert also reaches the Back Office less (13% of nights, from 22%), because at a croupier's table it bets straight-ups instead of Bump-protected even money. Adding the protected even-money bet back on top of the read *lowered* it to 19.6% on `PACE`.
+
+**Why the edges stay small.** Both are honest. Hi-Lo counting is worth 1–2% of money wagered, on about a third of a night's rounds. The croupier's edge is large per dollar, but straight-ups are capped at 2% of the table max (one minimum), so it's worth only a few minimums a session. The sector bet (above) is the payoff that made the croupier read count. Counting is still small; a Count Book that pays more on a hot shoe is open in [13](13-open-questions.md).
 
 ## Engine notes
 
@@ -192,19 +209,19 @@ One shoe per act, shared by every blackjack table: 6 decks cut at 75% unless not
 
 | Wheel | Bot | Edge | Avg stake (units) |
 |---|---|---|---|
-| Base wheel | random | 5.66% | 3.97 |
+| Base wheel | random | 5.84% | 4.36 |
 | Base wheel | casual | 5.27% | 1.00 |
 | Base wheel | skilled | 5.10% | 1.00 |
 | Base wheel | expert | 5.25% | 1.00 |
-| Magnet L1 on 17 | random | 5.97% | 3.96 |
+| Magnet L1 on 17 | random | 5.10% | 4.35 |
 | Magnet L1 on 17 | casual | 5.32% | 1.00 |
 | Magnet L1 on 17 | skilled | -13.65% | 1.00 |
 | Magnet L1 on 17 | expert | -13.72% | 1.00 |
-| Magnets L3 on 17 and 20 | random | 5.26% | 3.96 |
+| Magnets L3 on 17 and 20 | random | 6.21% | 4.35 |
 | Magnets L3 on 17 and 20 | casual | 5.12% | 1.00 |
 | Magnets L3 on 17 and 20 | skilled | -46.83% | 2.00 |
 | Magnets L3 on 17 and 20 | expert | -46.52% | 2.00 |
-| La Partage | random | 5.51% | 3.97 |
+| La Partage | random | 5.73% | 4.36 |
 | La Partage | casual | 2.62% | 1.00 |
 | La Partage | skilled | 2.47% | 1.00 |
 | La Partage | expert | 2.62% | 1.00 |
@@ -272,7 +289,7 @@ Target: about 30% careless, 50%+ careful. Casual never passes and makes whicheve
 
 | Bot | Blackjack | Roulette | Slots |
 |---|---|---|---|
-| random | 33.3% → **37.4%** | 8.9% → **9.3%** | 26.7% → **42.2%** |
+| random | 33.3% → **37.4%** | 9.7% → **10.2%** | 26.7% → **42.2%** |
 | casual | 45.7% → **50.9%** | 47.5% → **50.2%** | 26.6% → **41.9%** |
 | skilled | 47.4% → **52.1%** | 47.4% → **50.1%** | 26.8% → **42.2%** |
 | expert | 47.6% → **52.3%** | 47.3% → **49.9%** | 26.6% → **42.1%** |
@@ -283,11 +300,11 @@ Strict: pushes replay, a slot pull must return the bet. Sal's rules: ties go to 
 
 | Mood | Format | Bot | Simulated | Formula |
 |---|---|---|---|---|
-| Annoyed | W2 L3 | random | 34.1% | 34.2% |
-| Sore | W3 L3 | random | 15.8% | 15.9% |
-| Furious | W3 L2 | random | 8.0% | 8.1% |
-| Calls upstairs | W4 L2 | random | 3.0% | 3.0% |
-| Calls Gaetano | W5 L2 | random | 1.0% | 1.0% |
+| Annoyed | W2 L3 | random | 34.8% | 34.7% |
+| Sore | W3 L3 | random | 16.1% | 16.2% |
+| Furious | W3 L2 | random | 8.3% | 8.3% |
+| Calls upstairs | W4 L2 | random | 3.1% | 3.1% |
+| Calls Gaetano | W5 L2 | random | 1.1% | 1.1% |
 | Annoyed | W2 L3 | casual | 68.8% | 69.0% |
 | Sore | W3 L3 | casual | 50.0% | 50.4% |
 | Furious | W3 L2 | casual | 31.0% | 31.5% |
@@ -331,14 +348,14 @@ Tables at $100, slots at $25 a pull. Skilled play at blackjack, Red at roulette,
 
 | Bot | Won | Scrammed | Dawn win | Dawn short | Collected | Rope refused | Busted | Cut Off | Net worth p10 | Median | p90 | Rounds |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| random | 0.5% | 1% | 0% | 0% | 0% | 96% | 4% | 0% | −$5,114 | −$933 | $2,557 | 32 |
+| random | 0.4% | 0% | 0% | 0% | 0% | 95% | 4% | 0% | −$5,229 | −$930 | $2,174 | 31 |
 | casual | 4.6% | 1% | 4% | 7% | 0% | 74% | 13% | 1% | −$4,112 | $8,000 | $121,438 | 76 |
 | skilled | 16.4% | 10% | 7% | 13% | 0% | 59% | 11% | 2% | $328 | $30,393 | $278,871 | 97 |
 | bold | 13.3% | 11% | 3% | 9% | 0% | 65% | 9% | 4% | −$937 | $9,263 | $285,705 | 85 |
-| expert | 17.8% | 17% | 1% | 6% | 0% | 55% | 18% | 4% | −$4,452 | $8,625 | $364,540 | 81 |
-| cheater | 13.6% | 12% | 2% | 5% | 0% | 56% | 22% | 3% | −$5,579 | $7,638 | $314,257 | 75 |
+| expert | 24.8% | 21% | 4% | 7% | 0% | 52% | 11% | 6% | −$1,687 | $36,428 | $339,687 | 90 |
+| cheater | 17.1% | 14% | 4% | 10% | 1% | 54% | 14% | 5% | −$3,186 | $18,192 | $310,077 | 83 |
 
-Won is Scrammed plus Dawn win. Skilled wins 33× as often as Random.
+Won is Scrammed plus Dawn win. Skilled wins 41× as often as Random.
 
 Styles (tools/sim/run-bot.js): random picks everything at random and scrams half the times it can; casual plays Casual bots at flat minimums, wanders the map and never scrams; skilled plays Skilled bots at about 5% of bankroll, prefers friendly tables, scores rewards and Walk Out games, and scrams whenever it can; bold is skilled at about 15%; expert counts cards at blackjack (spreading 1–8 units of 2% of bankroll, staying on a hot shoe, routing by the pit count with the Count Book) and reads croupiers' habits from the roulette board. The ropes are 8% (Act 2) and 35% (Act 3) of the house price.
 
@@ -346,23 +363,23 @@ Styles (tools/sim/run-bot.js): random picks everything at random and scrams half
 
 | Bot | Ended in Act 1 | Act 2 | Act 3 | Mean act | High Water milestones per win |
 |---|---|---|---|---|---|
-| random | 94% | 5% | 0% | 1.06 | 1.0 |
+| random | 95% | 5% | 0% | 1.05 | 0.3 |
 | casual | 47% | 40% | 13% | 1.67 | 0.2 |
 | skilled | 27% | 41% | 32% | 2.05 | 0.0 |
 | bold | 40% | 38% | 22% | 1.83 | 0.0 |
-| expert | 33% | 47% | 20% | 1.87 | 0.4 |
-| cheater | 33% | 51% | 16% | 1.83 | 0.3 |
+| expert | 26% | 44% | 30% | 2.04 | 0.1 |
+| cheater | 27% | 46% | 28% | 2.01 | 0.1 |
 
 ### Whole nights: where the money comes from (mean per night)
 
 | Bot | Table play | Cash rewards | Bounties | Seat fees | Vig |
 |---|---|---|---|---|---|
-| random | −$3,357 | $1,096 | $327 | −$1,878 | −$9 |
+| random | −$6,415 | $906 | $282 | −$1,749 | −$8 |
 | casual | $23,115 | $14,179 | $3,776 | −$11,932 | −$131 |
 | skilled | $45,440 | $40,664 | $9,129 | −$20,252 | −$188 |
 | bold | $45,641 | $30,267 | $6,469 | −$14,750 | −$120 |
-| expert | $87,199 | $26,812 | $5,176 | −$13,301 | −$169 |
-| cheater | $83,522 | $23,665 | $4,563 | −$12,437 | −$127 |
+| expert | $90,103 | $36,354 | $6,078 | −$17,056 | −$220 |
+| cheater | $94,118 | $34,403 | $5,322 | −$17,778 | −$200 |
 
 ### Whole nights: Skilled table results by act and game
 
@@ -398,7 +415,7 @@ Skipped: the bot passes on every reward and takes Introductions as its Offer, so
 
 | Bot | Ending | Net worth | Rounds |
 |---|---|---|---|
-| random | scrammed | $4,894 | 27 |
+| random | scrammed | $5,094 | 27 |
 | casual | scrammed | $9,383 | 36 |
 | skilled | short | $9,780 | 36 |
 

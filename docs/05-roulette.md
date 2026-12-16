@@ -109,6 +109,15 @@ The table's board (**THIS WHEEL**) starts with the croupier's last 36 spins, the
 
 Tuning lives in `CROUPIER` in `src/run/economy.js` (sector size, weight, board length).
 
+### Sector bets (the racetrack)
+
+A **sector bet** is a racetrack call bet: a number and its two neighbors either side on the wheel, five straight-ups in one bet. The stake splits evenly (it must be a multiple of $5), so the winning fifth pays 35:1 and the rest lose: the bet pays 31:5 overall. On a fair wheel it has the usual 5.3% house edge.
+
+- **Placing it.** The board's wheel-order strip is the racetrack: click a pocket for a sector bet centered on it, right-click to take it back. The covered numbers are marked S on the layout.
+- **Limit.** Its own: 6% of the table max per pocket (3 minimums at a 50× table), against 2% for a straight-up. `sectorMaxShare` in the roulette rules.
+- **Items.** It isn't a straight-up: Gold Leaf, Déjà Vu, Neighbors and the "Hit a straight-up" bounty ignore it. Pocket weights (Magnets, Lucky 17, a croupier's habit) count as usual.
+- **What it's for.** Betting a croupier's habit. With the sector bet the sim's Expert wins about 25% of nights instead of about 20% ([15](15-balance-report.md#expert-edges-card-counting-and-croupier-bias)). Skilled, Casual and Random don't change.
+
 ## Rounds, bets and triggers
 
 > **Status: partly built.** Built: Zero Tolerance, generic payout bonuses on the spin (a version of rule 3) and the refund cap (rule 4). The rest is a proposal. Numbers below are for a $1,000 table with equal bets of 1 unit unless noted.
