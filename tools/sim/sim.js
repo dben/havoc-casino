@@ -10,6 +10,7 @@ import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 import * as sim from './lib.js';
 import { playRun, RUN_STYLES } from './run-bot.js';
 import { TUTORIAL_SEED } from '../../src/run/run.js';
+import { builds } from '../../src/content/builds.js';
 import { ROPES } from '../../src/run/economy.js';
 
 const args = process.argv.slice(2);
@@ -174,6 +175,19 @@ if (only === 'all' || only === 'items') {
   section(`Items: return added per $ wagered (${R.toLocaleString()} rounds each, same cards with and without)`, timed(() => table(
     ['Item', 'Game', 'Bet', 'Return without', 'Added'], rows,
   )) + '\n\nTables at $100, slots at $25 a pull. Skilled play at blackjack, Red at roulette, plain pulls at slots.');
+}
+
+// Opt-in so the default suite and generated report remain comparable.
+if (only === 'builds') {
+  const total = n(500);
+  const rows = [];
+  for (const b of [null, ...builds]) {
+    const nights = Array.from({ length: total }, (_, i) => playRun(`${seed}:builds:${i}`, { build: b?.id }));
+    const count = fn => nights.filter(fn).length;
+    rows.push([b?.name ?? 'Normal offer', count(r => r.won), count(r => r.ending === 'rope'), count(r => r.ending === 'unfinished')]);
+  }
+  section(`Builds over ${total} identical seeds each, skilled bot taking the partner when offered`,
+    table(['Opening', 'Wins', 'Rope exits', 'Unfinished'], rows));
 }
 
 if (only === 'all' || only === 'run') {

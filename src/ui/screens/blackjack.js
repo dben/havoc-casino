@@ -9,7 +9,7 @@ import {
   modal, receiptLines, tableMessage,
 } from '../widgets.js';
 import { handValue, isBlackjack, SUIT_GLYPH } from '../../games/blackjack/cards.js';
-import { legalActions, validBet, extraHand, trueCount } from '../../games/blackjack/engine.js';
+import { legalActions, validBet, extraHand, trueCount, markedNext } from '../../games/blackjack/engine.js';
 import { EXTRA_HAND_HEAT } from '../../run/economy.js';
 import { strategyPlay } from '../../games/blackjack/policies.js';
 import { blunder, strategyChart } from '../../games/blackjack/advice.js';
@@ -257,6 +257,7 @@ export default {
         statusPanel(
           [['Bet', money(onTable)], ['Bankroll', balance(s.bankroll, true)], ['Net Result', money(s.net)],
             ['Hand', roundLabel(s, s.phase !== 'bet')],
+            s.marked ? ['Next card', s.phase === 'play' || s.phase === 'insurance' ? (markedNext(s) ? `${cardName(markedNext(s))} (marked)` : 'unmarked') : '—'] : null,
             fp.owns('count_book') ? ['Count', `${s.count.running >= 0 ? '+' : ''}${s.count.running} · true ${trueCount(s) >= 0 ? '+' : ''}${trueCount(s).toFixed(1)}`] : null,
             ['Heat ' + fp.state.run.heat, heatBar(fp.state.run.heat)]].filter(Boolean),
           buttons.filter(Boolean)));

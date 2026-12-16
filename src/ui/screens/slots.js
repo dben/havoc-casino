@@ -5,7 +5,7 @@ import { playTableMotion } from '../tableMotion.js';
 import { h } from '../dom.js';
 import { plaque, btn, symbolSVG, money, receiptLines } from '../widgets.js';
 import { asset } from '../../assets/assets.js';
-import { MACHINES, machinePaytable, stripCounts, gridFromStops, evaluateGrid, lineBetOptions, defaultLines, FREE_SPINS } from '../../games/slots/engine.js';
+import { MACHINES, machinePaytable, stripCounts, gridFromStops, evaluateGrid, lineBetOptions, defaultLines, FREE_SPINS, canStash, canSwap } from '../../games/slots/engine.js';
 import { createReels, buildStrip, spinGrid } from '../../games/slots/reels.js';
 import { createRng } from '../../core/rng.js';
 import { tableRail, cheatLabel, cheatTitle, seat, sessionOver, roundLabel, leaveLabel, leaveTitle } from '../table.js';
@@ -209,6 +209,7 @@ export default {
     let holdMode = false;
     let pause = true;
     let held = new Set();
+    let binMode = null; // 'stash' or 'swap' while picking a symbol for the Parts Bin
     let lastWins = null; // { wins, lit: Set of line indexes }
     let paid = 0;
     let msg = null;
@@ -243,6 +244,8 @@ export default {
       const parts = [];
       let tone = '';
       for (const e of r.events) {
+        if (e.type === 'stash') parts.push(`Stashed a ${e.sym} from reel ${e.reel + 1}.`);
+        if (e.type === 'swap') parts.push(`Swapped a ${e.sym} onto reel ${e.reel + 1}; the ${e.out} goes in the bin.`);
         if (e.type === 'kick') parts.push('Shifted ' + e.moves.map((m) => 'reel ' + (m.reel + 1) + (m.dir > 0 ? ' ↑' : ' ↓')).join(', ') + '.');
         if (e.type === 'pull' && e.free) parts.push('Free spin.');
         if (e.type === 'settle') {
@@ -272,7 +275,8 @@ export default {
         flyChips(root, action.lineBet * s.lines.length, spot('[data-led="credits"]'), spot('.bill-slot'));
       }
       const r = fp.act(GAME, action);
-      if (action.type !== 'collect') {
+      binMode = null;
+      if (!['collect', 'stash', 'swap'].includes(action.type)) {
         await playTableMotion(root, () => spinReels(root, s, before, action));
         if (!root.isConnected) return;
       }
@@ -341,7 +345,14 @@ export default {
         class: `reel ${holdMode ? 'pickable' : ''} ${held.has(i) ? 'held' : ''}`,
         onclick: holdMode ? () => { if (held.has(i)) held.delete(i); else held.add(i); draw(); } : null,
       },
-      grid.map((row) => h('div', { html: symbolSVG(row[i], 46) })),
+      grid.map((row, r) => {
+        const pick = binMode === 'stash' ? canStash(s, i, r) : binMode === 'swap' && i === s.bin?.reel && canSwap(s, r);
+        return h('div', {
+          html: symbolSVG(row[i], 46),
+          style: pick ? { outline: '2px dashed #3fd8d8', outlineOffset: '-3px', cursor: 'pointer' } : null,
+          onclick: pick ? (e) => { e.stopPropagation(); act(binMode === 'stash' ? { type: 'stash', reel: i, row: r } : { type: 'swap', row: r }); } : null,
+        });
+      }),
       held.has(i) ? h('div', { class: 'held-tag' }, 'HELD') : null,
       nudging ? h('button', { class: 'nudge up', title: 'Nudge up', onclick: (e) => { e.stopPropagation(); act({ type: 'nudge', reel: i, dir: 1 }); } }, '▲') : null,
       nudging ? h('button', { class: 'nudge down', title: 'Nudge down', onclick: (e) => { e.stopPropagation(); act({ type: 'nudge', reel: i, dir: -1 }); } }, '▼') : null);
@@ -384,6 +395,23 @@ export default {
         h('button', { class: 'cab-lever', html: LEVER, title: adjust ? 'Collect' : 'Pull', onclick: spin }));
     }
 
+    /** Parts Bin: what's stashed, swaps left, and a button to pick a symbol. */
+    function binPanel() {
+      const rows = [...Array(s.rows).keys()];
+      const stash = s.phase === 'bet' && !!s.grid && s.reels.some((_, i) => rows.some((r) => canStash(s, i, r)));
+      const swap = rows.some((r) => canSwap(s, r));
+      const mode = stash ? 'stash' : swap ? 'swap' : null;
+      const hint = mode === 'stash' ? 'Click a symbol to stash for a later pull (no Wilds, Coins or Sevens).' : `Click a spot on reel ${(s.bin?.reel ?? 0) + 1} to swap the stashed symbol in.`;
+      return h('div', { class: 'col' },
+        h('div', {}, h('span', { class: 'label' }, 'Parts Bin: '),
+          s.bin ? h('span', { html: symbolSVG(s.bin.sym, 16) }) : 'empty',
+          s.bin ? ` reel ${s.bin.reel + 1}` : '', ` · ${s.charges.swap} swap${s.charges.swap === 1 ? '' : 's'}`),
+        mode ? btn(binMode ? 'Cancel' : mode === 'stash' ? 'Stash a symbol' : 'Swap it in', {
+          title: hint,
+          onclick: () => { binMode = binMode ? null : mode; msg = { text: binMode ? hint : 'Cancelled.' }; draw(); },
+        }) : null);
+    }
+
     function sessionPanel() {
       return h('div', { class: 'abs panel bevel-out col slot-session', style: { left: '6px', top: '10px', width: '158px', gap: '3px' } },
         h('h3', {}, 'Session'),
@@ -392,6 +420,7 @@ export default {
         h('div', {}, h('span', { class: 'label' }, 'Lines: '), `${s.lines.length} · ${s.reels.length}×${s.rows} grid`),
         h('div', {}, h('span', { class: 'label' }, 'Bankroll: '), balance(s.bankroll)),
         h('div', {}, h('span', { class: 'label' }, 'Net: '), money(s.net)),
+        s.charges.swap !== undefined ? binPanel() : null,
         s.cheats ? h('div', { class: 'col' },
           h('b', {}, 'Heat ' + fp.state.run.heat),
           s.phase === 'adjust' ? btn(cheatLabel(fp, 'kick', 'Kick'), {

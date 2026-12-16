@@ -36,7 +36,7 @@ describe('items', () => {
     }
     expect(new Set(ITEMS.map((it) => it.id)).size).toBe(ITEMS.length);
     for (const g of ['blackjack', 'roulette', 'slots']) {
-      expect(ITEMS.filter((it) => it.game === g && it.family !== 'aid').length).toBe(15);
+      expect(ITEMS.filter((it) => it.game === g && it.family !== 'aid' && !it.unlock.startsWith('build:')).length).toBe(15);
     }
   });
 });

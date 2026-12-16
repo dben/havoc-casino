@@ -50,7 +50,7 @@ export function reward(run, ui) {
   const options = boss
     ? n.bossCharms.map((id, i) => itemCard(id, { width: '190px', extra: takeItem(run, ui, id, 'Take it', take(i)) }))
     : n.rewards.map((o, i) => (o.kind === 'item'
-      ? itemCard(o.id, { params: o.params, width: '170px', extra: takeItem(run, ui, o.id, 'Take it', take(i)) })
+      ? itemCard(o.id, { params: o.params, width: '170px', extra: takeItem(run, ui, o.id, o.partner ? 'Take build item' : 'Take it', take(i)) })
       : h('div', { class: 'run-card bevel-in col', style: { width: '170px', borderTop: '5px solid #2f7d4a' } },
         h('b', {}, 'Cash bonus'),
         h('div', { class: 'small' }, 'From the pit, with compliments.'),
@@ -158,7 +158,7 @@ export function shop(run, ui) {
     h('div', { class: 'safe' },
       h('div', { class: 'abs panel bevel-out col', style: { left: '8px', right: '206px', top: '8px', bottom: '8px' } },
         h('h3', {}, 'The Gift Shop'),
-        h('div', { class: 'row', style: { flexWrap: 'wrap', gap: '6px', alignItems: 'stretch' } },
+        h('div', { class: 'row', style: { overflowY: 'auto', minHeight: 0, flexWrap: 'wrap', gap: '6px', alignItems: 'stretch' } },
           st.items.map((it, i) => itemCard(it.id, {
             params: it.params, width: '184px',
             extra: it.sold ? h('div', { class: 'tag center' }, 'Sold')

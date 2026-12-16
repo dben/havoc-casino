@@ -2,7 +2,8 @@ import { portraitImage } from '../portrait.js';
 // The start and the end of a night: the Shrine, Gaetano's Offer, the Velvet Rope between acts,
 // dawn after Gaetano's table, the tutorial's door, and the ending card.
 import { h } from '../dom.js';
-import { btn, plaque, money } from '../widgets.js';
+import { btn, plaque, money, RARITY_COLOR } from '../widgets.js';
+import { itemIcon } from '../icons.js';
 import { asset } from '../../assets/assets.js';
 import { OFFER_BY_ID } from '../../content/offers.js';
 import { HOUSES, VIG, ACT_NAMES, ACT_BG, clockLabel } from '../../run/economy.js';
@@ -43,15 +44,83 @@ export function shrine(run, ui) {
             h('input', { type: 'radio', name: 'house', checked: S.house === ho.id, onchange: ui.do(() => run.setHouse(ho.id)) }),
             h('b', {}, ho.name), money(ho.price)))),
         h('div', { class: 'row small' }, h('span', { class: 'tag' }, 'Seed'), S.seed, h('span', { class: 'grow' }), '7:45 PM'),
+        S.buildTest ? h('div', { class: 'row small', title: testNote }, h('span', { class: 'tag' }, 'TEST MODE'), 'Every Gaetano build is open tonight. Unlocks are not saved.') : null,
         btn('Light a Candle', { class: 'wide', onclick: ui.do(() => run.lightCandle()) })),
       h('div', { class: 'abs col', style: { right: '16px', bottom: '16px', width: '250px', alignItems: 'flex-end' } },
         h('div', { class: 'speech' }, '"Lovely night for it. You look like someone who could use a friend."'),
         plaque({ portrait: 'portrait.gaetano', name: 'Gaetano', sub: 'Already waiting' }))));
 }
 
+// Which half of Gaetano's Offer is showing, and which build is highlighted. Kept per night (per state
+// object) so redraws keep the view, and a new night starts back on the regular offers.
+const offerView = new WeakMap();
+const viewFor = (S) => {
+  if (!offerView.has(S)) offerView.set(S, { builds: false, pick: null });
+  return offerView.get(S);
+};
+const termList = (terms) => (Array.isArray(terms) ? terms : terms ? [terms] : []).filter(Boolean);
+const testNote = 'Build test: every build is open tonight. Nothing here counts toward your saved unlocks.';
+
+function buildDetail(run, ui, c) {
+  const st = c.starter, pa = c.partner;
+  const terms = termList(c.terms);
+  return [
+    h('div', { class: 'row', style: { alignItems: 'flex-start', gap: '10px' } },
+      itemIcon(st.id, RARITY_COLOR[st.rarity], 44),
+      h('div', { class: 'col grow', style: { gap: '1px' } },
+        h('div', { style: { font: 'bold 17px Georgia, serif' } }, c.name),
+        h('div', { class: 'small' }, 'Start the night holding ', h('b', {}, st.name), '.')),
+      c.unlocked ? null : h('span', { class: 'tag' }, 'Locked')),
+    h('div', { class: 'col', style: { gap: '6px', flex: '1 1 auto', minHeight: 0, overflowY: 'auto', paddingRight: '2px' } },
+      h('div', { class: 'bevel-in paper', style: { fontSize: '13px', lineHeight: '1.3' } },
+        h('b', {}, st.name), ': ', st.text),
+      terms.length ? h('div', { class: 'col', style: { gap: '2px' } },
+        h('div', { class: 'label' }, 'Gaetano\'s terms, up front'),
+        terms.map((t) => h('div', { style: { fontSize: '12px' } }, `• ${t}`))) : null,
+      pa ? h('div', { class: 'col', style: { gap: '3px' } },
+        h('div', { class: 'label' }, 'Later: first Silver-or-better table'),
+        h('div', { class: 'row', style: { alignItems: 'flex-start', gap: '8px' } },
+          itemIcon(pa.id, RARITY_COLOR[pa.rarity], 28),
+          h('div', { style: { fontSize: '12px', lineHeight: '1.3' } }, h('b', {}, pa.name), `: ${pa.text}`)),
+        h('div', { class: 'small', style: { fontStyle: 'italic' } }, 'Offered there instead of one of the regular rewards.')) : null,
+      c.unlocked ? null : h('div', { style: { fontSize: '12px', color: '#a01818', fontWeight: 'bold' } }, `Locked. ${c.hint ?? ''}`)),
+    btn(c.unlocked ? `Take ${c.name}` : 'Locked', {
+      class: 'wide', disabled: !c.unlocked,
+      onclick: c.unlocked ? ui.do(() => run.takeBuild(c.id)) : null,
+    }),
+  ];
+}
+
+function buildsPanel(run, ui, choices, view, S) {
+  if (!choices.some((c) => c.id === view.pick)) view.pick = (choices.find((c) => c.unlocked) ?? choices[0]).id;
+  const detail = h('div', { class: 'abs panel bevel-out col', style: { left: '336px', right: '16px', top: '272px', bottom: '14px', gap: '6px' },
+    'aria-live': 'polite' });
+  const show = (id) => {
+    view.pick = id;
+    detail.replaceChildren(...buildDetail(run, ui, choices.find((c) => c.id === id)).filter(Boolean));
+  };
+  show(view.pick);
+  const list = h('fieldset', { class: 'abs panel bevel-out col', style: { left: '16px', width: '306px', top: '272px', bottom: '14px', gap: '3px', margin: 0, minWidth: 0, overflowY: 'auto' } },
+    h('legend', { style: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)' } }, 'Choose a build'),
+    S.buildTest ? h('div', { class: 'row small', style: { gap: '4px' } }, h('span', { class: 'tag' }, 'TEST MODE'), 'All open. Unlocks not saved.') : null,
+    choices.map((c) => h('label', {
+      class: 'row', title: c.unlocked ? c.starter.text : `Locked: ${c.hint ?? ''}`,
+      style: { gap: '6px', padding: '3px 4px', cursor: 'pointer', alignItems: 'center', opacity: c.unlocked ? 1 : 0.7 },
+    },
+    h('input', { type: 'radio', name: 'gaetano-build', value: c.id, checked: c.id === view.pick, onchange: () => show(c.id) }),
+    itemIcon(c.starter.id, RARITY_COLOR[c.starter.rarity], 26),
+    h('div', { class: 'col grow', style: { gap: '0', minWidth: 0 } },
+      h('div', { class: 'row', style: { fontWeight: 'bold', fontSize: '13px', gap: '4px' } }, c.name,
+        c.unlocked ? null : h('span', { class: 'tag' }, 'Locked')),
+      h('div', { class: 'small', style: { lineHeight: '1.2' } }, c.unlocked ? `${c.starter.name} · then ${c.partner?.name ?? '?'}` : c.hint)))));
+  return [list, detail];
+}
+
 export function offer(run, ui) {
   const S = run.state;
   const taken = S.offerResult;
+  const choices = S.tutorial ? [] : (run.buildChoices?.() ?? []);
+  const view = viewFor(S);
   let pocket = 17;
   const card = (id) => {
     const o = OFFER_BY_ID[id];
@@ -68,19 +137,59 @@ export function offer(run, ui) {
       taken ? (mine ? h('div', { class: 'tag' }, 'Taken') : null)
         : btn('Take it', { class: 'wide', onclick: ui.do(() => run.takeOffer(id, o.choose === 'pocket' ? pocket : undefined)) }));
   };
-  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.shrine')})` } },
-    h('div', { class: 'dim' }),
-    h('div', { class: 'safe' },
-      h('div', { class: 'abs col', style: { left: '16px', top: '16px', width: '230px', alignItems: 'center' } },
-        plaque({ portrait: 'portrait.gaetano', name: 'Gaetano', sub: clockLabel(Math.max(0, S.clock)) }),
-        h('div', { class: 'speech', style: { marginTop: '10px' } },
-          taken ? '"Good. Now go in and have some fun. I\'ll be around."'
-            : '"Before you go in. A man shouldn\'t walk into the Havoc empty-handed. Choose one."')),
+  const walkIn = () => btn(S.tutorial ? 'Back to the floor' : 'Walk into the Havoc', { onclick: ui.do(() => run.toFloor()) });
+  const tookBuild = typeof taken?.id === 'string' && taken.id.startsWith('build:');
+  const builds = !taken && choices.length > 0 && view.builds;
+  const gaetano = h('div', { class: 'abs col', style: { left: '16px', top: '16px', width: '230px', alignItems: 'center' } },
+    plaque({ portrait: 'portrait.gaetano', name: 'Gaetano', sub: clockLabel(Math.max(0, S.clock)) }),
+    h('div', { class: 'speech', style: { marginTop: '10px' } },
+      tookBuild ? '"Now that\'s a plan. Go on in. I\'ll find you when it\'s time."'
+        : taken ? '"Good. Now go in and have some fun. I\'ll be around."'
+          : builds ? '"Or tell me what kind of night you want, and I\'ll set you up for it."'
+            : '"Before you go in. A man shouldn\'t walk into the Havoc empty-handed. Choose one."'));
+
+  // The switch between the regular offers and Gaetano's builds. Gone once anything is taken.
+  const tab = (label, on, value) => btn(label, {
+    type: 'button', 'aria-pressed': on ? 'true' : 'false',
+    style: on ? { fontWeight: 'bold', boxShadow: 'inset 0 -3px 0 var(--accent)' } : null,
+    onclick: on ? null : ui.do(() => { view.builds = value; }),
+  });
+  const switcher = !taken && choices.length ? h('div', { class: 'abs panel bevel-out col', style: { left: '264px', right: '16px', top: '16px', gap: '6px' } },
+    h('div', { class: 'row', role: 'group', 'aria-label': 'What Gaetano is offering' },
+      tab('Tonight\'s three offers', !view.builds, false),
+      tab('Gaetano’s builds', view.builds, true),
+      S.buildTest ? h('span', { class: 'tag', title: testNote }, 'TEST MODE') : null),
+    h('div', { style: { fontSize: '12px', lineHeight: '1.3' } }, view.builds
+      ? 'Take a starter now. Earn Silver or Gold for a shot at its partner. Gift Shops also carry an item from another unlocked build.'
+      : 'Take one of tonight\'s offers, or look at Gaetano\'s builds instead. You get one or the other.'),
+    S.buildTest ? h('div', { class: 'small' }, testNote) : null) : null;
+
+  let body;
+  if (tookBuild) {
+    const c = choices.find((x) => x.id === S.build);
+    body = h('div', { class: 'abs panel bevel-out col', style: { left: '150px', right: '150px', top: '272px', gap: '8px' } },
+      h('h3', {}, c ? `${c.name} build` : 'Build taken'),
+      c ? h('div', { class: 'row', style: { gap: '10px' } },
+        itemIcon(c.starter.id, RARITY_COLOR[c.starter.rarity], 36), h('b', {}, c.starter.name),
+        h('span', { class: 'small' }, 'now · then'),
+        c.partner ? [itemIcon(c.partner.id, RARITY_COLOR[c.partner.rarity], 28), h('b', {}, c.partner.name)] : null) : null,
+      h('div', { class: 'bevel-in paper', style: { fontSize: '13px', lineHeight: '1.3' } }, taken.text),
+      S.buildTest ? h('div', { class: 'small' }, h('span', { class: 'tag' }, 'TEST MODE'), ' ', testNote) : null,
+      h('div', { class: 'row' }, h('span', { class: 'grow' }), walkIn()));
+  } else if (builds) {
+    body = buildsPanel(run, ui, choices, view, S);
+  } else {
+    body = [
       h('div', { class: 'abs row', style: { left: '16px', right: '16px', top: '270px', justifyContent: 'center', alignItems: 'stretch', gap: '14px' } },
         S.offers.map(card)),
       taken ? h('div', { class: 'abs panel bevel-out row', style: { left: '120px', right: '120px', top: '490px' } },
-        h('div', { class: 'grow' }, taken.text),
-        btn(S.tutorial ? 'Back to the floor' : 'Walk into the Havoc', { onclick: ui.do(() => run.toFloor()) })) : null,
+        h('div', { class: 'grow' }, taken.text), walkIn()) : null,
+    ];
+  }
+  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.shrine')})` } },
+    h('div', { class: 'dim' }),
+    h('div', { class: 'safe' },
+      gaetano, switcher, body,
       tutorialTip(run, 'offer', { left: 'auto', right: '8px', top: '8px', bottom: 'auto' })));
 }
 

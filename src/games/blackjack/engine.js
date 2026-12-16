@@ -64,6 +64,8 @@ export function createSession(config, env) {
     peeked: false, // Peek used this round
     holeShown: false, // hole card face up this round (Dealer's Friend)
   };
+  // Marked ranks (Marked Deck): while you play a hand, a marked card on top of the shoe is visible.
+  if (config.marked?.length) s.marked = [...new Set(config.marked)];
   const pit = config.shoe;
   if (pit && pit.decks === s.rules.decks && pit.penetration === s.rules.penetration) {
     s.shoe = pit.shoe;
@@ -142,6 +144,16 @@ function draw(s, env, faceUp = true) {
 
 export const isOver = (s) => s.phase === 'over';
 
+/**
+ * The top card of the shoe, if it's marked and you can read it: only while you're
+ * playing a hand (never while betting, so it can't size your bet). Otherwise null.
+ */
+export function markedNext(s) {
+  if (!s.marked?.length || (s.phase !== 'play' && s.phase !== 'insurance') || s.pos >= s.shoe.length) return null;
+  const card = s.shoe[s.pos];
+  return s.marked.includes(card.rank) ? card : null;
+}
+
 /** Bet ladder in table-minimum units, capped by the table max and bankroll (what bots choose from). */
 export function betOptions(s) {
   const cap = Math.min(s.maximum, s.bankroll);
@@ -152,6 +164,13 @@ export function betOptions(s) {
 export const validBet = (s, amount) => Number.isInteger(amount) && amount >= s.minimum && amount <= Math.min(s.maximum, s.bankroll);
 
 const hand = (s) => s.hands[s.active];
+
+/** Before a draw: if you could read the card coming, count it on the hand (Cold Read). */
+function sawNext(s, h) {
+  if (!markedNext(s)) return false;
+  h.seen = (h.seen ?? 0) + 1;
+  return true;
+}
 const pairValue = (c) => cardValue(c.rank);
 
 export function canSplit(s, h = hand(s)) {
@@ -245,9 +264,10 @@ export function apply(s, action, env) {
         s.swapped = true;
         events.push({ type: 'sleight', card: h.cards.pop() });
       }
+      const seen = sawNext(s, h);
       const card = draw(s, env);
       h.cards.push(card);
-      events.push({ type: 'card', to: s.active, card });
+      events.push({ type: 'card', to: s.active, card, ...(seen ? { seen } : {}) });
       fire(env, 'bj:card', { session: s, hand: h, card });
       const v = handValue(h.cards).total;
       if (v > 21) finishHand(s, env, events, 'bust');
@@ -264,9 +284,10 @@ export function apply(s, action, env) {
       s.action += h.bet;
       h.bet *= 2;
       h.doubled = true;
+      const seen = sawNext(s, h);
       const card = draw(s, env);
       h.cards.push(card);
-      events.push({ type: 'double', to: s.active, card });
+      events.push({ type: 'double', to: s.active, card, ...(seen ? { seen } : {}) });
       finishHand(s, env, events, handValue(h.cards).total > 21 ? 'bust' : null);
       break;
     }

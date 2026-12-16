@@ -20,7 +20,8 @@ import { offers, OFFER_BY_ID } from '../content/offers.js';
 import { drinks, DRINK_BY_ID, DRINK_SLOTS } from '../content/drinks.js';
 import { generateSucker } from '../content/suckers.js';
 import { archetypes, ARCHETYPE_BY_ID, unlockProgress, isUnlocked } from '../content/archetypes.js';
-import { loadProfile, chooseArchetype, recordPaidPulls, recordSalBeaten } from '../meta/profile.js';
+import { builds, buildById, buildReady } from '../content/builds.js';
+import { saveProfile, loadProfile, chooseArchetype, recordPaidPulls, recordSalBeaten } from '../meta/profile.js';
 import { generateMap, tutorialMap, isTable } from './map.js';
 import * as inbetween from '../games/inbetween/engine.js';
 import { createWheel } from '../games/roulette/wheel.js';
@@ -94,8 +95,11 @@ export function newRunState(seed, { house = 'starter', tutorial = false } = {}) 
 /**
  * @param {Storage|null} storage  localStorage in the browser; null in tests.
  */
-export function createRun(storage = globalThis.localStorage ?? null) {
-  let S = load(storage);
+export function createRun(storage = globalThis.localStorage ?? null, {
+  buildTest = new URLSearchParams(globalThis.location?.search).get('builds') === '1',
+} = {}) {
+  const saveKey = buildTest ? KEY + ':builds' : KEY;
+  let S = load(storage, saveKey);
   let rng = S ? (S.rng ? restoreRng(S.rng) : createRng(S.seed)) : null;
 
   // ---------- Basics ----------
@@ -111,7 +115,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
         if (S.stats.peak >= m.at && !S.milestones.some((x) => x.id === m.id)) S.milestones.push({ id: m.id, label: m.label, clock: S.clock });
       }
     }
-    storage?.setItem(KEY, JSON.stringify(S));
+    storage?.setItem(saveKey, JSON.stringify(S));
   }
 
   const house = () => HOUSES.find((h) => h.id === S.house) ?? HOUSES[0];
@@ -228,6 +232,8 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     // Not part of the seeded state: the profile's last pick (if still unlocked) and an id for this night's pull count.
     if (!S.tutorial) {
       const p = loadProfile(storage);
+      S.buildTest = buildTest;
+      S.buildPool = builds.filter(b => S.buildTest || buildReady(b, p)).map(b => b.id);
       if (isUnlocked(p.archetype, p)) S.archetype = p.archetype;
     }
     S.nightId = `${seed}:${Date.now().toString(36)}`;
@@ -267,7 +273,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     if (!ARCHETYPE_BY_ID[id]) fail(`Unknown archetype ${id}`);
     if (!isUnlocked(id, loadProfile(storage))) fail(`${ARCHETYPE_BY_ID[id].name} is locked`);
     S.archetype = id;
-    chooseArchetype(id, storage);
+    if (!S.buildTest) chooseArchetype(id, storage);
     save();
   }
 
@@ -286,6 +292,41 @@ export function createRun(storage = globalThis.localStorage ?? null) {
   }
 
   const mapOpts = () => ({ act: actNo(), items: S.items, ...(archetype().noHighRoller ? { noHighRoller: archetype().noHighRoller } : {}) });
+
+  function buildChoices() {
+    if (S.tutorial || !S.buildPool) return [];
+    return builds.map(b => ({
+      ...b, unlocked: S.buildPool.includes(b.id), terms: b.terms ?? '',
+      starter: ITEM_BY_ID[b.starter], partner: ITEM_BY_ID[b.partner],
+    }));
+  }
+
+  function takeBuild(id) {
+    if (S.screen !== 'offer' || S.offerResult) fail('No offer on the table');
+    const b = buildChoices().find(b => b.id === id && b.unlocked);
+    if (!b) fail('Build unavailable');
+    giveItem(b.starter.id);
+    if (b.heat) addHeat(b.heat);
+    if (b.loan) {
+      S.bankroll += b.loan;
+      S.markers += b.loan;
+    }
+    S.build = id;
+    S.offerResult = { id: 'build:' + id, text: `${b.starter.name} is yours. Earn Silver or Gold to see ${b.partner.name}.` };
+    save();
+    return S.offerResult.text;
+  }
+
+  function unlockBuilds() {
+    if (!storage || S.tutorial || S.buildTest) return;
+    const profile = loadProfile(storage);
+    const earned = builds.filter(b => b.earned?.(S) && !buildReady(b, profile));
+    if (!earned.length) return;
+    profile.builds ??= {};
+    for (const b of earned) profile.builds[b.id] = true;
+    (S.node.unlocks ??= []).push(...earned.map(b => b.name));
+    saveProfile(profile, storage);
+  }
 
   /** Take one of Gaetano's three opening deals. choice: e.g. a pocket for The Wheel Remembers. */
   function takeOffer(id, choice) {
@@ -398,7 +439,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
       }
       S.screen = 'bar';
     } else if (node.type === 'shop') {
-      S.node = { id, type: 'shop', stock: shopStock(rng.stream('shop'), owned(), { extra: owns('matchbook') ? 1 : 0 }) };
+      S.node = { id, type: 'shop', stock: giftStock({ extra: owns('matchbook') ? 1 : 0 }) };
       S.screen = 'shop';
     } else if (node.type === 'booth') {
       S.node = { id, type: 'booth' };
@@ -536,7 +577,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
       const d = DRINK_BY_ID[id];
       if (d?.hooks) hooks.register({ ...d, state }, 'consumable');
     }
-    return { rng, hooks, run: S.run, table: tableLimits(game), log };
+    return { rng, hooks, run: S.run, table: { ...tableLimits(game), markers: S.markers }, log };
   }
 
   /** Watched and above: each Cheat item may fizzle for this action. */
@@ -564,7 +605,12 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     return s.phase !== 'bet' && s.phase !== 'over';
   }
 
-  const cheatCost = (type) => type === 'peek' && S.session?.charges.peek > 0 ? 0 : CHEAT_HEAT[type] ?? 0;
+  function cheatCost(type) {
+    if (type === 'peek' && S.session?.charges.peek > 0) return 0;
+    const cost = CHEAT_HEAT[type] ?? 0;
+    return cost && S.run.heat >= HEAT.backedOff && owns('inside_man') && S.node?.bossState?.taken !== 'inside_man'
+      ? Math.ceil(cost / 2) : cost;
+  }
   /** A cheat's Heat after modifiers (Pit Pass). */
   function heatCost(type) {
     const heat = { gain: cheatCost(type) };
@@ -593,12 +639,12 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     // Roulette counts its comp action separately (hedges cancel); other games use real wagers.
     const counted = s.compAction ?? s.action;
     const comp = { action: counted, bonus: 0 };
-    runBus().fire('run:comp', { comp, run: S.run });
+    runBus().fire('run:comp', { comp, run: S.run, markers: S.markers });
     const earned = compTier(comp.action, s.minimum);
     const tier = Math.min(3, earned + comp.bonus);
     // Comp items scale action (Whale Watch): measure the scale on a probe, then convert back.
     const probe = { action: 1e6, bonus: 0 };
-    runBus().fire('run:comp', { comp: probe, run: S.run });
+    runBus().fire('run:comp', { comp: probe, run: S.run, markers: S.markers });
     const nextAction = RATING_AT[earned + 1] * s.minimum;
     const left = tier === 3 ? 0 : Math.max(0, Math.ceil(nextAction * 1e6 / probe.action) - counted);
     return { tier, rating: RATINGS[tier], next: RATINGS[tier + 1], left, compAction: counted };
@@ -683,7 +729,12 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     if (game === 'slots' && action.type === 'pull' && s.action > actionBefore && !S.tutorial) {
       S.stats.paidPulls = (S.stats.paidPulls ?? 0) + 1;
       S.nightId ??= `${S.seed}:${Date.now().toString(36)}`;
-      recordPaidPulls(S.nightId, S.stats.paidPulls, storage);
+      if (!S.buildTest && storage) {
+        const mechanic = buildById('mechanic');
+        const before = loadProfile(storage);
+        const after = recordPaidPulls(S.nightId, S.stats.paidPulls, storage);
+        if (!buildReady(mechanic, before) && buildReady(mechanic, after)) (S.node.unlocks ??= []).push(mechanic.name);
+      }
     }
 
     if (S.node.bossState && events.some((e) => e.type === 'settle' || e.type === 'spin')) S.node.bossState = bossPick(S.node.bossState);
@@ -740,7 +791,9 @@ export function createRun(storage = globalThis.localStorage ?? null) {
       boss: n.type === 'boss', beaten: n.type === 'boss' && s.net > 0 && !caught,
       broke: s.bankroll < n.minimum, errand, partnerCut: partnerCutTaken,
     };
-    if (!S.tutorial && n.result.beaten && boss().id === 'sal') recordSalBeaten(storage);
+    unlockBuilds();
+    if (n.unlocks) n.result.unlocks = n.unlocks;
+    if (!S.buildTest && !S.tutorial && n.result.beaten && boss().id === 'sal') recordSalBeaten(storage);
     S.session = null;
     S.stats.tables++;
     S.stats.tableNet += s.net;
@@ -800,6 +853,13 @@ export function createRun(storage = globalThis.localStorage ?? null) {
       game: n.game, tier: n.result.tier, minimum, owned: owned(),
       count: reward.count, tierBonus: reward.tierBonus, highRoller: n.type === 'highroller', legendary,
     });
+    // Replace one ordinary pick, preserving the first guaranteed Legendary
+    // and the RNG stream. Declining the partner spends the invitation too.
+    const build = buildById(S.build);
+    if (build && !S.partnerOffered && n.result.tier >= 2 && !owns(build.partner)) {
+      n.rewards[n.rewards.length - 1] = { kind: 'item', id: build.partner, partner: true };
+      S.partnerOffered = true;
+    }
     n.stage = 'pick';
     if (n.result.beaten) n.bossCharms = bossCharms(boss().id).filter((id) => !owns(id));
     S.screen = 'reward';
@@ -946,6 +1006,17 @@ export function createRun(storage = globalThis.localStorage ?? null) {
 
   // ---------- Gift Shop ----------
 
+  function giftStock(options) {
+    const stock = shopStock(rng.stream('shop'), owned(), options);
+    if (!S.build) return stock;
+    // Keep the three game slots and the regular shop stream. The third
+    // general slot lets players branch out without duplicating their pair.
+    const pool = builds.filter(b => b.id !== S.build && S.buildPool.includes(b.id))
+      .flatMap(b => [b.starter, b.partner]).filter(id => !owns(id));
+    if (pool.length) stock.items[2] = { id: rng.stream('buildShop').pick(pool), sold: false };
+    return stock;
+  }
+
   function buyItem(i, { replace } = {}) {
     if (S.screen !== 'shop') fail('Not at the Gift Shop');
     const it = S.node.stock.items[i];
@@ -983,7 +1054,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     if (S.screen !== 'shop') fail('Not at the Gift Shop');
     spend(rerollPrice());
     S.shopUses.reroll++;
-    S.node.stock = shopStock(rng.stream('shop'), owned());
+    S.node.stock = giftStock();
     save();
   }
 
@@ -1631,7 +1702,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     startTutorial,
     abandon() {
       S = null;
-      storage?.removeItem(KEY);
+      storage?.removeItem(saveKey);
     },
     house,
     netWorth,
@@ -1649,6 +1720,8 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     archetypeChoices,
     setArchetype,
     lightCandle,
+    buildChoices,
+    takeBuild,
     takeOffer,
     toFloor,
     enter,
@@ -1727,9 +1800,9 @@ function recordCredits(node, log) {
   }
 }
 
-function load(storage) {
+function load(storage, saveKey) {
   try {
-    const raw = storage?.getItem(KEY);
+    const raw = storage?.getItem(saveKey);
     if (!raw) return null;
     const s = JSON.parse(raw);
     return s?.version === 2 ? s : null;

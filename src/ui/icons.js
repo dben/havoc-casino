@@ -156,6 +156,45 @@ export const itemArt = {
   champagne: path('M9 3H23L21 17Q16 23 11 17Z',gold)+path('M16 19V29M10 29H22','none',cream,2)+disc(15,8,2,cream),
   long_island: glass(gold,mint),
   bloody_mary: glass(red,mint),
+
+  // Gaetano's builds: one starter and one partner per direction.
+  // Losses charge a win: brass knuckles sparking, and the comedy mask that laughs last.
+  grudge: path('M3 14H29L26 24Q16 30 6 24Z',gold)+path('M9 20H23','none',red,2)+
+    [7,13,19,25].map((x)=>disc(x,11,4.5,gold)+disc(x,11,1.8,ink,'none')).join('')+
+    path('M27 1L24 5H28L25 9','none',red,2),
+  last_laugh: path('M2 7L6 9M30 7L26 9','none',violet,2.5)+path('M5 5Q16 0 27 5Q29 20 16 30Q3 20 5 5Z',cream)+
+    path('M8 12Q11 8 14 12M18 12Q21 8 24 12','none',ink,2)+path('M8 17Q16 27 24 17Z',red)+path('M11 18H21','none',cream,1.5),
+  // Card sharp: a nicked deck with a gold tell, and a crystal ball that sees the hole card.
+  marked_deck: tilt(box(4,6,18,24,violet),-14)+box(10,3,18,24,red)+
+    path('M13 7L25 23M25 7L13 23M19 6V25','none',cream,1)+path('M23 1L28 6','none',ink,2.5)+disc(24,7,2.6,gold,ink,1),
+  cold_read: box(5,26,22,4,copper)+path('M9 26L11 22H21L23 26Z',gold)+disc(16,13,11,sky)+
+    tilt(box(14,8,7,10,cream,1),12)+disc(11,8,2.5,cream,'none')+path('M4 3L6 5M28 3L26 5','none',gold,1.5),
+  // Mechanic: a crate of spare parts, and a spinning flywheel.
+  parts_bin: '<circle cx="11" cy="11" r="6.5" fill="none" stroke="#ccd9ed" stroke-width="3" stroke-dasharray="2.4 1.8"/>'+
+    disc(11,11,4,silver)+disc(11,11,1.6,ink,'none')+path('M20 3L24 13','none',silver,3)+path('M18 2H23','none',gold,3)+
+    box(3,14,26,15,copper)+path('M3 21H29M11 14V29M21 14V29','none',ink,1.2),
+  flywheel: disc(16,16,12,silver)+disc(16,16,8,ink)+
+    [0,60,120].map((a)=>tilt(path('M16 8V24','none',silver,2.5),a)).join('')+disc(16,16,3.5,gold)+
+    path('M2 11Q3 3 11 2','none',mint,2.5)+path('M8 1L11 2 9 5','none',mint,2)+
+    path('M30 21Q29 29 21 30','none',mint,2.5)+path('M24 31L21 30 23 27','none',mint,2),
+  // Heat: a walkie-talkie to someone on the inside, and a stained money sack.
+  inside_man: path('M12 9V1','none',ink,3)+box(8,8,15,22,'#47304f',3)+box(11,11,9,5,mint,1)+
+    box(11,19,9,8,silver,1)+path('M11 21.5H20M11 24.5H20','none',ink,1)+path('M25 4Q28 7 25 10M27 1Q32 7 27 13','none',gold,1.6),
+  dirty_money: path('M10 10L7 3 12 5 16 1 20 5 25 3 22 10Z','#8a6a3c')+
+    path('M10 10Q2 17 5 25Q8 30 16 30Q24 30 27 25Q30 17 22 10Z','#8a6a3c')+box(9,8,14,3,gold,1)+
+    text('$',cream,13,16,25)+disc(8,21,2.4,'#3e2c1c','none')+disc(23,16,1.8,'#3e2c1c','none')+disc(21,27,1.5,'#3e2c1c','none')+
+    path('M28 4Q30 6 28 8Q26 10 28 12','none',mint,1.4),
+  // Debt: a shark circling a coin, and a credit card with a climbing line.
+  loan_shark: disc(26,11,3.6,gold)+path('M5 22Q13 18 14 3Q21 12 26 22Z',silver)+path('M14 4Q17 13 12 21','none','#8aa0bd',1.5)+
+    path('M1 23Q5 19 9 23T17 23T25 23T33 23','none',sky,3)+path('M1 29Q5 25 9 29T17 29T25 29T33 29','none',sky,2),
+  credit_line: tilt(box(2,7,28,19,sky,3)+box(2,10,28,4,ink,0)+box(5,17,6,5,gold,1)+
+    path('M13 23L17 19 20 21 26 15','none',red,2.2)+path('M23 15H26V18','none',red,2),-10),
+  // High roller: an overstuffed wallet, and a chip stack shoved forward.
+  big_spender: tilt(box(6,3,20,11,'#289757')+text('$',cream,9,16,11),-14)+tilt(box(8,2,20,11,mint)+text('$',ink,9,19,10),8)+
+    box(3,11,26,18,violet,3)+path('M3 16H29','none',ink,1.5)+box(21,17,8,6,'#8d5cc4',2)+disc(25,20,2,gold),
+  all_in: [[24,red],[19,gold],[14,violet],[9,mint],[4,red]].map(([y,c])=>box(2,y,20,5,c,2.5)+
+    path(`M5 ${y+2.5}H7M11 ${y+2.5}H13M17 ${y+2.5}H19`,'none',cream,1.6)).join('')+
+    path('M23 16H30M26 12L30 16 26 20','none',gold,3),
 };
 
 export function itemIcon(id, color, size = 20) {
