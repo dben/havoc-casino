@@ -116,13 +116,18 @@ Every run is a new sucker: a randomly generated person (name, job, the house the
 
 **MVP:** The Regular plus 2 other archetypes. The rest come after the core loop works.
 
+**As built (MVP three).** Pick at the shrine; the default is The Regular, and the profile (`src/meta/profile.js`) remembers your last unlocked pick. The kit and starting Heat are granted once, when you light the candle, so Gaetano's Offer and later rewards never hand you a copy. The tutorial is always Frankie as a Regular.
+- **The Ex-Dealer** unlocks when you finish ahead at Sal’s Act 1 table without getting caught.
+- **Nonna Rosa:** unlocked at 30 paid slot pulls across nights. Free spins, the tutorial, free play and Walk Out pulls don't count. Each night reports its own running total, so a reload never counts a pull twice. Clover symbols aren't built yet, so she starts with Nudge and the V Line. The ban is applied when maps are drawn: High Roller tables on her maps roll roulette or slots.
+- A Regular night with the same seed is unchanged, whatever the profile holds.
+
 The generated identity is flavor only. Gaetano and the encounters refer to the sucker by name, and the results screen tells their story ("Denise Albright, dental hygienist, lost a two-bedroom in Henderson to a slot machine called Pharaoh's Fortune").
 
 | Character | Start | Rule twist | How to get |
 |-----------|-------|------------|------------|
 | The Regular | $10k, nothing else | — | Default |
-| The Ex-Dealer | Peek Move, Count Book | Starts with 15 Heat | Win any run |
-| Nonna Rosa | 2 Clover symbols, +2 paylines | Can't sit at High Roller blackjack | Play 100 slot pulls total |
+| The Ex-Dealer | Peek Move, Count Book | Starts with 15 Heat | Beat Sal at his Act 1 table |
+| Nonna Rosa | Nudge, V Line | No High Roller blackjack on her maps | 30 paid slot pulls total |
 | The Physicist | 1 Magnet, wheel view | Roulette sessions 6 spins | Reach Magnet level 3 |
 | The Accountant | Odds Calculator, cheaper shops | Can't take markers | Scram feat (above) |
 | The Magician | Swap and Stack Moves, Velvet Gloves | Heat decays 1 per node (not 2) | Own 3 Cheat items at once |

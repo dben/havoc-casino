@@ -4,7 +4,6 @@ import { portraitImage } from '../portrait.js';
 import { h } from '../dom.js';
 import { btn, plaque, money } from '../widgets.js';
 import { asset } from '../../assets/assets.js';
-import { archetypes } from '../../content/archetypes.js';
 import { OFFER_BY_ID } from '../../content/offers.js';
 import { HOUSES, VIG, ACT_NAMES, ACT_BG, clockLabel } from '../../run/economy.js';
 import { statusBlock, tutorialTip } from './common.js';
@@ -24,12 +23,20 @@ export function shrine(run, ui) {
           h('div', {}, `${cap(sk.job)}. Lost ${sk.house} to ${sk.cause}.`)),
         h('div', { class: 'label' }, 'Archetype'),
         h('div', { class: 'row', style: { justifyContent: 'space-between' } },
-          archetypes.map((a, i) => h('div', { class: 'col', style: { alignItems: 'center', width: '110px', opacity: i === 0 ? 1 : 0.55 } },
-            portraitImage(a.portrait, a.name, {
-              width: '64px', height: '64px', border: i === 0 ? '3px solid var(--accent)' : '3px solid var(--chrome-dark)', filter: i === 0 ? 'none' : 'grayscale(1)' }),
-            h('div', { class: 'small center', style: { fontWeight: 'bold' } }, a.name),
-            h('div', { class: 'small center' }, i === 0 ? 'Ready' : 'Locked')))),
-        h('div', { class: 'small' }, `${archetypes[0].twist} Starts with ${money(S.bankroll)}.`),
+          run.archetypeChoices().map((a) => h('button', {
+            class: 'col',
+            type: 'button', disabled: !a.unlocked,
+            'aria-pressed': a.chosen ? 'true' : 'false',
+            'aria-disabled': a.unlocked ? null : 'true',
+            title: a.unlocked ? a.twist : `Locked: ${a.unlockText}`,
+            style: { background: 'transparent', border: 'none', color: 'inherit', padding: '0', font: 'inherit', alignItems: 'center', width: '110px', opacity: a.unlocked ? 1 : 0.55, cursor: a.unlocked ? 'pointer' : 'default' },
+            onclick: a.unlocked && !a.chosen ? ui.do(() => run.setArchetype(a.id)) : null,
+          },
+          portraitImage(a.portrait, a.name, {
+            width: '64px', height: '64px', border: a.chosen ? '3px solid var(--accent)' : '3px solid var(--chrome-dark)', filter: a.unlocked ? 'none' : 'grayscale(1)' }),
+          h('div', { class: 'small center', style: { fontWeight: 'bold' } }, a.name),
+          h('div', { class: 'small center' }, a.chosen ? 'Chosen' : a.unlocked ? 'Ready' : a.need > 1 ? `Locked · ${a.have}/${a.need} paid pulls` : 'Beat Sal in Act 1')))),
+        h('div', { class: 'small' }, `${run.archetype().twist} Starts with ${money(S.bankroll)}.`),
         h('div', { class: 'label' }, 'House'),
         h('div', { class: 'col', style: { gap: '2px' } },
           HOUSES.filter((ho) => !ho.hidden).map((ho) => h('label', { class: 'row small', style: { gap: '6px' } },
@@ -86,9 +93,20 @@ export function actEnd(run, ui) {
   const short = need - have;
   const room = S.credit - S.markers;
   const beat = S.bosses[run.boss().id]?.beaten;
+  // Gaetano's once-a-night deal (docs/deals.md): shown beside the rope, inside 800×600.
+  const deal = run.dealOffer();
+  const debt = S.markers + (deal?.credit ?? 0) + Math.round(S.markers * VIG);
+  const dealPanel = deal && h('div', { class: 'abs panel bevel-out col', style: { left: '424px', width: '360px', top: '40px', gap: '4px' } },
+    h('h3', {}, 'Gaetano has a deal'),
+    h('p', { class: 'small' }, `"I'll wave you past for the last ${money(deal.waived)}. Just this once."`),
+    h('p', { class: 'small' }, `Borrow ${money(deal.credit)} and enter with ${money(S.bankroll + deal.credit)} in cash. After vig you'll owe ${money(debt)}.`),
+    debt > S.credit ? h('b', { class: 'small' }, 'Over your credit limit. Collection starts immediately.') : null,
+    deal.options.map((o) => btn(`${o.name}: ${o.cost}`, { class: 'wide', onclick: ui.do(() => run.takeDeal(o.id)) })),
+    h('p', { class: 'small' }, 'Or call it a night.'));
   return h('div', { class: 'screen', style: { backgroundImage: `url(${asset(ACT_BG[next] ?? 'bg.highlimit')})` } },
     h('div', { class: 'safe' },
-      h('div', { class: 'abs panel bevel-out col', style: { left: '200px', width: '400px', top: '60px' } },
+      dealPanel,
+      h('div', { class: 'abs panel bevel-out col', style: { left: deal ? '16px' : '200px', width: '400px', top: deal ? '40px' : '60px' } },
         h('h3', {}, `${clockLabel(S.clock)} · The Velvet Rope`),
         h('p', {}, `${beat ? `You beat ${run.boss().name}.` : `${run.boss().name} got the better of you.`} Past the rope is ${ACT_NAMES[next]}. The bouncer wants to see a bankroll before he unhooks it.`),
         h('div', { class: 'row' }, h('span', { class: 'label grow' }, 'The rope'), h('b', {}, money(need))),

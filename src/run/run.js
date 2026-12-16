@@ -19,12 +19,14 @@ import { encounters, securitySweep, collection, ENCOUNTER_BY_ID } from '../conte
 import { offers, OFFER_BY_ID } from '../content/offers.js';
 import { drinks, DRINK_BY_ID, DRINK_SLOTS } from '../content/drinks.js';
 import { generateSucker } from '../content/suckers.js';
+import { archetypes, ARCHETYPE_BY_ID, unlockProgress, isUnlocked } from '../content/archetypes.js';
+import { loadProfile, chooseArchetype, recordPaidPulls, recordSalBeaten } from '../meta/profile.js';
 import { generateMap, tutorialMap, isTable } from './map.js';
 import * as inbetween from '../games/inbetween/engine.js';
 import { createWheel } from '../games/roulette/wheel.js';
 import { MOODS, moodFor, takeHomeOptions, createWalkOut, record, judgeRound, walkOutChanceWithNudges, ROUND_RULES } from './walkout.js';
 import {
-  ENGINES, HOUSES, START_BANKROLL, CREDIT_LINE, ACTS, ROPES, VIG, BOSSES, rowMinimum, nodeMinimum, nodeMaximum, seatFee,
+  ENGINES, HOUSES, START_BANKROLL, CREDIT_LINE, ACTS, ROPES, VIG, BOSSES, BOSS_MINIMUM, rowMinimum, nodeMinimum, nodeMaximum, seatFee,
   SESSION, BOSS_SESSION, BOSS_RULES, PIT_RULES, CROUPIER, EXTRA_HAND_HEAT, CHEAT_HEAT, CAUGHT, RATING_AT, RATINGS, PICKS, compTier, rollRewards, bossCharms, pickItem, randomPocket,
   shopStock, itemPrice, drinkPrice, REMOVE_PRICE, REROLL_PRICE, BAR, TRIM_SYMBOLS, CHARGED, upgradable,
   BOOTH, CAGE, CHARM_SLOTS, ACTIVE_SLOTS, LIMITED, HEAT, HEAT_DECAY, BIG_WIN, COUNTING_JUMP, heatState, rowClock, ACT_MINUTES, OFFICE_MARKER, milestoneList, icarusLine,
@@ -36,6 +38,11 @@ export const TUTORIAL_SEED = 'FRANKIE-12';
 export const WALK_NUDGES = 1; // most nudges a Walk Out's exit machine gets, whatever the rig has
 export const WALK_STAKE = 100; // nominal bet for Walk Out rounds; no money changes hands
 export const WALK_BETS = ['red', 'black', 'odd', 'even', 'low', 'high', 'dozen:1', 'dozen:2', 'dozen:3'];
+/** Gaetano's rope deals (docs/deals.md). */
+export const DEALS = { pawn: 'The Pawn', favor: 'The Favor', partnership: 'The Partnership' };
+export const DEAL_REACH = 2; // most he'll waive past your credit, in the act's boss base minimums
+export const DEAL_HEAT = 40; // The Favor
+export const DEAL_CUT = 0.25; // The Partnership
 
 export function newRunState(seed, { house = 'starter', tutorial = false } = {}) {
   const rng = createRng(seed);
@@ -218,6 +225,12 @@ export function createRun(storage = globalThis.localStorage ?? null) {
   function start(seed = makeSeedCode(createRng(`${Date.now()}`).stream('seed')), opts = {}) {
     S = newRunState(seed, opts);
     rng = createRng(seed);
+    // Not part of the seeded state: the profile's last pick (if still unlocked) and an id for this night's pull count.
+    if (!S.tutorial) {
+      const p = loadProfile(storage);
+      if (isUnlocked(p.archetype, p)) S.archetype = p.archetype;
+    }
+    S.nightId = `${seed}:${Date.now().toString(36)}`;
     save();
     return S;
   }
@@ -239,12 +252,40 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     save();
   }
 
+  const archetype = () => ARCHETYPE_BY_ID[S.archetype] ?? ARCHETYPE_BY_ID.regular;
+
+  /** The shrine's archetype list: each with its unlock progress from the profile. */
+  function archetypeChoices() {
+    const p = loadProfile(storage);
+    return archetypes.map((a) => ({ ...a, ...unlockProgress(a, p), chosen: a.id === archetype().id }));
+  }
+
+  /** Pick an unlocked archetype at the shrine. Remembered in the profile for the next night. */
+  function setArchetype(id) {
+    if (S.screen !== 'shrine') fail('The archetype is chosen at the shrine');
+    if (S.tutorial) fail('Frankie is who Frankie is');
+    if (!ARCHETYPE_BY_ID[id]) fail(`Unknown archetype ${id}`);
+    if (!isUnlocked(id, loadProfile(storage))) fail(`${ARCHETYPE_BY_ID[id].name} is locked`);
+    S.archetype = id;
+    chooseArchetype(id, storage);
+    save();
+  }
+
+  /** Leave the shrine. The archetype's kit and Heat are granted here, once, before Gaetano's Offer. */
   function lightCandle() {
     if (S.screen !== 'shrine') fail('Not at the shrine');
+    const a = archetype();
+    if (!S.archetypeGranted) {
+      for (const id of a.start) giveItem(id);
+      if (a.startingHeat) S.run.heat = a.startingHeat;
+      S.archetypeGranted = true;
+    }
     S.screen = 'offer';
     S.clock = 0;
     save();
   }
+
+  const mapOpts = () => ({ act: actNo(), items: S.items, ...(archetype().noHighRoller ? { noHighRoller: archetype().noHighRoller } : {}) });
 
   /** Take one of Gaetano's three opening deals. choice: e.g. a pocket for The Wheel Remembers. */
   function takeOffer(id, choice) {
@@ -264,7 +305,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
       completeNode();
       return;
     }
-    S.map = generateMap(rng.stream('map'), { act: actNo(), items: S.items });
+    S.map = generateMap(rng.stream('map'), mapOpts());
     S.screen = 'map';
     save();
     officeCheck('map');
@@ -549,7 +590,9 @@ export function createRun(storage = globalThis.localStorage ?? null) {
   }
 
   function compStatus(s) {
-    const comp = { action: s.action, bonus: 0 };
+    // Roulette counts its comp action separately (hedges cancel); other games use real wagers.
+    const counted = s.compAction ?? s.action;
+    const comp = { action: counted, bonus: 0 };
     runBus().fire('run:comp', { comp, run: S.run });
     const earned = compTier(comp.action, s.minimum);
     const tier = Math.min(3, earned + comp.bonus);
@@ -557,8 +600,8 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     const probe = { action: 1e6, bonus: 0 };
     runBus().fire('run:comp', { comp: probe, run: S.run });
     const nextAction = RATING_AT[earned + 1] * s.minimum;
-    const left = tier === 3 ? 0 : Math.max(0, Math.ceil(nextAction * 1e6 / probe.action) - s.action);
-    return { tier, rating: RATINGS[tier], next: RATINGS[tier + 1], left };
+    const left = tier === 3 ? 0 : Math.max(0, Math.ceil(nextAction * 1e6 / probe.action) - counted);
+    return { tier, rating: RATINGS[tier], next: RATINGS[tier + 1], left, compAction: counted };
   }
 
   function tableProgress() {
@@ -569,12 +612,15 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     const bounty = b ? BOUNTY_PAY * n.minimum : 0;
     const due = b?.met ? bounty : 0;
     const errand = S.effects.errand && n.type !== 'boss' ? Math.min(Math.max(0, s.net), S.markers) : 0;
-    const worth = S.bankroll + s.net + due + S.safe.amount;
+    // The Partnership's cut as of now (none once caught: the pit takes the winnings instead).
+    const cut = S.run.caught ? 0 : Math.min(partnerCut(s.net), Math.max(0, S.bankroll + s.net - errand + due));
+    const worth = S.bankroll + s.net + due + S.safe.amount - cut;
     const rope = !S.tutorial && ropeNeeded();
     return {
-      ...compStatus(s), profit: s.net + due - n.fee, fee: n.fee,
+      ...compStatus(s), profit: s.net + due - n.fee - cut, fee: n.fee,
       goal: rope ? 'Rope' : 'House', gap: Math.max(0, rope ? rope - worth + errand : house().price - worth + S.markers),
       bounty, objective: b && BOUNTY_BY_ID[b.id].text, count, met: b?.met,
+      partner: partnerActive() ? { cut, share: DEAL_CUT, until: S.deal.until } : null,
     };
   }
 
@@ -632,6 +678,13 @@ export function createRun(storage = globalThis.localStorage ?? null) {
       if (e.type === 'spin') S.spins = [...S.spins, e.pocket].slice(-12);
     }
     S.stats.wagered += s.action - actionBefore;
+    // Nonna Rosa's unlock: paid pulls only (a free spin stakes nothing). Free play and Walk Outs
+    // never come through here. The profile takes the night's running total, so a replay can't double count.
+    if (game === 'slots' && action.type === 'pull' && s.action > actionBefore && !S.tutorial) {
+      S.stats.paidPulls = (S.stats.paidPulls ?? 0) + 1;
+      S.nightId ??= `${S.seed}:${Date.now().toString(36)}`;
+      recordPaidPulls(S.nightId, S.stats.paidPulls, storage);
+    }
 
     if (S.node.bossState && events.some((e) => e.type === 'settle' || e.type === 'spin')) S.node.bossState = bossPick(S.node.bossState);
 
@@ -672,14 +725,22 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     S.bankroll -= fine;
     const bounty = n.bounty?.met && !caught ? BOUNTY_PAY * n.minimum : 0;
     S.bankroll += bounty;
-    const tier = caught ? 0 : compStatus(s).tier;
+    // The Partnership: Gaetano's share of a winning table this act. Not when caught; bounties don't count.
+    const partnerCutTaken = caught ? 0 : Math.min(partnerCut(s.net), Math.max(0, S.bankroll));
+    if (partnerCutTaken) {
+      S.bankroll -= partnerCutTaken;
+      S.deal.cut = (S.deal.cut ?? 0) + partnerCutTaken;
+    }
+    const comp = compStatus(s);
+    const tier = caught ? 0 : comp.tier;
     n.result = {
       fee: n.fee, credits: n.credits ?? {}, bossName: n.type === 'boss' ? boss().name : null,
-      game: s.game, net: s.net, rounds: s.roundsPlayed, action: s.action, tier, rating: RATINGS[tier], bounty,
+      game: s.game, net: s.net, rounds: s.roundsPlayed, action: s.action, compAction: comp.compAction, tier, rating: RATINGS[tier], bounty,
       office: S.run.heat >= HEAT.office || caught, caught, confiscated, fine,
       boss: n.type === 'boss', beaten: n.type === 'boss' && s.net > 0 && !caught,
-      broke: s.bankroll < n.minimum, errand,
+      broke: s.bankroll < n.minimum, errand, partnerCut: partnerCutTaken,
     };
+    if (!S.tutorial && n.result.beaten && boss().id === 'sal') recordSalBeaten(storage);
     S.session = null;
     S.stats.tables++;
     S.stats.tableNet += s.net;
@@ -1366,6 +1427,60 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     return null;
   }
 
+  // ---------- Gaetano's deals (docs/deals.md) ----------
+
+  const dealHeatCap = () => (owns('mirror_shades') ? HEAT.marked - 1 : HEAT.office);
+  const partnerActive = () => S.deal?.id === 'partnership' && S.deal.until === actNo();
+  /** The Partnership's cut of one table: 25% of a positive net, rounded up. */
+  const partnerCut = (net) => (partnerActive() && net > 0 ? Math.ceil(net * DEAL_CUT) : 0);
+
+  /**
+   * Once per non-tutorial night, at the Act 1 or 2 rope: short by more than your credit, but by no more
+   * than twice the act's boss base minimum past it. Null when Gaetano has nothing to offer.
+   */
+  function dealOffer() {
+    if (!S || S.tutorial || S.deal) return null;
+    if (S.screen !== 'actEnd' || actNo() >= ACTS) return null;
+    const short = ropeNeeded() - ropeHave();
+    const credit = Math.max(0, S.credit - S.markers);
+    const waived = short - credit;
+    if (short <= 0 || waived <= 0 || waived > DEAL_REACH * (BOSS_MINIMUM[actNo()] ?? BOSS_MINIMUM[1])) return null;
+    const charm = S.items.find((e) => ITEM_BY_ID[e.id]?.unlock === `boss:${boss().id}`)?.id;
+    const heat = S.run.heat;
+    const cost = {
+      pawn: charm ? `Forfeit your ${name(charm)}` : null,
+      favor: heat + DEAL_HEAT < dealHeatCap() ? `+${DEAL_HEAT} Heat now (${heat} → ${heat + DEAL_HEAT})` : null,
+      partnership: `${DEAL_CUT * 100}% of each winning table's net, rounded up, through Act ${actNo() + 1}`,
+    };
+    // Order fixed by seed and act: reloading or coming back never rerolls the pair.
+    const order = createRng(S.seed).stream(`deal:${actNo()}`).shuffle(Object.keys(DEALS));
+    const options = order.filter((id) => cost[id]).slice(0, 2)
+      .map((id) => ({ id, name: DEALS[id], cost: cost[id], ...(id === 'pawn' ? { charm } : {}) }));
+    return { short, credit, waived, options };
+  }
+
+  /** Take one of Gaetano's deals: all your credit as a rope marker, the rest waived, then pay the deal. */
+  function takeDeal(id) {
+    const offer = dealOffer();
+    const opt = offer?.options.find((o) => o.id === id);
+    if (!opt) fail('Gaetano isn\'t offering that');
+    const { credit, waived } = offer;
+    if (credit > 0) {
+      S.markers += credit;
+      S.bankroll += credit;
+      S.stats.ropeLoans = (S.stats.ropeLoans ?? 0) + 1;
+    }
+    S.deal = { id, act: actNo(), credit, waived };
+    if (id === 'pawn') {
+      removeItem(opt.charm);
+      S.deal.charm = opt.charm;
+    }
+    if (id === 'favor') S.run.heat += DEAL_HEAT;
+    if (id === 'partnership') Object.assign(S.deal, { until: actNo() + 1, cut: 0 });
+    nextAct({ graceFor: credit });
+    return S.deal;
+  }
+
   /**
    * A new act: vig on markers, a new map and pit shoe, and Collection if you owe past your credit.
    * `graceFor`: markers taken at the rope just now, which skip this act's vig.
@@ -1376,7 +1491,7 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     const vig = Math.round(Math.max(0, S.markers - graceFor) * VIG);
     S.markers += vig;
     S.stats.vig += vig;
-    S.map = generateMap(rng.stream('map'), { act: actNo(), items: S.items });
+    S.map = generateMap(rng.stream('map'), mapOpts());
     S.run.actStart = S.bankroll;
     S.at = null;
     S.done = [];
@@ -1530,6 +1645,9 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     canScram,
     scramLocked,
     setHouse,
+    archetype,
+    archetypeChoices,
+    setArchetype,
     lightCandle,
     takeOffer,
     toFloor,
@@ -1571,6 +1689,8 @@ export function createRun(storage = globalThis.localStorage ?? null) {
     ropeNeeded,
     ropeHave,
     rope,
+    dealOffer,
+    takeDeal,
     settleDawn,
     coverGap,
     boss,

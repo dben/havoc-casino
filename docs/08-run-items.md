@@ -56,7 +56,7 @@ The full target is 150+ charms (see [09](09-meta-progression.md)). The tables li
 | Troll Doll | Common | +1 Mult on the first winning round of each session |
 | Gold Cufflinks | Common | +0.1 Mult on every win |
 | Players Club Card | Common | Seat fees halved |
-| Cheap Cigar | Common | −1 Heat whenever a bet loses |
+| Cheap Cigar | Common | −3 Heat once per losing round after refunds |
 | Four-Leaf Clover | Uncommon | Every third winning round gets ×1.5 Mult |
 | Whale Watch | Uncommon | Comps count your action ×1.5 |
 | Cool Head | Uncommon | Heat drops 5 per node moved, not 2 |

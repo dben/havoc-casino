@@ -13,7 +13,7 @@ import { legalActions, validBet, extraHand, trueCount } from '../../games/blackj
 import { EXTRA_HAND_HEAT } from '../../run/economy.js';
 import { strategyPlay } from '../../games/blackjack/policies.js';
 import { blunder, strategyChart } from '../../games/blackjack/advice.js';
-import { archetypes } from '../../content/archetypes.js';
+import { archetypes, ARCHETYPE_BY_ID } from '../../content/archetypes.js';
 import { tableRail, cheatLabel, cheatTitle, seat, sessionOver, roundLabel, leaveLabel, leaveTitle } from '../table.js';
 
 const GAME = 'blackjack';
@@ -196,7 +196,7 @@ export default {
             onclick: () => changeBet(amount, root.querySelector('.chip-rack')), disabled: amount < s.minimum, title: money(amount),
           }))) : null,
           h('div', { class: 'abs', style: { left: '0', top: '340px', transform: 'scale(0.8)', transformOrigin: 'top left' } },
-            plaque({ portrait: fp.state.tutorial ? 'portrait.frankie' : archetypes[0].portrait, name: 'You', sub: s ? balance(bankroll) : '' })),
+            plaque({ portrait: fp.state.tutorial ? 'portrait.frankie' : (ARCHETYPE_BY_ID[fp.state.archetype] ?? archetypes[0]).portrait, name: 'You', sub: s ? balance(bankroll) : '' })),
           h('div', { class: 'abs', style: { right: '0', top: '340px', transform: 'scale(0.8)', transformOrigin: 'top right' } },
             plaque({ portrait: 'portrait.whale', name: 'The Whale', sub: 'High roller' })),
         ));

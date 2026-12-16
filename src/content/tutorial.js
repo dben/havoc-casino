@@ -21,7 +21,7 @@ export const TUTORIAL_TIPS = {
   ],
   slots: [
     'Pull to spin. Three in a row on any line pays; Wilds stand in for anything. More lines cost more per pull.',
-    'After a table you pick a reward. The more you bet (your action), the better the comps: Bronze, Silver, Gold.',
+    'After a table you pick a reward. The more you bet (your action), the better the comps: Bronze, Silver, Gold. At roulette, bets that cancel out (Red against Black) don\'t count.',
   ],
   bar: [
     'Stan runs the Bar. Drinks are one-use boosts, Cool Off lowers Heat, and his advice is honest.',

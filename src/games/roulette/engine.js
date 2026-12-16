@@ -194,6 +194,31 @@ export function validateBets(s, bets) {
   return null;
 }
 
+const POCKETS = [0, '00', ...Array.from({ length: 36 }, (_, i) => i + 1)];
+
+/**
+ * What a valid layout adds to the comp rating. Real wagers (s.action) are unchanged.
+ * Subtract the base return (stakes included) the layout is sure to get back on every
+ * numbered pocket 1–36, so Red against Black or three equal dozens count nothing, an
+ * uneven pair counts the difference, and a lone 0 or 00 bet counts in full. A layout
+ * that can't make money on any of the 38 pockets (all 38 straight-ups) earns nothing.
+ * Integer dollars: a sector bet's amount is a multiple of its 5 pockets.
+ */
+export function compAction(bets) {
+  let staked = 0;
+  const back = new Map(POCKETS.map((p) => [p, 0]));
+  for (const { id, amount } of bets) {
+    const bet = BET_BY_ID[id];
+    staked += amount;
+    const ret = bet.kind === 'sector' ? (amount / bet.numbers.length) * 36 : amount * (bet.pays + 1);
+    for (const n of bet.numbers) back.set(n, back.get(n) + ret);
+  }
+  if (Math.max(...back.values()) <= staked) return 0;
+  let sure = Infinity;
+  for (let n = 1; n <= 36; n++) sure = Math.min(sure, back.get(n));
+  return staked - sure;
+}
+
 /**
  * Roulette has one real action per round: spin with a layout. legalActions
  * describes it instead of listing every possible layout.
@@ -273,6 +298,8 @@ export function apply(s, action, env) {
   const start = s.bankroll;
   const staked = action.bets.reduce((a, b) => a + b.amount, 0);
   s.bankroll -= staked;
+  // Counted once, here, when the layout is paid. Saves from before compAction start from action.
+  s.compAction = (s.compAction ?? s.action) + compAction(action.bets);
   s.action += staked;
   s.lastBets = action.bets.map((b) => ({ ...b }));
   fire(env, 'round:start', { session: s });
