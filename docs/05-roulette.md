@@ -116,7 +116,7 @@ A **sector bet** is a racetrack call bet: a number and its two neighbors either 
 - **Placing it.** The board's wheel-order strip is the racetrack: click a pocket for a sector bet centered on it, right-click to take it back. The covered numbers are marked S on the layout.
 - **Limit.** Its own: 6% of the table max per pocket (3 minimums at a 50× table), against 2% for a straight-up. `sectorMaxShare` in the roulette rules.
 - **Items.** It isn't a straight-up: Gold Leaf, Déjà Vu, Neighbors and the "Hit a straight-up" bounty ignore it. Pocket weights (Magnets, Lucky 17, a croupier's habit) count as usual.
-- **What it's for.** Betting a croupier's habit. With the sector bet the sim's Expert wins about 25% of nights instead of about 20% ([15](15-balance-report.md#expert-edges-card-counting-and-croupier-bias)). Skilled, Casual and Random don't change.
+- **What it's for.** Betting a croupier's habit. With the sector bet the sim's Expert wins about 25% of nights (its target) instead of about 20% ([15](15-balance-report.md#expert-edges-card-counting-and-croupier-bias)). Skilled, Casual and Random don't change.
 
 ## Rounds, bets and triggers
 

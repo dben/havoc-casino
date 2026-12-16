@@ -218,9 +218,9 @@ Route choice, reward picks, shop purchases, bet sizing, blackjack actions and mo
 | Random | < 1% | ~1% | ~3% |
 | Casual | ~5% | ~8% | ~15% |
 | Skilled | ~15% | ~25% | ~50% |
-| Expert | ~20% | ~35% | ~65% |
+| Expert | ~25% | ~35% | ~65% |
 
-P1 raised the no-unlock targets for Casual, Skilled and Expert from about 2%, 10% and 15% (Expert first to 25%, then 20%). P1 measured, no unlocks, 2,500 nights each: Random 0.24%, Casual 5.08%, Skilled 14.88%, Expert 19.16% ([15](15-balance-report.md)). With counting and croupier bias: Random 0.48%, Casual 5.6%, Skilled 15.84%, Expert 20.56% (`PACE` seeds); pooled over three seed sets about 16% and 19%. With the sector bet the Expert is at 26.04% (`PACE`), about 25% pooled.
+P1 raised the no-unlock targets for Casual, Skilled and Expert from about 2%, 10% and 15% (Expert first to 25%, then 20%, and back to 25% once the sector bet gave it edges of its own). P1 measured, no unlocks, 2,500 nights each: Random 0.24%, Casual 5.08%, Skilled 14.88%, Expert 19.16% ([15](15-balance-report.md)). With counting and croupier bias: Random 0.48%, Casual 5.6%, Skilled 15.84%, Expert 20.56% (`PACE` seeds); pooled over three seed sets about 16% and 19%. With the sector bet the Expert is at 26.04% (`PACE`), about 25% pooled.
 
 **Cheating bots (P1).** Bots decide from what a player can see. Each style keeps a Heat budget and stops cheating past it: Casual 25, Skilled 48, Expert 74 for Bump and 32 for Sleight and Kick. Bots Bump a losing roulette spin when a neighbor within two pockets would cover a bet. The Expert also uses Sleight on a hard 14–16, kicks a dead pull at $1,000+ machines, and bets 20% of its bankroll (instead of 5%) on an even-money spin while a Bump is still available, because that bet is strongly in its favor. Careful styles read the catch chance on the button: Skilled skips a cheat above 5%, the Expert accepts up to 12% (it's the riskier player). Casual and Random ignore it. A fifth style, **Cheater**, plays like the Expert but spends Heat up to 99. It ignores the catch chance too. It isn't a balance target: it measures how often heavy cheating ends in the Back Office.
 
