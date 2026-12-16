@@ -25,6 +25,7 @@ import { builds, buildById, buildReady } from '../content/builds.js';
 import { saveProfile, loadProfile, chooseArchetype, recordPaidPulls, recordSalBeaten, recordFeat, recordSeen, recordNight } from '../meta/profile.js';
 import { feats as FEATS, FEAT_BY_ID } from '../content/feats.js';
 import { cloutFor, respectFor } from '../meta/clout.js';
+import { timesMult } from '../core/payout.js';
 import { generateMap, tutorialMap, isTable } from './map.js';
 import * as inbetween from '../games/inbetween/engine.js';
 import { createWheel } from '../games/roulette/wheel.js';
@@ -95,6 +96,8 @@ export function newRunState(seed, { house = 'starter', tutorial = false } = {}) 
     known: [],
     feats: [],
     featTrack: {},
+    // Black Book nodes bought before tonight (src/content/blackbook.js).
+    book: [],
     rng: null,
   };
 }
@@ -140,6 +143,11 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   const name = (id) => ITEM_BY_ID[id]?.name ?? DRINK_BY_ID[id]?.name ?? id;
   const cheats = () => S.items.filter((e) => ITEM_BY_ID[e.id]?.tags.includes('cheat')).map((e) => e.id);
   const runBus = () => busFor(S.items, 'run');
+  /** A Black Book node bought before tonight. The tutorial plays without the book. */
+  const book = (id) => !!S?.book?.includes(id);
+  const charmSlots = () => CHARM_SLOTS + (book('deep_pockets') ? 1 : 0) + (book('deeper_pockets') ? 1 : 0);
+  const drinkSlots = () => DRINK_SLOTS + (book('coat_check') ? 1 : 0);
+  const shopPrice = (price) => (book('shop_friend') ? Math.round(price * 0.9 / 10) * 10 : price);
   /** Is an item or drink in tonight's pool: open from the start, or a feat (before or tonight) opened it. */
   const openPool = (def) => isOpen(def, unlockAll ? 'all' : new Set([...(S.known ?? []), ...(S.feats ?? [])]));
   const openDrinks = () => drinks.filter(openPool);
@@ -191,7 +199,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       if (LIMITED.has(def.family)) return LIMITED.has(d.family) && d.game === def.game;
       return false;
     };
-    const limit = def.family === 'charm' ? CHARM_SLOTS : LIMITED.has(def.family) ? ACTIVE_SLOTS : Infinity;
+    const limit = def.family === 'charm' ? charmSlots() : LIMITED.has(def.family) ? ACTIVE_SLOTS : Infinity;
     const idx = S.items.map((e, i) => (same(e) ? i : -1)).filter((i) => i >= 0);
     return idx.length >= limit ? idx : null;
   }
@@ -202,7 +210,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     discover([id]);
     const clash = slotClash(id);
     if (clash) {
-      if (replace === undefined || !clash.includes(replace)) fail(ITEM_BY_ID[id].family === 'charm' ? `Your ${CHARM_SLOTS} charm slots are full` : `You carry ${ACTIVE_SLOTS} of those for this game already`);
+      if (replace === undefined || !clash.includes(replace)) fail(ITEM_BY_ID[id].family === 'charm' ? `Your ${charmSlots()} charm slots are full` : `You carry ${ACTIVE_SLOTS} of those for this game already`);
       S.items.splice(replace, 1);
     }
     S.items.push({ id, params: params ? { ...ITEM_BY_ID[id].params, ...params } : undefined, state: {}, up: 0 });
@@ -224,7 +232,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   }
 
   function giveDrink(id) {
-    if (S.drinks.length >= DRINK_SLOTS) return null;
+    if (S.drinks.length >= drinkSlots()) return null;
     const d = id ?? rng.stream('events').pick(openDrinks()).id;
     S.drinks.push(d);
     discover([d]);
@@ -286,6 +294,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     const p = loadProfile(storage);
     S.known = Object.keys(p.feats ?? {}).filter((id) => FEAT_BY_ID[id]);
     if (S.buildTest) S.known = FEATS.map((f) => f.id);
+    S.book = S.tutorial ? [] : [...(p.book ?? [])];
     S.nightId = `${seed}:${Date.now().toString(36)}`;
     save();
     return S;
@@ -337,10 +346,27 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       for (const id of a.start) giveItem(id);
       if (a.startingHeat) S.run.heat = a.startingHeat;
       S.archetypeGranted = true;
+      grantBook();
     }
     S.screen = 'offer';
     S.clock = 0;
     save();
+  }
+
+  /** The Black Book's starting kit, granted with the archetype's. Skips what you already hold. */
+  function grantBook() {
+    const stream = rng.stream('book');
+    const give = (id, params) => { if (id && !owns(id) && !slotClash(id)) giveItem(id, params); };
+    const seed = ['seed_1', 'seed_2', 'seed_3'].filter(book).length * 1000;
+    S.bankroll += seed;
+    S.run.actStart = S.bankroll;
+    if (book('pocket_chart')) give('strategy_card');
+    if (book('dealers_habit')) give('peek');
+    if (book('count_book')) give('count_book');
+    if (book('lodestone')) give('magnet', { pocket: randomPocket(stream), level: 1 });
+    if (book('old_deck')) give(pickItem(stream, { family: 'shoe', rarity: 'common', open: openPool, exclude: owned() }));
+    if (book('one_for_road')) giveDrink(stream.pick(openDrinks()).id);
+    if (book('lemon_squeezer')) S.trims.lemon = (S.trims.lemon ?? 0) - 1;
   }
 
   const mapOpts = () => ({ act: actNo(), items: S.items, ...(archetype().noHighRoller ? { noHighRoller: archetype().noHighRoller } : {}) });
@@ -451,7 +477,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (!c) fail('You can\'t get there from here');
     if (!c.ok) fail(`You need ${formatMoney(c.cost)} to sit down`);
     const node = c.node;
-    const move = { decay: HEAT_DECAY };
+    const move = { decay: HEAT_DECAY + (book('off_the_books') ? 1 : 0) };
     runBus().fire('run:move', { move, run: S.run });
     S.run.heat = Math.max(0, S.run.heat - move.decay);
     S.clock = rowClock(node.row, actNo());
@@ -537,7 +563,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     const pockets = [center, ...ENGINES.roulette.wheelNeighbors({ wheel }, center, (CROUPIER.sector - 1) / 2)];
     const bias = { pockets, weight: CROUPIER.weight };
     const weights = ENGINES.roulette.withBias({ wheel, bias }, wheel.map((p) => p.weight));
-    const board = Array.from({ length: CROUPIER.board }, () => wheel[stream.weighted(weights)].pocket);
+    const board = Array.from({ length: book('long_memory') ? 60 : CROUPIER.board }, () => wheel[stream.weighted(weights)].pocket);
     return { bias, board };
   }
 
@@ -591,11 +617,22 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     const base = { bankroll: walk ? WALK_STAKE * 100 : S.bankroll, minimum: t.minimum, maximum: t.maximum, rounds: caps.rounds, minRounds: caps.minRounds };
     if (!walk && !isBoss && owns('two_dollar_watch')) base.rounds = Math.min(caps.maxRounds, base.rounds + 2);
     if (game === 'blackjack') Object.assign(base, { rules: isBoss ? { ...BOSS_RULES } : S.tutorial ? {} : { ...PIT_RULES }, shoeCards: [], charges: {} });
+    // The Black Book's house rules: regular tables only, never a boss or the Walk Out.
+    const regular = !walk && !isBoss;
+    if (game === 'blackjack' && regular && book('floor_man')) base.rules.surrender = true;
+    if (game === 'blackjack' && regular && book('soft_rules')) base.rules.doubleAfterSplit = true;
     // Regular blackjack tables let you stay on past the session's hands, one at a time.
     if (game === 'blackjack' && !walk && !isBoss && !S.tutorial) base.stayTo = caps.maxRounds;
     if (game === 'roulette') Object.assign(base, { rules: {}, chips: {} });
+    if (game === 'roulette' && regular && book('la_partage')) base.rules.laPartage = true;
+    if (game === 'roulette' && regular && book('big_board')) base.rules.straightMaxShare = 0.03;
     if (game === 'roulette' && !walk && S.node?.croupier) Object.assign(base, { bias: S.node.croupier.bias, board: S.node.croupier.board });
     if (game === 'slots') Object.assign(base, { machine: walk ? 'standard' : S.node?.machine ?? 'standard', extraLines: [], stripAdds: { ...S.trims }, middleAdds: {}, nudges: 0, holds: 0 });
+    if (game === 'slots' && !walk) {
+      if (book('v_line')) base.extraLines.push('v');
+      if (book('hold_button')) base.holds += 1;
+      if (book('nudge_button')) base.nudges += 1;
+    }
     if (!walk) nodeQuirk()?.setup?.(base, nodeQuirk());
     for (const it of itemsFor(activeItems(), game)) {
       it.setup?.(base, it);
@@ -630,6 +667,10 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     const q = S.walkout ? null : nodeQuirk();
     if (q?.hooks) hooks.register(q, 'quirk');
     if (bs?.id === 'valentina' && game === 'roulette') hooks.register(valentinaHooks(bs.pocket), 'quirk');
+    const loose = book('loose_2') ? 1.04 : book('loose_1') ? 1.02 : 0;
+    if (game === 'slots' && loose && !S.walkout) {
+      hooks.register({ id: 'book:loose', name: 'Black Book', state: {}, hooks: { 'payout:xmult': ({ payout }) => timesMult(payout, loose, 'Loose machines') } }, 'quirk');
+    }
     for (const [id, state] of Object.entries(S.effects)) {
       const d = DRINK_BY_ID[id];
       if (d?.hooks) hooks.register({ ...d, state }, 'consumable');
@@ -902,7 +943,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       featCheck('rope');
     }
     if (n.type === 'boss' && actNo() >= ACTS) return toDawn();
-    const reward = { count: PICKS[n.result.tier], tierBonus: 0 };
+    const reward = { count: PICKS[n.result.tier] + (book('comp_desk') ? 1 : 0), tierBonus: 0 };
     runBus().fire('run:reward', { reward, run: S.run });
     if (S.effects.champagne) {
       reward.count += 1;
@@ -1005,9 +1046,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     S.bankroll -= amount;
   }
 
-  function buyDrink(id) {
-    const price = drinkPrice(id, S.run.act);
-    if (S.drinks.length >= DRINK_SLOTS) fail('Your drink slots are full');
+  function buyDrink(id, price = drinkPrice(id, S.run.act)) {
+    if (S.drinks.length >= drinkSlots()) fail('Your drink slots are full');
     spend(price);
     S.drinks.push(id);
     save();
@@ -1096,7 +1136,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (S.screen !== 'shop') fail('Not at the Gift Shop');
     const it = S.node.stock.items[i];
     if (!it || it.sold) fail('Sold out');
-    const price = itemPrice(it.id, S.run.act);
+    const price = shopPrice(itemPrice(it.id, S.run.act));
     if (price > S.bankroll) fail(`You need ${formatMoney(price)}`);
     giveItem(it.id, it.params, { replace });
     S.bankroll -= price;
@@ -1108,13 +1148,13 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (S.screen !== 'shop') fail('Not at the Gift Shop');
     const d = S.node.stock.drinks[i];
     if (!d || d.sold) fail('Sold out');
-    buyDrink(d.id);
+    buyDrink(d.id, shopPrice(drinkPrice(d.id, S.run.act)));
     d.sold = true;
     save();
   }
 
   const removePrice = () => REMOVE_PRICE.base + REMOVE_PRICE.step * S.shopUses.remove;
-  const rerollPrice = () => REROLL_PRICE.base + REROLL_PRICE.step * S.shopUses.reroll;
+  const rerollPrice = () => Math.round((REROLL_PRICE.base + REROLL_PRICE.step * S.shopUses.reroll) * (book('restocker') ? 0.5 : 1));
 
   function sellBack(index) {
     if (S.screen !== 'shop') fail('Not at the Gift Shop');
@@ -1763,6 +1803,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     owns,
     item: (id) => S.items.find((e) => e.id === id),
     canCheat, heatCost, catchChance, tableProgress,
+    croupierTell: () => (book('croupiers_tell') && S.node?.croupier ? S.node.croupier.bias.pockets : null),
     canLeave: (s) => s.roundsPlayed >= s.minRounds,
     machines: () => (S.node ? mapNode(S.node.id)?.machines ?? [] : []),
     canSwitch: () => !!S.session && S.session.game === 'slots' && S.session.phase === 'bet' && S.session.roundsPlayed === 0 && !S.session.freeSpins,
@@ -1795,6 +1836,12 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     cash,
     featCheck,
     openPool,
+    book,
+    charmSlots,
+    drinkSlots,
+    /** Gift Shop prices after the Black Book's discount. */
+    shopItemPrice: (id) => shopPrice(itemPrice(id, S.run.act)),
+    shopDrinkPrice: (id) => shopPrice(drinkPrice(id, S.run.act)),
     owns,
     name,
     slotClash,

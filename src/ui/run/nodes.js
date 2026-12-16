@@ -7,7 +7,7 @@ import { asset } from '../../assets/assets.js';
 import { ITEM_BY_ID } from '../../content/items/index.js';
 import { ENCOUNTER_BY_ID } from '../../content/encounters.js';
 import { DRINK_BY_ID } from '../../content/drinks.js';
-import { RATINGS, itemPrice, drinkPrice, BAR, BOOTH, CAGE, VIG, TRIM_SYMBOLS, upgradable, GAME_NAMES, ACT_BG } from '../../run/economy.js';
+import { RATINGS, drinkPrice, BAR, BOOTH, CAGE, VIG, TRIM_SYMBOLS, upgradable, GAME_NAMES, ACT_BG } from '../../run/economy.js';
 import { itemCard, ownedList, statusBlock, drinkRow, tutorialTip, talk } from './common.js';
 import { describe } from '../terms.js';
 
@@ -104,7 +104,7 @@ export function encounter(run, ui) {
 export function bar(run, ui) {
   const S = run.state;
   const n = S.node;
-  const full = S.drinks.length >= 3;
+  const full = S.drinks.length >= run.drinkSlots();
   let tune = S.items.findIndex(upgradable);
   let symbol = 'lemon';
   const rowItem = (title, text, price, button) => h('div', { class: 'row bevel-in paper', style: { padding: '3px 6px' } },
@@ -149,7 +149,7 @@ export function bar(run, ui) {
 export function shop(run, ui) {
   const S = run.state;
   const st = S.node.stock;
-  const full = S.drinks.length >= 3;
+  const full = S.drinks.length >= run.drinkSlots();
   let remove = 0;
   return h('div', { class: 'screen', style: { backgroundImage: `url(${actBg(run)})` } },
     h('div', { class: 'dim' }),
@@ -160,12 +160,12 @@ export function shop(run, ui) {
           st.items.map((it, i) => itemCard(it.id, {
             params: it.params, width: '184px',
             extra: it.sold ? h('div', { class: 'tag center' }, 'Sold')
-              : takeItem(run, ui, it.id, `Buy ${money(itemPrice(it.id, S.run.act))}`, (replace) => run.buyItem(i, { replace }), { disabled: itemPrice(it.id, S.run.act) > S.bankroll }),
+              : takeItem(run, ui, it.id, `Buy ${money(run.shopItemPrice(it.id))}`, (replace) => run.buyItem(i, { replace }), { disabled: run.shopItemPrice(it.id) > S.bankroll }),
           })),
           st.drinks.map((d, i) => itemCard(d.id, {
             width: '184px',
             extra: d.sold ? h('div', { class: 'tag center' }, 'Sold')
-              : btn(`Buy ${money(drinkPrice(d.id, S.run.act))}`, { class: 'wide', disabled: full || drinkPrice(d.id, S.run.act) > S.bankroll, onclick: ui.do(() => run.buyShopDrink(i)) }),
+              : btn(`Buy ${money(run.shopDrinkPrice(d.id))}`, { class: 'wide', disabled: full || run.shopDrinkPrice(d.id) > S.bankroll, onclick: ui.do(() => run.buyShopDrink(i)) }),
           }))),
         h('div', { class: 'grow' }),
         h('div', { class: 'row' },

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { ITEMS, ITEM_BY_ID } from '../src/content/items/index.js';
 import { drinks } from '../src/content/drinks.js';
 import { feats, FEAT_BY_ID, FEAT_FOR } from '../src/content/feats.js';
-import { loadProfile, recordNight, corruptionStage, shownStage, CORRUPTION } from '../src/meta/profile.js';
+import { loadProfile, saveProfile, buyNode, recordNight, corruptionStage, shownStage, CORRUPTION } from '../src/meta/profile.js';
+import { BOOK, NODE_BY_ID, canBuy, needsFor } from '../src/content/blackbook.js';
 import { cloutFor } from '../src/meta/clout.js';
 import { createRun } from '../src/run/run.js';
 import { rollRewards, shopStock, isOpen } from '../src/run/economy.js';
@@ -136,5 +137,53 @@ describe('Clout, Respect and corruption', () => {
     tut.startTutorial();
     tut.end('short');
     expect(loadProfile(store).corruption).toBe(CORRUPTION.loss);
+  });
+});
+
+describe('the Black Book', () => {
+  it('has about 30 contacts in four branches, each tier reachable', () => {
+    const buyable = BOOK.filter((n) => n.tier !== 'key');
+    expect(buyable.length).toBeGreaterThanOrEqual(28);
+    for (const n of BOOK) for (const id of needsFor(n)) expect(NODE_BY_ID[id]).toBeTruthy();
+    expect(canBuy(NODE_BY_ID.seed_2, [], 999).ok).toBe(false);
+    expect(canBuy(NODE_BY_ID.seed_2, ['seed_1'], 999).ok).toBe(true);
+    expect(canBuy(NODE_BY_ID.count_book, ['pocket_chart'], 999).ok).toBe(false); // needs a tier 2 shoe contact
+    expect(canBuy(NODE_BY_ID.open_hand, ['count_book'], 999).why).toMatch(/Deed/);
+  });
+
+  it('spends Clout once per contact', () => {
+    const store = storage();
+    saveProfile({ clout: 50 }, store);
+    buyNode('seed_1', 30, store);
+    expect(loadProfile(store)).toMatchObject({ clout: 20, book: ['seed_1'] });
+    expect(() => buyNode('seed_1', 30, store)).toThrow(/Already/);
+    expect(() => buyNode('floor_man', 30, store)).toThrow(/Clout/);
+  });
+
+  it('applies bought contacts from the next night: money, kit, slots and house rules', () => {
+    const store = storage();
+    saveProfile({ book: ['seed_1', 'seed_2', 'pocket_chart', 'deep_pockets', 'coat_check', 'floor_man', 'la_partage', 'v_line', 'comp_desk'] }, store);
+    const run = onFloor(store, 'BOOK-1');
+    const S = run.state;
+    expect(S.bankroll).toBeGreaterThanOrEqual(12000);
+    expect(run.owns('strategy_card')).toBe(true);
+    expect(run.charmSlots()).toBe(7);
+    expect(run.drinkSlots()).toBe(4);
+    const table = (game) => {
+      const n = Object.values(S.map.nodes).find((x) => x.type === 'table' && x.game === game);
+      S.at = Object.values(S.map.nodes).find((x) => x.next.includes(n.id))?.id ?? null;
+      S.bankroll = 50000;
+      S.node = null;
+      S.screen = 'map';
+      run.enter(n.id);
+      return S.session;
+    };
+    expect(table('blackjack').rules.surrender).toBe(true);
+    expect(table('roulette').rules.laPartage).toBe(true);
+    expect(table('slots').lines.length).toBe(6);
+    // The tutorial plays without the book.
+    const tut = createRun(store);
+    tut.startTutorial();
+    expect(tut.state.book).toEqual([]);
   });
 });

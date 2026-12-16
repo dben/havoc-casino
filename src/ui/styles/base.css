@@ -389,6 +389,7 @@ button.btn.wide { width: 100%; }
 .rl-strip-col:hover { background: #ffffff1a; }
 .rl-strip.live .rl-strip-col { cursor: pointer; }
 .rl-strip-col.covered { background: #ffd70033; }
+.rl-strip-col.tell { box-shadow: inset 0 -3px 0 #5cedac; }
 .rl-strip-col.center { background: #ffd70066; box-shadow: inset 0 -2px 0 #ffd700; }
 .rl-strip-bar { width: 3px; border-radius: 1px 1px 0 0; }
 .rl-result { font: bold 24px Georgia, serif; margin: 6px 0 10px; }

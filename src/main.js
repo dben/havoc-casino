@@ -17,7 +17,7 @@ import { formatMoney } from './core/money.js';
 import { createFreePlay } from './play/freeplay.js';
 import { createRun } from './run/run.js';
 import { clockLabel, heatState } from './run/economy.js';
-import { loadProfile } from './meta/profile.js';
+import { loadProfile, shownStage } from './meta/profile.js';
 import { loadSettings } from './ui/settings.js';
 import { installTermTips } from './ui/terms.js';
 
@@ -27,8 +27,10 @@ import roulette from './ui/screens/roulette.js';
 import slots from './ui/screens/slots.js';
 import freeplay from './ui/screens/freeplay.js';
 import runScreen, { runTitle, drinkMenu } from './ui/screens/run.js';
+import book from './ui/screens/book.js';
+import collection from './ui/screens/collection.js';
 
-const SCREENS = Object.fromEntries([title, blackjack, roulette, slots, freeplay, runScreen].map((s) => [s.id, s]));
+const SCREENS = Object.fromEntries([title, blackjack, roulette, slots, freeplay, runScreen, book, collection].map((s) => [s.id, s]));
 // Screens that use the free play bankroll in the console bar.
 const FREE_PLAY = new Set(['freeplay', 'blackjack', 'roulette', 'slots']);
 
@@ -76,9 +78,19 @@ function closeMenus() {
 }
 document.addEventListener('click', closeMenus);
 
-function setCorruption(stage) {
+// The casino's look follows the profile's corruption (docs/10-gaetano-and-story.md), unless
+// Options or ?stage= picked a stage to preview.
+let previewStage = null;
+
+function applyStage(stage) {
+  if (stage === getStage() && document.documentElement.dataset.stage === String(stage)) return;
   setStage(stage);
   document.documentElement.dataset.stage = String(stage);
+}
+
+function setCorruption(stage) {
+  previewStage = stage;
+  applyStage(stage);
   render();
 }
 
@@ -114,6 +126,10 @@ function consoleBar(screen, stage) {
       { label: 'Continue Night', run: () => go('run') },
       { label: 'Tutorial (Frankie\'s Night)', run: () => newNight({ tutorial: true }) },
       { label: 'Free Play', run: () => go('freeplay') },
+      '-',
+      { label: 'The Black Book', run: () => go('book') },
+      { label: 'Collection', run: () => go('collection') },
+      '-',
       { label: 'Title Screen', run: () => go('title') }]),
     inRun ? menu('Drinks', drinkMenu(run, render)) : menu('Tables', [
       { label: 'Blackjack', run: () => go('blackjack') },
@@ -122,9 +138,10 @@ function consoleBar(screen, stage) {
     menu('Options', [
       { label: 'Blunder warnings', checked: settings.blunders, run: () => { settings.blunders = !settings.blunders; settings.save(); refreshConsole(); } },
       '-',
-      { label: 'Corruption: Opening Night (0)', checked: stage === 0, run: () => setCorruption(0) },
-      { label: 'Corruption: Renovations (1)', checked: stage === 1, run: () => setCorruption(1) },
-      { label: 'Corruption: Hell Itself (5, preview)', checked: stage === 5, run: () => setCorruption(5) }]),
+      { label: 'Corruption: follow your nights', checked: previewStage === null, run: () => setCorruption(null) },
+      { label: 'Corruption: Opening Night (0)', checked: previewStage === 0, run: () => setCorruption(0) },
+      { label: 'Corruption: Renovations (1)', checked: previewStage === 1, run: () => setCorruption(1) },
+      { label: 'Corruption: Hell Itself (5, preview)', checked: previewStage === 5, run: () => setCorruption(5) }]),
     menu('Help', [{ label: 'About Havoc Casino', run: () => alert('Havoc Casino — full night build. See docs/ for the design.') }]),
     plate(screen),
     h('div', { class: 'grow' }),
@@ -147,6 +164,7 @@ function refreshConsole() {
 function render() {
   const screen = SCREENS[currentId()];
   current = screen;
+  applyStage(previewStage ?? shownStage(loadProfile().corruption));
   const stage = getStage();
 
   consoleEl = consoleBar(screen, stage);
@@ -171,4 +189,4 @@ window.addEventListener('resize', fit);
 window.addEventListener('hashchange', render);
 
 const params = new URLSearchParams(location.search);
-setCorruption(Number(params.get('stage') ?? 0));
+setCorruption(params.has('stage') ? Number(params.get('stage')) : null);
