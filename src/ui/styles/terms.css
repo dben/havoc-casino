@@ -84,11 +84,9 @@
 .term-marker {
   font: italic bold 1em 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
   color: #a01010;
-  background: #fff6f0;
+  background: #f8d6d0;
   border-left: 3px solid #a01010;
   border-radius: 0 2px 2px 0;
-  text-decoration: underline wavy #a0101080;
-  text-underline-offset: 2px;
 }
 
 /* Cheat: shifty, in shades. */
