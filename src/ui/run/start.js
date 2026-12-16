@@ -277,7 +277,7 @@ export function door(run, ui) {
         plaque({ portrait: 'portrait.sal', name: 'Sal', sub: 'Pit boss' }),
         h('div', { class: 'speech', style: { marginTop: '10px' } }, talk(run, 'sal.door'))),
       h('div', { class: 'abs panel bevel-out col', style: { left: '236px', width: '380px', top: '40px' } },
-        h('h3', {}, 'The Door'),
+        h('h3', {}, 'The Door · last stop'),
         h('p', {}, `The trailer is ${money(price)}. You have ${money(cash)}${S.markers ? `, and you owe Gaetano ${money(S.markers)}` : ''}.`),
         gap > 0
           ? [h('p', { class: 'small' }, `You're ${money(gap)} short. Gaetano leans in: ${talk(run, 'gaetano.coverGap')}`),

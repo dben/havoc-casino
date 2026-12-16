@@ -70,7 +70,7 @@ export function nodeLines(n, run) {
     booth: ['Take or repay markers.', 'Pay to clear your Heat.'],
     cage: ['Lock money in a safe deposit box.', 'Repay markers.'],
     offer: ['Gaetano has a deal for you.'],
-    walkout: ['Sal is at the door.', 'Leave with the trailer money.'],
+    walkout: ['Last stop of the night.', 'Leave with the trailer money.'],
   }[n.type];
 }
 

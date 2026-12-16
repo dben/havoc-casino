@@ -267,7 +267,8 @@ export default {
       return { text: parts.join(' '), tone, receipt: receiptLines(r.log) };
     }
 
-    async function act(action) {
+    /** lead: an earlier result (Collect & Spin's collect) shown ahead of this one. */
+    async function act(action, lead = null) {
       const before = [...s.stops];
       const bankroll = s.bankroll;
       const spot = (selector) => point(root, root.querySelector('.slot-cab:not(.neighbor) ' + selector));
@@ -281,6 +282,7 @@ export default {
         if (!root.isConnected) return;
       }
       msg = result(r);
+      if (lead) msg = { ...msg, text: lead.text + ' ' + msg.text, receipt: [...(lead.receipt ?? []), ...(msg.receipt ?? [])] };
       if (r.over) finished(r.summary);
       else if (s.phase === 'bet') fixBet();
       draw();
@@ -289,7 +291,7 @@ export default {
       if (settled?.paid) flyChips(root, paid, spot('.cab-tray'), spot('[data-led="credits"]'));
     }
 
-    function spin() {
+    function spin(lead = null) {
       if (!s) return;
       if (s.phase === 'adjust') return act({ type: 'collect' });
       if (s.phase !== 'bet') return undefined;
@@ -300,7 +302,7 @@ export default {
       }
       holdMode = false;
       held = new Set();
-      return act({ type: 'pull', review: pause && fp.canCheat?.('kick'), lineBet: s.freeSpins > 0 ? s.lineBet : lineBet, ...(hold.length ? { hold } : {}) });
+      return act({ type: 'pull', review: pause && fp.canCheat?.('kick'), lineBet: s.freeSpins > 0 ? s.lineBet : lineBet, ...(hold.length ? { hold } : {}) }, lead);
     }
 
     /** Collect the waiting pull, then pull again at the same bet. Both results stay in the message. */
@@ -314,9 +316,8 @@ export default {
         return draw();
       }
       fixBet();
-      spin();
-      msg = { ...msg, text: first.text + ' ' + msg.text, receipt: [...(first.receipt ?? []), ...(msg.receipt ?? [])] };
-      return draw();
+      // One draw, after the reels stop: redrawing now would cut the animation off.
+      return spin(first);
     }
 
     function switchMachine(id) {

@@ -28,6 +28,7 @@ export const TUTORIAL_TIPS = {
     'He gave you a Strategy Card. Open it at any blackjack table.',
   ],
   door: [
+    'Last stop. Frankie\'s night ends here, win or lose. A full night runs three acts, from 8 PM to dawn.',
     'To win, you walk out past Sal with the house price in hand. He makes you win rounds before you lose too many.',
     'Short of the price? Gaetano will cover the gap. You still owe him.',
   ],
