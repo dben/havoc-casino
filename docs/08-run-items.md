@@ -106,6 +106,18 @@ Offered as a choice of 1 of 3 after beating a boss.
 | Five-Card Charlie | Rare | 5-card hands under 22 win automatically |
 | The Professor † | Rare | Shows the best play including your rig and the true count |
 
+**Shoe Cards at dawn.** Each Shoe Card has an Italian twin that joins Gaetano's mazzo at dawn: Asso d'Oro, Sette Bello, Sette di Coppe (a two-card 7½ pays 4 to 1), Fante di Ferro, Re di Coppe. The rest share the shoe effect ([16](16-italian-cards.md)).
+
+**Legendary cards.** Gold-ink Shoe Cards with a mazzo face too. None start in the pool.
+
+| Card | Effect | Source |
+|------|--------|--------|
+| The Devil's Ace | Winning hand holding it: ×2 Mult. Wild at dawn | Introductions |
+| Stan's Lucky Seven | A bust holding it gets the bet back | Feat: Out the Door |
+| Sal's Marked Queen | Dealt on the opening deal, the hole card shows. At dawn, Gaetano's card shows | Beat Sal without a Move |
+| Valentina's Black Queen | First losing hand holding it at each table: whole bet back | Beat Valentina |
+| La Matta Nera | Wild: any value 1–11, whichever gives the best total. A second wild at dawn | Feat: Home Again |
+
 ### Roulette
 
 | Charm | Rarity | Effect |

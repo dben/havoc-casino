@@ -16,25 +16,30 @@ export function plaque({ portrait, name, sub }) {
   );
 }
 
-/** A playing card. Shoe Cards (card.sc) get a gold frame and a star. */
+/** A playing card. Shoe Cards (card.sc) get a gold frame and a star; legendary cards a black-and-gold face and a glow. */
 export function cardSVG(card, props = {}) {
-  const color = isRed(card) ? '#c8102e' : '#111';
-  const g = SUIT_GLYPH[card.suit];
   const special = card.sc ? ITEM_BY_ID[card.sc] : null;
-  const frame = special
+  const legend = special?.rarity === 'legendary';
+  const color = legend ? '#ffd45a' : isRed(card) ? '#c8102e' : '#111';
+  const g = SUIT_GLYPH[card.suit];
+  const rank = card.wild ? '★' : card.rank;
+  const frame = legend
+    ? `<rect x="1.5" y="1.5" width="61" height="87" rx="5" fill="#1d1420" stroke="#e8b43a" stroke-width="3"/>
+       <rect x="5" y="5" width="54" height="80" rx="3" fill="none" stroke="#8a6a1e" stroke-width=".8"/>`
+    : special
     ? `<rect x="1.5" y="1.5" width="61" height="87" rx="5" fill="#fffbe6" stroke="#c89a1a" stroke-width="3"/>
        <text x="32" y="84" text-anchor="middle" font-size="11" fill="#c89a1a">✦</text>`
     : '<rect x="0.5" y="0.5" width="63" height="89" rx="5" fill="#fff" stroke="#333"/>';
   const svg = `<svg viewBox="0 0 64 90" width="64" height="90" xmlns="http://www.w3.org/2000/svg">
     ${frame}
-    <text x="5" y="17" font-family="Georgia, serif" font-weight="bold" font-size="15" fill="${color}">${card.rank}</text>
+    <text x="5" y="17" font-family="Georgia, serif" font-weight="bold" font-size="15" fill="${color}">${rank}</text>
     <text x="5" y="31" font-family="Arial" font-size="13" fill="${color}">${g}</text>
-    <text x="32" y="58" text-anchor="middle" font-family="Arial" font-size="34" fill="${color}">${g}</text>
+    <text x="32" y="58" text-anchor="middle" font-family="Arial" font-size="34" fill="${color}">${card.wild ? '★' : g}</text>
     <g transform="rotate(180 32 45)">
-      <text x="5" y="17" font-family="Georgia, serif" font-weight="bold" font-size="15" fill="${color}">${card.rank}</text>
+      <text x="5" y="17" font-family="Georgia, serif" font-weight="bold" font-size="15" fill="${color}">${rank}</text>
       <text x="5" y="31" font-family="Arial" font-size="13" fill="${color}">${g}</text>
     </g></svg>`;
-  return h('div', { class: `card ${props.class ?? ''}`, html: svg, title: special ? `${special.name}: ${special.text}` : null });
+  return h('div', { class: `card ${legend ? 'card-legend ' : ''}${props.class ?? ''}`, html: svg, title: special ? `${special.name}: ${special.text}` : null });
 }
 
 export function cardBack() {

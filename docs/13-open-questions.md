@@ -45,7 +45,7 @@
 | Session lengths (P1) | Blackjack 3/6/12, roulette 3/5/12, slots 5/10/30, bosses 8/8/10 (seat/base/cap). Target night 35–50 minutes | [02](02-run-structure.md#table-sessions) |
 | Comps and cash rewards (P1) | Bronze 5×, Silver 15×, Gold 35× the minimum; cash rewards 2–6× the minimum at 13% per roll; Act 3 rope 35% of the house price | [03](03-economy.md) |
 | Gaetano's game (M4) | Sette e Mezzo: he draws below 5, ties push, naturals 3 to 1, King of Coins wild, reshuffled every hand. Near boss blackjack's odds of finishing ahead (42% vs 45%) | [07](07-more-games.md) |
-| First-boot pool (M4) | Feat items, boss charms, build items and half the rares start locked: 54 of 88 items, 5 of 8 drinks open. The sim's headline numbers use this pool, with an "all unlocked" ceiling line | [09](09-meta-progression.md), [15](15-balance-report.md) |
+| First-boot pool (M4) | Feat items, boss charms, build items and half the rares start locked: 54 of 93 items, 5 of 8 drinks open. The sim's headline numbers use this pool, with an "all unlocked" ceiling line | [09](09-meta-progression.md), [15](15-balance-report.md) |
 | Feat pace (after M4) | At most 3 new feats kept a night, revealed on the ending card; unlocks start the next night; the easy six got harder | [09](09-meta-progression.md) |
 | Item pace (after M4) | Cash tables: 30–50% of ordinary tables past row 1 pay a cash comp (1–4× the minimum) instead of an item | [02](02-run-structure.md#cash-tables) |
 | Character scenes | 3–5 pages the first time you meet someone; Carmine every visit; a replay toggle on the title screen | [10](10-gaetano-and-story.md#character-scenes) |
@@ -59,7 +59,7 @@
 - **Favors.** Four built (Extension isn't). Bots don't take them, so the sim says nothing about their value yet.
 - **Archetypes.** All three are selectable ([09](09-meta-progression.md)). Nonna Rosa starts with Nudge and the V Line until Clover symbols exist. The unlock lines (beat Sal; 30 paid pulls) need playtesting.
 - **Walk Out slots.** Nudge and Hold work at the exit (one session's charges per attempt), with Nudge capped at 1 per attempt for now. A nudge lifts an exit pull from about 44% to 77% on 3×3 and from 25% to 65% on wider grids; uncapped, a Lever Arm build (3+ nudges) got out of Annoyed or Sore almost every time. Playtests should say whether the cap can rise, or whether a nudged win should replay instead. Without controls, wider grids still exit worse than 3×3.
-- **Sette e Mezzo** is Gaetano's dawn table. Blackjack rig items go quiet there, so dawn wins dropped (Skilled about 8% → 4% of nights). Plan in [16](16-italian-cards.md): every Shoe Card gets an Italian twin at dawn, plus five legendary cards.
+- ~~**Sette e Mezzo** rig items going quiet at dawn.~~ Resolved: Shoe Cards have Italian twins in the mazzo, plus five legendary cards ([16](16-italian-cards.md)). Gaetano's table now returns about 21% of the stake (was 13%).
 
 ### M4
 

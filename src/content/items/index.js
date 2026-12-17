@@ -32,7 +32,11 @@ export function instantiate(entry) {
   return { ...def, params: entry.params, state: entry.state };
 }
 
-export const itemsFor = (owned, game) => owned.map(instantiate).filter((it) => it.game === game || it.game === 'any');
+/** Items that apply at a table: its game's and any-game items. Cards with an Italian twin also play at Gaetano's table. */
+export const appliesTo = (it, game) => it.game === game || it.game === 'any' || (game === 'settemezzo' && !!it.twin);
+export const itemsFor = (owned, game) => owned.map(instantiate).filter((it) => appliesTo(it, game));
+/** A card item's Italian face for the mazzo: { rank, suit, sc, wild?, metal }. */
+export const mazzoCard = (it) => ({ rank: it.twin.rank, suit: it.twin.suit, sc: it.id, metal: it.twin.metal, ...(it.twin.wild ? { wild: true } : {}) });
 
 /** A hook bus holding the owned items that apply to one game. */
 export function busFor(owned, game) {

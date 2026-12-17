@@ -12,7 +12,7 @@
 import { createRng, restoreRng, makeSeedCode } from '../core/rng.js';
 import { createHookBus } from '../core/hooks.js';
 import { formatMoney } from '../core/money.js';
-import { ITEM_BY_ID, itemsFor, layerOf, busFor } from '../content/items/index.js';
+import { ITEM_BY_ID, itemsFor, layerOf, busFor, mazzoCard } from '../content/items/index.js';
 import { quirkInstance } from '../content/quirks.js';
 import { BOUNTY_BY_ID, BOUNTY_PAY } from '../content/bounties.js';
 import { encounters, securitySweep, collection, ENCOUNTER_BY_ID } from '../content/encounters.js';
@@ -630,7 +630,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       return { id: st.id, pocket: mine.length && stream.next() < 0.5 ? stream.pick(mine) : randomPocket(stream) };
     }
     if (st.id === 'gaetano') {
-      const pool = itemsFor(S.items, boss().game).filter((it) => it.hooks && !it.tags.includes('run'));
+      // Charms only: he never touches the cards in his own deck.
+      const pool = itemsFor(S.items, boss().game).filter((it) => it.game === 'any' && it.hooks && !it.tags.includes('run'));
       return { id: st.id, taken: pool.length ? stream.pick(pool).id : null };
     }
     return { id: st.id };
@@ -675,6 +676,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (game === 'roulette' && regular && book('la_partage')) base.rules.laPartage = true;
     if (game === 'roulette' && regular && book('big_board')) base.rules.straightMaxShare = 0.03;
     if (game === 'roulette' && !walk && S.node?.croupier) Object.assign(base, { bias: S.node.croupier.bias, board: S.node.croupier.board });
+    if (game === 'settemezzo') base.mazzoCards = [];
     if (game === 'slots') Object.assign(base, { machine: walk ? 'standard' : S.node?.machine ?? 'standard', extraLines: [], stripAdds: { ...S.trims }, middleAdds: {}, nudges: 0, holds: 0 });
     if (game === 'slots' && !walk) {
       if (book('v_line')) base.extraLines.push('v');
@@ -683,6 +685,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     }
     if (!walk) nodeQuirk()?.setup?.(base, nodeQuirk());
     for (const it of itemsFor(activeItems(), game)) {
+      // At Gaetano's table a Shoe Card brings its Italian twin instead of its shoe setup.
+      if (game === 'settemezzo' && it.twin) { base.mazzoCards.push(mazzoCard(it)); continue; }
       it.setup?.(base, it);
       if (CHARGED.has(it.family)) for (let i = 0; i < (S.items.find((e) => e.id === it.id)?.up ?? 0); i++) it.setup(base, it);
     }
@@ -1047,7 +1051,13 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       S.partnerOffered = true;
     }
     n.stage = 'pick';
-    if (n.result.beaten) n.bossCharms = bossCharms(boss().id).filter((id) => !owns(id));
+    if (n.result.beaten) {
+      n.bossCharms = bossCharms(boss().id).filter((id) => !owns(id));
+      // A legendary card takes one of the three places: Valentina's always, Sal's for a clean win.
+      const card = { sal: n.moved ? null : 'marked_queen', valentina: 'black_queen' }[boss().id];
+      if (card && !owns(card) && n.bossCharms.length) n.bossCharms[rng.stream('boss').int(n.bossCharms.length)] = card;
+      else if (card && !owns(card)) n.bossCharms.push(card);
+    }
     discover([...n.rewards.filter((o) => o.kind === 'item').map((o) => o.id), ...(n.bossCharms ?? [])]);
     S.screen = 'reward';
     save();

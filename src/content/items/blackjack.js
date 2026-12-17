@@ -8,7 +8,7 @@
 import { addFlat, addMult, timesMult } from '../../core/payout.js';
 
 const has = (hand, sc) => hand?.cards.some((c) => c.sc === sc);
-const shoeCard = (rank, suit, sc) => (cfg) => cfg.shoeCards.push({ rank, suit, sc });
+const shoeCard = (rank, suit, sc, flags = {}) => (cfg) => cfg.shoeCards.push({ rank, suit, sc, ...flags });
 
 export const blackjackItems = [
   // ---------- Charms ----------
@@ -91,6 +91,7 @@ export const blackjackItems = [
     tags: ['blackjack'],
     unlock: 'start',
     card: { rank: 'A', suit: 'D' },
+    twin: { rank: 1, suit: 'denari', name: "Asso d'Oro", metal: 'gold' },
     setup: shoeCard('A', 'D', 'gilded_ace'),
     hooks: {
       'payout:mult': ({ hand, payout }) => { if (has(hand, 'gilded_ace')) addMult(payout, 0.5, 'Gilded Ace'); },
@@ -106,6 +107,7 @@ export const blackjackItems = [
     tags: ['blackjack'],
     unlock: 'start',
     card: { rank: '10', suit: 'S' },
+    twin: { rank: 7, suit: 'denari', name: 'Sette Bello', metal: 'silver' },
     setup: shoeCard('10', 'S', 'silver_ten'),
     hooks: {
       'payout:flat': ({ hand, payout, table }) => { if (has(hand, 'silver_ten')) addFlat(payout, table.minimum, 'Silver Ten'); },
@@ -121,9 +123,14 @@ export const blackjackItems = [
     tags: ['blackjack'],
     unlock: 'feat:three_card_21',
     card: { rank: '7', suit: 'H' },
+    twin: { rank: 7, suit: 'coppe', name: 'Sette di Coppe', metal: 'gold', text: 'a two-card 7½ holding it pays 4 to 1' },
     setup: shoeCard('7', 'H', 'lucky_seven'),
     hooks: {
-      'payout:base': ({ hand, payout }) => {
+      'payout:base': ({ hand, payout, session, kind }) => {
+        if (session?.game === 'settemezzo') {
+          if (kind === 'natural' && has(hand, 'lucky_seven')) payout.base = Math.max(payout.base, hand.bet * 4);
+          return;
+        }
         const sevens = hand?.cards.filter((c) => c.rank === '7').length ?? 0;
         if (sevens >= 3 && has(hand, 'lucky_seven')) payout.base = Math.max(payout.base, hand.bet * 7);
       },
@@ -225,6 +232,7 @@ export const blackjackItems = [
     tags: ['blackjack'],
     unlock: 'start',
     card: { rank: 'Q', suit: 'C' },
+    twin: { rank: 'F', suit: 'spade', name: 'Fante di Ferro', metal: 'iron' },
     setup: shoeCard('Q', 'C', 'iron_queen'),
     hooks: {
       'bet:lost': ({ hand, bet, refund }) => { if (has(hand, 'iron_queen')) refund(Math.floor(bet.amount / 2), 'Iron Queen'); },
@@ -240,9 +248,111 @@ export const blackjackItems = [
     tags: ['blackjack'],
     unlock: 'start',
     card: { rank: 'K', suit: 'H' },
+    twin: { rank: 'R', suit: 'coppe', name: 'Re di Coppe', metal: 'gold' },
     setup: shoeCard('K', 'H', 'golden_king'),
     hooks: {
       'payout:xmult': ({ hand, payout }) => { if (has(hand, 'golden_king')) timesMult(payout, 1.5, 'Golden King'); },
     },
+  },
+
+  // ---------- Legendary cards (docs/16-italian-cards.md) ----------
+  // Each has a shoe face (`card`) and a mazzo face (`twin`), so it works at blackjack and
+  // at Gaetano's table. None are in the first-boot pool.
+  {
+    id: 'devils_ace',
+    name: "The Devil's Ace",
+    text: 'Adds a black Ace to the shoe. Winning hands holding it get ×2 Mult. At dawn it\'s wild.',
+    game: 'blackjack',
+    family: 'shoe',
+    rarity: 'legendary',
+    tags: ['blackjack', 'legendary'],
+    unlock: 'introductions',
+    card: { rank: 'A', suit: 'S' },
+    twin: { rank: 1, suit: 'spade', name: "L'Asso del Diavolo", metal: 'legend', wild: true, text: 'wild, and the same ×2 Mult' },
+    setup: shoeCard('A', 'S', 'devils_ace'),
+    hooks: {
+      'payout:xmult': ({ hand, payout }) => { if (has(hand, 'devils_ace')) timesMult(payout, 2, "The Devil's Ace"); },
+    },
+  },
+  {
+    id: 'stans_seven',
+    name: "Stan's Lucky Seven",
+    text: 'Adds Stan\'s 7 to the shoe. A hand holding it that goes bust gets the bet back.',
+    game: 'blackjack',
+    family: 'shoe',
+    rarity: 'legendary',
+    tags: ['blackjack', 'legendary'],
+    unlock: 'feat:scrammed',
+    card: { rank: '7', suit: 'C' },
+    twin: { rank: 7, suit: 'bastoni', name: 'Il Sette di Stan', metal: 'legend' },
+    setup: shoeCard('7', 'C', 'stans_seven'),
+    hooks: {
+      'bet:lost': ({ hand, bet, refund }) => { if (hand?.result === 'bust' && has(hand, 'stans_seven')) refund(bet.amount, "Stan's Lucky Seven"); },
+    },
+  },
+  {
+    id: 'marked_queen',
+    name: "Sal's Marked Queen",
+    text: 'Adds a marked Queen to the shoe. When it\'s dealt on the opening deal, to you or the dealer, the hole card is face up.',
+    game: 'blackjack',
+    family: 'shoe',
+    rarity: 'legendary',
+    tags: ['blackjack', 'legendary'],
+    unlock: 'boss:sal:clean',
+    card: { rank: 'Q', suit: 'D' },
+    twin: { rank: 'F', suit: 'coppe', name: 'Il Fante Segnato', metal: 'legend', text: "when it's dealt or drawn, Gaetano's card is face up" },
+    setup: shoeCard('Q', 'D', 'marked_queen'),
+    hooks: {
+      'bj:deal': ({ session, note }) => {
+        if ([...session.hands[0].cards, ...session.dealer].some((c) => c.sc === 'marked_queen')) {
+          session.holeShown = true;
+          note('The marked Queen: the hole card is face up.', "Sal's Marked Queen");
+        }
+      },
+      'sm:deal': ({ session, note }) => {
+        if ([...session.hand, ...session.banker].some((c) => c.sc === 'marked_queen') && !session.peeked) {
+          session.peeked = true;
+          note("The marked Jack: Gaetano's card is face up.", "Sal's Marked Queen");
+        }
+      },
+      'sm:card': ({ session, card, note }) => {
+        if (card.sc === 'marked_queen' && !session.peeked) {
+          session.peeked = true;
+          note("The marked Jack: Gaetano's card is face up.", "Sal's Marked Queen");
+        }
+      },
+    },
+  },
+  {
+    id: 'black_queen',
+    name: "Valentina's Black Queen",
+    text: 'Adds a black Queen to the shoe. The first losing hand holding it at each table gets the whole bet back.',
+    game: 'blackjack',
+    family: 'shoe',
+    rarity: 'legendary',
+    tags: ['blackjack', 'legendary'],
+    unlock: 'boss:valentina',
+    card: { rank: 'Q', suit: 'S' },
+    twin: { rank: 'C', suit: 'spade', name: 'La Regina Nera', metal: 'legend' },
+    setup: shoeCard('Q', 'S', 'black_queen'),
+    hooks: {
+      'session:start': ({ self }) => { self.state.used = false; },
+      'bet:lost': ({ hand, bet, refund, self }) => {
+        if (!self.state.used && has(hand, 'black_queen')) refund(bet.amount, "Valentina's Black Queen", () => { self.state.used = true; });
+      },
+    },
+  },
+  {
+    id: 'la_matta_nera',
+    name: 'La Matta Nera',
+    text: 'Adds a black wild card to the shoe: it counts as any value from 1 to 11, whichever gives your best total. At dawn it\'s a second wild card.',
+    game: 'blackjack',
+    family: 'shoe',
+    rarity: 'legendary',
+    tags: ['blackjack', 'legendary'],
+    unlock: 'feat:home_again',
+    card: { rank: 'K', suit: 'S', wild: true },
+    twin: { rank: 'R', suit: 'bastoni', name: 'La Matta Nera', metal: 'legend', wild: true },
+    setup: shoeCard('K', 'S', 'la_matta_nera', { wild: true }),
   },
 ];

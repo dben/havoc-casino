@@ -119,6 +119,11 @@ export const itemArt = {
   soft_touch: glove(cream),
   iron_queen: card('Q',silver,ink),
   golden_king: card('K',gold,ink),
+  devils_ace: card('A',ink,red)+fire,
+  stans_seven: card('7',mint,ink)+starPin,
+  marked_queen: card('Q',cream,red)+eye,
+  black_queen: card('Q',ink,cream),
+  la_matta_nera: card('★',ink,gold),
 
   magnet: tilt(path('M7 4V17a9 9 0 0 0 18 0V4','none',red,7)+path('M7 3V10M25 3V10','none',cream,7),27),
   gold_leaf: path('M6 26Q0 6 28 3Q30 28 6 26',gold)+path('M3 30L24 8M13 19V10M13 19H22'),

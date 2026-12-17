@@ -6,7 +6,9 @@
 // value (½ or 1–7) brings the hand closest to 7½. Get closer to 7½ than
 // Gaetano without going over. He deals himself one card face down and draws
 // after you stand, by a fixed rule. Rules are data so the sim can compare them.
-// The deck is reshuffled every round, from rng.stream('mazzo').
+// The deck is reshuffled every round, from rng.stream('mazzo'). The player's Italian
+// cards (Shoe Card twins and legendary cards, config.mazzoCards) join it each round.
+// A card with `wild: true` is wild too; `sc` names the item it came from.
 
 import { settleWin, fireResult, fire } from '../shared/settle.js';
 
@@ -24,7 +26,8 @@ export const SUIT_NAMES = { coppe: 'Cups', denari: 'Coins', bastoni: 'Clubs', sp
 export const RANK_NAMES = { 1: 'Ace', F: 'Jack', C: 'Knight', R: 'King' };
 export const TARGET = 7.5;
 
-export const isWild = (c) => c.rank === 'R' && c.suit === 'denari';
+export const isWild = (c) => !!c.wild || (c.rank === 'R' && c.suit === 'denari');
+const WILD_VALUES = [0.5, 1, 2, 3, 4, 5, 6, 7];
 export const cardValue = (c) => (typeof c.rank === 'number' ? c.rank : 0.5);
 export const cardName = (c) => `${RANK_NAMES[c.rank] ?? c.rank} of ${SUIT_NAMES[c.suit]}`;
 
@@ -35,18 +38,20 @@ export function createDeck() {
 }
 
 /**
- * A hand's total. The wild card takes the best value it can: the largest of
- * ½ and 1–7 that keeps the hand at 7½ or under (½ when nothing fits).
- * Returns { total, wild, bust, natural }.
+ * A hand's total. Wild cards take the best values they can: each is ½ or 1–7, and
+ * together they bring the hand as close to 7½ as possible without going over
+ * (½ each when nothing fits). Returns { total, wild, bust, natural }.
  */
 export function handValue(cards) {
-  const wild = cards.some(isWild);
+  const wilds = cards.filter(isWild).length;
   let total = cards.filter((c) => !isWild(c)).reduce((t, c) => t + cardValue(c), 0);
-  if (wild) {
-    const room = TARGET - total;
-    total += room >= 7 ? 7 : room >= 1 ? Math.floor(room) : 0.5;
+  if (wilds) {
+    let sums = [0];
+    for (let i = 0; i < wilds; i++) sums = [...new Set(sums.flatMap((x) => WILD_VALUES.map((v) => x + v)))];
+    const fits = sums.filter((x) => total + x <= TARGET);
+    total += fits.length ? Math.max(...fits) : wilds * 0.5;
   }
-  return { total, wild, bust: total > TARGET, natural: cards.length === 2 && total === TARGET };
+  return { total, wild: wilds > 0, bust: total > TARGET, natural: cards.length === 2 && total === TARGET };
 }
 
 export const totalText = (cards) => {
@@ -80,6 +85,7 @@ export function createSession(config) {
     result: null,
     peeked: false,
     charges: { peek: 0 }, // the run reads this for every game with a Peek
+    extra: (config.mazzoCards ?? []).map((c) => ({ ...c })),
   };
 }
 
@@ -133,6 +139,7 @@ export function apply(s, action, env) {
       const card = draw(s);
       s.hand.push(card);
       events.push({ type: 'card', card });
+      fire(env, 'sm:card', { session: s, card });
       const v = handValue(s.hand);
       if (v.bust) settle(s, env, events, 'bust');
       else if (v.total === TARGET) bankerPlays(s, env, events);
@@ -148,7 +155,7 @@ export function apply(s, action, env) {
 }
 
 function deal(s, amount, env, events) {
-  s.deck = env.rng.stream('mazzo').shuffle(createDeck());
+  s.deck = env.rng.stream('mazzo').shuffle([...createDeck(), ...(s.extra ?? []).map((c) => ({ ...c }))]);
   s.pos = 0;
   s.roundStart = s.bankroll;
   s.bankroll -= amount;
@@ -163,6 +170,7 @@ function deal(s, amount, env, events) {
   s.banker = [draw(s)];
   s.phase = 'play';
   events.push({ type: 'deal', player: s.hand.slice() });
+  fire(env, 'sm:deal', { session: s });
 }
 
 /** Gaetano turns his card and draws below bankerStands. */
@@ -182,7 +190,8 @@ function bankerPlays(s, env, events) {
 
 function settle(s, env, events, result) {
   s.result = result;
-  const ctx = { session: s, bet: { amount: s.bet, game: 'settemezzo' } };
+  // `hand` matches blackjack's shape, so card items read it the same way at both tables.
+  const ctx = { session: s, hand: { cards: s.hand, bet: s.bet, result }, bet: { amount: s.bet, game: 'settemezzo' } };
   if (result === 'win' || result === 'natural') {
     const base = result === 'natural' ? s.bet * s.rules.naturalPays : s.bet;
     const won = settleWin(env, base, { ...ctx, kind: result, label: 'Hand' });

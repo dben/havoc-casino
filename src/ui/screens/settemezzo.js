@@ -1,6 +1,7 @@
 // Sette e Mezzo: Gaetano's table at dawn. Run only (no Free Play seat yet).
 import { balance, flyChips, point, settleCash } from '../cashMotion.js';
 import { sfx } from '../sound.js';
+import { ITEM_BY_ID } from '../../content/items/index.js';
 import { playTableMotion } from '../tableMotion.js';
 import { h } from '../dom.js';
 import { btn, plaque, chipRack, chipStack, chipValues, statusPanel, heatBar, money, receiptLines, tableMessage } from '../widgets.js';
@@ -27,24 +28,38 @@ const SUIT_ART = {
 const FACE = { F: 'Fante', C: 'Cavallo', R: 'Re' };
 const LABEL = (r) => (typeof r === 'number' ? String(r) : r);
 
+/** Card faces for the player's Italian cards (Shoe Card twins and legendary cards), by metal. */
+const METAL = {
+  gold: { fill: '#fff3c4', edge: '#c89a1a' },
+  silver: { fill: '#eef2f8', edge: '#8f9bb0' },
+  iron: { fill: '#e2ded6', edge: '#55524c' },
+  legend: { fill: '#2a1c26', edge: '#e8b43a' },
+};
+
 export function italianCard(card, props = {}) {
   const wild = isWild(card);
+  const item = card.sc ? ITEM_BY_ID[card.sc] : null;
+  const metal = item ? METAL[card.metal ?? item.twin?.metal] ?? METAL.gold : null;
+  const ink = metal === METAL.legend ? '#ffd45a' : '#2a2a2a';
   const art = SUIT_ART[card.suit];
   const face = typeof card.rank !== 'number';
+  const figure = metal === METAL.legend ? '#ffd45a' : '#3a2a5a';
   const centre = face
-    ? `<text x="32" y="44" text-anchor="middle" font-family="Georgia, serif" font-size="24" font-weight="bold" fill="#3a2a5a">${card.rank === 'R' ? '♛' : card.rank === 'C' ? '♞' : '♟'}</text>
-       <text x="32" y="58" text-anchor="middle" font-family="Georgia, serif" font-size="9" fill="#3a2a5a">${FACE[card.rank]}</text>
+    ? `<text x="32" y="44" text-anchor="middle" font-family="Georgia, serif" font-size="24" font-weight="bold" fill="${figure}">${card.rank === 'R' ? '♛' : card.rank === 'C' ? '♞' : '♟'}</text>
+       <text x="32" y="58" text-anchor="middle" font-family="Georgia, serif" font-size="9" fill="${figure}">${FACE[card.rank]}</text>
        <g transform="translate(32 72)">${art(0.7)}</g>`
     : `<g transform="translate(32 47)">${art(card.rank === 1 ? 1.7 : 1.25)}</g>`;
   const svg = `<svg viewBox="0 0 64 90" width="64" height="90" xmlns="http://www.w3.org/2000/svg">
-    <rect x="0.5" y="0.5" width="63" height="89" rx="5" fill="#fbf3df" stroke="${wild ? '#b8860b' : '#333'}" stroke-width="${wild ? 3 : 1}"/>
-    <rect x="4" y="4" width="56" height="82" rx="3" fill="none" stroke="#c9b48a" stroke-width=".8"/>
-    <text x="7" y="17" font-family="Georgia, serif" font-weight="bold" font-size="14" fill="#2a2a2a">${LABEL(card.rank)}</text>
-    <text x="57" y="84" text-anchor="end" font-family="Georgia, serif" font-weight="bold" font-size="14" fill="#2a2a2a">${LABEL(card.rank)}</text>
+    <rect x="0.5" y="0.5" width="63" height="89" rx="5" fill="${metal?.fill ?? '#fbf3df'}" stroke="${metal?.edge ?? (wild ? '#b8860b' : '#333')}" stroke-width="${metal || wild ? 3 : 1}"/>
+    <rect x="4" y="4" width="56" height="82" rx="3" fill="${metal === METAL.legend ? '#fbf3df' : 'none'}" stroke="#c9b48a" stroke-width=".8" ${metal === METAL.legend ? 'opacity=".12"' : ''}/>
+    <text x="7" y="17" font-family="Georgia, serif" font-weight="bold" font-size="14" fill="${ink}">${LABEL(card.rank)}</text>
+    <text x="57" y="84" text-anchor="end" font-family="Georgia, serif" font-weight="bold" font-size="14" fill="${ink}">${LABEL(card.rank)}</text>
     ${centre}
-    ${wild ? '<text x="57" y="17" text-anchor="end" font-size="12" fill="#b8860b">★</text>' : ''}
+    ${wild ? '<text x="57" y="17" text-anchor="end" font-size="12" fill="#e8b43a">★</text>' : item ? `<text x="32" y="86" text-anchor="middle" font-size="8" fill="${metal.edge}">✦</text>` : ''}
   </svg>`;
-  return h('div', { class: `card ${props.class ?? ''}`, html: svg, title: wild ? 'Il Re di Denari: wild, counts as the best value' : cardName(card) });
+  const title = item ? `${item.twin?.name ?? item.name} (${item.name})${item.twin?.wild ? ': wild' : ''}`
+    : wild ? 'Il Re di Denari: wild, counts as the best value' : cardName(card);
+  return h('div', { class: `card ${metal === METAL.legend ? 'card-legend ' : ''}${props.class ?? ''}`, html: svg, title });
 }
 
 function italianBack() {
@@ -65,7 +80,8 @@ function describe(s, events) {
   let tone = '';
   for (const e of events) {
     if (e.type === 'peek') parts.push(`Peek: Gaetano's card is the ${cardName(e.card)}.`);
-    if (e.type === 'card' && isWild(e.card)) parts.push('Il Re di Denari: wild.');
+    if (e.type === 'card' && e.card.sc) parts.push(`${ITEM_BY_ID[e.card.sc]?.twin?.name ?? 'Your card'}${isWild(e.card) ? ': wild' : ''}.`);
+    else if (e.type === 'card' && isWild(e.card)) parts.push('Il Re di Denari: wild.');
     if (e.type === 'settle') {
       const b = handValue(e.banker);
       if (e.result === 'bust') parts.push(`Bust at ${tot(e.player)}.`);

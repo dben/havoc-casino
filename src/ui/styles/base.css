@@ -551,3 +551,12 @@ button.hint { outline: 2px solid #f2c14e; outline-offset: -2px; background: #fff
 }
 .title-options { gap: 2px; padding-top: 4px; border-top: 1px solid #0003; }
 .title-options label { gap: 5px; align-items: center; cursor: pointer; }
+
+/* ---------- Legendary cards ---------- */
+.card-legend svg { filter: drop-shadow(0 0 4px rgba(255, 200, 70, 0.85)); }
+.legend-card { box-shadow: 0 0 0 2px #d9a400, 0 0 12px rgba(255, 200, 70, 0.7); }
+.twin-line { color: #7a5a10; font-style: italic; }
+@media (prefers-reduced-motion: no-preference) {
+  .card-legend svg { animation: legend-glow 2.4s ease-in-out infinite; }
+  @keyframes legend-glow { 50% { filter: drop-shadow(0 0 8px rgba(255, 200, 70, 1)); } }
+}

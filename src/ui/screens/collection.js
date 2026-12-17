@@ -38,6 +38,8 @@ function source(def) {
   if (u === 'start' && def.tags?.includes('stan')) return 'Stan keeps it behind the Bar.';
   if (u === 'boss:sal') return 'Beat Sal to choose it.';
   if (u === 'boss:valentina') return 'Beat Countess Valentina to choose it.';
+  if (u === 'boss:sal:clean') return 'Beat Sal without a Move to choose it.';
+  if (u === 'introductions') return 'Gaetano\'s Introductions: the first High Roller table\'s legendary pick.';
   if (u.startsWith('build:')) return 'One of Gaetano\'s builds.';
   return 'In the pool. Not seen yet.';
 }

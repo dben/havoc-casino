@@ -45,7 +45,8 @@ A traditional Italian card game, used for Gaetano's Act 3 boss table and later u
 - Gaetano draws below 5 and stands on 5 or more. Ties push. A two-card 7½ pays 3 to 1, unless he has one too (push).
 - The King of Coins takes the best value it can: ½ or 1–7.
 - The deck is reshuffled every hand, so there's nothing to count. Peek (a cheat, +Heat) shows his card.
-- Any-game charms apply; each hand he pockets one of them. The Mazzo rig and the Respect exemption wait.
+- Any-game charms apply; each hand he pockets one of them. He never pockets cards.
+- **The Mazzo rig:** each Shoe Card you own adds its Italian twin to the deck, and the five legendary cards have mazzo faces ([16](16-italian-cards.md)). The Respect exemption waits.
 
 Standing on 5 returns about +0.9% with no items, and finishes 8 hands ahead about 42% of the time (boss blackjack: 45%). The traditional rules (ties to the banker, naturals 2 to 1) cost about 13% a hand. Numbers in [15](15-balance-report.md).
 

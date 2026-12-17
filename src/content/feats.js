@@ -166,12 +166,12 @@ export const feats = [
   },
   {
     id: 'scrammed', name: 'Out the Door', hint: 'Get past Sal\'s Walk Out with the house price.',
-    unlocks: [], trigger: 'end', first: true,
+    unlocks: ['stans_seven'], trigger: 'end', first: true,
     check: ({ ending }) => ending.id === 'scrammed',
   },
   {
     id: 'home_again', name: 'Home Again', hint: 'Beat Gaetano at his own table and leave with the house.',
-    unlocks: [], trigger: 'end', first: true,
+    unlocks: ['la_matta_nera'], trigger: 'end', first: true,
     check: ({ ending }) => ending.id === 'dawnWin',
   },
   {

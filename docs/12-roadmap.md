@@ -114,7 +114,7 @@ Simplified or left out:
 
 **Status: built, waiting on playtests.** The profile (`havoc:profile:v2`) now keeps feats, seen items, Clout, the Black Book, Respect, corruption and the last 20 suckers. The M2 and M3 leftovers are in too: Favors at the Booth, and Sette e Mezzo at Gaetano's dawn table.
 
-- **Feats:** 22, and 18 of them add an item or drink to the pools ([09](09-meta-progression.md#feats)). 34 items and 3 drinks start locked.
+- **Feats:** 22, and 21 of them add an item or drink to the pools ([09](09-meta-progression.md#feats)). 39 items and 3 drinks start locked.
 - **Clout** at the end of each night, itemized on the ending card. Bots earn about 110–120 on a loss, 360–470 on a win.
 - **The Black Book:** 28 nodes in four branches, 2,860 Clout in all, plus four keystones that need Deeds.
 - **Collection:** every item and drink, locked, unseen or seen, plus feats, past suckers and the record.
@@ -122,6 +122,7 @@ Simplified or left out:
 - **Former players** at the Bar, the next slot machine and the Familiar Face encounter.
 - **Favors:** four of the five planned (no Extension).
 - **Sette e Mezzo:** Gaetano's dawn game, with Italian cards and a Peek cheat ([07](07-more-games.md)).
+- **Italian twins and legendary cards:** Shoe Cards carry into the mazzo at dawn; five legendary cards come from bosses, feats and Introductions ([16](16-italian-cards.md)).
 
 Sim results, Starter house, first-boot pool ([15](15-balance-report.md)): Skilled wins 14% of nights (15% with everything unlocked) and Expert 26% (24%), with cash tables and the feat cap in. The locked items are niche, and bots don't chase them.
 

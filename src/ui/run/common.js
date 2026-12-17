@@ -85,13 +85,14 @@ export function itemCard(id, { params, extra, width = '170px' } = {}) {
   const def = ITEM_BY_ID[id];
   const drink = DRINK_BY_ID[id];
   const rarity = def?.rarity ?? 'common';
-  return h('div', { class: 'run-card bevel-in col', style: { width, borderTop: `5px solid ${RARITY_COLOR[rarity]}` } },
+  return h('div', { class: `run-card bevel-in col${rarity === 'legendary' ? ' legend-card' : ''}`, style: { width, borderTop: `5px solid ${RARITY_COLOR[rarity]}` } },
     h('div', { class: 'row' },
       itemIcon(id, drink ? undefined : RARITY_COLOR[rarity], 36),
       h('div', {}, h('b', {}, def?.name ?? drink?.name ?? id),
         h('div', { class: 'small' }, drink ? 'Drink' : `${rarity[0].toUpperCase()}${rarity.slice(1)}`))),
     h('div', { class: 'small', style: { color: '#555' } }, drink ? 'One use' : describe(`${FAMILY_LABEL[def.family] ?? def.family}${def.game !== 'any' ? ` · ${GAME_NAMES[def.game]}` : ''}`)),
     h('div', { class: 'small grow' }, describe(def?.text ?? drink?.text), params?.pocket !== undefined ? ` On ${params.pocket}.` : ''),
+    def?.twin && def.rarity !== 'legendary' ? h('div', { class: 'small twin-line' }, `At dawn: ${def.twin.name}${def.twin.text ? `, ${def.twin.text}` : ', same effect'}.`) : null,
     extra ?? null);
 }
 

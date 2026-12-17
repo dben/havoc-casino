@@ -318,3 +318,33 @@ describe('engines', () => {
     expect(ENGINES.slots.isOver(s)).toBe(true);
   });
 });
+
+describe('legendary cards from bosses', () => {
+  const beat = (run, extra = {}) => {
+    enterType(run, 'boss');
+    Object.assign(run.state.node, { result: { beaten: true, net: 50000, tier: 2 }, ...extra });
+    run.state.screen = 'table';
+    run.collect();
+    return run.state.node.bossCharms;
+  };
+
+  it("a clean win over Sal offers Sal's Marked Queen; a moved table doesn't", () => {
+    expect(beat(onFloor('MQ-1'))).toContain('marked_queen');
+    expect(beat(onFloor('MQ-2'), { moved: true })).not.toContain('marked_queen');
+  });
+
+  it("Valentina always offers Valentina's Black Queen", () => {
+    const charms = beat(toAct(onFloor('BQ-1'), 2));
+    expect(charms).toContain('black_queen');
+    expect(charms).toHaveLength(3);
+  });
+
+  it('Gaetano never pockets a Shoe Card', () => {
+    const run = toAct(onFloor('GAE-SHOE'), 3);
+    run.state.items = [{ id: 'gilded_ace', state: {} }, { id: 'devils_ace', state: {} }, { id: 'iron_queen', state: {} }];
+    run.state.bankroll = 100000;
+    enterType(run, 'boss');
+    const st = run.state.node.bossState;
+    expect(st.taken).toBe(null);
+  });
+});

@@ -179,7 +179,8 @@ export function rollRewards(stream, opts) {
   };
   const rarity = (min = 0) => RARITIES[Math.max(min, stream.weighted(odds))];
 
-  if (opts.legendary) addItem(pickItem(stream, { rarity: 'legendary', exclude, tag: 'boss', open }));
+  // Introductions: a legendary from outside the pool (a boss charm, or the Devil's Ace).
+  if (opts.legendary) addItem(pickItem(stream, { rarity: 'legendary', exclude, open: INTRODUCTIONS }));
   if (opts.highRoller) {
     addItem(pickItem(stream, { rarity: rarity(), family: 'charm', exclude, open }));
     while (out.length < count) {
@@ -201,8 +202,11 @@ export function rollRewards(stream, opts) {
   return out;
 }
 
+/** What Gaetano's Introductions can offer: boss charms and the Devil's Ace, wherever they're locked. */
+const INTRODUCTIONS = (def) => def.rarity === 'legendary' && (def.tags.includes('boss') || def.unlock === 'introductions');
+
 /** A boss's charms: choose 1 of 3. */
-export const bossCharms = (boss = 'sal') => ITEMS.filter((it) => it.unlock === `boss:${boss}`).map((it) => it.id);
+export const bossCharms = (boss = 'sal') => ITEMS.filter((it) => it.unlock === `boss:${boss}` && it.family === 'charm').map((it) => it.id);
 
 // ---------- Shops ----------
 
