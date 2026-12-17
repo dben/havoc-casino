@@ -118,7 +118,7 @@ export const LINES = {
     ],
     door: [
       '"Leaving so soon? One for the road. House insists."',
-      '"Wait a minute. Nobody walks out with that much without one more round."',
+      '"Wait a minute. Nobody walks out with that much without a few hands of In-Between."',
       '"Where are you going with all that? Sit. One for the road."',
       '"The door\'s right there. You just have to get past me first."',
     ],
@@ -130,7 +130,6 @@ export const LINES = {
     ],
     win: ['"Hm."', '"Lucky."', '"Don\'t get used to it."', '"Fine. That one\'s yours."'],
     loss: ['"House insists."', '"That\'s how it goes."', '"Told you."', '"Sit back down."'],
-    replay: ['"Again."', '"Doesn\'t count. Again."', '"Nobody wins on a tie in my house. Again."'],
     cutOff: [
       '"House rules. Nothing personal."',
       '"You should have left when you had the chance."',

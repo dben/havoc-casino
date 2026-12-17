@@ -37,9 +37,9 @@ export function nodeName(n) {
 }
 
 const BOSS_LINES = {
-  sal: ['Reshuffles every hand, hits soft 17', 'Play all 8 hands. Finish ahead to win his charm'],
-  valentina: ['Names a number before each spin: if the ball lands there, nothing pays', 'Play all 8 spins. Finish ahead to win her charm'],
-  gaetano: ['Dawn. Sette e Mezzo: closest to 7½', 'Each hand he pockets one of your charms', 'Play all 8 hands. Finish ahead to win'],
+  sal: ['Reshuffles every hand, hits soft 17.', 'Play all 8 hands. Finish ahead to win his charm.'],
+  valentina: ['Names a number before each spin: if the ball lands there, nothing pays.', 'Play all 8 spins. Finish ahead to win her charm.'],
+  gaetano: ['Dawn. Sette e Mezzo: closest to 7½.', 'Each hand he pockets one of your charms.', 'Play all 8 hands. Finish ahead to win.'],
 };
 
 /** Short lines describing a node, for map cards and tooltips. */
@@ -62,7 +62,7 @@ export function nodeLines(n, run) {
   }
   if (n.type === 'boss') {
     const floor = nodeMinimum({ type: 'boss' }, 0, act);
-    return [`Min ${money(nodeMinimum(n, bankroll, act))} (10% of your bankroll, at least ${money(floor)})`, ...(BOSS_LINES[n.boss] ?? BOSS_LINES.sal)];
+    return [`Min ${money(nodeMinimum(n, bankroll, act))} (10% of your bankroll, at least ${money(floor)}).`, ...(BOSS_LINES[n.boss] ?? BOSS_LINES.sal)];
   }
   return {
     encounter: ['Someone wants a word.', 'Choices can win or cost cash, items or Heat.'],

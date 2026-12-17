@@ -59,9 +59,9 @@ export const scenes = [
       { text: 'Sal runs the pit on the Main Floor. He\'s sweating through a good shirt, and he\'s been working the same toothpick since the Carter administration.' },
       { by: 'sal', text: '"I know who you came in with. Everybody who talks to Gaetano ends up at my table sooner or later."' },
       { by: 'sal', text: ({ where }) => (where === 'walkout'
-        ? '"You want to walk out with all that? Fine. One for the road first. Win and you go. Lose and you sit back down."'
+        ? '"You want to walk out with all that? Fine. You know In-Between? I deal two, you call the third: between them or outside. Win enough calls and you go. Miss too many and the money stays."'
         : '"My table, my rules. I shuffle every hand, so don\'t bother counting, and the dealer hits soft seventeen. Play eight hands, finish ahead, and you get something from the drawer."') },
-      { by: 'sal', text: '"And if you try to leave with real money, I\'ll be standing in the door. Nothing personal. I just hate watching it go."' },
+      { by: 'sal', text: '"And if you try to leave with real money, I\'ll be standing in the door with a deck of cards. Nothing personal. I just hate watching it go."' },
     ],
   },
   {

@@ -1,6 +1,6 @@
-# 17 — Sal Deals In-Between, Carmine Deals Three Card Poker (plan)
+# 17 — Sal Deals In-Between, Carmine Deals Three Card Poker
 
-> **Status:** planned, not built. Needs the user's sign-off on the choices at the end.
+> **Status:** step 1 built: Sal's Walk Out is In-Between. Steps 2 (Carmine's Three Card Poker) and 3 (poker on the floor) are planned.
 > **Why:** the Walk Out's mini-rounds (one blackjack hand, one roulette spin, one slot pull) are one of the weaker devices in the game. In-Between already has the Walk Out's shape ("win W before losing L"), so it can replace them. Carmine gets Three Card Poker, which also starts poker as a game for the floor.
 
 ## Who plays what
@@ -152,6 +152,15 @@ Built the way doc 07 suggests: deck edits and paytable charms.
 ### Cost
 
 Two to three days: payouts and side bets on the shared pipeline, a table screen, the map node type and rewards, the item hooks generalized from `bj:*` to the card games, poker versions of the 8 items above, the 5 new items, card art reuse, then sim tuning. Carmine's Back Office engine is most of the game logic, so building the Back Office first makes this cheaper.
+
+## As built (step 1)
+
+- `src/run/walkout.js` holds the mood ladder above and a solver over (wins needed, losses left, Passes, Peeks) for the on-screen odds and the careful bots.
+- The In-Between engine gained Peek (`config.peeks`): the next card shows, and the call is then certain unless it matches a post.
+- Exit items as listed, plus the Strategy Card (highlights the best move). Stan's Medal left the Back Office.
+- Old saves caught mid-Walk Out are dealt in at the same mood and score.
+- Whole nights, full sim before → after: Skilled wins 17.4% → 17.3%, Expert 27.8% → 26.2% (its card counting no longer helps at the door), Cheater 19.2% → 18.4%.
+- A Peek is worth about one win: Annoyed 75% → 87%, Calls Gaetano 11% → 18%. Peek is a common Move, so playtests should say whether it stays.
 
 ## Order
 

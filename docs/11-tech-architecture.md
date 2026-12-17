@@ -50,7 +50,7 @@ src/
     run.js                ✓ the run: state, every action, table controller, saved after every action
     map.js                ✓ Act 1 map generation, validation, quirk/bounty/machine decoration
     economy.js            ✓ minimums, fees, session caps, comps, rewards, shop prices, Heat, clock
-    walkout.js            ✓ Sal's Walk Out: moods, odds, rounds
+    walkout.js            ✓ Sal's Walk Out: moods, take-home, the In-Between solver for its odds
   games/
     blackjack/cards.js    ✓ deck, shoe, hand values
     roulette/wheel.js     ✓ pockets, weights, spin

@@ -26,7 +26,7 @@ Blackjack, roulette and slots (3×3 to 5×3); tier 1 ($250k) over 3 acts; the tu
 | 14 | [Expansion Points](14-expansion-points.md) | How each system grows after the MVP, content backlog |
 | 15 | [Balance Report](15-balance-report.md) | Simulator results: edges, RTP, In-Between, Sette e Mezzo and Walk Out odds, whole nights, Clout |
 | 16 | [Italian and Legendary Cards](16-italian-cards.md) | Plan: Shoe Card twins at Gaetano's table, legendary cards, shady dealers, tiered tables |
-| 17 | [Sal and Carmine's Games](17-sal-carmine-games.md) | Plan: In-Between for Sal's Walk Out, Three Card Poker for Carmine and the floor, items across both card games |
+| 17 | [Sal and Carmine's Games](17-sal-carmine-games.md) | Built: In-Between at Sal's Walk Out. Plan: Three Card Poker for Carmine and the floor, items across both card games |
 | — | [Builds](builds.md) | Gaetano's build starters, partners and unlocks |
 | — | [Deals](deals.md) | Gaetano's rope deals |
 | — | [Future Unlockables](future-unlockables.md) | Unbuilt item and build ideas |

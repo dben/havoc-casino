@@ -269,28 +269,28 @@ A **Scram** button appears on the map whenever your net worth is at or above the
 
 Nobody walks out with that much money unnoticed. Sal, the pit boss who has watched you since 8 PM, cuts you off on the way to the door: "Leaving so soon? One for the road. House insists."
 
-The Walk Out is a short, all-or-nothing contest with fixed rules:
+The Walk Out is a short, all-or-nothing contest: Sal deals **In-Between** at the door ([17](17-sal-carmine-games.md)).
 
-- **Format:** win W rounds before you lose L rounds. No money changes hands during the Walk Out; your whole stack rides on the result.
-- **A round:** you pick the game each round. One blackjack hand, one roulette spin on a single bet (won if it pays), or one slot pull. Your rig and charms work as usual.
-- **Slots at the exit:** every exit pull is on one machine that lasts the whole Walk Out, built from your reels. Your Nudge and Hold work, with one session's worth of charges for the entire attempt, except Nudge is capped at 1 per attempt. Hold keeps reels from your last exit pull, even if you played another game in between. Free spins count as a win and don't carry over. A Turn Back resets the machine and its charges for the next attempt.
-- **Sal's rules:** he's a sport about it. Ties at blackjack go to you, a spin landing on 0 or 00 replays unless your bet covers it, and any paying slot line (or free spins) wins the pull. Unrigged, that puts each game at about 50% a round (blackjack about 52% with basic strategy), so the "at 50%" column below is what a player with no rig gets.
+- **Format:** win W calls before you lose L. No money changes hands; your whole stack rides on the result.
+- **A call:** Sal deals two cards face up. **Call** if the third card lands strictly between them, **Call Outside** if it lands outside them. A card matching either one loses.
+- **Passes:** Sal gives you a few for the whole Walk Out. A Pass throws away a pair you don't like.
+- **Exit items:** your rig and charms don't apply at the door, except these. Stan's Medal: +1 Pass. House Key: one win counted. Sal's Pen: one mood calmer. Peek: one look at the next card before you call (Card Mechanic: two). Count Book: call odds from the cards left in Sal's deck. Strategy Card: shows the best move.
 - **Get W wins:** you walk out with everything. Win.
 - **Take L losses:** Sal cuts you off. The run ends (Cut Off) and the money is gone.
-- **Turn Back** (the reverse scram): between any two rounds you can give up the attempt and go back to the floor with your money. Costs +15 Heat, wins so far are lost, and Sal's mood is one step worse next time. You can try again at a later node boundary: Scram stays shut until you finish another node, even across the rope into the next act and through a reload. Backing out of the take-home choice before any round is free and doesn't count.
-- **Odds on screen:** before you start and between rounds, the screen shows your estimated chance per round for each game (from your rig) and your overall chance of getting out. Slot odds count a nudge while you have one; the overall chance counts only the nudges you have left. Hold isn't counted, since its value depends on the reels showing.
+- **Turn Back** (the reverse scram): between any two calls you can give up the attempt and go back to the floor with your money. Costs +15 Heat, wins so far are lost, and Sal's mood is one step worse next time. Not after a Peek, until you've called. You can try again at a later node boundary: Scram stays shut until you finish another node, even across the rope into the next act and through a reload. Backing out of the take-home choice before any call is free and doesn't count.
+- **Odds on screen:** each call's chance on the pair in front of you, and your exact chance of getting out from here with best play (from the In-Between solver, counting your Passes and Peeks).
 
 Sal gets harder the more you try to carry out (your take-home, below). Each band includes its top: exactly 1.5× is still Annoyed. Sal's Pen (the boss charm for beating Sal) starts every Walk Out one mood calmer, never below Annoyed; with a Turn Back the two cancel out.
 
-| Take-home vs. house price | Sal's mood | Format | Chance at 50% per round | Chance at 60% per round | Extra |
-|---------------------------|------------|--------|-------------------------|-------------------------|-------|
-| 1× – 1.5× | Annoyed | Win 2 before losing 3 | 69% | 82% | — |
-| 1.5× – 2× | Sore | Win 3 before losing 3 | 50% | 68% | — |
-| 2× – 4× | Furious | Win 3 before losing 2 | 31% | 48% | One harsh quirk |
-| 4× – 8× | Calls upstairs | Win 4 before losing 2 | 19% | 34% | One of your charms disabled |
-| 8× + | Calls Gaetano | Win 5 before losing 2 | 11% | 23% | Gaetano deals and steals one rig effect |
+| Take-home vs. house price | Sal's mood | Format | Sal's Passes | Never passes | Best play |
+|---------------------------|------------|--------|--------------|--------------|-----------|
+| 1× – 1.5× | Annoyed | Win 3 before losing 2 | 2 | 65% | 75% |
+| 1.5× – 2× | Sore | Win 5 before losing 2 | 2 | 41% | 52% |
+| 2× – 4× | Furious | Win 4 before losing 1 | 2 | 24% | 33% |
+| 4× – 8× | Calls upstairs | Win 5 before losing 1 | 1 | 16% | 21% |
+| 8× + | Calls Gaetano | Win 6 before losing 1 | 0 | 11% | 11% |
 
-The format numbers are first guesses for the sim. The intent: leaving just over the line is a fair fight, leaving with a fortune is a legendary feat, and Turn Back makes every loss the player's own choice to push on.
+With Call Outside the better call wins about 70% of the time, so the formats run longer than a coin-flip game would need, and from Furious on one miss ends it. At Calls Gaetano, Gaetano deals. Before In-Between (M2–M4), each round was one blackjack hand, roulette spin or slot pull of the player's choosing; best play got out 72% / 54% / 35% / 21% / 13% by mood, so the new ladder keeps the same odds. The intent hasn't changed: leaving just over the line is a fair fight, leaving with a fortune is a legendary feat, and Turn Back makes every loss the player's own choice to push on.
 
 #### Take-home
 
@@ -302,7 +302,7 @@ When your net worth is past the Annoyed band, scramming first asks how much you'
 - **Cut Off:** everything is gone, as before.
 - **Turn Back:** you keep every dollar. Sal's next mood follows your next take-home, one step worse per Turn Back.
 - **Sal's Pen:** moods shift one step calmer. When two options land on the same mood, only the larger amount is offered, so with the pen a take-home up to 2× is Annoyed and needs no choice.
-- **Not yet:** backing out of the choice before the first round is free. At dawn there's no backing out.
+- **Not yet:** backing out of the choice before the first call is free. At dawn there's no backing out.
 - **Milestones:** leaving money behind forfeits every High Water milestone above your take-home. Taking everything keeps the usual rule.
 - **Tutorial door:** no choice. Sal is always Annoyed.
 

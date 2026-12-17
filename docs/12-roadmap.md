@@ -66,7 +66,7 @@ Simplified or left out:
 - No Cage and no Favors.
 - The Regular is the only archetype in runs.
 - 7 encounters (the plan said 5) plus the Security Sweep.
-- Walk Out slots collect on their own (no nudges).
+- Walk Out slots collect on their own (no nudges). Since doc 17, Sal deals In-Between instead.
 - Past the rope the night ends on an "Act 1 cleared" screen; vig and Collection wait for Act 2.
 - Free play still lets you leave before the seat minimum.
 - The Test House ($20k) on the Shrine was for testing the Walk Out. M3 removed it.

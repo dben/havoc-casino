@@ -31,7 +31,7 @@ import { timesMult } from '../core/payout.js';
 import { generateMap, tutorialMap, isTable } from './map.js';
 import * as inbetween from '../games/inbetween/engine.js';
 import { createWheel } from '../games/roulette/wheel.js';
-import { MOODS, moodFor, takeHomeOptions, createWalkOut, record, judgeRound, walkOutChanceWithNudges, ROUND_RULES } from './walkout.js';
+import { MOODS, moodFor, takeHomeOptions, createWalkOut, record, walkRules, walkChance, walkChoice, pairOdds } from './walkout.js';
 import {
   ENGINES, HOUSES, START_BANKROLL, CREDIT_LINE, ACTS, ROPES, VIG, BOSSES, BOSS_MINIMUM, rowMinimum, nodeMinimum, nodeMaximum, seatFee,
   SESSION, BOSS_SESSION, BOSS_RULES, PIT_RULES, CROUPIER, EXTRA_HAND_HEAT, CHEAT_HEAT, CAUGHT, RATING_AT, RATINGS, PICKS, compTier, rollRewards, bossCharms, pickItem, randomPocket,
@@ -42,9 +42,7 @@ import {
 const KEY = 'havoc:run:v2';
 // Chosen so Frankie's first blackjack hand is a natural.
 export const TUTORIAL_SEED = 'FRANKIE-12';
-export const WALK_NUDGES = 1; // most nudges a Walk Out's exit machine gets, whatever the rig has
-export const WALK_STAKE = 100; // nominal bet for Walk Out rounds; no money changes hands
-export const WALK_BETS = ['red', 'black', 'odd', 'even', 'low', 'high', 'dozen:1', 'dozen:2', 'dozen:3'];
+const NOMINAL_STAKE = 100; // table limits away from a table node
 /** Gaetano's rope deals (docs/deals.md). */
 export const DEALS = { pawn: 'The Pawn', favor: 'The Favor', partnership: 'The Partnership' };
 export const DEAL_REACH = 2; // most he'll waive past your credit, in the act's boss base minimums
@@ -615,7 +613,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
 
   function tableLimits(game) {
     if (S.node && ['table', 'highroller', 'boss'].includes(S.node.type)) return { game, minimum: S.node.minimum, maximum: S.node.maximum, type: S.node.type };
-    return { game, minimum: WALK_STAKE, maximum: WALK_STAKE };
+    return { game, minimum: NOMINAL_STAKE, maximum: NOMINAL_STAKE };
   }
 
   /**
@@ -657,40 +655,40 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   };
 
   /** Session config: limits, caps, the node's quirk, Stan's trims and the items' setup. */
-  function configFor(game, { walk = false } = {}) {
+  function configFor(game) {
     const t = tableLimits(game);
     const isBoss = S.node?.type === 'boss';
-    const caps = walk ? { rounds: 1, minRounds: 1 } : isBoss ? BOSS_SESSION : S.tutorial ? ENGINES[game].SESSION_DEFAULTS : SESSION[game];
-    const base = { bankroll: walk ? WALK_STAKE * 100 : S.bankroll, minimum: t.minimum, maximum: t.maximum, rounds: caps.rounds, minRounds: caps.minRounds };
-    if (!walk && !isBoss && owns('two_dollar_watch')) base.rounds = Math.min(caps.maxRounds, base.rounds + 2);
+    const caps = isBoss ? BOSS_SESSION : S.tutorial ? ENGINES[game].SESSION_DEFAULTS : SESSION[game];
+    const base = { bankroll: S.bankroll, minimum: t.minimum, maximum: t.maximum, rounds: caps.rounds, minRounds: caps.minRounds };
+    if (!isBoss && owns('two_dollar_watch')) base.rounds = Math.min(caps.maxRounds, base.rounds + 2);
     if (game === 'blackjack') Object.assign(base, { rules: isBoss ? { ...BOSS_RULES } : S.tutorial ? {} : { ...PIT_RULES }, shoeCards: [], charges: {} });
-    // The Black Book's house rules: regular tables only, never a boss or the Walk Out.
-    const regular = !walk && !isBoss;
+    // The Black Book's house rules: regular tables only, never a boss.
+    const regular = !isBoss;
     if (game === 'blackjack' && regular && book('floor_man')) base.rules.surrender = true;
     if (game === 'blackjack' && regular && book('soft_rules')) base.rules.doubleAfterSplit = true;
-    if (game === 'blackjack' && !walk && S.node?.lucky) Object.assign(base.rules, { surrender: true, doubleAfterSplit: true });
-    if (game === 'roulette' && !walk && S.node?.lucky) base.rules.laPartage = true;
+    if (game === 'blackjack' && S.node?.lucky) Object.assign(base.rules, { surrender: true, doubleAfterSplit: true });
+    if (game === 'roulette' && S.node?.lucky) base.rules.laPartage = true;
     // Regular blackjack tables let you stay on past the session's hands, one at a time.
-    if (game === 'blackjack' && !walk && !isBoss && !S.tutorial) base.stayTo = caps.maxRounds;
+    if (game === 'blackjack' && !isBoss && !S.tutorial) base.stayTo = caps.maxRounds;
     if (game === 'roulette') Object.assign(base, { rules: {}, chips: {} });
     if (game === 'roulette' && regular && book('la_partage')) base.rules.laPartage = true;
     if (game === 'roulette' && regular && book('big_board')) base.rules.straightMaxShare = 0.03;
-    if (game === 'roulette' && !walk && S.node?.croupier) Object.assign(base, { bias: S.node.croupier.bias, board: S.node.croupier.board });
+    if (game === 'roulette' && S.node?.croupier) Object.assign(base, { bias: S.node.croupier.bias, board: S.node.croupier.board });
     if (game === 'settemezzo') base.mazzoCards = [];
-    if (game === 'slots') Object.assign(base, { machine: walk ? 'standard' : S.node?.machine ?? 'standard', extraLines: [], stripAdds: { ...S.trims }, middleAdds: {}, nudges: 0, holds: 0 });
-    if (game === 'slots' && !walk) {
+    if (game === 'slots') Object.assign(base, { machine: S.node?.machine ?? 'standard', extraLines: [], stripAdds: { ...S.trims }, middleAdds: {}, nudges: 0, holds: 0 });
+    if (game === 'slots') {
       if (book('v_line')) base.extraLines.push('v');
       if (book('hold_button')) base.holds += 1;
       if (book('nudge_button')) base.nudges += 1;
     }
-    if (!walk) nodeQuirk()?.setup?.(base, nodeQuirk());
+    nodeQuirk()?.setup?.(base, nodeQuirk());
     for (const it of itemsFor(activeItems(), game)) {
       // At Gaetano's table a Shoe Card brings its Italian twin instead of its shoe setup.
       if (game === 'settemezzo' && it.twin) { base.mazzoCards.push(mazzoCard(it)); continue; }
       it.setup?.(base, it);
       if (CHARGED.has(it.family)) for (let i = 0; i < (S.items.find((e) => e.id === it.id)?.up ?? 0); i++) it.setup(base, it);
     }
-    if (game === 'blackjack' && !walk) {
+    if (game === 'blackjack') {
       const rules = { ...ENGINES.blackjack.DEFAULT_RULES, ...base.rules };
       const pitRules = { ...ENGINES.blackjack.DEFAULT_RULES, ...(S.tutorial ? {} : PIT_RULES) };
       if (S.pit && (S.pit.decks !== pitRules.decks || S.pit.penetration !== pitRules.penetration)) S.pit = null; // an older save's shoe
@@ -1392,7 +1390,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     S.office = {
       returnTo,
       caught: !!S.run.caught && S.run.heat < HEAT.office,
-      session: inbetween.createSession({ bankroll: S.bankroll, extraPasses: owns('stans_medal') ? 1 : 0 }, { rng }),
+      session: inbetween.createSession({ bankroll: S.bankroll }, { rng }),
       lastEvents: [],
       taken: [],
       entry: S.bankroll,
@@ -1518,20 +1516,23 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     save();
   }
 
+  /** Exit items: Stan's Medal adds a Pass; Peek (and Card Mechanic) bring Peeks. */
+  const walkPasses = (mood) => mood.passes + (owns('stans_medal') ? 1 : 0);
+  const walkPeeks = () => (owns('peek') ? 1 + (owns('card_mechanic') ? 1 : 0) : 0);
+
+  /** Sal's deal for a mood: In-Between with no money on it. */
+  const walkSessionFor = (mood) => inbetween.createSession(
+    { bankroll: 0, rules: walkRules({ ...mood, passes: walkPasses(mood) }), peeks: walkPeeks() }, { rng });
+
   function beginWalk(mood, { takeHome, leave, door = false, final = false }) {
     const w = {
-      ...createWalkOut(mood), from: S.screen, rules: { ...ROUND_RULES }, disabled: [], session: null, history: [], key: false,
+      ...createWalkOut(mood), from: S.screen, session: walkSessionFor(mood), history: [], key: false,
       final: door || final, takeHome, leave, pen: !door && owns('sals_pen'),
     };
-    if (mood.extra === 'quirk') w.rules.tiesGoToPlayer = false;
-    const stream = rng.stream('walkout');
-    const charms = S.items.filter((e) => ITEM_BY_ID[e.id].family === 'charm').map((e) => e.id);
-    const rig = S.items.filter((e) => layerOf(ITEM_BY_ID[e.id]) === 'rig').map((e) => e.id);
-    if ((mood.extra === 'charmDisabled' || mood.extra === 'gaetanoDeals') && charms.length) w.disabled.push(stream.pick(charms));
-    if (mood.extra === 'gaetanoDeals' && rig.length) w.disabled.push(stream.pick(rig));
     if (owns('house_key')) {
       removeItem('house_key');
       w.wins = 1;
+      w.session.wins = 1;
       w.key = true;
     }
     S.walkout = w;
@@ -1539,160 +1540,61 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     save();
   }
 
-  /** Rough per-round chance by game, for the odds on screen. Furious Sal replays blackjack ties. */
-  function roundOdds(furious = false) {
-    const nudges = walkNudges();
-    const out = { blackjack: furious ? 0.47 : 0.52, roulette: 0.5, slots: slotWalkOdds(), slotNudge: nudges > 0 };
-    out.best = Math.max(out.blackjack, out.roulette, out.slots);
-    // Overall chance from here, counting only the nudges that are left.
-    const base = slotWalkOdds(false);
-    const saved = nudges > 0 ? Math.max(0, out.slots - base) : 0;
-    out.chance = (wins, losses) => walkOutChanceWithNudges(Math.max(out.blackjack, out.roulette), base, saved, wins, losses, nudges);
-    return out;
+  /** A save from before Sal dealt In-Between: deal him in at the same mood, wins and losses kept. */
+  function upgradeWalkout() {
+    const w = S?.walkout;
+    if (w?.phase !== 'play' || w.session?.game === 'inbetween') return;
+    const mood = MOODS.find((m) => m.id === w.mood) ?? MOODS[0];
+    w.session = walkSessionFor(mood);
+    Object.assign(w.session, { wins: w.wins, losses: w.losses });
+    delete w.slots;
+    delete w.game;
+  }
+
+  /** Call chances on the pair in front of you: from Sal's deck with the Count Book, else a fresh deck. */
+  function walkCallOdds(s) {
+    if (s.peeked || owns('count_book')) return { between: inbetween.callChance(s), outside: inbetween.callChance(s, true) };
+    return pairOdds(s.pair);
   }
 
   /**
-   * Chance an exit pull wins (any paying line or free spins), sampled so wide grids stay cheap.
-   * Counts a nudge when one is left on the exit machine; Hold depends on the grid, so it isn't counted.
-   */
-  const slotOddsCache = new Map();
-  /** Nudges left for exit pulls: on the exit machine once used, else what the rig would bring. */
-  function walkNudges() {
-    try {
-      return (S.walkout?.slots ?? ENGINES.slots.createSession(walkSlotsConfig(), { rng: createRng('odds') })).charges.nudge;
-    } catch {
-      return 0;
-    }
-  }
-  function slotWalkOdds(nudge = walkNudges() > 0) {
-    try {
-      const m = S.walkout?.slots ?? ENGINES.slots.createSession(walkSlotsConfig(), { rng: createRng('odds') });
-      const key = `${m.reels.map((r) => r.join('')).join('|')}:${m.rows}:${m.lines.length}:${nudge}`;
-      if (!slotOddsCache.has(key)) {
-        const stream = createRng('walk-odds').stream('mc');
-        const wins = (stops) => {
-          const e = ENGINES.slots.evaluateGrid(ENGINES.slots.gridFromStops(m.reels, stops, m.rows), m.lines, m.paytable);
-          return e.pays > 0 || e.scatters >= 3;
-        };
-        const N = 3000;
-        let hits = 0;
-        for (let k = 0; k < N; k++) {
-          const stops = m.reels.map((r) => stream.int(r.length));
-          let ok = wins(stops);
-          for (let i = 0; !ok && nudge && i < stops.length; i++) {
-            for (const d of [1, m.reels[i].length - 1]) {
-              const t = stops.slice();
-              t[i] = (t[i] + d) % m.reels[i].length;
-              if (wins(t)) { ok = true; break; }
-            }
-          }
-          if (ok) hits++;
-        }
-        slotOddsCache.set(key, Math.min(0.95, hits / N));
-      }
-      return slotOddsCache.get(key);
-    } catch {
-      return 0.45;
-    }
-  }
-
-  /**
-   * The odds on screen. During a Walk Out: per round by game, and overall from here.
-   * During the take-home choice: the overall chance for each option, in `options`.
+   * The odds on screen. During the take-home choice: the chance for each option, in `options`.
+   * During a Walk Out: the chance for each call on this pair, and the chance to get out from here.
+   * With the Strategy Card, `advice` is the best move.
    */
   function walkOdds() {
     const w = S.walkout;
     if (w?.phase === 'choose') {
       const key = owns('house_key') ? 1 : 0;
-      const out = roundOdds();
-      out.options = w.options.map((o) => roundOdds(o.mood.extra === 'quirk').chance(o.mood.wins - key, o.mood.losses));
-      out.overall = null;
-      return out;
+      return {
+        options: w.options.map((o) => walkChance({ wins: o.mood.wins - key, losses: o.mood.losses, passes: walkPasses(o.mood), peeks: walkPeeks() })),
+        overall: null,
+      };
     }
-    const out = roundOdds(w?.rules.tiesGoToPlayer === false);
-    out.overall = w ? out.chance(w.need - w.wins, w.limit - w.losses) : null;
-    return out;
+    const s = w.session;
+    const odds = walkCallOdds(s);
+    const choice = walkChoice(w.need - w.wins, w.limit - w.losses, s.passesLeft, s.peeksLeft, odds.between, odds.outside, !s.peeked);
+    return { ...odds, overall: choice.value, advice: owns('strategy_card') ? choice.type : null, counted: owns('count_book') };
   }
 
-  /**
-   * The exit machine: one slots session for the whole Walk Out, so Hold can keep reels from
-   * the last exit pull and the rig's Nudge and Hold charges last the attempt, like one session.
-   * No money changes hands, so its bankroll and length are nominal. Nudges are capped at
-   * WALK_NUDGES: any paying line wins an exit round, so each nudge is worth about +33 points.
-   */
-  const walkSlotsConfig = () => {
-    const cfg = configFor('slots', { walk: true });
-    return { ...cfg, nudges: Math.min(WALK_NUDGES, cfg.nudges), bankroll: 1e9, rounds: 1e6, minRounds: 0 };
-  };
-
-  /** The session the current Walk Out round is played on. */
-  const walkSession = (w) => (w?.game === 'slots' ? w.slots : w?.session) ?? null;
-
-  /** A round still waiting on a decision (a blackjack hand, or a pull that can still be nudged). */
-  function roundLive(w) {
-    const s = walkSession(w);
-    if (!s) return false;
-    return w.game === 'slots' ? s.phase === 'adjust' : !ENGINES[s.game].isOver(s);
-  }
-
-  /**
-   * Start a Walk Out round. Roulette needs a bet id from WALK_BETS. Slots take
-   * { hold: [reel indexes] } to keep reels from the last exit pull.
-   */
-  function walkRound(game, opt) {
-    const w = S.walkout;
-    if (S.screen !== 'walkout' || w.phase !== 'play') fail('No Walk Out in progress');
-    if (roundLive(w)) fail('Finish this round first');
-    const log = [];
-    const env = envFor(game, log);
-    w.game = game;
-    let events;
-    if (game === 'blackjack') {
-      w.session = ENGINES.blackjack.createSession(configFor(game, { walk: true }), env);
-      events = ENGINES.blackjack.apply(w.session, { type: 'bet', amount: WALK_STAKE }, env);
-    } else if (game === 'roulette') {
-      if (!WALK_BETS.includes(opt)) fail('Pick one even-money or dozen bet');
-      w.session = ENGINES.roulette.createSession(configFor(game, { walk: true }), env);
-      events = ENGINES.roulette.apply(w.session, { type: 'spin', bets: [{ id: opt, amount: WALK_STAKE }] }, env);
-    } else {
-      w.session = null;
-      w.slots ??= ENGINES.slots.createSession(walkSlotsConfig(), env);
-      const hold = opt?.hold ?? [];
-      if (hold.length && (w.slots.charges.hold <= 0 || !w.slots.grid)) fail('No Hold left');
-      if (hold.length >= w.slots.reels.length) fail('Leave at least one reel free to spin');
-      events = ENGINES.slots.apply(w.slots, { type: 'pull', lineBet: w.slots.unit, ...(hold.length ? { hold } : {}) }, env);
-    }
-    return walkJudge(events, log);
-  }
-
-  /** A decision inside a Walk Out round: blackjack moves, or a slot Nudge or Collect. */
+  /** A move at Sal's table: call, callOutside, pass or peek. */
   function walkAct(action) {
     const w = S.walkout;
-    if (!roundLive(w)) fail('No round in play');
-    const log = [];
-    const events = ENGINES[w.game].apply(walkSession(w), action, envFor(w.game, log));
-    return walkJudge(events, log);
-  }
-
-  function walkJudge(events, log) {
-    const w = S.walkout;
-    endEffects();
-    const done = events.some((e) => e.type === 'settle' || e.type === 'spin');
+    if (S.screen !== 'walkout' || w?.phase !== 'play') fail('No Walk Out in progress');
+    const events = inbetween.apply(w.session, action, { rng });
+    const call = events.find((e) => e.type === 'call');
     let result = null;
-    if (done) {
-      result = judgeRound(w.game, events, w.rules);
-      w.history.push({ game: w.game, result });
-      if (result !== 'replay') record(w, result);
-      // Free spins don't carry over: a trigger already won the round.
-      if (w.game === 'slots') w.slots.freeSpins = 0;
-      else w.session.phase = 'over';
+    if (call) {
+      result = call.win ? 'win' : 'loss';
+      w.history.push({ result, pair: call.pair, third: call.third, outside: call.outside });
+      record(w, result);
       if (w.phase === 'over') {
         if (w.result === 'out') leaveBehind(w.leave);
         end(w.result === 'out' ? 'scrammed' : 'cutOff');
       }
     }
     save();
-    return { events, log, result };
+    return { events, result };
   }
 
   /** Getting out with less than you have: the rest stays with the casino, cash first, then the box. */
@@ -1708,7 +1610,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     const w = S.walkout;
     if (S.screen !== 'walkout' || w.phase !== 'play') fail('No Walk Out in progress');
     if (w.final) fail('No turning back now');
-    if (roundLive(w)) fail('Finish this round first');
+    if (w.session.peeked) fail('You peeked: make your call first');
     addHeat(15);
     S.turnBacks++;
     S.scramLock = true;
@@ -1950,6 +1852,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     collect,
   };
 
+  upgradeWalkout();
+
   return {
     get state() { return S; },
     get rng() { return rng; },
@@ -2028,9 +1932,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     walkOdds,
     walkChoose,
     walkCancel,
-    walkRound,
     walkAct,
-    walkSession: () => walkSession(S.walkout),
+    walkSession: () => S.walkout?.session ?? null,
     turnBack,
     ropeNeeded,
     ropeHave,

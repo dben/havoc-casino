@@ -21,6 +21,7 @@ import { policies as ibBots } from '../../src/games/inbetween/policies.js';
 import { policies as smBots } from '../../src/games/settemezzo/policies.js';
 import { ENCOUNTER_BY_ID } from '../../src/content/encounters.js';
 import { ITEM_BY_ID } from '../../src/content/items/index.js';
+import { walkChoice } from '../../src/run/walkout.js';
 import { QUIRK_BY_ID } from '../../src/content/quirks.js';
 
 const RARITY_SCORE = { common: 2, uncommon: 4, rare: 6, legendary: 8 };
@@ -350,21 +351,12 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
           const opts = w.options;
           const pick = st.randomPicks ? stream.pick(opts) : st.careful ? opts[0] : opts.at(-1);
           run.walkChoose(pick.amount);
-        } else if (w.game === 'slots' && w.slots?.phase === 'adjust') {
-          // An exit pull waiting on a nudge: careful bots nudge like Skilled, the rest collect.
-          const m = w.slots;
-          run.walkAct(st.careful ? slBots.skilled(m, ENGINES.slots.legalActions(m)) : { type: 'collect' });
-        } else if (w.session && w.session.phase !== 'over' && w.game === 'blackjack') {
-          const ses = w.session;
-          run.walkAct(bjBots.skilled(ses, ENGINES.blackjack.legalActions(ses), stream));
         } else if (st.careful) {
+          // Careful bots play Sal's table like the solver, with the odds the player can see.
+          const ses = w.session;
           const odds = run.walkOdds();
-          const game = ['blackjack', 'roulette', 'slots'].reduce((a, b) => (odds[b] > odds[a] ? b : a));
-          // Slots: hold whatever Skilled would hold on the exit machine.
-          const m = w.slots;
-          const hold = game === 'slots' && m?.grid ? slBots.skilled(m, ENGINES.slots.legalActions(m)).hold : undefined;
-          run.walkRound(game, game === 'roulette' ? 'red' : { hold });
-        } else run.walkRound('blackjack');
+          run.walkAct({ type: walkChoice(w.need - w.wins, w.limit - w.losses, ses.passesLeft, ses.peeksLeft, odds.between, odds.outside, !ses.peeked).type });
+        } else run.walkAct(ibBots.casual(w.session, []));
         break;
       }
       case 'actEnd': {

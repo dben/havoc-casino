@@ -159,27 +159,14 @@ if (only === 'all' || only === 'settemezzo') {
 }
 
 if (only === 'all' || only === 'walkout') {
-  const R = n(200_000);
-  const odds = {};
-  const rows = [];
-  for (const b of sim.BOTS) {
-    const strict = sim.walkOutRoundOdds(b, R, { seed, rules: sim.STRICT_RULES });
-    odds[b] = sim.walkOutRoundOdds(b, R, { seed });
-    rows.push([b, ...['blackjack', 'roulette', 'slots'].map((g) => `${pct(strict[g], 1)} → **${pct(odds[b][g], 1)}**`)]);
-  }
-  section(`Walk Out: chance to win one round, strict → Sal's rules (${R.toLocaleString()} rounds per game)`, timed(() => table(
-    ['Bot', 'Blackjack', 'Roulette', 'Slots'], rows,
-  )) + "\n\nStrict: pushes replay, a slot pull must return the bet. Sal's rules: ties go to the player, 0 and 00 replay unless your bet covers them, any slot win counts. Roulette is one spin on a single bet.");
-
   const A = n(100_000);
-  const moods = [];
-  for (const b of sim.BOTS) {
-    for (const r of sim.walkOut(b, A, odds[b], { seed })) moods.push([r.mood, `W${r.wins} L${r.losses}`, b, pct(r.success, 1), pct(r.formula, 1)]);
-  }
-  moods.push(...sim.MOODS.map((m) => [m.name, `W${m.wins} L${m.losses}`, 'docs at 50% / 60%', pct(sim.walkOutChance(0.5, m.wins, m.losses), 0), pct(sim.walkOutChance(0.6, m.wins, m.losses), 0)]));
-  section(`Walk Out: chance to get out under Sal's rules, by mood (${A.toLocaleString()} attempts)`, timed(() => table(
-    ['Mood', 'Format', 'Bot', 'Simulated', 'Formula'], moods,
-  )) + '\n\nRandom picks a game at random each round, Casual always plays roulette, Skilled and Expert play their best game. No rig: these are the odds before items.');
+  const res = Object.fromEntries(sim.BOTS.map((b) => [b, sim.walkOut(b, A, { seed })]));
+  const peek = sim.walkOut('skilled', A, { seed, peeks: 1 });
+  const rows = sim.MOODS.map((m, i) => [m.name, `W${m.wins} L${m.losses}`, String(m.passes),
+    ...sim.BOTS.map((b) => pct(res[b][i].success, 1)), pct(res.skilled[i].solver, 1), pct(peek[i].success, 1)]);
+  section(`Walk Out: chance to get out, by mood (${A.toLocaleString()} attempts)`, timed(() => table(
+    ['Mood', 'Format', "Sal's Passes", ...sim.BOTS.map((b) => b[0].toUpperCase() + b.slice(1)), 'Solver', 'Skilled with a Peek'], rows,
+  )) + "\n\nSal deals In-Between with Call Outside. Random calls at random; Casual never passes and takes the call that covers more ranks; Skilled plays the solver's best move on fresh-deck odds; Expert uses the cards left in Sal's deck (what the Count Book shows). Before the In-Between Walk Out (doc 17), Skilled got out 72% / 54% / 35% / 21% / 13% by mood.");
 }
 
 if (only === 'all' || only === 'items') {

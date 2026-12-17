@@ -14,7 +14,7 @@
 | In-Between calls (M0 sim) | Call Between or Call Outside; a card matching either post loses. Keeps the W5 L2 format playable (about 41% careless, 57% optimal) | [07](07-more-games.md), [15](15-balance-report.md) |
 | Slots tuning (M0 sim) | Pays raised about 3× for 88–90% RTP on 3×3; Scatters count on the first three reels; Nudge starts at 1 charge | [06](06-slots.md), [15](15-balance-report.md) |
 | Card counting | One pit shoe per act shared by every blackjack table, moved on between visits; the Count Book shows the pit count on the map | [04](04-blackjack.md) |
-| Walk Out rounds | Sal's rules: ties go to the player, green pockets replay unless covered, any slot win counts. Unrigged rounds are about 50% | [02](02-run-structure.md) |
+| Walk Out rounds | Sal deals In-Between at the door (doc 17). Before that: ties to the player, green pockets replay unless covered, any slot win counts | [02](02-run-structure.md) |
 | Walk Out format | Win W before losing L, player picks the game, odds on screen. First version as written | [02](02-run-structure.md) |
 | Rope loans | Skip their first vig. Before this, any rope loan over $8k passed the $10k credit line once vig was added, so Collection followed automatically (14% of sim nights; 1% after) | [02](02-run-structure.md), [03](03-economy.md) |
 | Wilds | Wild Card (now rare) and the Loose wilds quirk add their Wild to the middle reel only. A Wild on every reel took a machine from 89% to about 150%, which was most of the late slots surplus, not stacked Mults | [06](06-slots.md), [08](08-run-items.md), [15](15-balance-report.md) |
@@ -58,7 +58,7 @@
 
 - **Favors.** Four built (Extension isn't). Bots don't take them, so the sim says nothing about their value yet.
 - **Archetypes.** All three are selectable ([09](09-meta-progression.md)). Nonna Rosa starts with Nudge and the V Line until Clover symbols exist. The unlock lines (beat Sal; 30 paid pulls) need playtesting.
-- **Walk Out slots.** Nudge and Hold work at the exit (one session's charges per attempt), with Nudge capped at 1 per attempt for now. A nudge lifts an exit pull from about 44% to 77% on 3×3 and from 25% to 65% on wider grids; uncapped, a Lever Arm build (3+ nudges) got out of Annoyed or Sore almost every time. Playtests should say whether the cap can rise, or whether a nudged win should replay instead. Without controls, wider grids still exit worse than 3×3.
+- ~~**Walk Out slots.**~~ Gone: Sal deals In-Between at the door ([17](17-sal-carmine-games.md)). Open instead: whether Peek at the door (about one extra win) is too strong for a common Move.
 - ~~**Sette e Mezzo** rig items going quiet at dawn.~~ Resolved: Shoe Cards have Italian twins in the mazzo, plus five legendary cards ([16](16-italian-cards.md)). Gaetano's table now returns about 21% of the stake (was 13%).
 
 ### M4

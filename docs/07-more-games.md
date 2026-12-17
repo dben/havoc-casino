@@ -2,7 +2,7 @@
 
 The three base games ship first. Additional games join the map pool as collection unlocks, which adds variety and gives long-term players new rigs to build. Each new game needs an engine, a rig concept, rig items, and table bounties.
 
-Two special games exist only for specific moments: **Sette e Mezzo** (Gaetano's Act 3 table) and **In-Between** (the Back Office at Heat 100).
+Two special games exist only for specific moments: **Sette e Mezzo** (Gaetano's Act 3 table) and **In-Between** (the Back Office at Heat 100, and Sal's Walk Out).
 
 > **Scope**
 > - **MVP:** In-Between (the Back Office). Sette e Mezzo if time allows; otherwise Gaetano's dawn table uses blackjack with his house rules.
@@ -19,9 +19,11 @@ Played only when Heat reaches 100, against Carmine, Gaetano's enforcer. Based on
 - You get **3 Passes** for the whole game. Running out means you must call whatever comes.
 - **Each lost call costs 15% of your bankroll**, whatever the final result.
 - **Win:** keep everything. **Lose:** Carmine takes one Cheat item of your choice, or you owe Gaetano 25% of the bankroll you walked in with. Either way, Heat drops to 40 and the run continues.
-- Your rig and charms don't apply at his table. A few rare items do (Stan's Medal: +1 Pass).
+- Your rig and charms don't apply at his table.
 
 The skill is in deciding when to spend a Pass and which call to make. Target win rate: about 30% for a careless player and 50% or more for a careful one. The M0 sim measured about 41% for a player who never passes and about 57% for optimal play ([15](15-balance-report.md)). Call Outside was added after that sim: with Call Between only, even perfect play won about 3.5% of the time.
+
+**At Sal's Walk Out (built).** Sal deals the same game at the door, with no money on it and his own formats by mood ([02](02-run-structure.md#scram-sals-walk-out)). Peek (the blackjack Move) shows the next card before you call. Carmine moves to Three Card Poker next ([17](17-sal-carmine-games.md)).
 
 ## Sette e Mezzo (Gaetano's game)
 

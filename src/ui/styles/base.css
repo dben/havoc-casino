@@ -560,3 +560,4 @@ button.hint { outline: 2px solid #f2c14e; outline-offset: -2px; background: #fff
   .card-legend svg { animation: legend-glow 2.4s ease-in-out infinite; }
   @keyframes legend-glow { 50% { filter: drop-shadow(0 0 8px rgba(255, 200, 70, 1)); } }
 }
+button.advised { box-shadow: 0 0 0 3px #f0c020; }

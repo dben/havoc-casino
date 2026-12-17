@@ -399,7 +399,7 @@ export const charms = [
   {
     id: 'stans_medal',
     name: "Stan's Medal",
-    text: '+1 Pass at the Back Office.',
+    text: '+1 Pass at Sal\'s Walk Out.',
     game: 'any',
     family: 'aid',
     rarity: 'rare',

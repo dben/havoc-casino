@@ -89,7 +89,7 @@ Each game is a module under `src/games/<name>/` that follows one contract:
 | `policies.js` | Sim bot policies for Random, Casual, Skilled, Expert |
 | `content/` | Rig items, abilities, quirks, bounties for this game |
 
-Registering a game adds it to the map's game weights, the Walk Out game picker, and the collection.
+Registering a game adds it to the map's game weights and the collection.
 
 **Planned order:** Craps, Three Card Poker, Baccarat, Big Six, Keno, Video Poker (see [07](07-more-games.md)).
 

@@ -29,11 +29,11 @@ export const TUTORIAL_TIPS = {
   ],
   door: [
     'Last stop. Frankie\'s night ends here, win or lose. A full night runs three acts, from 8 PM to dawn.',
-    'To win, you walk out past Sal with the house price in hand. He makes you win rounds before you lose too many.',
+    'To win, you walk out past Sal with the house price in hand. He deals a few hands of In-Between first.',
     'Short of the price? Gaetano will cover the gap. You still owe him.',
   ],
   walkout: [
-    'Win 2 rounds before you lose 3. Pick the game each round; the odds for each are on screen. Your items still work.',
+    'Sal deals two cards. Call if the next one lands between them, or Call Outside. Win 3 calls before you lose 2. Pass skips a pair you don\'t like; the odds are on screen.',
   ],
   reward: [
     'Pick one reward or skip. Charms work at every table; rig items work at one game. You hold 6 charms.',

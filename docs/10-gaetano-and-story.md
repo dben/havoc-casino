@@ -189,7 +189,7 @@ Each ending has a short illustrated card with the sucker's name and story, and a
 
 | Boss | Act | Personality | Mechanic |
 |------|-----|-------------|----------|
-| Sal, the Pit Boss | 1 + Walk Out | Sweaty, suspicious, has seen it all | Act 1: blackjack, reshuffles every hand, hits soft 17. Exit: the Walk Out ([02](02-run-structure.md)) |
+| Sal, the Pit Boss | 1 + Walk Out | Sweaty, suspicious, has seen it all | Act 1: blackjack, reshuffles every hand, hits soft 17. Exit: the Walk Out, In-Between at the door ([02](02-run-structure.md)) |
 | Countess Valentina | 2 | European aristocrat, possibly fake | Roulette. Each spin she voids one pocket (shown before betting) |
 | Big Lou | 2 (alt) | Whale who plays the slots for fun | Slots race: beat his total over 20 pulls |
 | The Twins | 2 (alt) | Identical dealers, one honest | Blackjack with two dealers; guess which one deals |

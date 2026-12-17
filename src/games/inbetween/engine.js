@@ -5,6 +5,8 @@
 // them, Call Outside if it lands outside them, or Pass. A card matching either
 // of Carmine's cards loses both calls. Win N calls before losing M. Each lost
 // call costs a share of the bankroll. Rules are data so the sim can compare formats.
+// Sal's Walk Out deals the same game with its own rules: no money, and Peek
+// (config.peeks) shows the next card before you call.
 
 import { createDeck } from '../blackjack/cards.js';
 
@@ -27,6 +29,8 @@ export function createSession(config, env) {
     wins: 0,
     losses: 0,
     passesLeft: (config.rules?.passes ?? DEFAULT_RULES.passes) + (config.extraPasses ?? 0),
+    peeksLeft: config.peeks ?? 0,
+    peeked: null, // the next card, once you Peek at it
     deck: [],
     pos: 0,
     pair: null,
@@ -46,7 +50,17 @@ function draw(s, env) {
   return s.deck[s.pos++];
 }
 
+/** The next card without drawing it: what a Peek shows. */
+function nextCard(s, env) {
+  if (s.pos >= s.deck.length) {
+    s.deck = env.rng.stream('inbetween').shuffle(createDeck());
+    s.pos = 0;
+  }
+  return s.deck[s.pos];
+}
+
 function dealPair(s, env) {
+  s.peeked = null;
   // Reshuffle between pairs when fewer than three cards remain.
   if (s.deck.length - s.pos < 3) s.pos = s.deck.length;
   const a = draw(s, env);
@@ -64,6 +78,7 @@ export function legalActions(s) {
   const acts = [{ type: 'call' }];
   if (s.rules.outside) acts.push({ type: 'callOutside' });
   if (s.passesLeft > 0) acts.push({ type: 'pass' });
+  if (s.peeksLeft > 0 && !s.peeked) acts.push({ type: 'peek' });
   return acts;
 }
 
@@ -71,6 +86,10 @@ export function legalActions(s) {
 export function callChance(s, outside = false) {
   const lo = rankValue(s.pair[0]);
   const hi = rankValue(s.pair[1]);
+  if (s.peeked) {
+    const v = rankValue(s.peeked);
+    return (outside ? v < lo || v > hi : v > lo && v < hi) ? 1 : 0;
+  }
   const rest = s.deck.length - s.pos >= 1 ? s.deck.slice(s.pos) : createDeck();
   let good = 0;
   for (const c of rest) {
@@ -83,6 +102,12 @@ export function callChance(s, outside = false) {
 export function apply(s, action, env) {
   const events = [];
   if (!legalActions(s).some((a) => a.type === action.type)) throw new Error(`Illegal In-Between action ${action.type}`);
+  if (action.type === 'peek') {
+    s.peeksLeft--;
+    s.peeked = nextCard(s, env);
+    events.push({ type: 'peek', card: s.peeked });
+    return events;
+  }
   if (action.type === 'pass') {
     s.passesLeft--;
     events.push({ type: 'pass', pair: s.pair });
@@ -102,6 +127,7 @@ export function apply(s, action, env) {
     s.bankroll -= cost;
     s.lost += cost;
   }
+  s.peeked = null;
   events.push({ type: 'call', outside: action.type === 'callOutside', pair: s.pair, third, win });
   if (s.wins >= s.rules.wins || s.losses >= s.rules.losses) {
     s.phase = 'over';

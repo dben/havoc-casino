@@ -15,7 +15,7 @@ import { policies as smBots } from '../../src/games/settemezzo/policies.js';
 import { createWheel, MAGNET_WEIGHT } from '../../src/games/roulette/wheel.js';
 import { buildStrip, createReels } from '../../src/games/slots/reels.js';
 import { busFor } from '../../src/content/items/index.js';
-import { MOODS, walkOutChance, createWalkOut, record, judgeRound, ROUND_RULES, STRICT_RULES } from '../../src/run/walkout.js';
+import { MOODS, walkOutChance, walkRules, walkChance, walkChoice, pairOdds } from '../../src/run/walkout.js';
 
 export const BOTS = ['random', 'casual', 'skilled', 'expert'];
 const BIG = 1e12;
@@ -167,82 +167,33 @@ export const inBetweenOptimal = (rules = {}) => {
 // ---------- Walk Out ----------
 
 /**
- * One Walk Out round per game, judged by the round rules in src/run/walkout.js:
- * one blackjack hand, one roulette spin on a single bet, one slot pull. Replays loop.
+ * Sal's Walk Out per mood: In-Between at the door, no money on it. Random and Casual play their
+ * In-Between policies; Skilled plays the Walk Out solver on fresh-deck odds, Expert on the
+ * cards left in Sal's deck (the Count Book). `peeks` gives each attempt that many Peeks.
  */
-function walkOutGames(bot, seed, rules, sample = 'odds') {
-  const rng = createRng(`${seed}:wo:${sample}:${bot}`);
-  const env = { rng };
-  const stream = rng.stream('bot');
-  const bjs = bj.createSession({ bankroll: BIG, minimum: MIN, rounds: Infinity, minRounds: Infinity }, env);
-  const rls = rl.createSession({ bankroll: BIG, minimum: MIN, rounds: Infinity, minRounds: Infinity });
-  // Every bot plays the same machine: a machine's hit rate depends on its symbol order.
-  const strips = createReels(createRng(`${seed}:wo-machine`).stream('machine'), 3, buildStrip(sl.MACHINES.standard.counts));
-  const sls = sl.createSession({ bankroll: BIG, minimum: 25, minRounds: Infinity, rounds: Infinity, strips }, env);
-  const until = (fn) => {
-    for (;;) {
-      const r = fn();
-      if (r !== 'replay') return r === 'win';
-    }
-  };
-  return {
-    blackjack: () => until(() => {
-      // Walk Out hands are always the table minimum; the bot only plays the hand.
-      const events = bj.apply(bjs, { type: 'bet', amount: MIN }, env);
-      while (bjs.phase !== 'bet') events.push(...bj.apply(bjs, bjBots[bot](bjs, bj.legalActions(bjs), stream), env));
-      return judgeRound('blackjack', events, rules);
-    }),
-    roulette: () => until(() => {
-      const a = rlBots[bot](rls, rl.legalActions(rls), stream);
-      const bets = a.type === 'spin' ? [a.bets[0]] : [{ id: 'red', amount: MIN }];
-      return judgeRound('roulette', rl.apply(rls, { type: 'spin', bets }, env), rules);
-    }),
-    slots: () => until(() => {
-      const events = [];
-      do events.push(...sl.apply(sls, slBots[bot](sls, sl.legalActions(sls), stream), env));
-      while (sls.phase === 'adjust');
-      // Free spins awarded on a Walk Out pull don't extend the round.
-      sls.freeSpins = 0;
-      return judgeRound('slots', events, rules);
-    }),
-  };
-}
-
-/** Per-round win chance of each game for a bot. */
-export function walkOutRoundOdds(bot, rounds, { seed = 'sim', rules = ROUND_RULES } = {}) {
-  const games = walkOutGames(bot, seed, rules);
-  const out = {};
-  for (const [name, play] of Object.entries(games)) {
-    let w = 0;
-    for (let i = 0; i < rounds; i++) if (play()) w++;
-    out[name] = w / rounds;
-  }
-  return out;
-}
-
-/**
- * Walk Out success per mood. Random picks a game at random each round, Casual always
- * plays roulette, Skilled and Expert play the game with the best odds for them.
- */
-export function walkOut(bot, attempts, odds, { seed = 'sim', rules = ROUND_RULES } = {}) {
-  const games = walkOutGames(bot, seed, rules, 'play');
-  const pick = createRng(`${seed}:wo-pick:${bot}`).stream('pick');
-  const names = Object.keys(games);
-  const best = names.reduce((a, b) => (odds[b] > odds[a] ? b : a));
-  const choose = () => (bot === 'random' ? pick.pick(names) : bot === 'casual' ? 'roulette' : best);
+export function walkOut(bot, attempts, { seed = 'sim', peeks = 0 } = {}) {
+  const env = { rng: createRng(`${seed}:walkout:${bot}:${peeks}`) };
+  const stream = env.rng.stream('policy');
   return MOODS.map((mood) => {
     let out = 0;
     for (let i = 0; i < attempts; i++) {
-      const w = createWalkOut(mood);
-      while (w.phase === 'play') record(w, games[choose()]() ? 'win' : 'loss');
-      if (w.result === 'out') out++;
+      const s = ib.createSession({ bankroll: 0, rules: walkRules(mood), peeks }, env);
+      while (!ib.isOver(s)) {
+        let a;
+        if (bot === 'skilled' || bot === 'expert') {
+          const counted = bot === 'expert' || s.peeked;
+          const o = counted ? { between: ib.callChance(s), outside: ib.callChance(s, true) } : pairOdds(s.pair);
+          a = { type: walkChoice(mood.wins - s.wins, mood.losses - s.losses, s.passesLeft, s.peeksLeft, o.between, o.outside, !s.peeked).type };
+        } else a = ibBots[bot](s, ib.legalActions(s).filter((x) => x.type !== 'peek'), stream);
+        ib.apply(s, a, env);
+      }
+      if (s.won) out++;
     }
-    const p = bot === 'random' ? names.reduce((a, n) => a + odds[n], 0) / names.length : odds[choose()];
-    return { mood: mood.name, wins: mood.wins, losses: mood.losses, success: out / attempts, formula: walkOutChance(p, mood.wins, mood.losses) };
+    return { mood: mood.name, wins: mood.wins, losses: mood.losses, passes: mood.passes, success: out / attempts, solver: walkChance({ ...mood, peeks }) };
   });
 }
 
-export { MOODS, walkOutChance, ROUND_RULES, STRICT_RULES };
+export { MOODS, walkOutChance };
 
 // ---------- Items ----------
 

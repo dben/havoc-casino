@@ -1,49 +1,66 @@
-// Sal's Walk Out (docs/02-run-structure.md, "Scram"). Win W rounds before
-// losing L. No money changes hands; the whole stack rides on the result.
+// Sal's Walk Out (docs/02-run-structure.md, "Scram"). Sal deals In-Between at the door:
+// win W calls before losing L. No money changes hands; the whole stack rides on the result.
 
+import { SPREADS, pBetween, pOutside, rankDiff } from '../games/inbetween/policies.js';
+
+/**
+ * Sal's moods, by take-home over the house price. Call Outside makes a call about a 70%
+ * shot, so the formats run longer than a coin-flip game would need, and from Furious on
+ * one miss ends it. Passes are Sal's, for the whole Walk Out (docs/17-sal-carmine-games.md).
+ */
 export const MOODS = [
-  { id: 'annoyed', name: 'Annoyed', upTo: 1.5, wins: 2, losses: 3 },
-  { id: 'sore', name: 'Sore', upTo: 2, wins: 3, losses: 3 },
-  { id: 'furious', name: 'Furious', upTo: 4, wins: 3, losses: 2, extra: 'quirk' },
-  { id: 'upstairs', name: 'Calls upstairs', upTo: 8, wins: 4, losses: 2, extra: 'charmDisabled' },
-  { id: 'gaetano', name: 'Calls Gaetano', upTo: Infinity, wins: 5, losses: 2, extra: 'gaetanoDeals' },
+  { id: 'annoyed', name: 'Annoyed', upTo: 1.5, wins: 3, losses: 2, passes: 2 },
+  { id: 'sore', name: 'Sore', upTo: 2, wins: 5, losses: 2, passes: 2 },
+  { id: 'furious', name: 'Furious', upTo: 4, wins: 4, losses: 1, passes: 2 },
+  { id: 'upstairs', name: 'Calls upstairs', upTo: 8, wins: 5, losses: 1, passes: 1 },
+  { id: 'gaetano', name: 'Calls Gaetano', upTo: Infinity, wins: 6, losses: 1, passes: 0, extra: 'gaetanoDeals' },
 ];
 
-/**
- * Round rules. Sal is a sport about it: without them the best unrigged round is
- * about 47%, which put every mood a few points under the odds in docs/02.
- *   tiesGoToPlayer: a blackjack push counts as a win
- *   greenReplays:   a roulette spin landing on 0 or 00 replays, unless your bet covers it
- *   anySlotWin:     a slot pull wins if any line pays or it triggers free spins
- */
-export const ROUND_RULES = { tiesGoToPlayer: true, greenReplays: true, anySlotWin: true };
-export const STRICT_RULES = { tiesGoToPlayer: false, greenReplays: false, anySlotWin: false };
+/** The In-Between rules Sal deals for a mood. */
+export const walkRules = (mood) => ({ wins: mood.wins, losses: mood.losses, passes: mood.passes, lossShare: 0, outside: true });
+
+/** Fresh-deck chance for each call on a pair (a pair of the same rank has nothing between). */
+export function pairOdds(pair) {
+  const d = rankDiff({ pair });
+  return { between: pBetween(d), outside: pOutside(d) };
+}
+
+// V(n, m, p, k): chance to get out needing n more wins, with m losses left, p Passes and k Peeks,
+// at the start of a new pair. Format-free, so one table serves every mood.
+const memo = new Map();
+function V(n, m, p, k) {
+  if (n <= 0) return 1;
+  if (m <= 0) return 0;
+  const key = `${n},${m},${p},${k}`;
+  if (memo.has(key)) return memo.get(key);
+  let v = 0;
+  for (const [d, q] of SPREADS) v += q * walkChoice(n, m, p, k, pBetween(d), pOutside(d)).value;
+  memo.set(key, v);
+  return v;
+}
 
 /**
- * Judge one Walk Out round from the engine's events: 'win', 'loss' or 'replay'.
- * Blackjack: the settle event. Roulette: the spin event. Slots: the pull's events.
+ * The best move on a pair and the chance to get out after it. pb and po are the chances for
+ * each call (1 or 0 once you've peeked). `canPeek` is false after a Peek on this pair.
  */
-export function judgeRound(game, events, rules = ROUND_RULES) {
-  if (game === 'blackjack') {
-    const { net } = events.find((e) => e.type === 'settle');
-    if (net > 0) return 'win';
-    if (net < 0) return 'loss';
-    return rules.tiesGoToPlayer ? 'win' : 'replay';
+export function walkChoice(n, m, p, k, pb, po, canPeek = true) {
+  const call = (pr) => pr * V(n - 1, m, p, k) + (1 - pr) * V(n, m - 1, p, k);
+  let best = { type: 'call', value: call(pb) };
+  const out = call(po);
+  if (out > best.value) best = { type: 'callOutside', value: out };
+  if (p > 0 && V(n, m, p - 1, k) > best.value) best = { type: 'pass', value: V(n, m, p - 1, k) };
+  if (canPeek && k > 0) {
+    // After a Peek you always make the right call, unless the card matches a post: then Pass if you can.
+    const post = Math.max(0, 1 - pb - po);
+    const stuck = p > 0 ? Math.max(V(n, m, p - 1, k - 1), V(n, m - 1, p, k - 1)) : V(n, m - 1, p, k - 1);
+    const peek = (1 - post) * V(n - 1, m, p, k - 1) + post * stuck;
+    if (peek > best.value) best = { type: 'peek', value: peek };
   }
-  if (game === 'roulette') {
-    const spin = events.find((e) => e.type === 'spin');
-    const covered = spin.results.some((r) => r.result === 'win');
-    const green = spin.pocket === 0 || spin.pocket === '00';
-    if (rules.greenReplays && green && !covered) return 'replay';
-    return spin.net > 0 ? 'win' : 'loss';
-  }
-  if (game === 'slots') {
-    const settle = events.find((e) => e.type === 'settle');
-    if (rules.anySlotWin) return settle.wins.length > 0 || events.some((e) => e.type === 'freeSpins') ? 'win' : 'loss';
-    return settle.net >= 0 ? 'win' : 'loss';
-  }
-  throw new Error(`No Walk Out rules for ${game}`);
+  return best;
 }
+
+/** Chance to get out of a Walk Out from its start. */
+export const walkChance = ({ wins, losses, passes = 0, peeks = 0 }) => V(wins, losses, passes, peeks);
 
 /** Index of Sal's mood for an amount, before Turn Backs. Each band includes its top: 1.5× is still Annoyed. */
 const moodIndex = (amount, housePrice) => {
@@ -85,28 +102,6 @@ export function walkOutChance(p, winsNeeded, lossesLeft) {
   let total = 0;
   for (let k = 0; k < lossesLeft; k++) total += binom(winsNeeded - 1 + k, k) * p ** winsNeeded * (1 - p) ** k;
   return total;
-}
-
-/**
- * Chance to get out playing the best game each round when slots can use a limited number of
- * nudges. pOther: best non-slots round. slotBase: a slot pull wins as it lands. slotSaved: it
- * lands losing but a nudge turns it into a win (spends the charge). Exact over (wins, losses, nudges).
- */
-export function walkOutChanceWithNudges(pOther, slotBase, slotSaved, winsNeeded, lossesLeft, nudges) {
-  const memo = new Map();
-  const f = (w, l, n) => {
-    if (w <= 0) return 1;
-    if (l <= 0) return 0;
-    const key = `${w},${l},${n}`;
-    if (memo.has(key)) return memo.get(key);
-    const other = pOther * f(w - 1, l, n) + (1 - pOther) * f(w, l - 1, n);
-    const saved = n > 0 ? slotSaved : 0;
-    const slots = slotBase * f(w - 1, l, n) + saved * f(w - 1, l, n - 1) + (1 - slotBase - saved) * f(w, l - 1, n);
-    const v = Math.max(other, slots);
-    memo.set(key, v);
-    return v;
-  };
-  return f(winsNeeded, lossesLeft, nudges);
 }
 
 function binom(n, k) {

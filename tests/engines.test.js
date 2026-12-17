@@ -9,7 +9,7 @@ import { createWheel } from '../src/games/roulette/wheel.js';
 import * as sl from '../src/games/slots/engine.js';
 import * as ib from '../src/games/inbetween/engine.js';
 import { solve } from '../src/games/inbetween/policies.js';
-import { walkOutChance, walkOutChanceWithNudges, moodFor, takeHomeOptions, createWalkOut, record, judgeRound, STRICT_RULES } from '../src/run/walkout.js';
+import { walkOutChance, moodFor, takeHomeOptions, createWalkOut, record, MOODS, walkChance, walkChoice, pairOdds } from '../src/run/walkout.js';
 import * as sim from '../tools/sim/lib.js';
 
 const card = (rank, suit = 'S') => ({ rank, suit });
@@ -249,13 +249,18 @@ describe("Sal's Walk Out", () => {
     expect(moodFor(5e6, 250000).id).toBe('gaetano');
   });
 
-  it('counts only the nudges left in the overall Walk Out chance', () => {
-    // No nudges: the plain formula at the best game.
-    expect(walkOutChanceWithNudges(0.52, 0.44, 0.33, 2, 3, 0)).toBeCloseTo(walkOutChance(0.52, 2, 3), 10);
-    // One nudge helps, but less than nudging every round.
-    const one = walkOutChanceWithNudges(0.52, 0.44, 0.33, 3, 2, 1);
-    expect(one).toBeGreaterThan(walkOutChance(0.52, 3, 2));
-    expect(one).toBeLessThan(walkOutChance(0.77, 3, 2));
+  it('solves the mood ladder: careful odds near the old Walk Out, a Peek worth about one win', () => {
+    const odds = MOODS.map((m) => walkChance(m));
+    [0.75, 0.52, 0.33, 0.21, 0.11].forEach((target, i) => expect(odds[i]).toBeCloseTo(target, 2));
+    for (let i = 1; i < odds.length; i++) expect(odds[i]).toBeLessThan(odds[i - 1]);
+    const annoyed = MOODS[0];
+    expect(walkChance({ ...annoyed, peeks: 1 })).toBeGreaterThan(walkChance(annoyed));
+    expect(walkChance({ ...annoyed, peeks: 1 })).toBeLessThan(walkChance({ ...annoyed, wins: annoyed.wins - 1 }) + 0.01);
+    // A pair: everything but its two matching cards is outside.
+    expect(pairOdds([{ rank: '9', suit: 'S' }, { rank: '9', suit: 'H' }])).toEqual({ between: 0, outside: 48 / 50 });
+    // Wide spreads call Between; once you've peeked, you call what you saw.
+    expect(walkChoice(3, 2, 0, 0, 40 / 50, 8 / 50).type).toBe('call');
+    expect(walkChoice(3, 2, 2, 0, 0, 1, false).type).toBe('callOutside');
   });
 
   it('includes the top of each band, so the edge is no $1 cliff', () => {
@@ -274,19 +279,6 @@ describe("Sal's Walk Out", () => {
     // One step calmer (Sal's Pen): 375k and 500k are both Annoyed, so the larger is kept.
     expect(takeHomeOptions(1e6, 250000, -1).map((o) => [o.amount, o.mood.id])).toEqual([[500000, 'annoyed'], [1e6, 'sore']]);
     expect(moodFor(300000, 250000, -1).id).toBe('annoyed');
-  });
-
-  it("judges rounds by Sal's rules", () => {
-    const settle = (net) => [{ type: 'settle', net }];
-    expect(judgeRound('blackjack', settle(0))).toBe('win');
-    expect(judgeRound('blackjack', settle(0), STRICT_RULES)).toBe('replay');
-    const spin = (pocket, won) => [{ type: 'spin', pocket, net: won ? 100 : -100, results: [{ result: won ? 'win' : 'lose' }] }];
-    expect(judgeRound('roulette', spin('00', false))).toBe('replay');
-    expect(judgeRound('roulette', spin(0, true))).toBe('win');
-    expect(judgeRound('roulette', spin(0, false), STRICT_RULES)).toBe('loss');
-    const pull = [{ type: 'settle', wins: [{ pays: 1 }], net: -20 }];
-    expect(judgeRound('slots', pull)).toBe('win');
-    expect(judgeRound('slots', pull, STRICT_RULES)).toBe('loss');
   });
 
   it('ends on W wins or L losses', () => {

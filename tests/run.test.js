@@ -509,8 +509,8 @@ describe("run: Sal's Walk Out", () => {
     run.scram();
     const w = run.state.walkout;
     expect(w.mood).toBe('annoyed');
-    expect(w.need).toBe(2);
-    while (run.state.screen === 'walkout') run.walkRound('roulette', 'red');
+    expect([w.need, w.limit, w.session.passesLeft]).toEqual([3, 2, 2]);
+    while (run.state.screen === 'walkout') run.walkAct({ type: 'call' });
     expect(['scrammed', 'cutOff']).toContain(run.state.ending.id);
   });
 
@@ -649,7 +649,8 @@ describe("run: Sal's Walk Out", () => {
     expect(w.leave).toBe(375000);
     expect(run.state.milestones.map((m) => m.id)).toContain('x2');
     w.limit = 99; // never cut off: keep playing until out
-    while (run.state.screen === 'walkout') run.walkRound('roulette', 'red');
+    w.session.rules.losses = 99;
+    while (run.state.screen === 'walkout') run.walkAct({ type: 'callOutside' });
     const e = run.state.ending;
     expect(e.id).toBe('scrammed');
     expect(e.netWorth).toBe(375000);
@@ -667,64 +668,61 @@ describe("run: Sal's Walk Out", () => {
     expect(() => run.scram({ takeHome: 200000 })).toThrow(/Take home/);
   });
 
-  it('exit pulls use your Nudge, one session of charges for the whole Walk Out', () => {
+  it("Sal deals In-Between: calls count, Passes skip a pair, and the odds come from the solver", () => {
     const run = onFloor('WALK-8');
     run.state.bankroll = 260000;
-    run.state.items.push({ id: 'nudge', state: {} });
     run.scram();
-    expect(run.walkOdds().slotNudge).toBe(true);
-    let r = run.walkRound('slots');
-    expect(r.result).toBe(null); // waiting on a nudge or collect
-    expect(run.state.walkout.slots.phase).toBe('adjust');
-    expect(() => run.turnBack()).toThrow(/Finish/);
-    expect(() => run.walkRound('roulette', 'red')).toThrow(/Finish/);
-    r = run.walkAct({ type: 'nudge', reel: 0, dir: 1 });
-    expect(r.result).toBe(null);
-    r = run.walkAct({ type: 'collect' });
+    const w = run.state.walkout;
+    const pair = w.session.pair;
+    const odds = run.walkOdds();
+    expect(odds.between + odds.outside).toBeLessThanOrEqual(1);
+    expect(odds.overall).toBeGreaterThan(0.6);
+    expect(odds.advice).toBe(null); // no Strategy Card
+    run.walkAct({ type: 'pass' });
+    expect(w.session.passesLeft).toBe(1);
+    expect(w.session.pair).not.toBe(pair);
+    expect(w.history).toHaveLength(0);
+    const r = run.walkAct({ type: 'call' });
     expect(['win', 'loss']).toContain(r.result);
-    if (run.state.screen === 'walkout') {
-      // The charge is spent: the next pull settles at once.
-      expect(run.state.walkout.slots.charges.nudge).toBe(0);
-      expect(['win', 'loss']).toContain(run.walkRound('slots').result);
-    }
+    expect(w.wins + w.losses).toBe(1);
   });
 
-  it('caps exit nudges at one, however many the rig has', () => {
+  it("exit items: Stan's Medal adds a Pass, Peek and Card Mechanic bring Peeks, the Strategy Card advises", () => {
     const run = onFloor('WALK-10');
     run.state.bankroll = 260000;
-    run.state.items.push({ id: 'nudge', state: {} }, { id: 'lever_arm', state: {} });
+    run.state.items.push({ id: 'stans_medal', state: {} }, { id: 'peek', state: {} }, { id: 'card_mechanic', state: {} }, { id: 'strategy_card', state: {} });
     run.scram();
-    run.walkRound('slots');
-    expect(run.state.walkout.slots.charges.nudge).toBe(1);
+    const s = run.state.walkout.session;
+    expect([s.passesLeft, s.peeksLeft]).toEqual([3, 2]);
+    expect(run.walkOdds().advice).toBeTruthy();
+    run.walkAct({ type: 'peek' });
+    expect(s.peeked).toBeTruthy();
+    expect(() => run.turnBack()).toThrow(/peeked/);
+    const odds = run.walkOdds();
+    expect([odds.between, odds.outside]).toContain(odds.between + odds.outside); // one of them is certain or both are 0
+    const next = s.peeked;
+    const r = run.walkAct({ type: odds.outside === 1 ? 'callOutside' : odds.between === 1 ? 'call' : 'pass' });
+    if (r.result) expect(r.result).toBe('win');
+    expect(run.state.walkout?.history.at(-1)?.third ?? next).toEqual(next);
   });
 
-  it('Hold keeps reels from the last exit pull, and survives a save', () => {
+  it('a Walk Out survives a reload, and an old save gets Sal dealing at the same score', () => {
     const mem = new Map();
     const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
     const run = onFloor('WALK-9', {}, storage);
     run.state.bankroll = 260000;
-    run.state.items.push({ id: 'hold', state: {} });
     run.scram();
-    run.state.walkout.limit = 99;
-    run.state.walkout.need = 99;
-    expect(() => run.walkRound('slots', { hold: [0] })).toThrow(/Hold/); // nothing to hold yet
-    run.walkRound('slots');
-    const again = createRun(storage); // reload mid-Walk Out
-    const before = again.state.walkout.slots.stops[0];
-    again.walkRound('slots', { hold: [0] });
-    expect(again.state.walkout.slots.stops[0]).toBe(before);
-    expect(again.state.walkout.slots.charges.hold).toBe(1);
-    expect(() => again.walkRound('slots', { hold: [0, 1, 2] })).toThrow(/free/);
-  });
-
-  it('plays a blackjack hand through decisions', () => {
-    const run = onFloor('WALK-4');
-    run.state.bankroll = 260000;
-    run.scram();
-    let r = run.walkRound('blackjack');
-    while (!r.result) r = run.walkAct(run.state.walkout.session.phase === 'insurance' ? { type: 'decline' } : { type: 'stand' });
-    expect(['win', 'loss', 'replay']).toContain(r.result);
-    expect(run.state.walkout?.history.length ?? 1).toBeGreaterThan(0);
+    run.walkAct({ type: 'call' });
+    const again = createRun(storage);
+    expect(again.state.walkout.session.pair).toEqual(run.state.walkout.session.pair);
+    // A save from before In-Between: a blackjack round at the door, one win in.
+    const old = JSON.parse(mem.get('havoc:run:v2'));
+    Object.assign(old.walkout, { wins: 1, losses: 0, game: 'blackjack', session: { game: 'blackjack', phase: 'over' } });
+    mem.set('havoc:run:v2', JSON.stringify(old));
+    const upgraded = createRun(storage);
+    expect(upgraded.state.walkout.session.game).toBe('inbetween');
+    expect(upgraded.state.walkout.session.wins).toBe(1);
+    expect(['win', 'loss']).toContain(upgraded.walkAct({ type: 'call' }).result);
   });
 });
 

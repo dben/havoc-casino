@@ -19,10 +19,10 @@ function spreadDistribution() {
   }
   return [...dist];
 }
-const SPREADS = spreadDistribution();
+export const SPREADS = spreadDistribution();
 
-const pBetween = (s) => (s <= 0 ? 0 : (4 * s) / 50);
-const pOutside = (s) => (s < 0 ? 48 / 50 : (4 * (11 - s)) / 50);
+export const pBetween = (s) => (s <= 0 ? 0 : (4 * s) / 50);
+export const pOutside = (s) => (s < 0 ? 48 / 50 : (4 * (11 - s)) / 50);
 
 /** Value table V(wins, losses, passes) = chance to win the game from the start of a new pair. */
 export function solve(rules) {
@@ -91,7 +91,7 @@ export const policies = {
 };
 
 /** Spread with pairs as -1 (spread() folds pairs and adjacent cards into 0). */
-function rankDiff(s) {
+export function rankDiff(s) {
   const d = s.pair[1].rank === s.pair[0].rank ? -1 : spread(s.pair);
   return d;
 }

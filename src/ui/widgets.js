@@ -6,7 +6,7 @@ import { SUIT_GLYPH, isRed } from '../games/blackjack/cards.js';
 import { formatMoney } from '../core/money.js';
 import { ITEM_BY_ID, FAMILY_LABEL } from '../content/items/index.js';
 
-export const btn = (label, props = {}) => h('button', { class: `btn bevel-out ${props.class ?? ''}`, ...props }, label);
+export const btn = (label, props = {}) => h('button', { ...props, class: `btn bevel-out ${props.class ?? ''}` }, label);
 
 /** Portrait in a wood frame over a gold name plate (the 90s casino plaque). */
 export function plaque({ portrait, name, sub }) {
