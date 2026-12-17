@@ -43,7 +43,7 @@ It covers the games on their own, the Back Office, Sette e Mezzo, the Walk Out a
 | Italian twins and legendary cards (M4) | Shoe Cards did nothing at Gaetano's dawn table, so dawn builds stalled there | Twins in the mazzo and five legendary cards: Gaetano's table returns about 21% of the stake (was 13%). Skilled wins 14.1% → 17.4%, Expert 26.0% → 27.8%, dawn wins 10% → 12% of Skilled nights |
 | Walk Out on In-Between (doc 17) | Sal's mini-rounds (a blackjack hand, roulette spin or slot pull) were a weak device. In-Between with Call Outside wins about 70% of calls, so the old formats would have let almost everyone out | Sal deals In-Between with a new ladder (W3 L2 with 2 Passes up to W6 L1 with none). Best play gets out 75% / 52% / 33% / 21% / 11% by mood, against 72% / 54% / 35% / 21% / 13% before. Whole nights: Skilled 17.4% → 17.3%, Expert 27.8% → 26.2%. A Peek adds about one win |
 | Back Office on Three Card Poker (doc 17) | In-Between moved to Sal, so Carmine needed a new game | Carmine deals Three Card Poker: win 3 hands before losing 2, 3 Folds, 15% of bankroll per lost hand. Always playing beats him 38%; best folding 61% (In-Between there was 41% / 57%). Skilled loses about 15% of bankroll on the way. The door Peek now needs Card Mechanic too |
-| Three Card Poker on the floor (doc 17) | Poker was planned as a fourth floor game sharing the Shoe Cards | Poker tables at ×0.75 weight (at least one a map), five poker items, sixteen card items with poker versions. A poker Burn spends both uses (one use added 17 points per Ante), The Low Bar replaces the planned King-high Qualifier (which hurt the player), Triple Crown pays 100 to 1. Skilled loses 3.5% of the Ante with no items; items add 2–10 points. In whole nights poker returns 7% / 16% / 18% by act for Skilled, beside blackjack and roulette. Won: Casual 4.3% → 6.8%, Skilled 16.9% → 18.8%, Expert 26.3% → 22.7% (fewer blackjack tables for its counting) |
+| Three Card Poker on the floor (doc 17) | Poker was planned as a fourth floor game sharing the Shoe Cards | Poker tables at ×0.75 weight (at least one a map), five poker items, sixteen card items with poker versions. A poker Burn spends both uses (one use added 17 points per Ante), The Low Bar replaces the planned King-high Qualifier (which hurt the player), Triple Crown pays 100 to 1. Skilled loses 3.5% of the Ante with no items; items add 2–10 points. In whole nights poker returns 7% / 16% / 18% by act for Skilled, beside blackjack and roulette. Won: Casual 4.3% → 6.8%, Skilled 16.9% → 18.8%, Expert 26.3% → 24.2%. The Expert bot first paid 5 Heat to Peek on every weak poker hand, for about 9% of an Ante, which doubled its Back Office trips (13.7% → 28.4% of nights) and cost about 1.5 points; it now Peeks with free charges only, as at blackjack. The last 1–2 points fit fewer blackjack tables to count at (4.7 → 3.9 sessions a night); pooled over 3,000 nights it's 25.3% with poker against 26.6% without, near the noise |
 
 ## P1: active cheats, session pacing and the table rail
 
@@ -370,10 +370,10 @@ Tables at $100, slots at $25 a pull. Skilled play at blackjack, Red at roulette,
 | casual | 6.8% | 1% | 6% | 6% | 0% | 70% | 17% | 1% | −$4,450 | $6,836 | $165,711 | 79 |
 | skilled | 18.8% | 15% | 4% | 8% | 0% | 59% | 9% | 5% | −$30 | $26,386 | $299,798 | 101 |
 | bold | 17.0% | 16% | 2% | 7% | 0% | 61% | 8% | 6% | −$511 | $9,800 | $324,943 | 91 |
-| expert | 22.7% | 21% | 2% | 8% | 0% | 53% | 9% | 7% | −$396 | $33,047 | $337,993 | 93 |
-| cheater | 17.7% | 16% | 2% | 9% | 0% | 55% | 13% | 5% | −$1,281 | $17,648 | $315,280 | 88 |
+| expert | 24.2% | 22% | 2% | 7% | 0% | 52% | 9% | 8% | −$494 | $38,665 | $341,225 | 95 |
+| cheater | 19.4% | 18% | 2% | 7% | 1% | 53% | 13% | 7% | −$1,490 | $19,321 | $329,504 | 89 |
 | skilled (all unlocked) | 15.9% | 13% | 3% | 9% | 0% | 61% | 12% | 3% | −$1,048 | $14,897 | $285,891 | 97 |
-| expert (all unlocked) | 22.1% | 19% | 3% | 8% | 0% | 52% | 12% | 6% | −$1,317 | $29,892 | $331,988 | 93 |
+| expert (all unlocked) | 23.6% | 21% | 2% | 7% | 0% | 52% | 11% | 7% | −$1,246 | $35,320 | $345,026 | 94 |
 
 Won is Scrammed plus Dawn win. Skilled wins 188× as often as Random.
 
@@ -389,8 +389,8 @@ Every line but the last two draws rewards, shop stock and drinks from the first-
 | casual | 97 | 448 | 71 | 1.82 | 1.49 | 74% | 2.1 |
 | skilled | 137 | 340 | 90 | 2.43 | 1.87 | 81% | 3.0 |
 | bold | 128 | 318 | 89 | 3.13 | 2.22 | 90% | 2.4 |
-| expert | 146 | 324 | 94 | 3.18 | 2.30 | 92% | 2.6 |
-| cheater | 139 | 331 | 98 | 3.49 | 2.44 | 95% | 1.5 |
+| expert | 147 | 327 | 89 | 2.82 | 2.11 | 88% | 2.7 |
+| cheater | 139 | 331 | 93 | 3.14 | 2.22 | 92% | 1.7 |
 
 Every night starts from a new profile, so any feat counts as new. A night keeps at most 3 new feats (winning endings first). The goal in [09](09-meta-progression.md): each of the first 10 nights opens something.
 
@@ -402,10 +402,10 @@ Every night starts from a new profile, so any feat counts as new. A night keeps 
 | casual | 47% | 39% | 15% | 1.68 | 0.7 |
 | skilled | 28% | 42% | 31% | 2.03 | 0.0 |
 | bold | 38% | 38% | 24% | 1.86 | 0.1 |
-| expert | 31% | 40% | 30% | 1.99 | 0.1 |
-| cheater | 28% | 45% | 27% | 2.00 | 0.1 |
+| expert | 29% | 41% | 30% | 2.01 | 0.1 |
+| cheater | 28% | 43% | 28% | 2.00 | 0.1 |
 | skilled (all unlocked) | 29% | 44% | 27% | 1.98 | 0.0 |
-| expert (all unlocked) | 29% | 42% | 30% | 2.01 | 0.2 |
+| expert (all unlocked) | 28% | 42% | 30% | 2.01 | 0.1 |
 
 ### Whole nights: where the money comes from (mean per night)
 
@@ -415,10 +415,10 @@ Every night starts from a new profile, so any feat counts as new. A night keeps 
 | casual | $31,582 | $19,972 | $5,839 | −$13,034 | −$86 |
 | skilled | $47,499 | $46,326 | $10,608 | −$19,074 | −$162 |
 | bold | $59,920 | $40,611 | $7,965 | −$15,062 | −$134 |
-| expert | $90,308 | $40,145 | $7,613 | −$16,754 | −$173 |
-| cheater | $90,696 | $38,323 | $7,339 | −$16,925 | −$161 |
+| expert | $92,175 | $41,005 | $7,986 | −$16,721 | −$159 |
+| cheater | $94,466 | $38,677 | $7,813 | −$16,728 | −$156 |
 | skilled (all unlocked) | $39,497 | $40,768 | $9,547 | −$17,495 | −$147 |
-| expert (all unlocked) | $83,588 | $40,797 | $7,757 | −$17,501 | −$159 |
+| expert (all unlocked) | $83,394 | $41,558 | $7,976 | −$17,189 | −$153 |
 
 ### Whole nights: Skilled table results by act and game
 

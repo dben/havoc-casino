@@ -195,7 +195,7 @@ Changed from the plan:
 
 **Map and run.** `GAMES` has four entries. Poker tables weigh ×0.75 against the others and a map needs at least one (two of each other game). Shoe Cards count toward poker's weight, as rig items do for their own games. Poker tables have their own quirks (three friendly, two harsh) and bounties (three in a row, play a straight or better, win Pair Plus with a flush or better). Rewards at a poker table draw from poker items and the shared deck; the Gift Shop stocks a fourth game item. Lucky Table gives a Jack-high qualifier at poker. Free Play has a poker table and a fourth item column.
 
-**Sim** (doc 15, floor section, 20,000 ten-hand sessions at a $100 Ante): Skilled loses 3.5% of the Ante, Casual (Pair Plus every hand, plays any Queen) about 12%. Items add 2 (Peek) to 10 (Triple Crown with Pair Plus) points per Ante.
+**Sim** (doc 15, floor section, 20,000 ten-hand sessions at a $100 Ante): Skilled loses 3.5% of the Ante, Casual (Pair Plus every hand, plays any Queen) about 12%. Items add 2 (Peek) to 10 (Triple Crown with Pair Plus) points per Ante. Whole nights: Skilled 16.9% → 18.8%, Expert 26.3% → 24.2%. A paid Peek isn't worth its Heat here, so the Expert bot only Peeks with free charges; poker tables also leave fewer blackjack tables for it to count at.
 
 ## Order
 

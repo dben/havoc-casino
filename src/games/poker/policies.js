@@ -94,9 +94,11 @@ export const policies = {
     return playOrFold(s, legal, strong);
   },
 
-  /** Skilled, and also Peeks with Heat when the run allows it. */
+  /**
+   * Same as Skilled: free Peeks only. A Peek here is worth about 9% of an Ante, far less
+   * than 5 Heat and the catch risk. Paying for them doubled the Expert's Back Office trips.
+   */
   expert(s, legal, stream) {
-    if (s.phase === 'decide' && has(legal, 'peek') && !s.peeked && pokerScore(s.hand) < PLAY_LINE) return { type: 'peek' };
     return policies.skilled(s, legal, stream);
   },
 };
