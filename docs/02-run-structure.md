@@ -133,6 +133,17 @@ P1 shortened the sessions (they were 4/8/12 hands, 4/8/12 spins and 10/20/30 pul
 
 Each table also rolls a **table quirk** from a pool, shown on the map when hovered (M2 has 5 per game in `src/content/quirks.js`). Examples: "Dealer hits soft 17", "No double after split", "La Partage", "Hot machine (+5% RTP)", "Rookie dealer (shows hole card 10% of the time)".
 
+### Cash tables
+
+Some ordinary tables pay their comp in cash instead of an item pick, so the item slots fill more slowly. They're marked with a green $ on the map, and their line on the map lists what each rating pays.
+
+- Share of ordinary tables past row 1: 30% in Act 1, 45% in Act 2, 50% in Act 3. Row 1 and High Roller tables always pay items.
+- Pay by comp rating: None 1×, Bronze 2×, Silver 3×, Gold 4× the table minimum (slots count 4 slot minimums as one). No Skip.
+- Drinks that improve the next pick (Champagne, a tip) wait for the next item table.
+- Rolled from their own RNG stream (`prize`), so the map layout for a seed doesn't change.
+
+Sim ([15](15-balance-report.md)): Skilled wins 14.1% of nights (12.4% before), Expert 26.0% (26.9%), and bots end the night with 9.8 items instead of 11.3. Comps of 2–9 minimums had lifted Skilled to about 30%, because cash in Act 3 is worth more than another item.
+
 ### High Roller tables (elites)
 
 - Unavailable before row 4.

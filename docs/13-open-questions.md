@@ -20,7 +20,7 @@
 | Wilds | Wild Card (now rare) and the Loose wilds quirk add their Wild to the middle reel only. A Wild on every reel took a machine from 89% to about 150%, which was most of the late slots surplus, not stacked Mults | [06](06-slots.md), [08](08-run-items.md), [15](15-balance-report.md) |
 | Act 2–3 tuning (first round) | Sal's Pen +0.1 Mult plus one mood calmer at the Walk Out (was +0.25 Mult), Diamond Cufflinks ×1.25 (was ×1.5), Act 3 rope 40% (was 50%). Skilled wins about the same, more nights reach Act 3 | [02](02-run-structure.md), [08](08-run-items.md), [15](15-balance-report.md) |
 | Walk Out take-home | Past the Annoyed band, the player picks how much to carry out; Sal's mood follows it. The rest stays behind only on success, with the milestones above it. Bands include their top | [02](02-run-structure.md) |
-| Corruption | Winner +6, any loser +1 | [10](10-gaetano-and-story.md) |
+| Corruption | Winner +6; a loser +1 only above the Starter Home, so the first change waits for a win | [10](10-gaetano-and-story.md) |
 | House Key | Kept; rarer at higher tiers | [08](08-run-items.md) |
 | Tutorial | Frankie, $40k trailer, one 6-row act | [02](02-run-structure.md) |
 | Stan's reveal | Folded tag: S.TAN, then S.TANO at stage 3, full name at stage 5 | [10](10-gaetano-and-story.md) |
@@ -46,6 +46,10 @@
 | Comps and cash rewards (P1) | Bronze 5×, Silver 15×, Gold 35× the minimum; cash rewards 2–6× the minimum at 13% per roll; Act 3 rope 35% of the house price | [03](03-economy.md) |
 | Gaetano's game (M4) | Sette e Mezzo: he draws below 5, ties push, naturals 3 to 1, King of Coins wild, reshuffled every hand. Near boss blackjack's odds of finishing ahead (42% vs 45%) | [07](07-more-games.md) |
 | First-boot pool (M4) | Feat items, boss charms, build items and half the rares start locked: 54 of 88 items, 5 of 8 drinks open. The sim's headline numbers use this pool, with an "all unlocked" ceiling line | [09](09-meta-progression.md), [15](15-balance-report.md) |
+| Feat pace (after M4) | At most 3 new feats kept a night, revealed on the ending card; unlocks start the next night; the easy six got harder | [09](09-meta-progression.md) |
+| Item pace (after M4) | Cash tables: 30–50% of ordinary tables past row 1 pay a cash comp (1–4× the minimum) instead of an item | [02](02-run-structure.md#cash-tables) |
+| Character scenes | 3–5 pages the first time you meet someone; Carmine every visit; a replay toggle on the title screen | [10](10-gaetano-and-story.md#character-scenes) |
+| Sound | Synthesized effects (cards, chips, lever, reels, slot wins, the ball, cash), quiet, with an on/off toggle | [11](11-tech-architecture.md) |
 | Win rate targets (P1) | No unlocks: Random under 1%, Casual about 5%, Skilled about 15%, Expert about 25% (20% after P1's tuning; back to 25%, where it measures with the sector bet) | [11](11-tech-architecture.md), [15](15-balance-report.md) |
 
 ## Still open
@@ -55,11 +59,12 @@
 - **Favors.** Four built (Extension isn't). Bots don't take them, so the sim says nothing about their value yet.
 - **Archetypes.** All three are selectable ([09](09-meta-progression.md)). Nonna Rosa starts with Nudge and the V Line until Clover symbols exist. The unlock lines (beat Sal; 30 paid pulls) need playtesting.
 - **Walk Out slots.** Nudge and Hold work at the exit (one session's charges per attempt), with Nudge capped at 1 per attempt for now. A nudge lifts an exit pull from about 44% to 77% on 3×3 and from 25% to 65% on wider grids; uncapped, a Lever Arm build (3+ nudges) got out of Annoyed or Sore almost every time. Playtests should say whether the cap can rise, or whether a nudged win should replay instead. Without controls, wider grids still exit worse than 3×3.
-- **Sette e Mezzo** is Gaetano's dawn table. Blackjack rig items go quiet there, so dawn wins dropped (Skilled about 8% → 4% of nights). The Mazzo (Italian Shoe Cards) would give rig builds something to bring.
+- **Sette e Mezzo** is Gaetano's dawn table. Blackjack rig items go quiet there, so dawn wins dropped (Skilled about 8% → 4% of nights). Plan in [16](16-italian-cards.md): every Shoe Card gets an Italian twin at dawn, plus five legendary cards.
 
 ### M4
 
-- **Feat pace.** From a fresh profile, bots earn 3–5 feats a night, and six of them usually fire on night one. Clout then carries the next nights (about 120 a loss against nodes at 20–300). Playtests should say whether the easy six need a second condition.
+- **Feat pace.** Capped at 3 kept a night, with the easy six made harder. Bots keep 1.4–2.1 a night. Playtests should say whether the cap or the hints need moving.
+- **Tiered tables.** Cash tables are the first step. Next: harsh-quirk tables pay items a tier up, and shady dealers at Stage 2 ([16](16-italian-cards.md#tiered-tables-answer-to-how-hard-would-that-be)).
 - **Respect** is counted and shown but spends on nothing until the Family branch.
 - **Keystones** need Deeds, which arrive with house tiers.
 - **Corruption** looks are capped at Stage 1; stages 2–5 need their content first.

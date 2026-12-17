@@ -49,7 +49,8 @@ The Havoc changes across runs. **Corruption** is a meta counter. Winners are wha
 | Run result | Corruption |
 |------------|------------|
 | Sucker walks out a winner (past Sal, or beating Gaetano at dawn) | +6 |
-| Any losing run | +1 |
+| Any losing run at a house above the Starter Home | +1 |
+| A losing run at the Starter Home ($250k) | 0 |
 
 | Stage | Corruption | The Havoc looks like | What changes |
 |-------|------------|----------------------|--------------|
@@ -63,13 +64,32 @@ The Havoc changes across runs. **Corruption** is a meta counter. Winners are wha
 - Corruption changes art, music, text and the content pool. It doesn't raise difficulty by itself; house tiers and Terms do that.
 - Thresholds are first guesses. A player winning about a quarter of their runs reaches stage 5 around run 50. A player who has lost 20 in a row and won once sits at stage 2, so the casino still moves.
 
-**As built (M4).** The profile counts corruption (+6 a win, +1 a loss; the tutorial adds nothing). The look follows the stage, capped at Stage 1 until later stages are built; Options can preview stages 0, 1 and 5. Stage 1 adds the Renovations encounter and Gaetano's first tells in his shrine and Offer lines.
+**As built (M4).** The profile counts corruption (+6 a win; +1 a loss at house tier 2 and up, nothing for a Starter Home loss; the tutorial adds nothing). So the first change waits for the first winner. The look follows the stage, capped at Stage 1 until later stages are built; Options can preview stages 0, 1 and 5. Stage 1 adds the Renovations encounter and Gaetano's first tells in his shrine and Offer lines.
 
 ### Secret ending
 
 At stage 5, Stan unfolds his name tag. He stakes the sucker for one game against the impostor at his own table, for the Havoc itself. Winning restores the casino to Opening Night (with a small memorial plaque that stays), and corruption starts again from 0. Gaetano, being what he is, starts over.
 
 **For now** the loop is the payoff. **Later** the ending should get something unique (an epilogue, a permanent change to the shrine, a new mode) while still letting the devil corrupt everything again.
+
+## Character scenes
+
+The first time you meet each character, a short scene plays: three to five click-through pages of narration and dialogue over the screen where you meet them. Content in `src/content/scenes.js`; the overlay in `src/ui/scene.js`.
+
+| Scene | Plays on | Gives |
+|-------|----------|-------|
+| Frankie's Night | The tutorial map | Who Frankie is, the trailer, why the Havoc |
+| Gaetano | The Shrine (or the tutorial's Offer) | The saint he's named after, what he knows about you, the offer of help |
+| Stan | Stan's Bar | The folded tag, free water, the advice to walk out while ahead |
+| Sal | His Act 1 table, or the Walk Out | Who he is, his rules, that he'll be at the door |
+| Countess Valentina | Her Act 2 table | Her voided number, her opinion of Gaetano's opinions |
+| Gaetano's Table | The dawn table | Sette e Mezzo as a family game, the charm he holds each hand |
+| Carmine | Every Back Office visit | The long scene once, then one of four short ones (one needs Stage 1) |
+
+- Scenes use the sucker's name, job, house and how they lost it.
+- Seen scenes are saved in the profile. Title screen and Options: **Replay character scenes** plays each one again the first time you meet that character each night.
+- Click, Enter or Space for the next page; Skip or Escape ends it.
+- Art: the existing portraits. Scene art can come later.
 
 ## Gaetano's role in a run
 

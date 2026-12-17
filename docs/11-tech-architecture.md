@@ -243,6 +243,24 @@ npm run sim -- --run --tier 1 --archetype regular --bot random,casual,skilled,ex
 - Animation through CSS transitions and the Web Animations API. A global speed setting (1×, 2×, 4×, instant).
 - Slots render any grid from 3×3 up to 8×5; the engine treats width, height and lines as data.
 
+## Sound
+
+`src/ui/sound.js` synthesizes every effect with Web Audio, so there are no sound files. `sfx(name, { delay })` plays one; the screens call it where their animations already run.
+
+| Sound | Where |
+|-------|-------|
+| `card` | Blackjack deals and the hole card, Sette e Mezzo, In-Between and Walk Out calls |
+| `chip`, `chips` | Chips flying to or from a bet; blackjack winnings |
+| `lever`, `reelStop` | A slot pull, each reel locking (nudges too) |
+| `ding` | A winning pull; a run of four for 3+ lines or free spins; a natural at blackjack |
+| `ballRoll` | The roulette ball around the track, then the drop into a pocket |
+| `cash` | Taking a cash reward or comp |
+| `page` | Each page of a character scene |
+
+- Quiet by design: peaks of about −24 to −16 dBFS at the default volume, through a compressor.
+- Settings: **Sound effects** on the title screen and in Options (`sound`, `volume` in `havoc:settings:v1`).
+- Silent where there's no AudioContext (tests, the sim), and before the first click (browser autoplay rules).
+
 ## Theming and assets
 
 The casino's look changes with corruption stage (see [10](10-gaetano-and-story.md)), and MVP art is placeholder. Both point to the same setup:

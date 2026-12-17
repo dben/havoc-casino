@@ -118,12 +118,21 @@ Simplified or left out:
 - **Clout** at the end of each night, itemized on the ending card. Bots earn about 110–120 on a loss, 360–470 on a win.
 - **The Black Book:** 28 nodes in four branches, 2,860 Clout in all, plus four keystones that need Deeds.
 - **Collection:** every item and drink, locked, unseen or seen, plus feats, past suckers and the record.
-- **Corruption** follows your nights (+6 a win, +1 a loss). Stage 1 at 6 brings the red accents, the Renovations encounter and Gaetano's first tells.
+- **Corruption** follows your nights (+6 a win; Starter Home losses add nothing). Stage 1 at 6 brings the red accents, the Renovations encounter and Gaetano's first tells.
 - **Former players** at the Bar, the next slot machine and the Familiar Face encounter.
 - **Favors:** four of the five planned (no Extension).
 - **Sette e Mezzo:** Gaetano's dawn game, with Italian cards and a Peek cheat ([07](07-more-games.md)).
 
-Sim results, Starter house, first-boot pool ([15](15-balance-report.md)): Skilled wins 12% of nights (15% with everything unlocked) and Expert 27% (23%). The locked items are niche, and bots don't chase them.
+Sim results, Starter house, first-boot pool ([15](15-balance-report.md)): Skilled wins 14% of nights (15% with everything unlocked) and Expert 26% (24%), with cash tables and the feat cap in. The locked items are niche, and bots don't chase them.
+
+**After the first playtests:**
+
+- Feats: at most 3 kept a night, revealed on the ending card; the six that fired on most first nights got harder.
+- Cash tables: 30–50% of ordinary tables past row 1 pay a small cash comp instead of an item.
+- Corruption: only winners move it at the Starter Home.
+- Character scenes for first meetings, Carmine every visit, with a replay toggle.
+- Sound effects, synthesized, with an on/off toggle.
+- Planned, not built: Italian twins for Shoe Cards, legendary cards, shady dealers and tiered tables ([16](16-italian-cards.md)).
 
 Simplified or left out:
 

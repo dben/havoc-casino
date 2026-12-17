@@ -204,6 +204,8 @@ After every table session you choose from:
 - Cash bonus (2–6× table minimum since P1; 1–4× in M3, 10–30× before)
 - Skip (gain a small amount of Clout instead)
 
+Cash tables pay a cash comp instead of this pick (1–4× the minimum by rating). See [02](02-run-structure.md#cash-tables).
+
 ## Design rules for items
 
 1. Every item should change a decision. "+5% payouts" is filler; "bets of 20%+ of your bankroll get ×1.5" changes how you bet.

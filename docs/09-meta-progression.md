@@ -110,26 +110,28 @@ Rules for feats:
 - Many feats come from failure or odd play, so even a bad run makes progress.
 - No feat should require grinding counts across many runs (except the long-tail stamps).
 
-**As built (M4).** 22 feats in `src/content/feats.js`, checked after rounds, cheats, tables, ropes, Bar visits and the night's end. A feat's unlock joins the pools at once, so it can turn up later the same night. Feats, seen items and the run history live in the profile (`havoc:profile:v2`).
+**As built (M4).** 22 feats in `src/content/feats.js`, checked after rounds, cheats, tables, ropes, Bar visits and the night's end. Feats, seen items and the run history live in the profile (`havoc:profile:v2`).
+
+**After the first playtests.** Feats are noted quietly during the night and revealed on the ending card. A night keeps at most 3 new feats (`FEAT_CAP`), in the order they happened, except that Out the Door and Home Again always make the cut. The rest are listed as not kept and can be done again on a later night. Kept feats open their items from the next night, not the same one. Six feats that fired on most first nights got harder (marked * below).
 
 | Feat | Hint | Unlocks |
 |------|------|---------|
-| Twenty-One the Hard Way | 21 with three or more cards | Lucky Seven |
+| Twenty-One the Hard Way * | Three winning 21s of three or more cards in a night | Lucky Seven |
 | Five and Alive | Win holding five or more cards | Five-Card Charlie |
 | Both Barrels | Win both split hands twice in a night | Splitsville |
 | Back to Back | Blackjacks on two hands in a row | Natural Talent |
-| Clean Hands | Beat Sal without a Move or a cheat | Card Mechanic |
+| Clean Hands * | Beat Sal by 5× his minimum without a Move or a cheat | Card Mechanic |
 | Same Number Twice | Two straight-up wins at one table | Lucky 17 |
 | Going Green | Win a straight-up bet on 0 or 00 | Single Zero |
-| Hot Wheel | Four roulette wins in a row | Hot Sector |
-| Lit Up | Three or more paylines in one pull | Full House |
+| Hot Wheel * | Five roulette wins in a row | Hot Sector |
+| Lit Up * | Four or more paylines in one pull | Full House |
 | On the House | Trigger free spins | Wild Card |
-| Due | Win after eight losing pulls in a row | One-Armed Bandit |
+| Due * | Win after twelve losing pulls in a row | One-Armed Bandit |
 | The Big One | Win 20× the minimum in one round | The Big Score |
 | Bad Beat | Lose 20× the minimum in one round | Long Island |
 | Sleight of Mind | Three different cheats in one night | Velvet Glove |
 | Marked Man | A rope or dawn at 75+ Heat | Mirror Shades |
-| Bar Crawl | Three Bar visits in one night | Bloody Mary |
+| Bar Crawl * | Four Bar visits in one night | Bloody Mary |
 | Early Night | Go broke on the Main Floor | Comeback Kid |
 | Icarus | Reach $1M (or 4× the house), then lose it | Wax Wings |
 | Flameout | Cut off while Gaetano runs the Walk Out | Ashes |
@@ -137,7 +139,7 @@ Rules for feats:
 
 - "Own 3 Cheat items" became "use three different cheats": only two items carry the Cheat tag so far.
 - The first-boot pool holds everything tagged `start`: 54 of 88 items, 5 of 8 drinks. Feat items, boss charms and build items start locked.
-- From a fresh profile, bots earn 3–5 feats a night; the easy six (Hard Way, Lit Up, Clean Hands, Hot Wheel, Bar Crawl, Due) usually fire on night one ([15](15-balance-report.md)).
+- From a fresh profile, bots now do 1.5–2.7 feats a night and keep 1.4–2.1 (no single feat above 35% of nights). Before the cap and the harder six it was 3–5, with the easy six firing on most first nights ([15](15-balance-report.md)).
 - Free Play still offers every item.
 
 **Collection screen (M4).** Title → Collection, or Night → Collection. Tabs: Charms, Blackjack, Roulette, Slots, Drinks, Feats, Suckers, Record. Locked entries show a silhouette and their feat's hint; unlocked but unseen entries show "?". Stamps wait for house tiers.
