@@ -109,6 +109,39 @@ export const quirks = [
     id: 'lemon_heavy', name: 'Lemon-heavy reels', text: '+2 Lemons on every reel.', game: 'slots', harsh: true,
     setup: (cfg) => { cfg.stripAdds.lemon = (cfg.stripAdds.lemon ?? 0) + 2; },
   },
+
+  // ---------- Three Card Poker ----------
+  {
+    id: 'pk_flush', name: 'Flush paytable', text: 'Pair Plus pays 4 to 1 on flushes.', game: 'poker',
+    setup: (cfg) => { cfg.rules.pairPlus = { ...cfg.rules.pairPlus, flush: 4 }; },
+  },
+  {
+    id: 'pk_bonus', name: 'Big Ante Bonus', text: 'The Ante Bonus pays 2 to 1 on straights.', game: 'poker',
+    setup: (cfg) => { cfg.rules.anteBonus = { ...cfg.rules.anteBonus, straight: 2 }; },
+  },
+  {
+    id: 'pk_rookie', name: 'Rookie dealer', text: 'Shows one of the dealer\'s cards 10% of the time.', game: 'poker',
+    hooks: {
+      'poker:deal': ({ session, rng }) => {
+        if (rng.stream('quirks').next() < 0.1) session.shown[2] = true;
+      },
+    },
+  },
+  {
+    id: 'pk_short', name: 'Short Pair Plus', text: 'Pair Plus pays 4 to 1 on straights.', game: 'poker', harsh: true,
+    setup: (cfg) => { cfg.rules.pairPlus = { ...cfg.rules.pairPlus, straight: 4 }; },
+  },
+  {
+    id: 'eye_pk', name: 'Eye in the sky', text: '+1 Heat on every winning hand that antes 5× the minimum or more.', game: 'poker', harsh: true,
+    hooks: {
+      'bet:won': ({ session, table, run, note }) => {
+        if (session.bets.ante >= table.minimum * 5) {
+          run.heat += 1;
+          note('+1 Heat', 'Eye in the sky');
+        }
+      },
+    },
+  },
 ];
 
 export const QUIRK_BY_ID = Object.fromEntries(quirks.map((q) => [q.id, q]));

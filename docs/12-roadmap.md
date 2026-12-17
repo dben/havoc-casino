@@ -6,12 +6,12 @@ Each milestone ends with something playable. M0–M4 together make the **MVP**. 
 
 | In | Out (later) |
 |----|-------------|
-| Blackjack, roulette, slots (3×3, growing to 5×3) | Craps, Three Card Poker, other games |
+| Blackjack, roulette, slots (3×3, growing to 5×3), and Three Card Poker since doc 17 | Craps, other games |
 | Tier 1 house ($250k), 3 acts | Tiers 2–4, Act 4, Terms, challenges |
 | 3 archetypes: The Regular, The Ex-Dealer, Nonna Rosa | The Physicist next, then the other 8 |
 | Tutorial night with Frankie | Repeat Offenders |
 | Sal's Walk Out, the Back Office (In-Between, Carmine as mob boss) | Alternate bosses, Carmine's devil form |
-| Gaetano at dawn (blackjack stand-in if Sette e Mezzo isn't ready) | |
+| Gaetano at dawn (Sette e Mezzo) | |
 | Stan's Bar, Gift Shop, Booth, Cage, High Roller tables, ~15 encounters | Pawn Shop, Wedding Chapel, Rooftop, Lounge |
 | ~40 charms, ~15 rig items per game, 8 drinks, 3 favors | Full content targets (backlog table in [14](14-expansion-points.md)) |
 | Feats, collection screen, first ~30 Black Book nodes, Clout, Respect counter | Full tree, Deeds, stamps, Family branch, Made items |
@@ -66,7 +66,7 @@ Simplified or left out:
 - No Cage and no Favors.
 - The Regular is the only archetype in runs.
 - 7 encounters (the plan said 5) plus the Security Sweep.
-- Walk Out slots collect on their own (no nudges).
+- Walk Out slots collect on their own (no nudges). Since doc 17, Sal deals In-Between instead.
 - Past the rope the night ends on an "Act 1 cleared" screen; vig and Collection wait for Act 2.
 - Free play still lets you leave before the seat minimum.
 - The Test House ($20k) on the Shrine was for testing the Walk Out. M3 removed it.
@@ -97,8 +97,8 @@ Simplified or left out:
 
 - 45 charms (26 any-game, 19 game-specific), 15 items per game, 16 encounters plus the Security Sweep and Collection.
 - Item slots: 6 charms, and 3 active items (Moves, Chips, Controls, Mults) per game. A full slot asks which item to swap out.
-- Favors still aren't built.
-- Act 2 has no Sette e Mezzo; Valentina plays roulette, and Gaetano plays blackjack until it exists.
+- Favors weren't built (they came in M4).
+- Act 2 has no Sette e Mezzo; Valentina plays roulette, and Gaetano played blackjack until M4.
 - Feats are recorded on the ending card only. Wax Wings and Ashes arrive with the Black Book in M4.
 - The tutorial profile flag (`havoc:profile:v1`) is the only thing saved between nights.
 
@@ -112,12 +112,42 @@ Simplified or left out:
 
 **Done when:** each of the first 10 runs opens something new, and the first winner visibly changes the casino.
 
+**Status: built, waiting on playtests.** The profile (`havoc:profile:v2`) now keeps feats, seen items, Clout, the Black Book, Respect, corruption and the last 20 suckers. The M2 and M3 leftovers are in too: Favors at the Booth, and Sette e Mezzo at Gaetano's dawn table.
+
+- **Feats:** 22, and 21 of them add an item or drink to the pools ([09](09-meta-progression.md#feats)). 39 items and 3 drinks start locked.
+- **Clout** at the end of each night, itemized on the ending card. Bots earn about 110–120 on a loss, 360–470 on a win.
+- **The Black Book:** 28 nodes in four branches, 2,860 Clout in all, plus four keystones that need Deeds.
+- **Collection:** every item and drink, locked, unseen or seen, plus feats, past suckers and the record.
+- **Corruption** follows your nights (+6 a win; Starter Home losses add nothing). Stage 1 at 6 brings the red accents, the Renovations encounter and Gaetano's first tells.
+- **Former players** at the Bar, the next slot machine and the Familiar Face encounter.
+- **Favors:** four of the five planned (no Extension).
+- **Sette e Mezzo:** Gaetano's dawn game, with Italian cards and a Peek cheat ([07](07-more-games.md)).
+- **Italian twins and legendary cards:** Shoe Cards carry into the mazzo at dawn; five legendary cards come from bosses, feats and Introductions ([16](16-italian-cards.md)).
+
+Sim results, Starter house, first-boot pool ([15](15-balance-report.md)): Skilled wins 14% of nights (15% with everything unlocked) and Expert 26% (24%), with cash tables and the feat cap in. The locked items are niche, and bots don't chase them.
+
+**After the first playtests:**
+
+- Feats: at most 3 kept a night, revealed on the ending card; the six that fired on most first nights got harder.
+- Cash tables: 30–50% of ordinary tables past row 1 pay a small cash comp instead of an item.
+- Corruption: only winners move it at the Starter Home.
+- Character scenes for first meetings, Carmine every visit, with a replay toggle.
+- Sound effects, synthesized, with an on/off toggle.
+- Planned, not built: Italian twins for Shoe Cards, legendary cards, shady dealers and tiered tables ([16](16-italian-cards.md)).
+
+Simplified or left out:
+
+- Free Play still offers every item.
+- The archetypes are the M3 three; their unlocks are unchanged.
+- Respect, stamps and keystones are counted or shown but don't spend yet.
+- Bots don't take Favors or buy Black Book nodes.
+
 ## M5 — Content expansion
 
 - Tiers 2–4, Deeds, Act 4
 - Corruption stages 2–5 and the secret ending
 - More archetypes, Repeat Offenders
-- Craps, then Three Card Poker (see [07](07-more-games.md))
+- Craps (see [07](07-more-games.md)). Three Card Poker came early, with doc 17
 - Slots up to 8×5
 - Push toward content targets in [09](09-meta-progression.md)
 

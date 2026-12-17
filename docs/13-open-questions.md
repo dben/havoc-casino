@@ -10,17 +10,17 @@
 | Run length | 30–90 minutes, saved after every action | [02](02-run-structure.md), [11](11-tech-architecture.md) |
 | Map | Fixed per act; each node leads to 1–3 next options | [02](02-run-structure.md) |
 | Carryover | None besides meta progress. Each run is a fresh sucker | [02](02-run-structure.md) |
-| Heat 100 | The Back Office with Carmine (mob boss early, devil later). In-Between; each lost call costs cash; losing costs one Cheat item of your choice or a marker for 25% of your entry bankroll (was every Cheat item). Never ends the run | [02](02-run-structure.md), [07](07-more-games.md) |
+| Heat 100 | The Back Office with Carmine (mob boss early, devil later). Three Card Poker since doc 17 (was In-Between); each lost hand costs cash; losing costs one Cheat item of your choice or a marker for 25% of your entry bankroll (was every Cheat item). Never ends the run | [02](02-run-structure.md), [07](07-more-games.md) |
 | In-Between calls (M0 sim) | Call Between or Call Outside; a card matching either post loses. Keeps the W5 L2 format playable (about 41% careless, 57% optimal) | [07](07-more-games.md), [15](15-balance-report.md) |
 | Slots tuning (M0 sim) | Pays raised about 3× for 88–90% RTP on 3×3; Scatters count on the first three reels; Nudge starts at 1 charge | [06](06-slots.md), [15](15-balance-report.md) |
 | Card counting | One pit shoe per act shared by every blackjack table, moved on between visits; the Count Book shows the pit count on the map | [04](04-blackjack.md) |
-| Walk Out rounds | Sal's rules: ties go to the player, green pockets replay unless covered, any slot win counts. Unrigged rounds are about 50% | [02](02-run-structure.md) |
+| Walk Out rounds | Sal deals In-Between at the door (doc 17). Before that: ties to the player, green pockets replay unless covered, any slot win counts | [02](02-run-structure.md) |
 | Walk Out format | Win W before losing L, player picks the game, odds on screen. First version as written | [02](02-run-structure.md) |
 | Rope loans | Skip their first vig. Before this, any rope loan over $8k passed the $10k credit line once vig was added, so Collection followed automatically (14% of sim nights; 1% after) | [02](02-run-structure.md), [03](03-economy.md) |
 | Wilds | Wild Card (now rare) and the Loose wilds quirk add their Wild to the middle reel only. A Wild on every reel took a machine from 89% to about 150%, which was most of the late slots surplus, not stacked Mults | [06](06-slots.md), [08](08-run-items.md), [15](15-balance-report.md) |
 | Act 2–3 tuning (first round) | Sal's Pen +0.1 Mult plus one mood calmer at the Walk Out (was +0.25 Mult), Diamond Cufflinks ×1.25 (was ×1.5), Act 3 rope 40% (was 50%). Skilled wins about the same, more nights reach Act 3 | [02](02-run-structure.md), [08](08-run-items.md), [15](15-balance-report.md) |
 | Walk Out take-home | Past the Annoyed band, the player picks how much to carry out; Sal's mood follows it. The rest stays behind only on success, with the milestones above it. Bands include their top | [02](02-run-structure.md) |
-| Corruption | Winner +6, any loser +1 | [10](10-gaetano-and-story.md) |
+| Corruption | Winner +6; a loser +1 only above the Starter Home, so the first change waits for a win | [10](10-gaetano-and-story.md) |
 | House Key | Kept; rarer at higher tiers | [08](08-run-items.md) |
 | Tutorial | Frankie, $40k trailer, one 6-row act | [02](02-run-structure.md) |
 | Stan's reveal | Folded tag: S.TAN, then S.TANO at stage 3, full name at stage 5 | [10](10-gaetano-and-story.md) |
@@ -44,16 +44,30 @@
 | Active cheats (P1) | Peek +5, Sleight of Hand +15 (once a round), Kick the Machine +8 (repeatable), Bump +18 (once a session; stays 60%, ±1 and ±2 pockets 10% each). Each paid cheat can get you caught: 0.15% per point of Heat above 20; caught costs the table's winnings, bounty, comps and a 10% fine. Not in the tutorial or Free Play; Mirror Shades only allows a cheat whose full cost fits under 74 | [03](03-economy.md#cheating-at-the-table) |
 | Session lengths (P1) | Blackjack 3/6/12, roulette 3/5/12, slots 5/10/30, bosses 8/8/10 (seat/base/cap). Target night 35–50 minutes | [02](02-run-structure.md#table-sessions) |
 | Comps and cash rewards (P1) | Bronze 5×, Silver 15×, Gold 35× the minimum; cash rewards 2–6× the minimum at 13% per roll; Act 3 rope 35% of the house price | [03](03-economy.md) |
+| Gaetano's game (M4) | Sette e Mezzo: he draws below 5, ties push, naturals 3 to 1, King of Coins wild, reshuffled every hand. Near boss blackjack's odds of finishing ahead (42% vs 45%) | [07](07-more-games.md) |
+| First-boot pool (M4) | Feat items, boss charms, build items and half the rares start locked: 54 of 93 items, 5 of 8 drinks open. The sim's headline numbers use this pool, with an "all unlocked" ceiling line | [09](09-meta-progression.md), [15](15-balance-report.md) |
+| Feat pace (after M4) | At most 3 new feats kept a night, revealed on the ending card; unlocks start the next night; the easy six got harder | [09](09-meta-progression.md) |
+| Item pace (after M4) | Cash tables: 30–50% of ordinary tables past row 1 pay a cash comp (1–4× the minimum) instead of an item | [02](02-run-structure.md#cash-tables) |
+| Character scenes | 3–5 pages the first time you meet someone; Carmine every visit; a replay toggle on the title screen | [10](10-gaetano-and-story.md#character-scenes) |
+| Sound | Synthesized effects (cards, chips, lever, reels, slot wins, the ball, cash), quiet, with an on/off toggle | [11](11-tech-architecture.md) |
 | Win rate targets (P1) | No unlocks: Random under 1%, Casual about 5%, Skilled about 15%, Expert about 25% (20% after P1's tuning; back to 25%, where it measures with the sector bet) | [11](11-tech-architecture.md), [15](15-balance-report.md) |
 
 ## Still open
 
 ### M2 and M3 leftovers
 
-- **Favors** aren't built.
+- **Favors.** Four built (Extension isn't). Bots don't take them, so the sim says nothing about their value yet.
 - **Archetypes.** All three are selectable ([09](09-meta-progression.md)). Nonna Rosa starts with Nudge and the V Line until Clover symbols exist. The unlock lines (beat Sal; 30 paid pulls) need playtesting.
-- **Walk Out slots.** Nudge and Hold work at the exit (one session's charges per attempt), with Nudge capped at 1 per attempt for now. A nudge lifts an exit pull from about 44% to 77% on 3×3 and from 25% to 65% on wider grids; uncapped, a Lever Arm build (3+ nudges) got out of Annoyed or Sore almost every time. Playtests should say whether the cap can rise, or whether a nudged win should replay instead. Without controls, wider grids still exit worse than 3×3.
-- **Sette e Mezzo** isn't built, so Act 2's Valentina plays roulette and Gaetano's dawn table is blackjack.
+- ~~**Walk Out slots.**~~ Gone: Sal deals In-Between at the door ([17](17-sal-carmine-games.md)). A Peek at the door is worth about one win, so it needs Peek and Card Mechanic together.
+- ~~**Sette e Mezzo** rig items going quiet at dawn.~~ Resolved: Shoe Cards have Italian twins in the mazzo, plus five legendary cards ([16](16-italian-cards.md)). Gaetano's table now returns about 21% of the stake (was 13%).
+
+### M4
+
+- **Feat pace.** Capped at 3 kept a night, with the easy six made harder. Bots keep 1.4–2.1 a night. Playtests should say whether the cap or the hints need moving.
+- **Tiered tables.** Cash tables are the first step. Next: harsh-quirk tables pay items a tier up, and shady dealers at Stage 2 ([16](16-italian-cards.md#tiered-tables-answer-to-how-hard-would-that-be)).
+- **Respect** is counted and shown but spends on nothing until the Family branch.
+- **Keystones** need Deeds, which arrive with house tiers.
+- **Corruption** looks are capped at Stage 1; stages 2–5 need their content first.
 
 ### Story
 
@@ -65,7 +79,9 @@
 M0 answered the per-game questions ([15](15-balance-report.md)). Still open:
 
 - **Extra Reel rarity.** 5×3 returns about 98% before charms; check it again once multiplier items exist.
-- In-Between: whether 15% per lost call is the right sting (Skilled loses about 17% of bankroll on average).
+- Back Office: whether 15% per lost hand is the right sting (Skilled loses about 15% of bankroll on average at Three Card Poker).
+- Floor poker: the share of tables stays ×0.75 (decided after the Expert check). Still open: whether card builds now crowd out roulette and slots builds (the sim should watch which game items careful bots end up holding). Poker took the Skilled–Expert gap from about 9 points to about 5: poker can't be counted (a fresh deck every hand), and every poker table is one fewer blackjack table. Accepted for now; something at poker only a careful player reads would widen it again.
+- The devil-form name for Carmine's game, now that Between the Horns went with In-Between to Sal.
 - **The Back Office in real runs.** Each paid cheat can get you caught (0.15% per point of Heat above 20). Caught, you lose the table's winnings, its bounty and comps, plus a 10% fine, then go to the Back Office. Skilled (skips cheats over 5% risk) reaches it on about 6% of nights, the Expert (accepts up to 12%) on 22%, and the Cheater (cheats to Heat 99) on 71%. The fine's size barely matters in the sim; the catch rate does. Taking moderate risk pays (Expert), and cheating flat out doesn't (Cheater wins 12%).
 - **Bump's value.** With 60/10/10/10/10 odds a lost even-money bet is rescued 20% of the time, so a spin with a Bump in hand wins about 58%. 50/15/15/10/10 (30%) left a reckless Expert 2.3 points ahead of a careful one; 60/10 halves that. Still once per session. If it's still too strong, limit it to once or twice per act instead.
 - **Kick at high stakes.** Kicks are repeatable, so a player with Heat to spare can kick a big pull until it pays. Heat (8 a kick, 4 with Pit Pass) and the Back Office are the only limits.

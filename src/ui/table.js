@@ -20,7 +20,7 @@ export function seat(fp, game, go) {
   return { session: fp.sit(game) };
 }
 
-const UNIT = { blackjack: 'hands', roulette: 'spins', slots: 'pulls' };
+const UNIT = { blackjack: 'hands', roulette: 'spins', slots: 'pulls', poker: 'hands', settemezzo: 'hands' };
 
 /**
  * The dialog when a session ends. Free play offers another session; in a run
@@ -44,6 +44,8 @@ export function sessionOver(ctx, summary, again) {
     summary.bounty ? h('p', { class: 'small' }, `Bounty met: +${money(summary.bounty)}`) : null,
     fee ? h('p', {}, 'Seat fee −' + money(fee)) : null,
     cut ? h('p', {}, 'Gaetano\'s cut (The Partnership) −' + money(cut)) : null,
+    summary.favorCut ? h('p', {}, 'Gaetano\'s cut (Lucky Table) −' + money(summary.favorCut)) : null,
+    summary.favorRespect ? h('p', {}, `Friendly Dealer: Gaetano noticed. Respect ${summary.favorRespect}.`) : null,
     h('b', {}, 'Session profit ' + money(profit)),
     credits.length ? h('div', { class: 'bevel-in paper', style: { maxHeight: '170px', overflow: 'auto' } },
       h('b', {}, 'Direct item effects included above'),

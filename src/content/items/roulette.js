@@ -78,7 +78,7 @@ export const rouletteItems = [
     family: 'pocket',
     rarity: 'rare',
     tags: ['roulette'],
-    unlock: 'start',
+    unlock: 'feat:four_spins',
     hooks: {
       'roulette:mods': ({ mods }) => { mods.sectorBonus += 1; },
     },
@@ -190,7 +190,7 @@ export const rouletteItems = [
     family: 'charm',
     rarity: 'uncommon',
     tags: ['roulette'],
-    unlock: 'start',
+    unlock: 'feat:straight_twice',
     hooks: {
       'roulette:weights': ({ weights, pockets, mods }) => {
         const i = pockets.indexOf(17);
@@ -206,7 +206,7 @@ export const rouletteItems = [
     family: 'charm',
     rarity: 'rare',
     tags: ['roulette'],
-    unlock: 'start',
+    unlock: 'feat:green',
     hooks: {
       'roulette:weights': ({ weights, pockets }) => {
         const i = pockets.indexOf('00');

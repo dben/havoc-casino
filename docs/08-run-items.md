@@ -7,7 +7,9 @@ Everything you collect during a single night. All of it is lost at dawn; the met
 > - **Later:** Made items (Respect 40), the full 150 charms, infernal items from corruption stage 3, more favors.
 > - **Expands via:** every item is a data entry plus hook handlers. See [14](14-expansion-points.md).
 >
-> **Built in M3:** 45 charms (26 any-game, 8 blackjack, 7 roulette, 4 slots; 6 of them boss charms), 15 items per game, 8 drinks. Charm slots (6) and active slots (3 per game) are enforced: a reward or purchase into a full slot asks which owned item to swap out, and an encounter gift that doesn't fit is skipped with a note. Most items were rescaled so one item adds about 3–10 points of return at minimum bets; the per-item numbers are in [15](15-balance-report.md). Favors aren't built.
+> **Built in M3:** 45 charms (26 any-game, 8 blackjack, 7 roulette, 4 slots; 6 of them boss charms), 15 items per game, 8 drinks. Charm slots (6) and active slots (3 per game) are enforced: a reward or purchase into a full slot asks which owned item to swap out, and an encounter gift that doesn't fit is skipped with a note. Most items were rescaled so one item adds about 3–10 points of return at minimum bets; the per-item numbers are in [15](15-balance-report.md). Favors weren't built until M4.
+>
+> **Built in M4:** feat-locked items (see [09](09-meta-progression.md#feats)), Wax Wings (charm) and Ashes (drink), and four Favors at Gaetano's Booth. Gift Shop stock, rewards and drinks come from the profile's open pool.
 
 ## Item families
 
@@ -33,7 +35,7 @@ Everything you collect during a single night. All of it is lost at dawn; the met
 
 Items carry tags so charms can reference them and so the UI can filter:
 
-- **Game**: Blackjack, Roulette, Slots, Any
+- **Game**: Blackjack, Roulette, Slots, Poker, Any. Items with a `poker` version (Shoe Cards, Peek, Burn and a few others) also play at Three Card Poker: the shared deck in [17](17-sal-carmine-games.md)
 - **Cheat**: adds Heat when it triggers
 - **Debt**: interacts with markers
 - **Night**: cares about the clock
@@ -104,6 +106,18 @@ Offered as a choice of 1 of 3 after beating a boss.
 | Five-Card Charlie | Rare | 5-card hands under 22 win automatically |
 | The Professor † | Rare | Shows the best play including your rig and the true count |
 
+**Shoe Cards at dawn.** Each Shoe Card has an Italian twin that joins Gaetano's mazzo at dawn: Asso d'Oro, Sette Bello, Sette di Coppe (a two-card 7½ pays 4 to 1), Fante di Ferro, Re di Coppe. The rest share the shoe effect ([16](16-italian-cards.md)).
+
+**Legendary cards.** Gold-ink Shoe Cards with a mazzo face too. None start in the pool.
+
+| Card | Effect | Source |
+|------|--------|--------|
+| The Devil's Ace | Winning hand holding it: ×2 Mult. Wild at dawn | Introductions |
+| Stan's Lucky Seven | A bust holding it gets the bet back | Feat: Out the Door |
+| Sal's Marked Queen | Dealt on the opening deal, the hole card shows. At dawn, Gaetano's card shows | Beat Sal without a Move |
+| Valentina's Black Queen | First losing hand holding it at each table: whole bet back | Beat Valentina |
+| La Matta Nera | Wild: any value 1–11, whichever gives the best total. A second wild at dawn | Feat: Home Again |
+
 ### Roulette
 
 | Charm | Rarity | Effect |
@@ -157,12 +171,21 @@ Granted by Gaetano at the Booth or in Encounters. One held at a time. Each one s
 | Extension | Skip the next Velvet Rope check | +50% vig at dawn |
 | The Fix | One roulette spin lands on your chosen number | Lose a random charm at dawn |
 
+**As built (M4).** Each Booth visit offers two of four Favors (`src/content/favors.js`), free to take, one held at a time. The held Favor shows in the status block. Extension isn't built; bots don't take Favors.
+
+| Favor | Now | Later |
+|-------|-----|-------|
+| A Word with the Pit Boss | Heat to 0 | Next Encounter is his errand, and the bag can't go back. Never reach one: Respect −5 |
+| Friendly Dealer | Next blackjack table: Peek costs no Heat, can't get you caught | Finish that table over 10× the minimum ahead: Respect −10 |
+| Lucky Table | Next table: surrender and DAS at blackjack, La Partage at roulette, wins ×1.1 at slots, Jack-high qualifier at poker | Gaetano takes 10% of that table's winnings |
+| The Fix | Pick a number; your next spin lands on it | Next rope or dawn: Carmine takes a random charm |
+
 ## Shops
 
 See [03](03-economy.md) for pricing. Stock per Gift Shop:
 
 - 3 charms (one guaranteed to match a game you've built into)
-- 3 rig items (one for each base game)
+- 4 game items (one each for blackjack, roulette, slots and poker)
 - 2 drinks
 - Remove service, reroll button
 
@@ -181,7 +204,7 @@ Rare items only Stan gives:
 | Item | Effect |
 |------|--------|
 | Strategy Card | Pocket basic-strategy chart for blackjack (also sold in the Gift Shop) |
-| Stan's Medal | +1 Pass at the Back Office |
+| Stan's Medal | +1 Pass at Sal's Walk Out (was the Back Office until doc 17) |
 | House Key | Your Walk Out attempt starts with one win already counted. Chance Stan offers it per Bar visit: tier 1 20%, tier 2 10%, tier 3 5%, tier 4 2% |
 
 ## Reward picks after tables
@@ -192,6 +215,8 @@ After every table session you choose from:
 - A charm (about 1 in 4 picks)
 - Cash bonus (2–6× table minimum since P1; 1–4× in M3, 10–30× before)
 - Skip (gain a small amount of Clout instead)
+
+Cash tables pay a cash comp instead of this pick (1–4× the minimum by rating). See [02](02-run-structure.md#cash-tables).
 
 ## Design rules for items
 

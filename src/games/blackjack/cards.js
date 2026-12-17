@@ -24,8 +24,22 @@ export function cardValue(rank) {
   return Number(rank);
 }
 
-/** Best blackjack total. `soft` is true when an ace still counts as 11. */
+/**
+ * Best blackjack total. `soft` is true when an ace still counts as 11.
+ * A wild card (`wild: true`, La Matta Nera) counts as whatever 1–11 gives the best total,
+ * which is 21 whenever the rest allows it. While it counts above 1 the hand stays soft.
+ */
 export function handValue(cards) {
+  const wild = cards.findIndex((c) => c.wild);
+  if (wild >= 0) {
+    const rest = handValue(cards.filter((_, i) => i !== wild));
+    let best = null;
+    for (const t of rest.soft ? [rest.total, rest.total - 10] : [rest.total]) {
+      const v = Math.max(1, Math.min(11, 21 - t));
+      if (!best || (t + v <= 21 && (best.total > 21 || t + v > best.total))) best = { total: t + v, soft: v > 1 || (rest.soft && t === rest.total) };
+    }
+    return best;
+  }
   let total = 0;
   let aces = 0;
   for (const c of cards) {

@@ -49,7 +49,7 @@ export const slotsItems = [
     family: 'charm',
     rarity: 'rare',
     tags: ['slots'],
-    unlock: 'start',
+    unlock: 'feat:free_spins',
     setup: (cfg) => { cfg.middleAdds.wild = (cfg.middleAdds.wild ?? 0) + 1; },
   },
 
@@ -129,7 +129,7 @@ export const slotsItems = [
     family: 'mult',
     rarity: 'rare',
     tags: ['slots'],
-    unlock: 'start',
+    unlock: 'feat:three_lines',
     hooks: {
       'payout:xmult': ({ evaluation, payout }) => {
         if (evaluation.wins.length >= 3) timesMult(payout, 1.5, 'Full House');
@@ -211,7 +211,7 @@ export const slotsItems = [
     family: 'mult',
     rarity: 'rare',
     tags: ['slots', 'streak'],
-    unlock: 'start',
+    unlock: 'feat:dry_spell',
     hooks: {
       'session:start': ({ self }) => { self.state.dry = 0; },
       'payout:mult': ({ self, payout }) => { if (self.state.dry) addMult(payout, 0.05 * self.state.dry, 'One-Armed Bandit'); },

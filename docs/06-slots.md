@@ -125,7 +125,7 @@ Nudge and Hold turn slots into a light puzzle on the right build.
 
 **Kick the Machine (P1 active cheat).** In a run, a pull can pause before it pays ("Pause for kicks", on by default). Each kick shifts one or two different reels, picked at random, one stop up or down at random, for +8 Heat. Kick as often as Heat allows, then Collect, or press **Collect & Spin** (the orange key beside Bet Max, lit while a pull waits) to take the pay and pull again at the same bet. Nudge stays the precise, charge-based control: kicks don't use or refill Nudge charges. You can't switch machines while a pull is waiting. See [03](03-economy.md#cheating-at-the-table).
 
-**At Sal's Walk Out** ([02](02-run-structure.md)) Nudge and Hold work too, with one session's charges for the whole attempt. Nudge is capped at 1 per attempt (Lever Arm and upgrades don't add more there), because any paying line wins the round, so a nudge is worth a lot. Measured chance an exit pull wins:
+**At Sal's Walk Out:** slots no longer play a part. Since doc 17, Sal deals In-Between at the door ([02](02-run-structure.md)).
 
 | Grid | No nudge | With a nudge |
 |------|----------|--------------|

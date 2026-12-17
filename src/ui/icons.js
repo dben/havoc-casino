@@ -31,6 +31,7 @@ const bills = tilt(box(2,7,28,18,mint) + box(5,10,22,12,'#289757') + disc(16,16,
 
 const venues = {
   blackjack: card('A'), roulette: wheel, slots: slot,
+  poker: tilt(box(3, 6, 16, 22, cream), -18) + tilt(box(13, 4, 16, 22, cream) + text('3', red, 13, 21, 19), 14),
   encounter: text('?',cream,29,16,26), bar: martini, booth: hat, offer: hat, cage: bills, boss: crown,
   shop: box(5,10,22,18,red) + path('M11 11V8a5 5 0 0 1 10 0V11','none',cream,2) + text('♦',cream,16,16,24),
   walkout: box(6,3,20,26,gold) + box(9,6,14,21,ink) + path('M13 16H30M24 10L30 16 24 22','none',cream,3),
@@ -88,6 +89,9 @@ export const itemArt = {
   two_dollar_watch: watch(silver)+text('2',ink,12,14,21),
   hot_hand: fire+tilt('<g transform="translate(6 8) scale(.74)">'+glove(gold)+'</g>',-20),
   comeback_kid: disc(16,16,12,'none',mint,3)+tilt(arrow,-45),
+  // Icarus's charm: two feathered wings, one dripping wax.
+  wax_wings: path('M15 12Q8 2 2 6Q3 15 10 18Q12 19 15 16Z',cream)+path('M17 12Q24 2 30 6Q29 15 22 18Q20 19 17 16Z',cream)+
+    path('M5 8L11 15M8 6L13 14M27 8L21 15M24 6L19 14','none',gold,1.2)+disc(16,15,2.4,gold)+path('M23 18V24','none',gold,2)+disc(23,26,2,gold,'none'),
   mirror_shades: path('M2 11H30L28 20Q22 28 17 17H15Q10 28 4 20Z',sky)+path('M7 18L11 13M20 18L24 13','none',cream,2),
   big_score: bills+starPin,
   sals_pen: tilt(path('M13 3H20V24L16 30 13 24Z',gold)+box(12,4,9,12,sky),35),
@@ -112,10 +116,21 @@ export const itemArt = {
   strategy_card: box(4,3,24,26,cream)+path('M6 10H26M6 16H26M6 22H26M12 5V28M20 5V28','none','#27866c',2),
   count_book: box(6,3,21,26,violet)+path('M9 4V28','none',ink,2)+text('+3',cream,11,18,15)+path('M12 20V26M15 20V26M18 20V26M21 20V26M11 25L23 21','none',cream,1.5),
   card_mechanic: fan,
+  // Three Card Poker: a pair, a flush pin, a thin deck, a low bar, a crown.
+  fat_pairs: card('9')+tilt(card('9',gold,ink),24),
+  flush_pin: disc(16,16,12,gold)+text('♥',red,16,16,22),
+  stripped_deck: box(7,5,18,24,cream)+box(10,3,18,24,cream)+text('2',ink,11,19,15)+path('M11 24L27 6','none',red,2.5),
+  low_bar: path('M3 22H29','none',gold,4)+card('J',cream,ink),
+  triple_crown: path('M4 10L10 16 16 6 22 16 28 10 25 24H7Z',gold)+text('3',ink,9,16,22),
   surrender_flag: path('M6 3V30','none',gold,3)+path('M7 5Q12 1 19 5T30 5L28 19Q23 23 16 19T7 19Z',cream),
   soft_touch: glove(cream),
   iron_queen: card('Q',silver,ink),
   golden_king: card('K',gold,ink),
+  devils_ace: card('A',ink,red)+fire,
+  stans_seven: card('7',mint,ink)+starPin,
+  marked_queen: card('Q',cream,red)+eye,
+  black_queen: card('Q',ink,cream),
+  la_matta_nera: card('★',ink,gold),
 
   magnet: tilt(path('M7 4V17a9 9 0 0 0 18 0V4','none',red,7)+path('M7 3V10M25 3V10','none',cream,7),27),
   gold_leaf: path('M6 26Q0 6 28 3Q30 28 6 26',gold)+path('M3 30L24 8M13 19V10M13 19H22'),
@@ -156,6 +171,9 @@ export const itemArt = {
   champagne: path('M9 3H23L21 17Q16 23 11 17Z',gold)+path('M16 19V29M10 29H22','none',cream,2)+disc(15,8,2,cream),
   long_island: glass(gold,mint),
   bloody_mary: glass(red,mint),
+  // Flameout's drink: a tumbler of grey ash with one ember still going.
+  ashes: path('M7 9H25L23 28H9Z','#8a8496',cream)+path('M8 15Q16 12 24 15','none',ink,1.2)+disc(13,22,1.8,'#5b5566','none')+
+    disc(19,20,2.6,red,'none')+disc(19,20,1.2,gold,'none')+path('M15 7Q13 4 16 2M20 7Q18 4 21 2','none',silver,1.4),
 
   // Gaetano's builds: one starter and one partner per direction.
   // Losses charge a win: brass knuckles sparking, and the comedy mask that laughs last.

@@ -1,14 +1,16 @@
 // Run economy (docs/03-economy.md): minimums, seat fees, session lengths,
 // comps, reward picks, shop prices, Heat thresholds and the clock. No DOM.
 
-import { ITEMS, ITEM_BY_ID } from '../content/items/index.js';
+import { ITEMS, ITEM_BY_ID, forGame } from '../content/items/index.js';
 import { drinks } from '../content/drinks.js';
 import * as blackjack from '../games/blackjack/engine.js';
 import * as roulette from '../games/roulette/engine.js';
 import * as slots from '../games/slots/engine.js';
+import * as settemezzo from '../games/settemezzo/engine.js';
+import * as poker from '../games/poker/engine.js';
 
-export const ENGINES = { blackjack, roulette, slots };
-export const GAME_NAMES = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots' };
+export const ENGINES = { blackjack, roulette, slots, poker, settemezzo };
+export const GAME_NAMES = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots', poker: 'Three Card Poker', settemezzo: 'Sette e Mezzo' };
 
 export const HOUSES = [
   { id: 'starter', name: 'The Starter Home', price: 250000, tier: 1 },
@@ -30,7 +32,7 @@ export const ACT_BG = { 1: 'bg.lobby', 2: 'bg.highlimit', 3: 'bg.backroom' };
 export const BOSSES = {
   1: { id: 'sal', name: 'Sal', title: 'Sal, the Pit Boss', game: 'blackjack', portrait: 'portrait.sal', sub: 'Pit boss · Act 1 boss' },
   2: { id: 'valentina', name: 'Countess Valentina', title: 'Countess Valentina', game: 'roulette', portrait: 'portrait.valentina', sub: 'High Limit Salon · Act 2 boss' },
-  3: { id: 'gaetano', name: 'Gaetano', title: "Gaetano's Table", game: 'blackjack', portrait: 'portrait.gaetano', sub: 'Dawn · His table, his rules' },
+  3: { id: 'gaetano', name: 'Gaetano', title: "Gaetano's Table", game: 'settemezzo', portrait: 'portrait.gaetano', sub: 'Dawn · His table, his rules' },
 };
 
 // ---------- Minimums ----------
@@ -71,6 +73,7 @@ export const SESSION = {
   blackjack: { minRounds: 3, rounds: 6, maxRounds: 12 },
   roulette: { minRounds: 3, rounds: 5, maxRounds: 12 },
   slots: { minRounds: 5, rounds: 10, maxRounds: 30 },
+  poker: { minRounds: 5, rounds: 10, maxRounds: 15 },
 };
 /** Bosses play all eight rounds. */
 export const BOSS_SESSION = { minRounds: 8, rounds: 8, maxRounds: 10 };
@@ -105,6 +108,12 @@ const ODDS = [
 export const RARITIES = ['common', 'uncommon', 'rare', 'legendary'];
 /** Cash rewards: this many table minimums (inclusive range). */
 export const CASH_REWARD = [2, 6];
+/**
+ * Cash tables: some ordinary tables pay a comp in cash instead of an item pick, so the
+ * slots fill more slowly. `chance` per act (row 1 is never one); `pay` is table minimums
+ * by comp tier (None, Bronze, Silver, Gold). Slots count 4 minimums as one, as in rewards.
+ */
+export const CASH_TABLE = { chance: { 1: 0.3, 2: 0.45, 3: 0.5 }, pay: [1, 2, 3, 4] };
 
 /** Comp tier (0–3) from action vs. the node's minimum bet. */
 export function compTier(action, minimum) {
@@ -113,11 +122,24 @@ export function compTier(action, minimum) {
   return tier;
 }
 
-/** Items the reward pool can offer: unlocked at start, not Stan's or a boss's. */
+/**
+ * Is an item or drink in this player's pool? Open from the start, or opened by a feat in
+ * `feats` (a Set of feat ids, or 'all'). Boss and build items have their own ways in.
+ */
+export const isOpen = (def, feats = new Set()) => (def.unlock ?? 'start') === 'start'
+  || (def.unlock.startsWith('feat:') && (feats === 'all' || feats.has(def.unlock.slice(5))));
+/** The first-boot pool: what a new profile can find. */
+export const FIRST_BOOT = (def) => isOpen(def);
+
+/**
+ * Items the reward pool can offer: open (filter.open, a predicate; the first-boot pool
+ * without one), not Stan's or a boss's.
+ */
 function pool(filter = {}) {
-  return ITEMS.filter((it) => it.unlock === 'start' && !it.tags.includes('stan')
+  const open = filter.open ?? FIRST_BOOT;
+  return ITEMS.filter((it) => open(it) && !it.tags.includes('stan')
     && (!filter.family || it.family === filter.family)
-    && (!filter.game || it.game === filter.game)
+    && (!filter.game || forGame(it, filter.game))
     && (!filter.rarity || it.rarity === filter.rarity)
     && (!filter.notFamily || it.family !== filter.notFamily)
     && (!filter.tag || it.tags.includes(filter.tag)));
@@ -140,7 +162,7 @@ export const randomPocket = (stream) => stream.pick([0, '00', ...Array.from({ le
 /**
  * Roll a reward pick.
  * @param stream   rng.stream('rewards')
- * @param opts     { game, tier, minimum, owned: Set of ids, count?, tierBonus?, highRoller?, legendary? }
+ * @param opts     { game, tier, minimum, owned: Set of ids, count?, tierBonus?, highRoller?, legendary?, open? }
  * @returns        options: { kind: 'item', id, params? } | { kind: 'cash', amount }, plus Skip in the UI
  */
 export function rollRewards(stream, opts) {
@@ -148,6 +170,7 @@ export function rollRewards(stream, opts) {
   const count = (opts.count ?? PICKS[Math.min(3, opts.tier)]) + (opts.extra ?? 0);
   const odds = ODDS[tier];
   const exclude = new Set(opts.owned);
+  const open = opts.open;
   const out = [];
   const addItem = (id) => {
     if (!id) return false;
@@ -158,11 +181,12 @@ export function rollRewards(stream, opts) {
   };
   const rarity = (min = 0) => RARITIES[Math.max(min, stream.weighted(odds))];
 
-  if (opts.legendary) addItem(pickItem(stream, { rarity: 'legendary', exclude, tag: 'boss' }));
+  // Introductions: a legendary from outside the pool (a boss charm, or the Devil's Ace).
+  if (opts.legendary) addItem(pickItem(stream, { rarity: 'legendary', exclude, open: INTRODUCTIONS }));
   if (opts.highRoller) {
-    addItem(pickItem(stream, { rarity: rarity(), family: 'charm', exclude }));
+    addItem(pickItem(stream, { rarity: rarity(), family: 'charm', exclude, open }));
     while (out.length < count) {
-      if (!addItem(pickItem(stream, { rarity: rarity(2), game: opts.game, exclude }))) break;
+      if (!addItem(pickItem(stream, { rarity: rarity(2), game: opts.game, exclude, open }))) break;
     }
   }
   let cash = false;
@@ -172,16 +196,19 @@ export function rollRewards(stream, opts) {
       cash = true;
       out.push({ kind: 'cash', amount: Math.round(((CASH_REWARD[0] + stream.int(CASH_REWARD[1] - CASH_REWARD[0] + 1)) * opts.minimum) / 10) * 10 });
     } else if (r < 0.4) {
-      addItem(pickItem(stream, { rarity: rarity(), family: 'charm', game: 'any', exclude }));
+      addItem(pickItem(stream, { rarity: rarity(), family: 'charm', game: 'any', exclude, open }));
     } else {
-      addItem(pickItem(stream, { rarity: rarity(), game: opts.game, exclude }));
+      addItem(pickItem(stream, { rarity: rarity(), game: opts.game, exclude, open }));
     }
   }
   return out;
 }
 
+/** What Gaetano's Introductions can offer: boss charms and the Devil's Ace, wherever they're locked. */
+const INTRODUCTIONS = (def) => def.rarity === 'legendary' && (def.tags.includes('boss') || def.unlock === 'introductions');
+
 /** A boss's charms: choose 1 of 3. */
-export const bossCharms = (boss = 'sal') => ITEMS.filter((it) => it.unlock === `boss:${boss}`).map((it) => it.id);
+export const bossCharms = (boss = 'sal') => ITEMS.filter((it) => it.unlock === `boss:${boss}` && it.family === 'charm').map((it) => it.id);
 
 // ---------- Shops ----------
 
@@ -198,20 +225,20 @@ export const drinkPrice = (id, act = 1) => Math.round((drinks.find((d) => d.id =
 export const REMOVE_PRICE = { base: 500, step: 250 };
 export const REROLL_PRICE = { base: 200, step: 100 };
 
-/** Gift Shop stock: 3 charms (+extra), one rig item per game, 2 drinks. */
-export function shopStock(stream, owned, { rarityOdds = ODDS[1], extra = 0 } = {}) {
+/** Gift Shop stock: 3 charms (+extra), one item per floor game, 2 drinks. `open`: the pool predicate. */
+export function shopStock(stream, owned, { rarityOdds = ODDS[1], extra = 0, open = FIRST_BOOT } = {}) {
   const exclude = new Set(owned);
   const rarity = () => RARITIES[stream.weighted(rarityOdds)];
   const items = [];
   for (let i = 0; i < 3 + extra; i++) {
-    const id = pickItem(stream, { rarity: rarity(), family: 'charm', game: 'any', exclude });
+    const id = pickItem(stream, { rarity: rarity(), family: 'charm', game: 'any', exclude, open });
     if (id) { exclude.add(id); items.push(id); }
   }
-  for (const game of ['blackjack', 'roulette', 'slots']) {
-    const id = pickItem(stream, { rarity: rarity(), game, exclude });
+  for (const game of ['blackjack', 'roulette', 'slots', 'poker']) {
+    const id = pickItem(stream, { rarity: rarity(), game, exclude, open });
     if (id) { exclude.add(id); items.push(id); }
   }
-  const ds = stream.shuffle(drinks.map((d) => d.id)).slice(0, 2);
+  const ds = stream.shuffle(drinks.filter(open).map((d) => d.id)).slice(0, 2);
   return {
     items: items.map((id) => ({ id, params: ITEM_BY_ID[id].params?.pocket !== undefined ? { pocket: randomPocket(stream) } : undefined, sold: false })),
     drinks: ds.map((id) => ({ id, sold: false })),

@@ -14,6 +14,7 @@ Play blackjack, roulette and slots across a branching map, rig each game with ca
 - **M1, built:** blackjack, roulette and slots are playable in free play, with 10 items per game, blunder warnings and the Strategy Card. Open it from the title screen or **Night → Free Play**.
 - **M2, built:** a full Act 1 night.
 - **M3, built:** the whole night, from 8 PM to dawn: three acts, three bosses (Sal, Countess Valentina, Gaetano), the Cage, High Water milestones, and Frankie's tutorial night. **New Night** starts the tutorial the first time; replay it from **Night → Tutorial**. What's left out is listed in [docs/12-roadmap.md](docs/12-roadmap.md).
+- **M4, built:** the meta layer. Feats open locked items, Clout buys Black Book nodes, the Collection tracks everything, and corruption follows your nights. Gaetano offers Favors at the Booth and deals Sette e Mezzo at dawn. Find the Black Book and Collection on the title screen or the **Night** menu.
 
 ## Run it
 
@@ -25,7 +26,7 @@ npm install
 npm run dev
 ```
 
-Open the printed URL. Use the console bar at the bottom to move between screens (Drinks replaces Tables during a run). **Options** switches the corruption stage (0, 1, and a stage 5 preview). Add `?stage=5` to the URL to start there.
+Open the printed URL. Use the console bar at the bottom to move between screens (Drinks replaces Tables during a run). **Options** previews a corruption stage (0, 1, and a stage 5 preview); by default the look follows your nights. Add `?stage=5` to the URL to start there.
 
 ```bash
 npm test

@@ -10,13 +10,17 @@
 
 import { quirks } from '../content/quirks.js';
 import { bounties } from '../content/bounties.js';
-import { ITEM_BY_ID, layerOf } from '../content/items/index.js';
-import { BOSSES, HARSH_CHANCE } from './economy.js';
+import { ITEM_BY_ID, layerOf, forGame } from '../content/items/index.js';
+import { BOSSES, HARSH_CHANCE, CASH_TABLE } from './economy.js';
 
 export const COLS = 7;
 export const ROWS = 10;
 export const PATHS = 6;
-export const GAMES = ['blackjack', 'roulette', 'slots'];
+export const GAMES = ['blackjack', 'roulette', 'slots', 'poker'];
+/** Base weight of each game at a table node; poker is the newest and a little rarer. */
+export const GAME_BASE = { blackjack: 1, roulette: 1, slots: 1, poker: 0.75 };
+/** Tables of each game a map must have. */
+export const GAME_MIN = { blackjack: 2, roulette: 2, slots: 2, poker: 1 };
 
 /** Type weights for unfixed rows. */
 export const WEIGHTS = { table: 45, encounter: 20, highroller: 10, bar: 9, shop: 8, cage: 5, booth: 3 };
@@ -27,11 +31,11 @@ const HIGH_ROLLER_FROM = 4;
 
 export const isTable = (node) => TABLES.has(node.type);
 
-/** Game weights: 1 each, +0.15 per owned rig item for that game, up to +0.6. */
+/** Game weights: GAME_BASE, +0.15 per owned rig item for that game, up to +0.6. Shoe Cards count for poker too. */
 export function gameWeights(items = []) {
   return GAMES.map((g) => {
-    const rig = items.filter((e) => ITEM_BY_ID[e.id]?.game === g && layerOf(ITEM_BY_ID[e.id]) === 'rig').length;
-    return 1 + Math.min(0.6, rig * 0.15);
+    const rig = items.filter((e) => ITEM_BY_ID[e.id] && forGame(ITEM_BY_ID[e.id], g) && layerOf(ITEM_BY_ID[e.id]) === 'rig').length;
+    return GAME_BASE[g] + Math.min(0.6, rig * 0.15);
   });
 }
 
@@ -142,13 +146,22 @@ function decorate(map, stream) {
   }
 }
 
+/** Mark some ordinary tables past row 1 as cash tables (n.prize = 'cash'). */
+function cashTables(map, stream) {
+  const chance = CASH_TABLE.chance[map.act] ?? 0;
+  for (const n of Object.values(map.nodes).sort((a, b) => a.row - b.row || a.col - b.col)) {
+    if (n.type === 'table' && n.row > 1 && stream.next() < chance) n.prize = 'cash';
+  }
+}
+
 /**
  * Generate an act map from the 'map' RNG stream.
  * @param {object} stream  rng.stream('map')
- * @param {object} opts    { act, items, noHighRoller } items: owned entries, for game weights;
- *                         noHighRoller: games never made High Roller tables (an archetype rule)
+ * @param {object} opts    { act, items, noHighRoller, prize } items: owned entries, for game weights;
+ *                         noHighRoller: games never made High Roller tables (an archetype rule);
+ *                         prize: rng.stream('prize') to mark cash tables (none without it)
  */
-export function generateMap(stream, { act = 1, items = [], noHighRoller = [] } = {}) {
+export function generateMap(stream, { act = 1, items = [], noHighRoller = [], prize = null } = {}) {
   for (let attempt = 0; attempt < 200; attempt++) {
     const nodes = layout(stream);
     // A few tries at the types on this layout before laying out again.
@@ -157,6 +170,7 @@ export function generateMap(stream, { act = 1, items = [], noHighRoller = [] } =
       const map = toMap(nodes, act);
       if (valid(map)) {
         decorate(map, stream);
+        if (prize) cashTables(map, prize);
         return map;
       }
     }
@@ -174,11 +188,11 @@ function toMap(nodes, act) {
   return { act, nodes: out, start, boss };
 }
 
-/** Constraints: at least 4 tables on every path, each base game at least twice. */
+/** Constraints: at least 4 tables on every path, each game at least GAME_MIN times. */
 export function valid(map) {
   if (minTablesOnPaths(map) < 4) return false;
   const tables = Object.values(map.nodes).filter((n) => isTable(n));
-  return GAMES.every((g) => tables.filter((n) => n.game === g).length >= 2);
+  return GAMES.every((g) => tables.filter((n) => n.game === g).length >= GAME_MIN[g]);
 }
 
 /** Every node reachable from `id` (or from the start row). */

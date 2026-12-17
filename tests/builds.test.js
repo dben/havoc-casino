@@ -19,7 +19,7 @@ function start(store, buildTest = false) {
 function settle(run, multiple, high = false) {
   const s = run.state;
   const nodes = Object.values(s.map.nodes);
-  const node = nodes.find(n => n.type === 'table' && n.game !== 'slots' && !s.done.includes(n.id));
+  const node = nodes.find(n => n.type === 'table' && n.game !== 'slots' && n.prize !== 'cash' && !s.done.includes(n.id));
   if (high) node.type = 'highroller';
   s.at = nodes.find(n => n.next.includes(node.id))?.id ?? null;
   s.bankroll = 50000;
@@ -73,8 +73,8 @@ describe('Gaetano’s build offers', () => {
 
   it('keeps test night progress separate and applies the loan exactly once', () => {
     const store = storage();
-    const profile = loadProfile(store);
     start(store).takeBuild('sharp');
+    const profile = loadProfile(store);
     const r = start(store, true);
     r.takeBuild('debtor');
     expect(r.state).toMatchObject({ bankroll: 15000, markers: 5000 });
@@ -121,7 +121,7 @@ describe('Gaetano’s build offers', () => {
     s.node = { type: 'shop' };
     r.reroll();
     const stock = s.node.stock.items;
-    expect(stock).toHaveLength(6);
+    expect(stock).toHaveLength(7);
     expect(['marked_deck', 'cold_read']).toContain(stock[2].id);
     r.buyItem(2);
     r.reroll();

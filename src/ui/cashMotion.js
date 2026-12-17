@@ -1,3 +1,4 @@
+import { sfx } from './sound.js';
 import { h } from './dom.js';
 import { chipStack, money } from './widgets.js';
 
@@ -60,6 +61,7 @@ export function point(root, el) {
 
 export function flyChips(root, amount, from, to, delay = 0) {
   if (!amount || !from || !to || !moving() || !root.animate) return;
+  sfx('chip', { delay: delay + 250 });
   const stack = chipStack(amount);
   stack.classList.add('cash-flight');
   stack.setAttribute('aria-hidden', 'true');

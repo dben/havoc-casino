@@ -1,3 +1,4 @@
+import { sfx } from './sound.js';
 import { h } from './dom.js';
 import { colorOf } from '../games/roulette/wheel.js';
 
@@ -76,6 +77,7 @@ export function spinWheel(root, wheel, pocket) {
   message.className = 'abs speech table-msg';
   message.textContent = 'No more bets…';
   ball.style.visibility = 'visible';
+  sfx('ballRoll', { duration: timing.duration });
   return [
     rotor.animate([
       { transform: 'rotate(0deg)', easing: 'cubic-bezier(.22,.42,.56,.89)' },

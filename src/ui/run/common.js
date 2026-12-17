@@ -2,14 +2,15 @@
 import { itemIcon } from '../icons.js';
 import { h } from '../dom.js';
 import { btn, heatBar, money, RARITY_COLOR } from '../widgets.js';
-import { ITEM_BY_ID, FAMILY_LABEL } from '../../content/items/index.js';
+import { ITEM_BY_ID, FAMILY_LABEL, pokerLine } from '../../content/items/index.js';
 import { DRINK_BY_ID } from '../../content/drinks.js';
 import { QUIRK_BY_ID } from '../../content/quirks.js';
 import { BOUNTY_BY_ID, BOUNTY_PAY } from '../../content/bounties.js';
 import { TUTORIAL_TIPS } from '../../content/tutorial.js';
-import { say } from '../../content/lines.js';
+import { say, pool } from '../../content/lines.js';
+import { FAVOR_BY_ID } from '../../content/favors.js';
 import { describe } from '../terms.js';
-import { GAME_NAMES, BOSSES, nodeMinimum, heatState, clockLabel } from '../../run/economy.js';
+import { GAME_NAMES, BOSSES, CASH_TABLE, nodeMinimum, heatState, clockLabel } from '../../run/economy.js';
 
 /**
  * A line of dialogue from src/content/lines.js. The pick is keyed to the night, the screen
@@ -18,7 +19,9 @@ import { GAME_NAMES, BOSSES, nodeMinimum, heatState, clockLabel } from '../../ru
  */
 export function talk(run, path, extra = '', ...args) {
   const S = run.state;
-  return say(path, `${S.seed}|${S.screen}|${S.node?.id ?? ''}|${S.run?.act ?? ''}|${extra}`, ...args);
+  // From corruption stage 1, Gaetano's lines show his first tells where a staged pool exists.
+  const staged = path.startsWith('gaetano.') && (S.stage ?? 0) >= 1 ? `stage1.${path.slice(8)}` : null;
+  return say(staged && pool(staged) ? staged : path, `${S.seed}|${S.screen}|${S.node?.id ?? ''}|${S.run?.act ?? ''}|${extra}`, ...args);
 }
 
 export const NODE_COLOR = {
@@ -34,9 +37,9 @@ export function nodeName(n) {
 }
 
 const BOSS_LINES = {
-  sal: ['Reshuffles every hand, hits soft 17', 'Play all 8 hands. Finish ahead to win his charm'],
-  valentina: ['Names a number before each spin: if the ball lands there, nothing pays', 'Play all 8 spins. Finish ahead to win her charm'],
-  gaetano: ['Dawn. Each hand he pockets one of your items', 'Beat him and walk out with everything'],
+  sal: ['Reshuffles every hand, hits soft 17.', 'Play all 8 hands. Finish ahead to win his charm.'],
+  valentina: ['Names a number before each spin: if the ball lands there, nothing pays.', 'Play all 8 spins. Finish ahead to win her charm.'],
+  gaetano: ['Dawn. Sette e Mezzo: closest to 7½.', 'Each hand he pockets one of your charms.', 'Play all 8 hands. Finish ahead to win.'],
 };
 
 /** Short lines describing a node, for map cards and tooltips. */
@@ -53,12 +56,13 @@ export function nodeLines(n, run) {
       `Min ${money(min)} · Seat fee ${money(c?.fee ?? min)}`,
       `${q.name}${n.quirk.params?.pocket !== undefined ? ` (around ${n.quirk.params.pocket})` : ''}`,
       n.bounty ? `Bounty: ${BOUNTY_BY_ID[n.bounty].text} (+${money(BOUNTY_PAY * min)})` : n.type === 'highroller' ? 'Reward: a charm and rare items' : 'No bounty',
+      n.prize === 'cash' ? `Cash table, no item: ${['Bronze', 'Silver', 'Gold'].map((r, i) => `${r} ${money(CASH_TABLE.pay[i + 1] * (n.game === 'slots' ? 4 : 1) * min)}`).join(' · ')}` : null,
       n.game === 'blackjack' && run.pitCount?.() != null ? `Count Book: the pit shoe is at a true count of ${signed(run.pitCount())}` : null,
     ].filter(Boolean);
   }
   if (n.type === 'boss') {
     const floor = nodeMinimum({ type: 'boss' }, 0, act);
-    return [`Min ${money(nodeMinimum(n, bankroll, act))} (10% of your bankroll, at least ${money(floor)})`, ...(BOSS_LINES[n.boss] ?? BOSS_LINES.sal)];
+    return [`Min ${money(nodeMinimum(n, bankroll, act))} (10% of your bankroll, at least ${money(floor)}).`, ...(BOSS_LINES[n.boss] ?? BOSS_LINES.sal)];
   }
   return {
     encounter: ['Someone wants a word.', 'Choices can win or cost cash, items or Heat.'],
@@ -67,7 +71,7 @@ export function nodeLines(n, run) {
     booth: ['Take or repay markers.', 'Pay to clear your Heat.'],
     cage: ['Lock money in a safe deposit box.', 'Repay markers.'],
     offer: ['Gaetano has a deal for you.'],
-    walkout: ['Sal is at the door.', 'Leave with the trailer money.'],
+    walkout: ['Last stop of the night.', 'Leave with the trailer money.'],
   }[n.type];
 }
 
@@ -81,13 +85,15 @@ export function itemCard(id, { params, extra, width = '170px' } = {}) {
   const def = ITEM_BY_ID[id];
   const drink = DRINK_BY_ID[id];
   const rarity = def?.rarity ?? 'common';
-  return h('div', { class: 'run-card bevel-in col', style: { width, borderTop: `5px solid ${RARITY_COLOR[rarity]}` } },
+  return h('div', { class: `run-card bevel-in col${rarity === 'legendary' ? ' legend-card' : ''}`, style: { width, borderTop: `5px solid ${RARITY_COLOR[rarity]}` } },
     h('div', { class: 'row' },
       itemIcon(id, drink ? undefined : RARITY_COLOR[rarity], 36),
       h('div', {}, h('b', {}, def?.name ?? drink?.name ?? id),
         h('div', { class: 'small' }, drink ? 'Drink' : `${rarity[0].toUpperCase()}${rarity.slice(1)}`))),
     h('div', { class: 'small', style: { color: '#555' } }, drink ? 'One use' : describe(`${FAMILY_LABEL[def.family] ?? def.family}${def.game !== 'any' ? ` · ${GAME_NAMES[def.game]}` : ''}`)),
     h('div', { class: 'small grow' }, describe(def?.text ?? drink?.text), params?.pocket !== undefined ? ` On ${params.pocket}.` : ''),
+    def?.twin && def.rarity !== 'legendary' ? h('div', { class: 'small twin-line' }, `At dawn: ${def.twin.name}${def.twin.text ? `, ${def.twin.text}` : ', same effect'}.`) : null,
+    def && pokerLine(def) ? h('div', { class: 'small twin-line' }, pokerLine(def)) : null,
     extra ?? null);
 }
 
@@ -132,7 +138,9 @@ export function statusBlock(run) {
     h('div', { class: 'small' }, `${house.name}: ${money(house.price)}`),
     ropeLine(run),
     h('div', { class: 'row' }, h('span', { class: 'label grow' }, `Heat ${S.run.heat}`), h('span', { class: 'small' }, hs.name)),
-    heatBar(S.run.heat));
+    heatBar(S.run.heat),
+    S.favor ? h('div', { class: 'small', title: FAVOR_BY_ID[S.favor.id].cost },
+      h('b', {}, 'Favor: '), FAVOR_BY_ID[S.favor.id].name, S.favor.pocket !== undefined ? ` (${S.favor.pocket})` : '', S.favor.stage === 'owed' ? ' · owed' : '') : null);
 }
 
 /** The drinks you hold, with Use buttons. */

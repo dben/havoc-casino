@@ -15,8 +15,13 @@
 //   api.effect(key, v)     set a run effect (e.g. 'errand')
 //   api.bankroll, api.minimum (the row's table minimum), api.act, api.heatNow, api.name(id)
 //
+//   api.stage              the corruption stage the casino shows tonight
+//   api.former             the past sucker at this encounter, if it has `former: true`
+//
 // A choice may set cost (cash needed), costFn(api), or when(api) returning false to grey it out.
-// An encounter may set `acts` to appear only in those acts.
+// An encounter may set `acts` to appear only in those acts, `stage` for the lowest corruption
+// stage it appears at, and available(api) to appear only when that returns true.
+// `text` and `character` can be functions of api.
 
 export const encounters = [
   {
@@ -180,7 +185,7 @@ export const encounters = [
           return `It's full of casino chips that don't belong to this casino, and a ${id ? api.name(id) : 'gold lighter'}. You keep the second thing. Somebody knows. Heat +20.`;
         },
       },
-      { label: 'Hand it back', run: () => '"Another time, then." He doesn\'t seem surprised.' },
+      { label: 'Hand it back', when: (api) => !api.forced, run: () => '"Another time, then." He doesn\'t seem surprised.' },
     ],
   },
   {
@@ -450,6 +455,62 @@ export const encounters = [
           return 'When the lights come on, you\'re the only one who didn\'t move. The pit boss nods at you. Heat −5.';
         },
       },
+    ],
+  },
+  {
+    id: 'familiar_face',
+    former: true,
+    available: (api) => api.cameoOpen(),
+    character: (api) => ({ portrait: api.former?.portrait ?? 'portrait.regular', name: api.former?.name ?? 'A regular' }),
+    title: 'A Familiar Face',
+    text: (api) => `Someone waves from the change booth. It's ${api.former?.name ?? 'a face you know'}, ${api.former?.job ?? 'a regular'}. Their night here ${api.former?.won ? 'went well, by the look of the watch' : 'did not go well, by the look of the jacket'}. ${api.former?.line ?? ''}`,
+    choices: [
+      {
+        label: 'Buy them a drink ($250)',
+        cost: 250,
+        run(api) {
+          api.cash(-250);
+          if (api.former?.won) {
+            const tip = api.minimum * 4;
+            api.cash(tip);
+            return `They insist on paying you back, with interest. "Winners tip." +${api.money(tip)}.`;
+          }
+          api.heat(-10);
+          return 'They wave over the floor man, who used to be their cousin\'s neighbor. He stops watching you. Heat −10.';
+        },
+      },
+      { label: 'Hear them out', run: (api) => `You listen for twenty minutes. ${api.former?.won ? 'They mostly talk about the boat.' : 'They mostly talk about next time.'}` },
+      { label: 'Pretend you didn\'t see them', run: () => 'You study a slot machine very closely until they leave.' },
+    ],
+  },
+  {
+    id: 'renovations',
+    stage: 1,
+    character: { portrait: 'portrait.dealer', name: 'Night Dealer' },
+    title: 'Renovations',
+    text: 'Part of the floor is behind plastic sheeting, though nobody seems to be working. Through a gap, a dealer files her nails to points. She notices you and smiles with too many teeth.',
+    choices: [
+      {
+        label: 'Slip behind the sheeting',
+        run(api) {
+          if (api.roll() < 0.5) {
+            const chip = api.minimum * 5;
+            api.cash(chip);
+            api.heat(6);
+            return `She deals you one hand on an unfinished table, face up, and lets you win it. +${api.money(chip)}. Someone saw you come out. Heat +6.`;
+          }
+          api.heat(10);
+          return 'The sheeting leads to another sheet, and another. Security walks you out the long way. Heat +10.';
+        },
+      },
+      {
+        label: 'Tell Stan',
+        run(api) {
+          api.heat(-8);
+          return 'Stan looks at the sheeting for a long time. "Stay on this side of it." He walks you back to the floor. Heat −8.';
+        },
+      },
+      { label: 'Keep walking', run: () => 'When you look back, the gap in the sheeting is gone.' },
     ],
   },
 ];

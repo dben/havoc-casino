@@ -183,7 +183,7 @@ export const charms = [
     family: 'charm',
     rarity: 'rare',
     tags: ['any', 'cheat'],
-    unlock: 'start',
+    unlock: 'feat:three_cheats',
     hooks: {
       'round:start': ({ self }) => { self.state.paid = false; },
       'payout:flat': ({ self, payout, table, run, note }) => {
@@ -272,7 +272,7 @@ export const charms = [
     family: 'charm',
     rarity: 'uncommon',
     tags: ['any'],
-    unlock: 'start',
+    unlock: 'feat:early_bust',
     hooks: {
       'payout:mult': ({ session, run, payout }) => {
         if (run.actStart && session && session.bankroll < run.actStart) addMult(payout, 0.3, 'Comeback Kid');
@@ -287,7 +287,7 @@ export const charms = [
     family: 'charm',
     rarity: 'rare',
     tags: ['any', 'run'],
-    unlock: 'start',
+    unlock: 'feat:marked_rope',
   },
   {
     id: 'big_score',
@@ -297,11 +297,26 @@ export const charms = [
     family: 'charm',
     rarity: 'rare',
     tags: ['any'],
-    unlock: 'start',
+    unlock: 'feat:big_round',
     hooks: {
       'payout:xmult': ({ session, bet, payout }) => {
         const stake = bet?.amount ?? 0;
         if (session && stake > 0 && stake >= 0.2 * (session.bankroll + stake)) timesMult(payout, 1.5, 'The Big Score');
+      },
+    },
+  },
+  {
+    id: 'wax_wings',
+    name: 'Wax Wings',
+    text: '+1 Mult while your bankroll is at least twice the house price.',
+    game: 'any',
+    family: 'charm',
+    rarity: 'rare',
+    tags: ['any'],
+    unlock: 'feat:icarus',
+    hooks: {
+      'payout:mult': ({ session, run, payout }) => {
+        if (session && run.housePrice && session.bankroll >= 2 * run.housePrice) addMult(payout, 1, 'Wax Wings');
       },
     },
   },
@@ -384,7 +399,7 @@ export const charms = [
   {
     id: 'stans_medal',
     name: "Stan's Medal",
-    text: '+1 Pass at the Back Office.',
+    text: '+1 Pass at Sal\'s Walk Out.',
     game: 'any',
     family: 'aid',
     rarity: 'rare',

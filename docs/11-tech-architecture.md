@@ -50,14 +50,15 @@ src/
     run.js                ✓ the run: state, every action, table controller, saved after every action
     map.js                ✓ Act 1 map generation, validation, quirk/bounty/machine decoration
     economy.js            ✓ minimums, fees, session caps, comps, rewards, shop prices, Heat, clock
-    walkout.js            ✓ Sal's Walk Out: moods, odds, rounds
+    walkout.js            ✓ Sal's Walk Out: moods, take-home, the In-Between solver for its odds
   games/
     blackjack/cards.js    ✓ deck, shoe, hand values
     roulette/wheel.js     ✓ pockets, weights, spin
     slots/reels.js        ✓ strips and any-size grids
-    <game>/engine.js      ✓ rules and resolution (contract in docs/14): blackjack, roulette, slots, inbetween
+    <game>/engine.js      ✓ rules and resolution (contract in docs/14): blackjack, roulette, slots, poker (floor), inbetween, settemezzo, threecard (Back Office)
     <game>/policies.js    ✓ sim bots: Random, Casual, Skilled, Expert
     blackjack/advice.js   ✓ blunder warnings and the Strategy Card chart
+    threecard/table.js    ✓ exact hand odds in 100 buckets for the Back Office fold solver (generated)
     shared/settle.js      ✓ payout pipeline, result hooks and the item log for every engine
   content/
     charms.js             ✓ any-game charms, run charms (comps, fees, Heat), Sal's prizes, Stan's aids
@@ -77,7 +78,7 @@ src/
     widgets.js            ✓ buttons, plaques, cards, chips, slot symbols, dialogs, item receipts
     table.js              ✓ shared table plumbing: sitting down, session-over dialog
     settings.js           ✓ player settings (blunder warnings)
-    screens/              ✓ title, freeplay, blackjack, roulette, slots, run (dispatches by run screen)
+    screens/              ✓ title, freeplay, blackjack, roulette, slots, poker, settemezzo, run (dispatches by run screen)
     run/                  ✓ run screens: start (shrine, offer, act end, ending), map, nodes
                             (reward, encounter, bar, shop, booth), office (Back Office, Walk Out)
     styles/base.css       ✓ frame, console bar, thin bevels, felt, plaques
@@ -242,6 +243,24 @@ npm run sim -- --run --tier 1 --archetype regular --bot random,casual,skilled,ex
 - Keyboard: number keys for chip sizes, `H/S/D/P` for blackjack actions, `Space` to spin/deal, `R` to repeat bet.
 - Animation through CSS transitions and the Web Animations API. A global speed setting (1×, 2×, 4×, instant).
 - Slots render any grid from 3×3 up to 8×5; the engine treats width, height and lines as data.
+
+## Sound
+
+`src/ui/sound.js` synthesizes every effect with Web Audio, so there are no sound files. `sfx(name, { delay })` plays one; the screens call it where their animations already run.
+
+| Sound | Where |
+|-------|-------|
+| `card` | Blackjack deals and the hole card, Sette e Mezzo, In-Between and Walk Out calls |
+| `chip`, `chips` | Chips flying to or from a bet; blackjack winnings |
+| `lever`, `reelStop` | A slot pull, each reel locking (nudges too) |
+| `ding` | A winning pull; a run of four for 3+ lines or free spins; a natural at blackjack |
+| `ballRoll` | The roulette ball around the track, then the drop into a pocket |
+| `cash` | Taking a cash reward or comp |
+| `page` | Each page of a character scene |
+
+- Quiet by design: peaks of about −24 to −16 dBFS at the default volume, through a compressor.
+- Settings: **Sound effects** on the title screen and in Options (`sound`, `volume` in `havoc:settings:v1`).
+- Silent where there's no AudioContext (tests, the sim), and before the first click (browser autoplay rules).
 
 ## Theming and assets
 

@@ -18,8 +18,13 @@ import { policies as bjBots } from '../../src/games/blackjack/policies.js';
 import { policies as rlBots, readCroupier } from '../../src/games/roulette/policies.js';
 import { policies as slBots } from '../../src/games/slots/policies.js';
 import { policies as ibBots } from '../../src/games/inbetween/policies.js';
+import { policies as tcBots } from '../../src/games/threecard/policies.js';
+import { legalActions as tcLegal } from '../../src/games/threecard/engine.js';
+import { policies as smBots } from '../../src/games/settemezzo/policies.js';
+import { policies as pkBots } from '../../src/games/poker/policies.js';
 import { ENCOUNTER_BY_ID } from '../../src/content/encounters.js';
 import { ITEM_BY_ID } from '../../src/content/items/index.js';
+import { walkChoice } from '../../src/run/walkout.js';
 import { QUIRK_BY_ID } from '../../src/content/quirks.js';
 
 const RARITY_SCORE = { common: 2, uncommon: 4, rare: 6, legendary: 8 };
@@ -148,7 +153,7 @@ function tableAction(run, s, legal, stream, st) {
   return action;
 }
 
-const BOTS = { blackjack: bjBots, roulette: rlBots, slots: slBots };
+const BOTS = { blackjack: bjBots, roulette: rlBots, slots: slBots, poker: pkBots, settemezzo: smBots };
 export const RUN_STYLES = {
   random: { bot: 'random', share: 0, scram: 0.5, randomPicks: true },
   casual: { bot: 'casual', share: 0, scram: 0 },
@@ -172,9 +177,15 @@ function sized(game, s, action, share, st = {}) {
     const unit = Math.max(s.minimum, Math.floor((s.bankroll * st.spreadUnit) / s.minimum) * s.minimum);
     return { type: 'bet', amount: Math.max(s.minimum, Math.min(s.maximum, s.bankroll, Math.min(units, st.maxUnits ?? 8) * unit)) };
   }
-  if (game === 'blackjack' && action.type === 'bet') {
+  if ((game === 'blackjack' || game === 'settemezzo') && action.type === 'bet') {
     const amount = Math.min(s.maximum, s.bankroll, Math.floor(target / s.minimum) * s.minimum);
     return { type: 'bet', amount: Math.max(s.minimum, amount) };
+  }
+  if (game === 'poker' && action.type === 'bet') {
+    // A hand risks the Ante twice (Play), so the Ante is half the target.
+    const per = action.pairPlus ? 3 : 2;
+    const ante = Math.max(s.minimum, Math.min(s.maximum, Math.floor(Math.min(target / 2, s.bankroll / per) / s.minimum) * s.minimum));
+    return { type: 'bet', amount: ante, pairPlus: action.pairPlus ? ante : 0 };
   }
   if (game === 'roulette' && action.type === 'spin' && action.bets.length === 1 && ['red', 'black', 'odd', 'even', 'low', 'high'].includes(action.bets[0].id)) {
     return { type: 'spin', bets: [{ id: action.bets[0].id, amount: Math.max(s.minimum, Math.min(s.maximum, s.bankroll, target)) }] };
@@ -187,9 +198,10 @@ function sized(game, s, action, share, st = {}) {
  * @param {string} seed
  * @param {object} opts { style, house, trace }
  */
-export function playRun(seed, { style = 'skilled', house = 'starter', trace = false, build = null, skipRewards = false, tutorial = false } = {}) {
+export function playRun(seed, { style = 'skilled', house = 'starter', trace = false, build = null, skipRewards = false, tutorial = false, unlockAll = false } = {}) {
   const st = RUN_STYLES[style];
-  const run = createRun(null, { buildTest: !!build });
+  // No storage: a first-boot profile, so only 'start' content is in the pools unless unlockAll.
+  const run = createRun(null, { buildTest: !!build, unlockAll });
   const stream = createRng(`${seed}:bot`).stream('bot');
   const log = [];
   const S = () => run.state;
@@ -337,8 +349,8 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
           run.leaveOffice();
           break;
         }
-        const legal = ENGINES.blackjack && o.phase === 'decide' ? ['call', 'callOutside', 'pass'].filter((t) => (t !== 'pass' || o.passesLeft > 0)).map((type) => ({ type })) : [];
-        run.officeAct(ibBots.skilled(o, legal));
+        // Careful bots fold like the solver; the rest play every hand.
+        run.officeAct((st.careful ? tcBots.skilled : tcBots.casual)(o, tcLegal(o)));
         break;
       }
       case 'walkout': {
@@ -348,21 +360,12 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
           const opts = w.options;
           const pick = st.randomPicks ? stream.pick(opts) : st.careful ? opts[0] : opts.at(-1);
           run.walkChoose(pick.amount);
-        } else if (w.game === 'slots' && w.slots?.phase === 'adjust') {
-          // An exit pull waiting on a nudge: careful bots nudge like Skilled, the rest collect.
-          const m = w.slots;
-          run.walkAct(st.careful ? slBots.skilled(m, ENGINES.slots.legalActions(m)) : { type: 'collect' });
-        } else if (w.session && w.session.phase !== 'over' && w.game === 'blackjack') {
-          const ses = w.session;
-          run.walkAct(bjBots.skilled(ses, ENGINES.blackjack.legalActions(ses), stream));
         } else if (st.careful) {
+          // Careful bots play Sal's table like the solver, with the odds the player can see.
+          const ses = w.session;
           const odds = run.walkOdds();
-          const game = ['blackjack', 'roulette', 'slots'].reduce((a, b) => (odds[b] > odds[a] ? b : a));
-          // Slots: hold whatever Skilled would hold on the exit machine.
-          const m = w.slots;
-          const hold = game === 'slots' && m?.grid ? slBots.skilled(m, ENGINES.slots.legalActions(m)).hold : undefined;
-          run.walkRound(game, game === 'roulette' ? 'red' : { hold });
-        } else run.walkRound('blackjack');
+          run.walkAct({ type: walkChoice(w.need - w.wins, w.limit - w.losses, ses.passesLeft, ses.peeksLeft, odds.between, odds.outside, !ses.peeked).type });
+        } else run.walkAct(ibBots.casual(w.session, []));
         break;
       }
       case 'actEnd': {
@@ -383,6 +386,10 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
     won: !!s.ending?.won,
     act: s.ending?.act ?? s.run.act,
     milestones: s.ending?.milestones?.length ?? 0,
+    clout: s.ending?.clout?.total ?? 0,
+    respect: s.ending?.respect ?? 0,
+    feats: s.ending?.feats ?? [],
+    featsAll: s.feats ?? [],
     netWorth: s.ending?.netWorth ?? run.netWorth(),
     rows: s.ending?.rows ?? 0,
     rounds: s.stats.rounds,

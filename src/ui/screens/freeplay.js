@@ -45,7 +45,8 @@ export default {
       const seated = fp.seatedAt() === game;
       return h('div', { class: 'bevel-in col fp-col grow', style: { minWidth: 0, overflow: 'hidden' } },
         h('h4', {}, GAME_NAMES[game]),
-        h('div', { class: 'col grow fp-scroll' }, ITEMS.filter((it) => it.game === game).map(itemRow)),
+        h('div', { class: 'col grow fp-scroll' }, ITEMS.filter((it) => it.game === game).map(itemRow),
+          game === 'poker' ? h('div', { class: 'small', style: { padding: '4px' } }, 'Shoe Cards, Peek, Burn and Card Mechanic from the Blackjack list also play here.') : null),
         btn(seated ? `Back to ${GAME_NAMES[game]}` : `Sit at ${GAME_NAMES[game]}`, { class: 'wide', onclick: () => go(game) }));
     }
 
@@ -76,7 +77,7 @@ export default {
             h('span', {}, `Limits: ${money(tableFor(st, 'blackjack').minimum)}–${money(tableFor(st, 'blackjack').maximum)} · slots from ${money(tableFor(st, 'slots').minimum)} a pull`)),
           h('div', { class: 'fp-shared fp-col bevel-in' },
             ITEMS.filter((it) => it.game === 'any' && !it.tags.includes('run') && !it.tags.includes('stan')).map(itemRow)),
-          h('div', { class: 'row grow', style: { alignItems: 'stretch', minHeight: 0 } }, ['blackjack', 'roulette', 'slots'].map(column)),
+          h('div', { class: 'row grow', style: { alignItems: 'stretch', minHeight: 0 } }, ['blackjack', 'roulette', 'slots', 'poker'].map(column)),
           h('div', { class: 'small' }, 'Items that change rules, charges, strips or lines apply from your next session. Free play keeps no score and adds no Heat penalties.'),
         ),
       );

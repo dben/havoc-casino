@@ -1,4 +1,6 @@
 // Node screens: the reward pick, Encounters, Stan's Bar, the Gift Shop, Gaetano's Booth, the Cage.
+import { FAVOR_BY_ID } from '../../content/favors.js';
+import { portraitImage } from '../portrait.js';
 import { itemIcon } from '../icons.js';
 import { h } from '../dom.js';
 import { btn, plaque, money, RARITY_COLOR } from '../widgets.js';
@@ -6,9 +8,10 @@ import { asset } from '../../assets/assets.js';
 import { ITEM_BY_ID } from '../../content/items/index.js';
 import { ENCOUNTER_BY_ID } from '../../content/encounters.js';
 import { DRINK_BY_ID } from '../../content/drinks.js';
-import { RATINGS, itemPrice, drinkPrice, BAR, BOOTH, CAGE, VIG, TRIM_SYMBOLS, upgradable, GAME_NAMES, ACT_BG } from '../../run/economy.js';
+import { RATINGS, drinkPrice, BAR, BOOTH, CAGE, VIG, TRIM_SYMBOLS, upgradable, GAME_NAMES, ACT_BG } from '../../run/economy.js';
 import { itemCard, ownedList, statusBlock, drinkRow, tutorialTip, talk } from './common.js';
 import { describe } from '../terms.js';
+import { sfx } from '../sound.js';
 
 const actBg = (run) => asset(ACT_BG[run.state.run.act] ?? 'bg.lobby');
 
@@ -53,10 +56,10 @@ export function reward(run, ui) {
     : n.rewards.map((o, i) => (o.kind === 'item'
       ? itemCard(o.id, { params: o.params, width: '170px', extra: takeItem(run, ui, o.id, o.partner ? 'Take build item' : 'Take it', take(i)) })
       : h('div', { class: 'run-card bevel-in col', style: { width: '170px', borderTop: '5px solid #2f7d4a' } },
-        h('b', {}, 'Cash bonus'),
-        h('div', { class: 'small' }, 'From the pit, with compliments.'),
+        h('b', {}, o.comp ? 'Cash comp' : 'Cash bonus'),
+        h('div', { class: 'small' }, o.comp ? `A cash table. ${RATINGS[r.tier]} rating.` : 'From the pit, with compliments.'),
         h('div', { class: 'grow', style: { font: 'bold 22px Georgia, serif', textAlign: 'center', paddingTop: '14px' } }, money(o.amount)),
-        btn('Take it', { class: 'wide', onclick: ui.do(() => run.takeReward(i)) }))));
+        btn('Take it', { class: 'wide', onclick: () => { sfx('cash'); ui.do(() => run.takeReward(i))(); } }))));
   const sign = r.net > 0 ? `up ${money(r.net)}` : r.net < 0 ? `down ${money(-r.net)}` : 'even';
   return h('div', { class: 'screen', style: { backgroundImage: `url(${actBg(run)})` } },
     h('div', { class: 'dim' }),
@@ -65,9 +68,9 @@ export function reward(run, ui) {
         h('h3', {}, boss ? `${who.name}'s charm: choose 1` : `Comps: ${RATINGS[r.tier]}`),
         h('div', {}, boss
           ? talk(run, `${who.id === 'valentina' ? 'valentina' : 'sal'}.reward`)
-          : `${GAME_NAMES[r.game]}: ${r.rounds} rounds, ${sign}. Action ${money(r.action)}.${r.bounty ? ` Bounty paid ${money(r.bounty)}.` : ''} Pick one.`),
+          : `${GAME_NAMES[r.game]}: ${r.rounds} rounds, ${sign}. Action ${money(r.action)}.${r.bounty ? ` Bounty paid ${money(r.bounty)}.` : ''}${n.prize === 'cash' ? '' : ' Pick one.'}`),
         h('div', { class: 'row', style: { flexWrap: 'wrap', alignItems: 'stretch', gap: '8px', justifyContent: 'center', padding: '6px 0' } }, options),
-        h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Skip', { onclick: ui.do(() => run.takeReward(null)) }))),
+        n.prize === 'cash' ? null : h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Skip', { onclick: ui.do(() => run.takeReward(null)) }))),
       tutorialTip(run, 'reward'),
       sidePanel(run, ui)));
 }
@@ -78,13 +81,14 @@ export function encounter(run, ui) {
   const S = run.state;
   const ev = ENCOUNTER_BY_ID[S.node.event];
   const api = run.encounterApi();
+  const character = typeof ev.character === 'function' ? ev.character(api) : ev.character;
   return h('div', { class: 'screen', style: { backgroundImage: `url(${actBg(run)})` } },
     h('div', { class: 'dim' }),
     h('div', { class: 'safe' },
-      ev.character ? h('div', { class: 'abs', style: { left: '60px', top: '60px' } }, plaque(ev.character)) : null,
-      h('div', { class: 'abs panel bevel-out col', style: { left: ev.character ? '230px' : '60px', width: ev.character ? '360px' : '480px', top: '60px' } },
+      character ? h('div', { class: 'abs', style: { left: '60px', top: '60px' } }, plaque(character)) : null,
+      h('div', { class: 'abs panel bevel-out col', style: { left: character ? '230px' : '60px', width: character ? '360px' : '480px', top: '60px' } },
         h('h3', {}, ev.title),
-        h('div', { class: 'bevel-in paper' }, describe(ev.text)),
+        h('div', { class: 'bevel-in paper' }, describe(typeof ev.text === 'function' ? ev.text(api) : ev.text)),
         S.node.result
           ? [h('div', { class: 'speech' }, describe(S.node.result)),
             S.node.note ? h('div', { class: 'small', style: { color: '#a01010' } }, describe(S.node.note)) : null,
@@ -103,7 +107,7 @@ export function encounter(run, ui) {
 export function bar(run, ui) {
   const S = run.state;
   const n = S.node;
-  const full = S.drinks.length >= 3;
+  const full = S.drinks.length >= run.drinkSlots();
   let tune = S.items.findIndex(upgradable);
   let symbol = 'lemon';
   const rowItem = (title, text, price, button) => h('div', { class: 'row bevel-in paper', style: { padding: '3px 6px' } },
@@ -137,6 +141,9 @@ export function bar(run, ui) {
         n.stan.map((id) => rowItem(id, ITEM_BY_ID[id].text, BAR.items[id],
           btn('Buy', { class: 'tiny', onclick: ui.do(() => run.buyStan(id)) }))),
         n.gift ? h('div', { class: 'small' }, `Stan gave you the ${ITEM_BY_ID[n.gift].name}.`) : null,
+        n.former ? h('div', { class: 'row bevel-in paper', style: { padding: '3px 6px', alignItems: 'flex-start' } },
+          portraitImage(n.former.portrait, n.former.name, { width: '40px', height: '40px', flexShrink: 0 }),
+          h('div', { class: 'small' }, h('b', {}, `${n.former.name}, on the next stool: `), n.former.line)) : null,
         h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Back to the floor', { onclick: ui.do(() => run.leaveNode()) }))),
       tutorialTip(run, 'bar'),
       sidePanel(run, ui)));
@@ -147,7 +154,7 @@ export function bar(run, ui) {
 export function shop(run, ui) {
   const S = run.state;
   const st = S.node.stock;
-  const full = S.drinks.length >= 3;
+  const full = S.drinks.length >= run.drinkSlots();
   let remove = 0;
   return h('div', { class: 'screen', style: { backgroundImage: `url(${actBg(run)})` } },
     h('div', { class: 'dim' }),
@@ -158,12 +165,12 @@ export function shop(run, ui) {
           st.items.map((it, i) => itemCard(it.id, {
             params: it.params, width: '184px',
             extra: it.sold ? h('div', { class: 'tag center' }, 'Sold')
-              : takeItem(run, ui, it.id, `Buy ${money(itemPrice(it.id, S.run.act))}`, (replace) => run.buyItem(i, { replace }), { disabled: itemPrice(it.id, S.run.act) > S.bankroll }),
+              : takeItem(run, ui, it.id, `Buy ${money(run.shopItemPrice(it.id))}`, (replace) => run.buyItem(i, { replace }), { disabled: run.shopItemPrice(it.id) > S.bankroll }),
           })),
           st.drinks.map((d, i) => itemCard(d.id, {
             width: '184px',
             extra: d.sold ? h('div', { class: 'tag center' }, 'Sold')
-              : btn(`Buy ${money(drinkPrice(d.id, S.run.act))}`, { class: 'wide', disabled: full || drinkPrice(d.id, S.run.act) > S.bankroll, onclick: ui.do(() => run.buyShopDrink(i)) }),
+              : btn(`Buy ${money(run.shopDrinkPrice(d.id))}`, { class: 'wide', disabled: full || run.shopDrinkPrice(d.id) > S.bankroll, onclick: ui.do(() => run.buyShopDrink(i)) }),
           }))),
         h('div', { class: 'grow' }),
         h('div', { class: 'row' },
@@ -200,11 +207,36 @@ export function booth(run, ui) {
         h('div', { class: 'row', style: { flexWrap: 'wrap' } }, h('span', { class: 'label' }, 'Repay'),
           btn(money(1000), { disabled: S.markers <= 0 || S.bankroll <= 0, onclick: ui.do(() => run.repay(1000)) }),
           btn('All of it', { disabled: S.markers <= 0 || S.bankroll <= 0, onclick: ui.do(() => run.repay(S.markers)) })),
+        favorSection(run, ui),
         h('h3', {}, 'A word with security'),
         h('div', { class: 'small' }, describe(`Gaetano makes a call and your Heat goes to 0. ${money(clear)}.`)),
         h('div', { class: 'row' }, btn(`Clear Heat (${money(clear)})`, { disabled: S.run.heat <= 0 || clear > S.bankroll, onclick: ui.do(() => run.clearHeat()) })),
         h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Back to the floor', { onclick: ui.do(() => run.leaveNode()) }))),
       sidePanel(run, ui)));
+}
+
+/** Gaetano's Favors at the Booth: two on offer, one held at a time. */
+function favorSection(run, ui) {
+  const S = run.state;
+  const n = S.node;
+  if (!n.favors?.length) return null;
+  const held = S.favor ? FAVOR_BY_ID[S.favor.id] : null;
+  let pocket = 17;
+  const pockets = [0, '00', ...Array.from({ length: 36 }, (_, i) => i + 1)];
+  return [
+    h('h3', {}, 'A favor'),
+    held ? h('div', { class: 'small' }, `You hold ${held.name}. One at a time.`) : null,
+    n.favors.map((id) => {
+      const f = FAVOR_BY_ID[id];
+      return h('div', { class: 'bevel-in paper col', style: { padding: '3px 6px', gap: '2px' } },
+        h('div', { class: 'row' }, h('b', { class: 'grow' }, f.name),
+          f.pocket ? h('select', { onchange: (e) => { pocket = e.target.value; } },
+            pockets.map((p) => h('option', { value: String(p), selected: String(p) === String(pocket) }, String(p)))) : null,
+          btn('Take it', { class: 'tiny', disabled: !!S.favor || n.favorTaken, onclick: ui.do(() => run.takeFavor(id, pocket), true) })),
+        h('div', { class: 'small' }, describe(f.when)),
+        h('div', { class: 'small', style: { color: '#a01010' } }, describe(`He'll want: ${f.cost}`)));
+    }),
+  ];
 }
 
 // ---------- The Cage ----------

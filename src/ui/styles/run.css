@@ -47,6 +47,7 @@
 .map-time { fill: #dedcd3; font: bold 11px Arial,sans-serif; }
 .map-time.lit { fill: #89ffda; }
 .map-caption { font: bold 13px Georgia,serif; fill: #fff4cb; }
+.map-cash { font: bold 10px Verdana,sans-serif; fill: #e8ffe8; pointer-events: none; }
 .map-rim { fill: #21150e; stroke: #dbb671; stroke-width: 1.3; }
 .map-face { stroke: #0006; }
 .map-node.done .map-rim { stroke: #ffcf58; stroke-width: 2; }
@@ -62,6 +63,7 @@
 .map-key span:nth-child(2)::before { border-color: #ffcf58; }
 .map-key span:nth-child(3)::before { transform: rotate(45deg); border: none; border-radius: 0; background: #ffce55; vertical-align: 0; }
 .map-key span:nth-child(4)::before { border-color: #ff6c63; border-style: dashed; }
+.map-key span:nth-child(5)::before { content: '$'; width: 12px; height: 12px; border: none; background: #2f7d4a; color: #e8ffe8; font: bold 9px Verdana,sans-serif; text-align: center; line-height: 12px; vertical-align: -1px; }
 .route-panel { min-height: 112px; }
 .route-list { min-height: 0; overflow-y: auto; gap: 4px; }
 .route-choice { flex: none; gap: 7px; }
@@ -124,3 +126,25 @@
 .route-details b { font: bold 15px Georgia, serif; color: #ffde87; }
 .route-details .portrait { border: 1px solid #b98c4a; }
 .route-details div.small { line-height: 1.25; margin-top: 3px; }
+
+/* ---------- The Black Book and the Collection ---------- */
+.book-branches { align-items: stretch; gap: 6px; min-height: 0; }
+.book-branch { flex: 1 1 0; min-width: 0; gap: 4px; }
+.book-list { gap: 4px; overflow-y: auto; min-height: 0; flex: 1 1 auto; padding-right: 2px; }
+.book-node { background: #f6f0dc; padding: 4px 6px; gap: 3px; }
+.book-node.bought { background: #dff3e4; }
+.book-node.keystone { background: #efe4f7; }
+.book-tier { font: bold 10px Georgia, serif; color: #fff; background: #47304f; padding: 1px 4px; border-radius: 2px; }
+.book-node.keystone .book-tier { background: #8a1010; }
+.book-have { color: #2f7d4a; font-weight: bold; }
+.book-why { color: #7a6f60; }
+.book-clout { font: bold 15px Georgia, serif; padding: 1px 8px; background: #211831; color: #ffcb54; border-radius: 3px; }
+.coll-tabs { gap: 2px; }
+.coll-tabs .btn.on { background: #ffcb54; }
+.coll-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px; overflow-y: auto; min-height: 0; align-content: start; }
+.coll-entry { background: #f6f0dc; padding: 3px 5px; gap: 2px; min-height: 52px; }
+.coll-entry.locked { background: #d6d0c4; color: #5d564c; }
+.coll-entry.unseen { background: #e8e2d2; color: #7a6f60; }
+.coll-entry .item-icon { flex-shrink: 0; }
+.coll-entry.locked .item-icon svg { filter: brightness(0) opacity(0.35); }
+.coll-list { gap: 3px; overflow-y: auto; min-height: 0; }

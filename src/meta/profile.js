@@ -1,9 +1,26 @@
-// The player's profile: what carries over between nights. Tracks the tutorial,
-// archetype unlock progress (Sal beaten, paid slot pulls) and the chosen archetype.
+// The player's profile: what carries over between nights (docs/09-meta-progression.md).
+// Tracks the tutorial, archetype and build unlock progress, feats, items seen, Clout and
+// the Black Book, Respect, corruption and the history of past suckers.
 // Every function takes an optional Storage; pass null for none (tests, the sim).
+// Older v1 profiles load as-is: missing fields take their defaults.
 const KEY = 'havoc:profile:v1';
+const HISTORY = 20; // past suckers kept for former-player cameos
 
-const DEFAULTS = { tutorialDone: false, archetype: 'regular', salBeaten: false, slotPulls: 0, pullNight: null };
+const DEFAULTS = {
+  tutorialDone: false, archetype: 'regular', salBeaten: false, slotPulls: 0, pullNight: null,
+  feats: {}, // id → { at: ISO date, sucker }
+  seen: [], // item and drink ids shown in a reward, shop or kit
+  clout: 0, // to spend in the Black Book
+  cloutEarned: 0, // lifetime
+  book: [], // Black Book nodes bought
+  respect: 0,
+  corruption: 0,
+  nights: 0,
+  wins: 0,
+  history: [], // newest first: { name, job, archetype, ending, won, netWorth, act }
+  endedNight: null, // the last night whose ending was recorded, so a reload can't count it twice
+  scenes: [], // character scenes already played (src/content/scenes.js)
+};
 
 function store() {
   try { return globalThis.localStorage ?? null; } catch { return null; }
@@ -11,14 +28,23 @@ function store() {
 
 export function loadProfile(storage = store()) {
   try {
-    return { ...DEFAULTS, ...JSON.parse(storage?.getItem(KEY) ?? '{}') };
+    const p = { ...DEFAULTS, ...JSON.parse(storage?.getItem(KEY) ?? '{}') };
+    return { ...p, feats: { ...p.feats }, seen: [...p.seen], book: [...p.book], history: [...p.history], scenes: [...p.scenes] };
   } catch {
-    return { ...DEFAULTS };
+    return structuredClone(DEFAULTS);
   }
 }
 
 export function saveProfile(p, storage = store()) {
   try { storage?.setItem(KEY, JSON.stringify(p)); } catch { /* private mode */ }
+}
+
+/** Load, change and save in one step. `fn` edits the profile in place; returns the saved profile. */
+export function updateProfile(fn, storage = store()) {
+  const p = loadProfile(storage);
+  fn(p);
+  saveProfile(p, storage);
+  return p;
 }
 
 export function markTutorialDone(storage = store()) {
@@ -51,4 +77,84 @@ export function recordPaidPulls(nightId, count, storage = store()) {
   const next = { ...p, slotPulls: (p.slotPulls ?? 0) + add, pullNight: { id: nightId, count } };
   saveProfile(next, storage);
   return next;
+}
+
+/** A feat done for the first time. Returns true if it's new. */
+export function recordFeat(id, sucker, storage = store()) {
+  const p = loadProfile(storage);
+  if (p.feats[id]) return false;
+  p.feats[id] = { at: new Date().toISOString().slice(0, 10), sucker: sucker ?? null };
+  saveProfile(p, storage);
+  return true;
+}
+
+/** A character scene has played. */
+export function recordScene(id, storage = store()) {
+  const p = loadProfile(storage);
+  if (p.scenes.includes(id)) return;
+  p.scenes.push(id);
+  saveProfile(p, storage);
+}
+
+/** Items (and drinks) the player has now seen. Only writes when something is new. */
+export function recordSeen(ids, storage = store()) {
+  const p = loadProfile(storage);
+  const fresh = ids.filter((id) => id && !p.seen.includes(id));
+  if (!fresh.length) return;
+  p.seen.push(...new Set(fresh));
+  saveProfile(p, storage);
+}
+
+/** Corruption stages (docs/10-gaetano-and-story.md): the stage reached at each threshold. */
+export const CORRUPTION_STAGES = [
+  { stage: 0, at: 0, name: 'Opening Night' },
+  { stage: 1, at: 6, name: 'Renovations' },
+  { stage: 2, at: 20, name: 'Under New Management' },
+  { stage: 3, at: 40, name: 'Hot Streak' },
+  { stage: 4, at: 70, name: 'The Lower Floors' },
+  { stage: 5, at: 110, name: 'Hell Itself' },
+];
+/** Stages built so far. The counter keeps rising; the look stops here until later stages exist. */
+export const MAX_BUILT_STAGE = 1;
+/** Corruption per night. Losing nights at the Starter Home (tier 1) add nothing, so the first change waits for a winner. */
+export const CORRUPTION = { win: 6, loss: 1, lossFromTier: 2 };
+export const corruptionFor = (won, tier = 1) => (won ? CORRUPTION.win : tier >= CORRUPTION.lossFromTier ? CORRUPTION.loss : 0);
+
+export function corruptionStage(corruption) {
+  return CORRUPTION_STAGES.filter((s) => corruption >= s.at).at(-1);
+}
+/** The stage the casino shows: the counter's stage, capped at what's built. */
+export const shownStage = (corruption) => Math.min(MAX_BUILT_STAGE, corruptionStage(corruption).stage);
+
+/**
+ * Record a finished night once: Clout, corruption, Respect, the night count and the
+ * history line former players come from. `nightId` guards against counting it twice.
+ * Returns the profile, or null if this night was already recorded.
+ */
+export function recordNight(nightId, { clout = 0, respect = 0, won = false, tier = 1, tutorial = false, entry }, storage = store()) {
+  const p = loadProfile(storage);
+  if (nightId && p.endedNight === nightId) return null;
+  p.endedNight = nightId ?? null;
+  p.clout += clout;
+  p.cloutEarned += clout;
+  p.respect = Math.max(0, p.respect + respect);
+  if (!tutorial) {
+    p.nights++;
+    if (won) p.wins++;
+    p.corruption += corruptionFor(won, tier);
+    if (entry) p.history = [entry, ...p.history].slice(0, HISTORY);
+  }
+  saveProfile(p, storage);
+  return p;
+}
+
+/** Spend Clout on a Black Book node. Checks the price only; the caller checks prerequisites. */
+export function buyNode(id, cost, storage = store()) {
+  const p = loadProfile(storage);
+  if (p.book.includes(id)) throw new Error('Already in your book');
+  if (p.clout < cost) throw new Error(`You need ${cost} Clout`);
+  p.clout -= cost;
+  p.book.push(id);
+  saveProfile(p, storage);
+  return p;
 }

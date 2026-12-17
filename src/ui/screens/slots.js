@@ -2,6 +2,7 @@
 // The cabinet is drawn from the session: its reels, lines, pay table and meters.
 import { balance, flyChips, point, settleCash } from '../cashMotion.js';
 import { playTableMotion } from '../tableMotion.js';
+import { sfx } from '../sound.js';
 import { h } from '../dom.js';
 import { plaque, btn, symbolSVG, money, receiptLines } from '../widgets.js';
 import { asset } from '../../assets/assets.js';
@@ -158,6 +159,7 @@ function spinReels(root, s, before, action) {
   const pull = action.type === 'pull';
   const motions = [];
   if (pull) {
+    sfx('lever');
     const timing = { duration: 420, easing: 'ease-in-out' };
     // Foreshorten the shaft while keeping the knob round and the pivot fixed.
     motions.push(cabinet.querySelector('.lever-shaft').animate([
@@ -194,6 +196,7 @@ function spinReels(root, s, before, action) {
       { transform: move(up ? travel - 2 : 3), offset: .93 },
       { transform: move(up ? travel : 0) },
     ], { duration: pull ? 880 + 245 * i : 190, fill: 'both' }));
+    sfx('reelStop', { delay: (pull ? 880 + 245 * i : 190) * 0.93 });
   });
   return motions;
 }
@@ -267,7 +270,8 @@ export default {
       return { text: parts.join(' '), tone, receipt: receiptLines(r.log) };
     }
 
-    async function act(action) {
+    /** lead: an earlier result (Collect & Spin's collect) shown ahead of this one. */
+    async function act(action, lead = null) {
       const before = [...s.stops];
       const bankroll = s.bankroll;
       const spot = (selector) => point(root, root.querySelector('.slot-cab:not(.neighbor) ' + selector));
@@ -281,15 +285,19 @@ export default {
         if (!root.isConnected) return;
       }
       msg = result(r);
+      if (lead) msg = { ...msg, text: lead.text + ' ' + msg.text, receipt: [...(lead.receipt ?? []), ...(msg.receipt ?? [])] };
       if (r.over) finished(r.summary);
       else if (s.phase === 'bet') fixBet();
       draw();
       const settled = r.events.find((event) => event.type === 'settle');
       settleCash(root, bankroll, s.bankroll, settled?.net, settled?.paid);
       if (settled?.paid) flyChips(root, paid, spot('.cab-tray'), spot('[data-led="credits"]'));
+      if (settled?.net > 0 || r.events.some((e) => e.type === 'freeSpins')) {
+        sfx('ding', { big: (settled?.wins?.length ?? 0) >= 3 || r.events.some((e) => e.type === 'freeSpins') });
+      }
     }
 
-    function spin() {
+    function spin(lead = null) {
       if (!s) return;
       if (s.phase === 'adjust') return act({ type: 'collect' });
       if (s.phase !== 'bet') return undefined;
@@ -300,7 +308,7 @@ export default {
       }
       holdMode = false;
       held = new Set();
-      return act({ type: 'pull', review: pause && fp.canCheat?.('kick'), lineBet: s.freeSpins > 0 ? s.lineBet : lineBet, ...(hold.length ? { hold } : {}) });
+      return act({ type: 'pull', review: pause && fp.canCheat?.('kick'), lineBet: s.freeSpins > 0 ? s.lineBet : lineBet, ...(hold.length ? { hold } : {}) }, lead);
     }
 
     /** Collect the waiting pull, then pull again at the same bet. Both results stay in the message. */
@@ -314,9 +322,8 @@ export default {
         return draw();
       }
       fixBet();
-      spin();
-      msg = { ...msg, text: first.text + ' ' + msg.text, receipt: [...(first.receipt ?? []), ...(msg.receipt ?? [])] };
-      return draw();
+      // One draw, after the reels stop: redrawing now would cut the animation off.
+      return spin(first);
     }
 
     function switchMachine(id) {
@@ -434,6 +441,14 @@ export default {
           msg.receipt?.length ? h('div', { class: 'receipt' }, msg.receipt.join(' · ')) : null) : null);
     }
 
+    // A past sucker at the next machine (runs only), else the Lucky Lady.
+    function neighborPlaque() {
+      const who = fp.neighbor?.();
+      return h('div', { class: 'abs col', style: { right: '4px', bottom: '16px', transform: 'scale(.75)', transformOrigin: 'bottom right', pointerEvents: 'none', alignItems: 'flex-end' } },
+        who ? h('div', { class: 'speech', style: { maxWidth: '260px', marginBottom: '6px' } }, who.line) : null,
+        plaque(who ? { portrait: who.portrait, name: who.name, sub: 'Next machine' } : { portrait: 'portrait.old_lady', name: 'Lucky Lady', sub: 'Next machine' }));
+    }
+
     function draw() {
       const others = fp.machines().filter((m) => m !== (s?.machine ?? fp.state.machine));
       root.replaceChildren(
@@ -441,8 +456,7 @@ export default {
         h('div', { class: 'safe' },
           others[0] ? neighbor(others[0], -356, () => switchMachine(others[0])) : null,
           others[1] ? neighbor(others[1], 696, () => switchMachine(others[1])) : null,
-          h('div', { class: 'abs', style: { right: '4px', bottom: '16px', transform: 'scale(.75)', transformOrigin: 'bottom right', pointerEvents: 'none' } },
-            plaque({ portrait: 'portrait.old_lady', name: 'Lucky Lady', sub: 'Next machine' })),
+          neighborPlaque(),
           s ? cabinet() : null),
         tableRail(fp, GAME, s ? sessionPanel() : null),
         dialog);

@@ -348,12 +348,15 @@ export default {
           style: { background: { red: '#c8102e', black: '#111', green: '#13703a' }[colorOf(n)], outline: i === recent.length - 1 ? '2px solid #fff6a0' : 'none' },
         }, String(n))) : h('div', { class: 'small' }, 'No spins yet.'));
       const sectors = s ? bets().filter((x) => BET_BY_ID[x.id].kind === 'sector') : [];
+      // Croupier's Tell (Black Book): the croupier's habit is marked on the strip.
+      const tell = new Set(fp.croupierTell?.() ?? []);
       const head = h('div', { class: 'row label small', title: 'Croupiers have habits: some stretch of the wheel comes up more than it should. Look for a cluster.' },
         portraitImage(host.portrait, host.name, { width: '56px', height: '56px', flexShrink: 0 }),
         h('div', { class: 'col grow', style: { gap: '2px' } },
           h('span', { style: { letterSpacing: 'normal', font: 'bold 15px Georgia' } }, host.name),
           h('span', {}, `${spins.length} SPIN${spins.length === 1 ? '' : 'S'}`),
-          sectors.length ? h('span', {}, `SECTOR ${money(sectors.reduce((t, x) => t + x.amount, 0))}`) : null));
+          sectors.length ? h('span', {}, `SECTOR ${money(sectors.reduce((t, x) => t + x.amount, 0))}`) : null,
+          tell.size ? h('span', { title: 'Croupier\'s Tell: this stretch comes up more than it should.' }, `HABIT ${[...tell].join(' · ')}`) : null));
       if (!s) return h('div', { class: 'abs bevel-in rl-board', style: { right: '20px' } }, head, chips);
       // Every spin at this table in wheel order (a croupier's habit shows as a cluster).
       // It doubles as the racetrack: click a pocket for a sector bet on it and its neighbors.
@@ -366,7 +369,7 @@ export default {
         head,
         h('div', { class: `rl-strip${betting ? ' live' : ''}` },
           s.wheel.map(({ pocket }) => h('div', {
-            class: `rl-strip-col${covered.has(pocket) ? ' covered' : ''}${centers.has(pocket) ? ' center' : ''}`,
+            class: `rl-strip-col${covered.has(pocket) ? ' covered' : ''}${centers.has(pocket) ? ' center' : ''}${tell.has(pocket) ? ' tell' : ''}`,
             'data-sector': String(pocket),
             title: `${pocket}: ${hits.get(pocket) ?? 0} of ${spins.length} spins.` + (betting ? ` Click for a sector bet on ${pocket} and two neighbors each side (${BET_BY_ID[`sector:${pocket}`].numbers.join(', ')}); right-click to take it back.` : ''),
             onclick: betting ? () => place(`sector:${pocket}`) : null,

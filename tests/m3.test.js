@@ -142,12 +142,12 @@ describe('bosses', () => {
     expect(run.state.session?.net ?? r.summary.net).toBe(-10000);
   });
 
-  it('Gaetano holds one of your blackjack items each hand, and his table leads to dawn', () => {
+  it('Gaetano deals Sette e Mezzo, holds one of your charms each hand, and his table leads to dawn', () => {
     const run = toAct(onFloor('GAE-1'), 3);
     run.state.items = [{ id: 'lucky_penny', state: {} }];
     run.state.bankroll = 100000;
     enterType(run, 'boss');
-    expect(run.state.session.game).toBe('blackjack');
+    expect(run.state.session.game).toBe('settemezzo');
     expect(run.state.node.bossState.taken).toBe('lucky_penny');
     expect(run.ctl.dealer().sub).toBe('Holding your Lucky Penny');
     // A held item adds nothing: play out and check no Lucky Penny payout shows.
@@ -155,8 +155,8 @@ describe('bosses', () => {
     let r;
     do {
       const ses = run.state.session;
-      const a = ses.phase === 'bet' ? { type: 'bet', amount: ses.minimum } : ses.phase === 'insurance' ? { type: 'decline' } : { type: 'stand' };
-      r = run.ctl.act('blackjack', a);
+      const a = ses.phase === 'bet' ? { type: 'bet', amount: ses.minimum } : { type: 'stand' };
+      r = run.ctl.act('settemezzo', a);
       for (const e of r.log ?? []) if (e.source) sources.push(e.source);
     } while (!r.over);
     expect(sources).not.toContain('Lucky Penny');
@@ -238,7 +238,7 @@ describe('High Water and feats', () => {
     const safe = onFloor('HW-4');
     safe.state.bankroll = 1_100_000;
     safe.save();
-    expect(safe.end('scrammed').feats).toEqual([]);
+    expect(safe.end('scrammed').feats).not.toContain('icarus');
   });
 });
 
@@ -316,5 +316,35 @@ describe('engines', () => {
   it('a slot session that cannot afford a pull is over at once', () => {
     const s = ENGINES.slots.createSession({ bankroll: 10, minimum: 25 }, { rng: createRng('broke') });
     expect(ENGINES.slots.isOver(s)).toBe(true);
+  });
+});
+
+describe('legendary cards from bosses', () => {
+  const beat = (run, extra = {}) => {
+    enterType(run, 'boss');
+    Object.assign(run.state.node, { result: { beaten: true, net: 50000, tier: 2 }, ...extra });
+    run.state.screen = 'table';
+    run.collect();
+    return run.state.node.bossCharms;
+  };
+
+  it("a clean win over Sal offers Sal's Marked Queen; a moved table doesn't", () => {
+    expect(beat(onFloor('MQ-1'))).toContain('marked_queen');
+    expect(beat(onFloor('MQ-2'), { moved: true })).not.toContain('marked_queen');
+  });
+
+  it("Valentina always offers Valentina's Black Queen", () => {
+    const charms = beat(toAct(onFloor('BQ-1'), 2));
+    expect(charms).toContain('black_queen');
+    expect(charms).toHaveLength(3);
+  });
+
+  it('Gaetano never pockets a Shoe Card', () => {
+    const run = toAct(onFloor('GAE-SHOE'), 3);
+    run.state.items = [{ id: 'gilded_ace', state: {} }, { id: 'devils_ace', state: {} }, { id: 'iron_queen', state: {} }];
+    run.state.bankroll = 100000;
+    enterType(run, 'boss');
+    const st = run.state.node.bossState;
+    expect(st.taken).toBe(null);
   });
 });

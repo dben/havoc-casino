@@ -1,13 +1,15 @@
 # 02 — Run Structure
 
 > **Scope**
-> - **MVP:** a fresh generated sucker each run, the tutorial night, tier 1 ($250k) over 3 acts, map generation, base node types (blackjack, roulette and slots tables, High Roller, Encounter, the Bar, Gift Shop, Cage, Gaetano's Booth, bosses), Velvet Ropes, seat fees and session caps, Sal's Walk Out, the Back Office, High Water milestones and burnout feats.
+> - **MVP:** a fresh generated sucker each run, the tutorial night, tier 1 ($250k) over 3 acts, map generation, base node types (blackjack, roulette, slots and Three Card Poker tables, High Roller, Encounter, the Bar, Gift Shop, Cage, Gaetano's Booth, bosses), Velvet Ropes, seat fees and session caps, Sal's Walk Out, the Back Office, High Water milestones and burnout feats.
 > - **Later:** tiers 2–4, Act 4 (the Penthouse), Repeat Offenders, alternate bosses, extra node types (Pawn Shop, Wedding Chapel, Rooftop, Lounge).
 > - **Expands via:** node types, bosses, table quirks, bounties, house tiers. See [14](14-expansion-points.md).
 
 > **Built in M2 (Act 1):** the Shrine (house choice, seed), Gaetano's Offer, the Act 1 map, tables with quirks and bounties, High Roller tables, Encounters, the Bar, Gift Shop, Booth, Heat and the Back Office, Sal at the boss table, the Velvet Rope, Sal's Walk Out and Turn Back, and the ending screen. The run uses The Regular and one generated sucker.
 >
-> **Built in M3:** Acts 2 and 3 with their own minimums, clock and backgrounds; ropes between acts; vig and Collection; the Cage; Countess Valentina and Gaetano's table; dawn; High Water milestones and the two burnout feats (recorded, not yet rewarded); the tutorial night. Not built yet: Favors, Sette e Mezzo. The M2 Test House is gone.
+> **Built in M3:** Acts 2 and 3 with their own minimums, clock and backgrounds; ropes between acts; vig and Collection; the Cage; Countess Valentina and Gaetano's table; dawn; High Water milestones and the two burnout feats (recorded, not yet rewarded); the tutorial night. The M2 Test House is gone.
+>
+> **Built in M4:** Favors at the Booth and Sette e Mezzo at Gaetano's dawn table; feats, Clout and corruption recorded at the end of every night.
 
 ## Overview of a run
 
@@ -60,7 +62,7 @@ The first run on a new profile is a short, scripted night. It's replayable from 
 - **The door counts cash, not net worth.** Everywhere else, winning needs net worth (cash + deposits − markers) at the house price, and borrowing doesn't raise net worth. The tutorial door is the one exception: Frankie needs the price in hand, so a marker does get him out, and he leaves owing Gaetano.
 - Ending the tutorial opens the shrine hub.
 
-**As built (M3):** the map is fixed (`tutorialMap()` in `src/run/map.js`), the seed is `FRANKIE-12`, chosen so the first blackjack hand is a natural. Row 3 is Gaetano's Offer itself, and row 6 is **The Door**: walk out past Sal at Annoyed (always Annoyed, checked against cash), take a marker for the gap, or go home without the trailer. Each screen shows a "How it works" note, and the basic-strategy play glows at blackjack. A finished tutorial sets `tutorialDone` in the profile; after that **New Night** goes to the Shrine. The shrine hub waits for M4.
+**As built (M3):** the map is fixed (`tutorialMap()` in `src/run/map.js`), the seed is `FRANKIE-12`, chosen so the first blackjack hand is a natural. Row 3 is Gaetano's Offer itself, and row 6 is **The Door**: walk out past Sal at Annoyed (always Annoyed, checked against cash), take a marker for the gap, or go home without the trailer. Each screen shows a "How it works" note, and the basic-strategy play glows at blackjack. A finished tutorial sets `tutorialDone` in the profile; after that **New Night** goes to the Shrine. The Black Book and the Collection open from the title screen. The Door is always the tutorial's last stop.
 
 ## Acts
 
@@ -115,6 +117,7 @@ A table node is a session with a required minimum, an optional middle, and a har
 | Blackjack | 3 hands | 6 hands | 12 hands |
 | Roulette | 3 spins | 5 spins | 12 spins |
 | Slots | 5 pulls | 10 pulls | 30 pulls |
+| Three Card Poker | 5 hands | 10 hands | 15 hands |
 | Boss tables | 8 rounds | 8 rounds | 10 rounds |
 
 P1 shortened the sessions (they were 4/8/12 hands, 4/8/12 spins and 10/20/30 pulls) so a full night fits the 35–50 minute target. The tutorial keeps each engine's own defaults.
@@ -131,6 +134,17 @@ P1 shortened the sessions (they were 4/8/12 hands, 4/8/12 spins and 10/20/30 pul
 
 Each table also rolls a **table quirk** from a pool, shown on the map when hovered (M2 has 5 per game in `src/content/quirks.js`). Examples: "Dealer hits soft 17", "No double after split", "La Partage", "Hot machine (+5% RTP)", "Rookie dealer (shows hole card 10% of the time)".
 
+### Cash tables
+
+Some ordinary tables pay their comp in cash instead of an item pick, so the item slots fill more slowly. They're marked with a green $ on the map, and their line on the map lists what each rating pays.
+
+- Share of ordinary tables past row 1: 30% in Act 1, 45% in Act 2, 50% in Act 3. Row 1 and High Roller tables always pay items.
+- Pay by comp rating: None 1×, Bronze 2×, Silver 3×, Gold 4× the table minimum (slots count 4 slot minimums as one). No Skip.
+- Drinks that improve the next pick (Champagne, a tip) wait for the next item table.
+- Rolled from their own RNG stream (`prize`), so the map layout for a seed doesn't change.
+
+Sim ([15](15-balance-report.md)): Skilled wins 14.1% of nights (12.4% before), Expert 26.0% (26.9%), and bots end the night with 9.8 items instead of 11.3. Comps of 2–9 minimums had lifted Skilled to about 30%, because cash in Act 3 is worth more than another item.
+
 ### High Roller tables (elites)
 
 - Unavailable before row 4.
@@ -145,7 +159,7 @@ A boss is a table with a personality, a special rule set, and a minimum bet tied
 |-----|------|------|----------------|
 | 1 | Sal, the Pit Boss | Blackjack | Reshuffles every hand; hits soft 17 |
 | 2 | Countess Valentina | Roulette | Chooses one pocket each spin that pays nothing |
-| 3 | Gaetano | Sette e Mezzo | His game, his rules (see [07](07-more-games.md)). M3 stand-in: blackjack with Sal's rules, and each hand he holds one of your blackjack items so it does nothing |
+| 3 | Gaetano | Sette e Mezzo | His game, his rules (see [07](07-more-games.md)). Each hand he holds one of your charms so it does nothing. Until M4 he dealt blackjack with Sal's rules |
 | 4 | The Chairman | Dealer's choice | Rotates games every 3 rounds |
 
 In M3, Valentina names her pocket before each spin and shows it on the layout; half the time she picks a pocket one of your items has rigged. Bosses rotate from a pool once more are made; the list above is the starting set. Sal is also the exit boss when you scram (see Winning), and he remembers whether you beat him in Act 1. Beating a boss gives a boss charm (choose 1 of 3) and a large Clout bonus.
@@ -202,7 +216,7 @@ Modeled on Slay the Spire's approach, with rules tuned for a casino.
 
 - No two Bars, Shops or Booths in a row on the same path.
 - Each path has at least 4 table nodes.
-- Each base game appears at least twice per act.
+- Blackjack, roulette and slots appear at least twice per act, Three Card Poker at least once. Poker tables are drawn at ×0.75 the weight of the others (doc 17), plus the usual boost for owned rig items, which for poker includes Shoe Cards.
 - Two nodes branching from the same parent must differ in type (or in game, if both are tables).
 - Row 1 counts as one family, so the first choice mixes games.
 - M2 also keeps Bars, Shops and Booths off the row just below a fixed row of the same type (row 4 has no Booth, row 9 no Bar).
@@ -256,28 +270,28 @@ A **Scram** button appears on the map whenever your net worth is at or above the
 
 Nobody walks out with that much money unnoticed. Sal, the pit boss who has watched you since 8 PM, cuts you off on the way to the door: "Leaving so soon? One for the road. House insists."
 
-The Walk Out is a short, all-or-nothing contest with fixed rules:
+The Walk Out is a short, all-or-nothing contest: Sal deals **In-Between** at the door ([17](17-sal-carmine-games.md)).
 
-- **Format:** win W rounds before you lose L rounds. No money changes hands during the Walk Out; your whole stack rides on the result.
-- **A round:** you pick the game each round. One blackjack hand, one roulette spin on a single bet (won if it pays), or one slot pull. Your rig and charms work as usual.
-- **Slots at the exit:** every exit pull is on one machine that lasts the whole Walk Out, built from your reels. Your Nudge and Hold work, with one session's worth of charges for the entire attempt, except Nudge is capped at 1 per attempt. Hold keeps reels from your last exit pull, even if you played another game in between. Free spins count as a win and don't carry over. A Turn Back resets the machine and its charges for the next attempt.
-- **Sal's rules:** he's a sport about it. Ties at blackjack go to you, a spin landing on 0 or 00 replays unless your bet covers it, and any paying slot line (or free spins) wins the pull. Unrigged, that puts each game at about 50% a round (blackjack about 52% with basic strategy), so the "at 50%" column below is what a player with no rig gets.
+- **Format:** win W calls before you lose L. No money changes hands; your whole stack rides on the result.
+- **A call:** Sal deals two cards face up. **Call** if the third card lands strictly between them, **Call Outside** if it lands outside them. A card matching either one loses.
+- **Passes:** Sal gives you a few for the whole Walk Out. A Pass throws away a pair you don't like.
+- **Exit items:** your rig and charms don't apply at the door, except these. Stan's Medal: +1 Pass. House Key: one win counted. Sal's Pen: one mood calmer. Peek with Card Mechanic: one look at the next card before you call. Count Book: call odds from the cards left in Sal's deck. Strategy Card: shows the best move.
 - **Get W wins:** you walk out with everything. Win.
 - **Take L losses:** Sal cuts you off. The run ends (Cut Off) and the money is gone.
-- **Turn Back** (the reverse scram): between any two rounds you can give up the attempt and go back to the floor with your money. Costs +15 Heat, wins so far are lost, and Sal's mood is one step worse next time. You can try again at a later node boundary: Scram stays shut until you finish another node, even across the rope into the next act and through a reload. Backing out of the take-home choice before any round is free and doesn't count.
-- **Odds on screen:** before you start and between rounds, the screen shows your estimated chance per round for each game (from your rig) and your overall chance of getting out. Slot odds count a nudge while you have one; the overall chance counts only the nudges you have left. Hold isn't counted, since its value depends on the reels showing.
+- **Turn Back** (the reverse scram): between any two calls you can give up the attempt and go back to the floor with your money. Costs +15 Heat, wins so far are lost, and Sal's mood is one step worse next time. Not after a Peek, until you've called. You can try again at a later node boundary: Scram stays shut until you finish another node, even across the rope into the next act and through a reload. Backing out of the take-home choice before any call is free and doesn't count.
+- **Odds on screen:** each call's chance on the pair in front of you, and your exact chance of getting out from here with best play (from the In-Between solver, counting your Passes and Peeks).
 
 Sal gets harder the more you try to carry out (your take-home, below). Each band includes its top: exactly 1.5× is still Annoyed. Sal's Pen (the boss charm for beating Sal) starts every Walk Out one mood calmer, never below Annoyed; with a Turn Back the two cancel out.
 
-| Take-home vs. house price | Sal's mood | Format | Chance at 50% per round | Chance at 60% per round | Extra |
-|---------------------------|------------|--------|-------------------------|-------------------------|-------|
-| 1× – 1.5× | Annoyed | Win 2 before losing 3 | 69% | 82% | — |
-| 1.5× – 2× | Sore | Win 3 before losing 3 | 50% | 68% | — |
-| 2× – 4× | Furious | Win 3 before losing 2 | 31% | 48% | One harsh quirk |
-| 4× – 8× | Calls upstairs | Win 4 before losing 2 | 19% | 34% | One of your charms disabled |
-| 8× + | Calls Gaetano | Win 5 before losing 2 | 11% | 23% | Gaetano deals and steals one rig effect |
+| Take-home vs. house price | Sal's mood | Format | Sal's Passes | Never passes | Best play |
+|---------------------------|------------|--------|--------------|--------------|-----------|
+| 1× – 1.5× | Annoyed | Win 3 before losing 2 | 2 | 65% | 75% |
+| 1.5× – 2× | Sore | Win 5 before losing 2 | 2 | 41% | 52% |
+| 2× – 4× | Furious | Win 4 before losing 1 | 2 | 24% | 33% |
+| 4× – 8× | Calls upstairs | Win 5 before losing 1 | 1 | 16% | 21% |
+| 8× + | Calls Gaetano | Win 6 before losing 1 | 0 | 11% | 11% |
 
-The format numbers are first guesses for the sim. The intent: leaving just over the line is a fair fight, leaving with a fortune is a legendary feat, and Turn Back makes every loss the player's own choice to push on.
+With Call Outside the better call wins about 70% of the time, so the formats run longer than a coin-flip game would need, and from Furious on one miss ends it. At Calls Gaetano, Gaetano deals. Before In-Between (M2–M4), each round was one blackjack hand, roulette spin or slot pull of the player's choosing; best play got out 72% / 54% / 35% / 21% / 13% by mood, so the new ladder keeps the same odds. The intent hasn't changed: leaving just over the line is a fair fight, leaving with a fortune is a legendary feat, and Turn Back makes every loss the player's own choice to push on.
 
 #### Take-home
 
@@ -289,7 +303,7 @@ When your net worth is past the Annoyed band, scramming first asks how much you'
 - **Cut Off:** everything is gone, as before.
 - **Turn Back:** you keep every dollar. Sal's next mood follows your next take-home, one step worse per Turn Back.
 - **Sal's Pen:** moods shift one step calmer. When two options land on the same mood, only the larger amount is offered, so with the pen a take-home up to 2× is Annoyed and needs no choice.
-- **Not yet:** backing out of the choice before the first round is free. At dawn there's no backing out.
+- **Not yet:** backing out of the choice before the first call is free. At dawn there's no backing out.
 - **Milestones:** leaving money behind forfeits every High Water milestone above your take-home. Taking everything keeps the usual rule.
 - **Tutorial door:** no choice. Sal is always Annoyed.
 

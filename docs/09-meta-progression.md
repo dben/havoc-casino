@@ -110,6 +110,45 @@ Rules for feats:
 - Many feats come from failure or odd play, so even a bad run makes progress.
 - No feat should require grinding counts across many runs (except the long-tail stamps).
 
+**As built (M4).** 22 feats (25 with the poker feats from doc 17) in `src/content/feats.js`, checked after rounds, cheats, tables, ropes, Bar visits and the night's end. Feats, seen items and the run history live in the profile (`havoc:profile:v2`).
+
+**After the first playtests.** Feats are noted quietly during the night and revealed on the ending card. A night keeps at most 3 new feats (`FEAT_CAP`), in the order they happened, except that Out the Door and Home Again always make the cut. The rest are listed as not kept and can be done again on a later night. Kept feats open their items from the next night, not the same one. Six feats that fired on most first nights got harder (marked * below).
+
+| Feat | Hint | Unlocks |
+|------|------|---------|
+| Twenty-One the Hard Way * | Three winning 21s of three or more cards in a night | Lucky Seven |
+| Five and Alive | Win holding five or more cards | Five-Card Charlie |
+| Both Barrels | Win both split hands twice in a night | Splitsville |
+| Back to Back | Blackjacks on two hands in a row | Natural Talent |
+| Clean Hands * | Beat Sal by 5× his minimum without a Move or a cheat | Card Mechanic |
+| Same Number Twice | Two straight-up wins at one table | Lucky 17 |
+| Going Green | Win a straight-up bet on 0 or 00 | Single Zero |
+| Hot Wheel * | Five roulette wins in a row | Hot Sector |
+| Lit Up * | Four or more paylines in one pull | Full House |
+| On the House | Trigger free spins | Wild Card |
+| Due * | Win after twelve losing pulls in a row | One-Armed Bandit |
+| Flush Hour | Play three flushes or better at poker in a night | Flush Pin |
+| Nothing Doing | The poker dealer fails to qualify three hands in a row | The Low Bar |
+| Trips | Three of a kind at poker | Triple Crown |
+| The Big One | Win 20× the minimum in one round | The Big Score |
+| Bad Beat | Lose 20× the minimum in one round | Long Island |
+| Sleight of Mind | Three different cheats in one night | Velvet Glove |
+| Marked Man | A rope or dawn at 75+ Heat | Mirror Shades |
+| Bar Crawl * | Four Bar visits in one night | Bloody Mary |
+| Early Night | Go broke on the Main Floor | Comeback Kid |
+| Icarus | Reach $1M (or 4× the house), then lose it | Wax Wings |
+| Flameout | Cut off while Gaetano runs the Walk Out | Ashes |
+| Out the Door | Scram | Stan's Lucky Seven (legendary) |
+| Home Again | Win at dawn | La Matta Nera (legendary) |
+| Small Change | Get Collected | Nothing yet (Clout only) |
+
+- "Own 3 Cheat items" became "use three different cheats": only two items carry the Cheat tag so far.
+- The first-boot pool holds everything tagged `start`: 54 of 93 items, 5 of 8 drinks. Feat items, boss charms, build items and the legendary cards start locked.
+- From a fresh profile, bots now do 1.5–2.7 feats a night and keep 1.4–2.1 (no single feat above 35% of nights). Before the cap and the harder six it was 3–5, with the easy six firing on most first nights ([15](15-balance-report.md)).
+- Free Play still offers every item.
+
+**Collection screen (M4).** Title → Collection, or Night → Collection. Tabs: Charms, Blackjack, Roulette, Slots, Poker, Drinks, Feats, Suckers, Record. Locked entries show a silhouette and their feat's hint; unlocked but unseen entries show "?". Stamps wait for house tiers.
+
 ## 2. Characters (sucker archetypes)
 
 Every run is a new sucker: a randomly generated person (name, job, the house they lost, one line of backstory) who is hopelessly underwater. The character you pick is their **archetype**, which works like a Balatro deck: it changes the starting kit and one or two rules, and each archetype has its own house tier progress.
@@ -166,6 +205,8 @@ The tree is presented as Gaetano's little black book of contacts: each node is a
 Expected per run: 30–60 for an early loss, 100–150 for a strong loss, 300–700 for a win.
 
 Full tree cost: about 12,000 Clout plus 12 Deeds, around 60–100 runs for a completionist.
+
+**As built (M4).** `cloutFor()` in `src/meta/clout.js` follows the table, with peak and surplus measured against the night's house. The ending card lists each line. Bots earn about 110–120 Clout on a losing night and 360–470 on a win ([15](15-balance-report.md)). The tutorial pays nothing.
 
 ### Branches
 
@@ -243,11 +284,23 @@ Requires Respect thresholds as well as Clout.
 3. Every keystone changes how a run plays.
 4. The player can see the whole tree from the start, with costs and prerequisites.
 
+**As built (M4).** Title → Black Book. 28 nodes across the Shoe, Wheel, Reels and Hustle branches (`src/content/blackbook.js`), 20–300 Clout each, 2,860 in all. Buying a node needs one node from the tier below in the same branch. Each branch also shows its keystone (400–450 Clout and a Deed); Deeds arrive with house tiers, so keystones can't be bought yet. Nodes apply from the next night: kit items when the candle is lit, house rules at regular tables only (never a boss or the Walk Out). The tutorial plays without the book. The Family and House branches wait.
+
 ## 5. Gaetano's Respect
 
 A separate track from Clout. Gaetano is the only one who remembers every night and every sucker, so Respect carries across runs even though the suckers don't. Earned by repaying markers, accepting his errands, drinking his grappa, beating bosses. Lost by refusing him, stiffing him, or losing at the Back Office.
 
 Respect thresholds open the Family branch, Made items and the Gaetano's Nephew archetype. Story progress comes from corruption instead. See [10](10-gaetano-and-story.md).
+
+**As built (M4).** Counted at the end of every non-tutorial night (`respectFor()` in `src/meta/clout.js`) and shown on the ending card and the Collection's Record tab. Nothing spends it yet.
+
+| Event | Respect |
+|-------|---------|
+| Each boss beaten | +2 |
+| Borrowed tonight and ended with no markers (not Collected) | +3 |
+| Each loss in the Back Office | −2 |
+| Collected at dawn | −5 |
+| Favors left unpaid (see [08](08-run-items.md#favors)) | −5 or −10 |
 
 ## 6. Gaetano's Terms (post-game difficulty)
 

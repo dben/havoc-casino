@@ -118,7 +118,7 @@ export const LINES = {
     ],
     door: [
       '"Leaving so soon? One for the road. House insists."',
-      '"Wait a minute. Nobody walks out with that much without one more round."',
+      '"Wait a minute. Nobody walks out with that much without a few hands of In-Between."',
       '"Where are you going with all that? Sit. One for the road."',
       '"The door\'s right there. You just have to get past me first."',
     ],
@@ -130,7 +130,6 @@ export const LINES = {
     ],
     win: ['"Hm."', '"Lucky."', '"Don\'t get used to it."', '"Fine. That one\'s yours."'],
     loss: ['"House insists."', '"That\'s how it goes."', '"Told you."', '"Sit back down."'],
-    replay: ['"Again."', '"Doesn\'t count. Again."', '"Nobody wins on a tie in my house. Again."'],
     cutOff: [
       '"House rules. Nothing personal."',
       '"You should have left when you had the chance."',
@@ -201,24 +200,26 @@ export const LINES = {
 
   carmine: {
     caught: [
-      '"The eye in the sky saw your hands. Mr. Gaetano don\'t like cheats in his house. Sit. We play a little In-Between."',
+      '"The eye in the sky saw your hands. Mr. Gaetano don\'t like cheats in his house. Sit. We play a little poker."',
       '"Camera three caught you. Mr. Gaetano asked me to have a talk with you. We talk with cards."',
-      '"You got caught, my friend. Sit. We play In-Between, and then we see."',
+      '"You got caught, my friend. Sit. Three cards each, and then we see."',
     ],
     open: [
-      '"Mr. Gaetano don\'t like cheats in his house. Sit. We play a little In-Between."',
+      '"Mr. Gaetano don\'t like cheats in his house. Sit. We play a little poker."',
       '"Too much Heat, my friend. Sit down. We play a little game, you and me."',
-      '"Everybody upstairs is talking about you. Sit. A little In-Between."',
+      '"Everybody upstairs is talking about you. Sit. Three cards, you and me."',
       '"Relax. It\'s just cards. Mostly."',
     ],
-    callWin: ['"Huh. Lucky."', '"Okay. That one\'s yours."', '"Don\'t smile. It\'s not over."', '"Huh."'],
-    callLoss: [
+    handWin: ['"Huh. Lucky."', '"Okay. That one\'s yours."', '"Don\'t smile. It\'s not over."', '"Huh."'],
+    noQualify: ['"Nothing. Garbage. Okay, that one\'s yours."', '"I got nothing. Take it."', '"Not even a Queen. Fine."'],
+    push: ['"Same hand. That\'s funny. Again."', '"Tie. Nobody wins a tie. Deal."'],
+    handLoss: [
       (m) => `"That's ${m} you don't have anymore."`,
       (m) => `"${m}. Mr. Gaetano thanks you."`,
       (m) => `"There goes ${m}."`,
       () => '"Bad card. It happens."',
     ],
-    pass: ['"Pass. Sure. You got a few of those."', '"Scared of that one? Okay."', '"Fine. New cards."'],
+    fold: ['"Fold. Sure. You got a few of those."', '"Scared of that one? Okay."', '"Fine. New cards."'],
     won: [
       '"Fine. Go. Heat\'s off you, for now."',
       '"You win. Don\'t come back here tonight."',
@@ -240,6 +241,59 @@ export const LINES = {
       '"Gaetano says no hard feelings. I have some, though."',
       '"Get in the car. We\'re going to talk about a payment plan."',
       '"Nothing personal. Mr. Gaetano just likes his money where he can see it."',
+    ],
+  },
+  // Gaetano once corruption reaches Renovations (stage 1): his first odd tells.
+  stage1: {
+    shrine: [
+      'The candles on the shrine all lean toward him, though there\'s no wind. "Lovely night for it."',
+      '"There you are." Nobody saw him walk up. "I had a feeling you\'d come tonight."',
+      'He lights a candle off his fingertip, or a lighter you didn\'t see. "It can\'t hurt. Then come see me."',
+      '"You look like somebody about to win it all back." The neon behind him dims while he talks.',
+    ],
+    offer: [
+      'He signs the marker pad without looking. The ink is a little too red. "Choose one."',
+      '"I put a few things aside for you." His reading glasses don\'t seem to have lenses.',
+      '"These are on me. Mostly." The dealers behind him are all wearing his pinky ring.',
+    ],
+  },
+  // Past suckers (docs/10-gaetano-and-story.md, "Former players"), by how their night ended.
+  former: {
+    busted: [
+      '"I may live under a bridge now, but my big break is coming up any day."',
+      '"Went broke before midnight. Came back to see if the money missed me."',
+      '"I had a system. The system had me."',
+    ],
+    cutOff: [
+      '"I had it. I was at the door. I could see the parking lot."',
+      '"Sal. Ten feet from the door. I still dream about his tie."',
+      '"Never walk out on a hot table. Or do. I don\'t know anymore."',
+    ],
+    collected: [
+      '(staring at nothing) "He said it was a loan. It\'s always a loan."',
+      '"Don\'t sign anything Gaetano hands you. Don\'t even look at the pen."',
+      '"Carmine drove me home. Took the scenic route. Through the desert."',
+    ],
+    rope: [
+      '"They wouldn\'t let me past the rope. I wasn\'t dressed for losing that much."',
+      '"Bouncer looked at my chips and laughed. Laughed!"',
+    ],
+    dawnShort: [
+      '"Made it to sunrise. Didn\'t make it to the house."',
+      '"Played Gaetano at dawn. Lost the house by a few chips. A few chips!"',
+    ],
+    short: [
+      '"Didn\'t get the trailer back. Got a nice tan in the parking lot, though."',
+      '"Frankie said quit while you\'re ahead. I was never ahead."',
+    ],
+    scrammed: [
+      '"Got the house back. Bought a boat. Came back to win a bigger boat."',
+      '"Walked right past Sal. Felt like a movie. Back for the sequel."',
+      '"I won, so I\'m playing with the house\'s money now. That\'s how it works, right?"',
+    ],
+    dawnWin: [
+      '"Beat him at his own table. Don\'t know why I came back."',
+      '"Gaetano shook my hand at sunrise. My hand\'s been cold ever since."',
     ],
   },
 };
