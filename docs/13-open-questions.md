@@ -10,7 +10,7 @@
 | Run length | 30–90 minutes, saved after every action | [02](02-run-structure.md), [11](11-tech-architecture.md) |
 | Map | Fixed per act; each node leads to 1–3 next options | [02](02-run-structure.md) |
 | Carryover | None besides meta progress. Each run is a fresh sucker | [02](02-run-structure.md) |
-| Heat 100 | The Back Office with Carmine (mob boss early, devil later). In-Between; each lost call costs cash; losing costs one Cheat item of your choice or a marker for 25% of your entry bankroll (was every Cheat item). Never ends the run | [02](02-run-structure.md), [07](07-more-games.md) |
+| Heat 100 | The Back Office with Carmine (mob boss early, devil later). Three Card Poker since doc 17 (was In-Between); each lost hand costs cash; losing costs one Cheat item of your choice or a marker for 25% of your entry bankroll (was every Cheat item). Never ends the run | [02](02-run-structure.md), [07](07-more-games.md) |
 | In-Between calls (M0 sim) | Call Between or Call Outside; a card matching either post loses. Keeps the W5 L2 format playable (about 41% careless, 57% optimal) | [07](07-more-games.md), [15](15-balance-report.md) |
 | Slots tuning (M0 sim) | Pays raised about 3× for 88–90% RTP on 3×3; Scatters count on the first three reels; Nudge starts at 1 charge | [06](06-slots.md), [15](15-balance-report.md) |
 | Card counting | One pit shoe per act shared by every blackjack table, moved on between visits; the Count Book shows the pit count on the map | [04](04-blackjack.md) |
@@ -58,7 +58,7 @@
 
 - **Favors.** Four built (Extension isn't). Bots don't take them, so the sim says nothing about their value yet.
 - **Archetypes.** All three are selectable ([09](09-meta-progression.md)). Nonna Rosa starts with Nudge and the V Line until Clover symbols exist. The unlock lines (beat Sal; 30 paid pulls) need playtesting.
-- ~~**Walk Out slots.**~~ Gone: Sal deals In-Between at the door ([17](17-sal-carmine-games.md)). Open instead: whether Peek at the door (about one extra win) is too strong for a common Move.
+- ~~**Walk Out slots.**~~ Gone: Sal deals In-Between at the door ([17](17-sal-carmine-games.md)). A Peek at the door is worth about one win, so it needs Peek and Card Mechanic together.
 - ~~**Sette e Mezzo** rig items going quiet at dawn.~~ Resolved: Shoe Cards have Italian twins in the mazzo, plus five legendary cards ([16](16-italian-cards.md)). Gaetano's table now returns about 21% of the stake (was 13%).
 
 ### M4
@@ -79,7 +79,8 @@
 M0 answered the per-game questions ([15](15-balance-report.md)). Still open:
 
 - **Extra Reel rarity.** 5×3 returns about 98% before charms; check it again once multiplier items exist.
-- In-Between: whether 15% per lost call is the right sting (Skilled loses about 17% of bankroll on average).
+- Back Office: whether 15% per lost hand is the right sting (Skilled loses about 15% of bankroll on average at Three Card Poker).
+- The devil-form name for Carmine's game, now that Between the Horns went with In-Between to Sal.
 - **The Back Office in real runs.** Each paid cheat can get you caught (0.15% per point of Heat above 20). Caught, you lose the table's winnings, its bounty and comps, plus a 10% fine, then go to the Back Office. Skilled (skips cheats over 5% risk) reaches it on about 6% of nights, the Expert (accepts up to 12%) on 22%, and the Cheater (cheats to Heat 99) on 71%. The fine's size barely matters in the sim; the catch rate does. Taking moderate risk pays (Expert), and cheating flat out doesn't (Cheater wins 12%).
 - **Bump's value.** With 60/10/10/10/10 odds a lost even-money bet is rescued 20% of the time, so a spin with a Bump in hand wins about 58%. 50/15/15/10/10 (30%) left a reckless Expert 2.3 points ahead of a careful one; 60/10 halves that. Still once per session. If it's still too strong, limit it to once or twice per act instead.
 - **Kick at high stakes.** Kicks are repeatable, so a player with Heat to spare can kick a big pull until it pays. Heat (8 a kick, 4 with Pit Pass) and the Back Office are the only limits.

@@ -331,8 +331,8 @@ describe('run: Heat and the Back Office', () => {
     run.leaveNode();
     expect(run.state.screen).toBe('office');
     const s = run.state.office.session;
-    s.rules.losses = 1; // one lost call ends it
-    while (s.phase !== 'over') run.officeAct({ type: 'call' });
+    s.rules.losses = 1; // one lost hand ends it
+    while (s.phase !== 'over') run.officeAct({ type: 'play' });
     return run;
   }
 
@@ -343,13 +343,32 @@ describe('run: Heat and the Back Office', () => {
     run.state.node = { id: Object.keys(run.state.map.nodes)[0], type: 'bar', drinks: [], stan: [], tuned: false, trimmed: false };
     run.leaveNode();
     const s = run.state.office.session;
-    while (s.phase !== 'over') run.officeAct({ type: 'call' });
+    while (s.phase !== 'over') run.officeAct({ type: 'play' });
     expect(run.state.run.heat).toBe(HEAT.afterOffice);
     expect(run.state.bankroll).toBe(s.bankroll);
     // No Cheat items: nothing more to give.
     expect(run.state.office.penalty).toBe(null);
     run.leaveOffice();
     expect(run.state.screen).toBe('map');
+  });
+
+  it('an old save in the middle of In-Between with Carmine is dealt in at poker, score kept', () => {
+    const mem = new Map();
+    const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
+    const run = onFloor('HEAT-OLD', {}, storage);
+    run.state.run.heat = 100;
+    run.state.screen = 'bar';
+    run.state.node = { id: Object.keys(run.state.map.nodes)[0], type: 'bar', drinks: [], stan: [], tuned: false, trimmed: false };
+    run.leaveNode();
+    const old = JSON.parse(mem.get('havoc:run:v2'));
+    old.office.session = { game: 'inbetween', bankroll: 8500, wins: 4, losses: 1, lost: 1500, phase: 'decide', pair: [] };
+    mem.set('havoc:run:v2', JSON.stringify(old));
+    const again = createRun(storage);
+    const s = again.state.office.session;
+    expect(s.game).toBe('threecard');
+    expect([s.wins, s.losses, s.bankroll, s.lost]).toEqual([2, 1, 8500, 1500]);
+    expect(again.officeOdds().overall).toBeGreaterThan(0);
+    again.officeAct({ type: 'play' });
   });
 
   it('losing to Carmine costs one Cheat item of your choice', () => {
@@ -687,13 +706,13 @@ describe("run: Sal's Walk Out", () => {
     expect(w.wins + w.losses).toBe(1);
   });
 
-  it("exit items: Stan's Medal adds a Pass, Peek and Card Mechanic bring Peeks, the Strategy Card advises", () => {
+  it("exit items: Stan's Medal adds a Pass, Peek with Card Mechanic brings a Peek, the Strategy Card advises", () => {
     const run = onFloor('WALK-10');
     run.state.bankroll = 260000;
     run.state.items.push({ id: 'stans_medal', state: {} }, { id: 'peek', state: {} }, { id: 'card_mechanic', state: {} }, { id: 'strategy_card', state: {} });
     run.scram();
     const s = run.state.walkout.session;
-    expect([s.passesLeft, s.peeksLeft]).toEqual([3, 2]);
+    expect([s.passesLeft, s.peeksLeft]).toEqual([3, 1]);
     expect(run.walkOdds().advice).toBeTruthy();
     run.walkAct({ type: 'peek' });
     expect(s.peeked).toBeTruthy();
@@ -704,6 +723,14 @@ describe("run: Sal's Walk Out", () => {
     const r = run.walkAct({ type: odds.outside === 1 ? 'callOutside' : odds.between === 1 ? 'call' : 'pass' });
     if (r.result) expect(r.result).toBe('win');
     expect(run.state.walkout?.history.at(-1)?.third ?? next).toEqual(next);
+  });
+
+  it('Peek alone brings no Peek to the door', () => {
+    const run = onFloor('WALK-11');
+    run.state.bankroll = 260000;
+    run.state.items.push({ id: 'peek', state: {} });
+    run.scram();
+    expect(run.state.walkout.session.peeksLeft).toBe(0);
   });
 
   it('a Walk Out survives a reload, and an old save gets Sal dealing at the same score', () => {
@@ -905,7 +932,7 @@ describe('live table decisions', () => {
     expect(r.state.office.caught).toBe(true);
     expect(r.state.run.caught).toBe(false);
     const o = r.state.office.session;
-    while (o.phase !== 'over') r.officeAct({ type: 'call' });
+    while (o.phase !== 'over') r.officeAct({ type: 'play' });
     expect(r.state.run.heat).toBe(38); // pulled aside below 40: Carmine adds no Heat
   });
 

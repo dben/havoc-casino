@@ -2,7 +2,7 @@
 // Balance simulator CLI. Prints markdown tables.
 //
 //   npm run sim                         every report, default sample sizes
-//   npm run sim -- --game blackjack     one game (blackjack, roulette, slots, inbetween, settemezzo, walkout, items, run)
+//   npm run sim -- --game blackjack     one game (blackjack, roulette, slots, inbetween, threecard, settemezzo, walkout, items, run)
 //   npm run sim -- --scale 0.1          quicker, noisier
 //   npm run sim -- --report docs/15-balance-report.md   also write the results into that doc
 
@@ -135,9 +135,29 @@ if (only === 'all' || only === 'inbetween') {
     const r = sim.BOTS.map((b) => sim.inBetween(b, G, { rules, seed }));
     rows.push([label, ...r.map((x) => pct(x.winRate, 1)), pct(sim.inBetweenOptimal(rules), 1), pct(r[2].cashLost, 1)]);
   }
-  section(`In-Between: chance to beat Carmine (${G.toLocaleString()} games)`, timed(() => table(
+  section(`In-Between in Carmine's old Back Office format (${G.toLocaleString()} games)`, timed(() => table(
     ['Format', 'Random', 'Casual', 'Skilled', 'Expert', 'Optimal (exact)', 'Bankroll lost (Skilled)'], rows,
-  )) + '\n\nTarget: about 30% careless, 50%+ careful. Casual never passes and makes whichever call covers more ranks.');
+  )) + '\n\nCarmine dealt this until doc 17; Sal now deals In-Between at the Walk Out (below). Target: about 30% careless, 50%+ careful. Casual never passes and makes whichever call covers more ranks.');
+}
+
+if (only === 'all' || only === 'threecard') {
+  const G = n(50_000);
+  const GS = n(10_000); // the solver bot reads exact odds every hand, so it plays fewer games
+  const formats = [
+    ['W3 L2, 3 Folds (default)', {}],
+    ['Carmine not qualifying replays', { noQualifyWins: false }],
+    ['W3 L2, 2 Folds', { folds: 2 }],
+    ['W4 L2, 3 Folds', { wins: 4 }],
+  ];
+  const rows = [];
+  for (const [label, rules] of formats) {
+    const r = ['random', 'casual'].map((b) => sim.threeCard(b, G, { rules, seed }));
+    const sk = sim.threeCard('skilled', GS, { rules, seed });
+    rows.push([label, ...r.map((x) => pct(x.winRate, 1)), pct(sk.winRate, 1), rules.noQualifyWins === false ? '—' : pct(sim.threeCardSolver(rules), 1), pct(sk.cashLost, 1)]);
+  }
+  section(`Three Card Poker: chance to beat Carmine (${G.toLocaleString()} games; Skilled ${GS.toLocaleString()})`, timed(() => table(
+    ['Format', 'Random', 'Casual (plays every hand)', 'Skilled (solver folds)', 'Solver from the start', 'Bankroll lost (Skilled)'], rows,
+  )) + "\n\nTarget: about 30% careless, 50%+ careful. Skilled folds by a solver over (wins needed, losses left, Folds) on each hand's exact odds; the solver's table assumes Carmine not qualifying is a win, so the replay row is approximate.");
 }
 
 if (only === 'all' || only === 'settemezzo') {

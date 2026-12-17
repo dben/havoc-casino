@@ -55,9 +55,10 @@ src/
     blackjack/cards.js    ✓ deck, shoe, hand values
     roulette/wheel.js     ✓ pockets, weights, spin
     slots/reels.js        ✓ strips and any-size grids
-    <game>/engine.js      ✓ rules and resolution (contract in docs/14): blackjack, roulette, slots, inbetween
+    <game>/engine.js      ✓ rules and resolution (contract in docs/14): blackjack, roulette, slots, inbetween, settemezzo, threecard
     <game>/policies.js    ✓ sim bots: Random, Casual, Skilled, Expert
     blackjack/advice.js   ✓ blunder warnings and the Strategy Card chart
+    threecard/table.js    ✓ exact hand odds in 100 buckets for the Back Office fold solver (generated)
     shared/settle.js      ✓ payout pipeline, result hooks and the item log for every engine
   content/
     charms.js             ✓ any-game charms, run charms (comps, fees, Heat), Sal's prizes, Stan's aids

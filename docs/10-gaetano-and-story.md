@@ -141,9 +141,9 @@ When Heat hits 100, security doesn't throw you out. You're dragged to a back off
 
 | Corruption | Carmine | His game is called |
 |------------|---------|--------------------|
-| 0–1 | A mob boss behind a desk. Cigar, ledger, two large men by the door | In-Between |
-| 2–3 | Same desk, but the room is too warm and his shadow is wrong | In-Between |
-| 4–5 | A full devil. The desk is on fire | Between the Horns |
+| 0–1 | A mob boss behind a desk. Cigar, ledger, two large men by the door | Three Card Poker |
+| 2–3 | Same desk, but the room is too warm and his shadow is wrong | Three Card Poker |
+| 4–5 | A full devil. The desk is on fire | A new name, to be chosen (Between the Horns went with In-Between to Sal) |
 
 ## Former players
 

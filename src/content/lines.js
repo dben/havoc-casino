@@ -200,24 +200,26 @@ export const LINES = {
 
   carmine: {
     caught: [
-      '"The eye in the sky saw your hands. Mr. Gaetano don\'t like cheats in his house. Sit. We play a little In-Between."',
+      '"The eye in the sky saw your hands. Mr. Gaetano don\'t like cheats in his house. Sit. We play a little poker."',
       '"Camera three caught you. Mr. Gaetano asked me to have a talk with you. We talk with cards."',
-      '"You got caught, my friend. Sit. We play In-Between, and then we see."',
+      '"You got caught, my friend. Sit. Three cards each, and then we see."',
     ],
     open: [
-      '"Mr. Gaetano don\'t like cheats in his house. Sit. We play a little In-Between."',
+      '"Mr. Gaetano don\'t like cheats in his house. Sit. We play a little poker."',
       '"Too much Heat, my friend. Sit down. We play a little game, you and me."',
-      '"Everybody upstairs is talking about you. Sit. A little In-Between."',
+      '"Everybody upstairs is talking about you. Sit. Three cards, you and me."',
       '"Relax. It\'s just cards. Mostly."',
     ],
-    callWin: ['"Huh. Lucky."', '"Okay. That one\'s yours."', '"Don\'t smile. It\'s not over."', '"Huh."'],
-    callLoss: [
+    handWin: ['"Huh. Lucky."', '"Okay. That one\'s yours."', '"Don\'t smile. It\'s not over."', '"Huh."'],
+    noQualify: ['"Nothing. Garbage. Okay, that one\'s yours."', '"I got nothing. Take it."', '"Not even a Queen. Fine."'],
+    push: ['"Same hand. That\'s funny. Again."', '"Tie. Nobody wins a tie. Deal."'],
+    handLoss: [
       (m) => `"That's ${m} you don't have anymore."`,
       (m) => `"${m}. Mr. Gaetano thanks you."`,
       (m) => `"There goes ${m}."`,
       () => '"Bad card. It happens."',
     ],
-    pass: ['"Pass. Sure. You got a few of those."', '"Scared of that one? Okay."', '"Fine. New cards."'],
+    fold: ['"Fold. Sure. You got a few of those."', '"Scared of that one? Okay."', '"Fine. New cards."'],
     won: [
       '"Fine. Go. Heat\'s off you, for now."',
       '"You win. Don\'t come back here tonight."',

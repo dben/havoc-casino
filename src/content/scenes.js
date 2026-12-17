@@ -88,7 +88,7 @@ export const scenes = [
       { text: ({ name }) => `Two large men walk ${name} through a door marked EMPLOYEES ONLY, down a hall, and into an office that smells like cigars and carpet glue.` },
       { text: 'Behind the desk sits Carmine: big hands, a ledger, and a cigar he isn\'t smoking. He looks you over the way a butcher checks a delivery.' },
       { by: 'carmine', text: '"Mr. Gaetano asked me to have a word. Mr. Gaetano don\'t like it when his guests get too much attention from upstairs."' },
-      { by: 'carmine', text: '"So we play a little In-Between. Two cards up, you bet the next one lands in the middle. You do okay, you go back out. You don\'t, we talk about what you owe."' },
+      { by: 'carmine', text: '"So we play a little poker. Three cards each. You like yours, you play them. You don\'t, you fold. Win three before you lose two and you go back out. You don\'t, we talk about what you owe."' },
     ],
   },
   // Carmine's return visits: one of these each time after the first.

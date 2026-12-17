@@ -18,6 +18,8 @@ import { policies as bjBots } from '../../src/games/blackjack/policies.js';
 import { policies as rlBots, readCroupier } from '../../src/games/roulette/policies.js';
 import { policies as slBots } from '../../src/games/slots/policies.js';
 import { policies as ibBots } from '../../src/games/inbetween/policies.js';
+import { policies as tcBots } from '../../src/games/threecard/policies.js';
+import { legalActions as tcLegal } from '../../src/games/threecard/engine.js';
 import { policies as smBots } from '../../src/games/settemezzo/policies.js';
 import { ENCOUNTER_BY_ID } from '../../src/content/encounters.js';
 import { ITEM_BY_ID } from '../../src/content/items/index.js';
@@ -340,8 +342,8 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
           run.leaveOffice();
           break;
         }
-        const legal = ENGINES.blackjack && o.phase === 'decide' ? ['call', 'callOutside', 'pass'].filter((t) => (t !== 'pass' || o.passesLeft > 0)).map((type) => ({ type })) : [];
-        run.officeAct(ibBots.skilled(o, legal));
+        // Careful bots fold like the solver; the rest play every hand.
+        run.officeAct((st.careful ? tcBots.skilled : tcBots.casual)(o, tcLegal(o)));
         break;
       }
       case 'walkout': {

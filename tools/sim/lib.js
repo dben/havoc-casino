@@ -7,11 +7,13 @@ import * as rl from '../../src/games/roulette/engine.js';
 import * as sl from '../../src/games/slots/engine.js';
 import * as ib from '../../src/games/inbetween/engine.js';
 import * as sm from '../../src/games/settemezzo/engine.js';
+import * as tc from '../../src/games/threecard/engine.js';
 import { policies as bjBots, wantsToSit } from '../../src/games/blackjack/policies.js';
 import { policies as rlBots } from '../../src/games/roulette/policies.js';
 import { policies as slBots } from '../../src/games/slots/policies.js';
 import { policies as ibBots, solve as solveInBetween } from '../../src/games/inbetween/policies.js';
 import { policies as smBots } from '../../src/games/settemezzo/policies.js';
+import { policies as tcBots, startChance as tcStart } from '../../src/games/threecard/policies.js';
 import { createWheel, MAGNET_WEIGHT } from '../../src/games/roulette/wheel.js';
 import { buildStrip, createReels } from '../../src/games/slots/reels.js';
 import { busFor } from '../../src/content/items/index.js';
@@ -163,6 +165,25 @@ export const inBetweenOptimal = (rules = {}) => {
   const r = { ...ib.DEFAULT_RULES, ...rules };
   return solveInBetween(r).V(0, 0, r.passes);
 };
+
+// ---------- Three Card Poker (Carmine) ----------
+
+export function threeCard(bot, games, { rules = {}, seed = 'sim' } = {}) {
+  const rng = createRng(`${seed}:tc:${bot}:${JSON.stringify(rules)}`);
+  const env = { rng };
+  const stream = rng.stream('bot');
+  let won = 0;
+  let lost = 0;
+  for (let i = 0; i < games; i++) {
+    const s = tc.createSession({ bankroll: 100000, rules }, env);
+    while (!tc.isOver(s)) tc.apply(s, tcBots[bot](s, tc.legalActions(s), stream), env);
+    if (s.won) won++;
+    lost += s.lost / 100000;
+  }
+  return { games, winRate: won / games, cashLost: lost / games };
+}
+
+export const threeCardSolver = (rules = {}) => tcStart({ ...tc.DEFAULT_RULES, ...rules });
 
 // ---------- Walk Out ----------
 

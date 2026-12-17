@@ -274,7 +274,7 @@ The Walk Out is a short, all-or-nothing contest: Sal deals **In-Between** at the
 - **Format:** win W calls before you lose L. No money changes hands; your whole stack rides on the result.
 - **A call:** Sal deals two cards face up. **Call** if the third card lands strictly between them, **Call Outside** if it lands outside them. A card matching either one loses.
 - **Passes:** Sal gives you a few for the whole Walk Out. A Pass throws away a pair you don't like.
-- **Exit items:** your rig and charms don't apply at the door, except these. Stan's Medal: +1 Pass. House Key: one win counted. Sal's Pen: one mood calmer. Peek: one look at the next card before you call (Card Mechanic: two). Count Book: call odds from the cards left in Sal's deck. Strategy Card: shows the best move.
+- **Exit items:** your rig and charms don't apply at the door, except these. Stan's Medal: +1 Pass. House Key: one win counted. Sal's Pen: one mood calmer. Peek with Card Mechanic: one look at the next card before you call. Count Book: call odds from the cards left in Sal's deck. Strategy Card: shows the best move.
 - **Get W wins:** you walk out with everything. Win.
 - **Take L losses:** Sal cuts you off. The run ends (Cut Off) and the money is gone.
 - **Turn Back** (the reverse scram): between any two calls you can give up the attempt and go back to the floor with your money. Costs +15 Heat, wins so far are lost, and Sal's mood is one step worse next time. Not after a Peek, until you've called. You can try again at a later node boundary: Scram stays shut until you finish another node, even across the rope into the next act and through a reload. Backing out of the take-home choice before any call is free and doesn't count.

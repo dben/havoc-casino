@@ -42,6 +42,7 @@ It covers the games on their own, the Back Office, Sette e Mezzo, the Walk Out a
 | Item pace (after M4) | Players reported full slots by Act 2. Bots ended nights with about 11 items | Cash tables (30–50% of ordinary tables past row 1 pay 1–4 minimums in cash). Items at the end of a night 11.3 → 9.8; Skilled wins 12.4% → 14.1%, Expert 26.9% → 26.0%. Comps of 2–9 minimums had lifted Skilled to about 30% |
 | Italian twins and legendary cards (M4) | Shoe Cards did nothing at Gaetano's dawn table, so dawn builds stalled there | Twins in the mazzo and five legendary cards: Gaetano's table returns about 21% of the stake (was 13%). Skilled wins 14.1% → 17.4%, Expert 26.0% → 27.8%, dawn wins 10% → 12% of Skilled nights |
 | Walk Out on In-Between (doc 17) | Sal's mini-rounds (a blackjack hand, roulette spin or slot pull) were a weak device. In-Between with Call Outside wins about 70% of calls, so the old formats would have let almost everyone out | Sal deals In-Between with a new ladder (W3 L2 with 2 Passes up to W6 L1 with none). Best play gets out 75% / 52% / 33% / 21% / 11% by mood, against 72% / 54% / 35% / 21% / 13% before. Whole nights: Skilled 17.4% → 17.3%, Expert 27.8% → 26.2%. A Peek adds about one win |
+| Back Office on Three Card Poker (doc 17) | In-Between moved to Sal, so Carmine needed a new game | Carmine deals Three Card Poker: win 3 hands before losing 2, 3 Folds, 15% of bankroll per lost hand. Always playing beats him 38%; best folding 61% (In-Between there was 41% / 57%). Skilled loses about 15% of bankroll on the way. The door Peek now needs Card Mechanic too |
 
 ## P1: active cheats, session pacing and the table rail
 
@@ -280,7 +281,7 @@ Target: 88–90% on 3×3. RTP does not depend on the order of symbols on a strip
 
 Charges are per session. Skilled takes any nudge that helps; Expert saves nudges for big gains and holds only when the exact expected value beats a fresh pull.
 
-### In-Between: chance to beat Carmine (100,000 games)
+### In-Between in Carmine's old Back Office format (100,000 games)
 
 | Format | Random | Casual | Skilled | Expert | Optimal (exact) | Bankroll lost (Skilled) |
 |---|---|---|---|---|---|---|
@@ -289,7 +290,18 @@ Charges are per session. Skilled takes any nudge that helps; Expert saves nudges
 | Call Outside, W4 L2 | 12.5% | 52.1% | 67.1% | 67.6% | 67.2% | 13.7% |
 | Call Outside, W5 L3 | 14.3% | 63.8% | 76.7% | 77.3% | 76.9% | 19.2% |
 
-Target: about 30% careless, 50%+ careful. Casual never passes and makes whichever call covers more ranks.
+Carmine dealt this until doc 17; Sal now deals In-Between at the Walk Out (below). Target: about 30% careless, 50%+ careful. Casual never passes and makes whichever call covers more ranks.
+
+### Three Card Poker: chance to beat Carmine (50,000 games; Skilled 10,000)
+
+| Format | Random | Casual (plays every hand) | Skilled (solver folds) | Solver from the start | Bankroll lost (Skilled) |
+|---|---|---|---|---|---|
+| W3 L2, 3 Folds (default) | 38.1% | 38.2% | 60.5% | 60.7% | 15.0% |
+| Carmine not qualifying replays | 12.0% | 12.0% | 28.7% | — | 21.9% |
+| W3 L2, 2 Folds | 38.3% | 38.1% | 54.2% | 54.6% | 16.5% |
+| W4 L2, 3 Folds | 24.7% | 24.6% | 45.8% | 45.2% | 18.6% |
+
+Target: about 30% careless, 50%+ careful. Skilled folds by a solver over (wins needed, losses left, Folds) on each hand's exact odds; the solver's table assumes Carmine not qualifying is a win, so the replay row is approximate.
 
 ### Sette e Mezzo at Gaetano's table (50,000 eight-hand sessions, no items)
 
@@ -333,16 +345,16 @@ Tables at $100, slots at $25 a pull. Skilled play at blackjack, Red at roulette,
 
 | Bot | Won | Scrammed | Dawn win | Dawn short | Collected | Rope refused | Busted | Cut Off | Net worth p10 | Median | p90 | Rounds |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| random | 0.4% | 0% | 0% | 0% | 0% | 97% | 2% | 0% | −$4,887 | −$834 | $2,521 | 31 |
-| casual | 4.3% | 0% | 4% | 8% | 0% | 75% | 13% | 0% | −$2,750 | $7,968 | $78,159 | 76 |
-| skilled | 17.3% | 12% | 5% | 11% | 0% | 59% | 10% | 3% | −$104 | $29,099 | $285,121 | 97 |
-| bold | 18.9% | 16% | 3% | 8% | 0% | 63% | 6% | 4% | $23 | $12,391 | $313,591 | 88 |
-| expert | 26.2% | 24% | 3% | 7% | 0% | 50% | 11% | 6% | −$874 | $43,619 | $341,394 | 90 |
-| cheater | 18.4% | 17% | 2% | 9% | 0% | 56% | 12% | 5% | −$2,800 | $11,208 | $324,417 | 80 |
-| skilled (all unlocked) | 16.4% | 10% | 6% | 12% | 0% | 60% | 8% | 3% | $25 | $27,267 | $280,119 | 96 |
-| expert (all unlocked) | 23.4% | 21% | 2% | 8% | 0% | 52% | 11% | 6% | −$1,225 | $37,511 | $330,163 | 90 |
+| random | 0.3% | 0% | 0% | 0% | 0% | 97% | 2% | 0% | −$4,887 | −$865 | $2,598 | 31 |
+| casual | 4.3% | 0% | 4% | 8% | 0% | 75% | 13% | 0% | −$2,690 | $7,985 | $78,159 | 76 |
+| skilled | 16.9% | 12% | 5% | 11% | 0% | 59% | 10% | 4% | −$104 | $29,099 | $285,041 | 97 |
+| bold | 18.1% | 16% | 2% | 9% | 0% | 62% | 6% | 5% | $17 | $11,969 | $313,591 | 88 |
+| expert | 26.3% | 24% | 3% | 7% | 0% | 50% | 11% | 6% | −$723 | $41,870 | $340,262 | 89 |
+| cheater | 18.6% | 17% | 2% | 9% | 0% | 55% | 12% | 6% | −$2,557 | $21,313 | $335,481 | 81 |
+| skilled (all unlocked) | 16.2% | 10% | 6% | 12% | 0% | 60% | 8% | 3% | $7 | $27,895 | $280,119 | 96 |
+| expert (all unlocked) | 24.2% | 22% | 2% | 8% | 0% | 52% | 11% | 5% | −$912 | $38,054 | $333,461 | 90 |
 
-Won is Scrammed plus Dawn win. Skilled wins 43× as often as Random.
+Won is Scrammed plus Dawn win. Skilled wins 56× as often as Random.
 
 Styles (tools/sim/run-bot.js): random picks everything at random and scrams half the times it can; casual plays Casual bots at flat minimums, wanders the map and never scrams; skilled plays Skilled bots at about 5% of bankroll, prefers friendly tables, scores rewards and Walk Out games, and scrams whenever it can; bold is skilled at about 15%; expert counts cards at blackjack (spreading 1–8 units of 2% of bankroll, staying on a hot shoe, routing by the pit count with the Count Book) and reads croupiers' habits from the roulette board. The ropes are 8% (Act 2) and 35% (Act 3) of the house price.
 
@@ -352,12 +364,12 @@ Every line but the last two draws rewards, shop stock and drinks from the first-
 
 | Bot | Clout per night | Per win | Per loss | Feats done | Feats kept | Nights that unlock an item | Respect per night |
 |---|---|---|---|---|---|---|---|
-| random | 53 | 280 | 53 | 2.26 | 2.10 | 96% | -0.1 |
-| casual | 90 | 429 | 75 | 1.51 | 1.33 | 71% | 2.4 |
-| skilled | 136 | 353 | 90 | 2.00 | 1.70 | 79% | 3.2 |
-| bold | 131 | 323 | 87 | 2.79 | 2.11 | 89% | 2.6 |
-| expert | 152 | 327 | 89 | 2.59 | 2.03 | 87% | 2.7 |
-| cheater | 136 | 331 | 92 | 2.80 | 2.17 | 90% | 1.2 |
+| random | 53 | 276 | 52 | 2.25 | 2.09 | 96% | -0.3 |
+| casual | 90 | 429 | 74 | 1.51 | 1.33 | 71% | 2.4 |
+| skilled | 135 | 353 | 91 | 2.00 | 1.70 | 79% | 3.2 |
+| bold | 130 | 322 | 88 | 2.78 | 2.10 | 89% | 2.5 |
+| expert | 151 | 327 | 89 | 2.58 | 2.02 | 87% | 2.7 |
+| cheater | 139 | 333 | 95 | 2.83 | 2.19 | 90% | 1.4 |
 
 Every night starts from a new profile, so any feat counts as new. A night keeps at most 3 new feats (winning endings first). The goal in [09](09-meta-progression.md): each of the first 10 nights opens something.
 
@@ -367,42 +379,42 @@ Every night starts from a new profile, so any feat counts as new. A night keeps 
 |---|---|---|---|---|---|
 | random | 96% | 4% | 0% | 1.04 | 0.0 |
 | casual | 45% | 43% | 13% | 1.68 | 0.1 |
-| skilled | 27% | 41% | 32% | 2.06 | 0.0 |
-| bold | 37% | 39% | 24% | 1.88 | 0.1 |
-| expert | 27% | 44% | 30% | 2.03 | 0.2 |
-| cheater | 30% | 42% | 28% | 1.98 | 0.2 |
-| skilled (all unlocked) | 29% | 39% | 33% | 2.04 | 0.0 |
+| skilled | 26% | 41% | 33% | 2.06 | 0.0 |
+| bold | 37% | 39% | 25% | 1.88 | 0.1 |
+| expert | 27% | 44% | 29% | 2.03 | 0.2 |
+| cheater | 28% | 43% | 29% | 2.01 | 0.2 |
+| skilled (all unlocked) | 29% | 39% | 32% | 2.04 | 0.0 |
 | expert (all unlocked) | 26% | 44% | 30% | 2.04 | 0.2 |
 
 ### Whole nights: where the money comes from (mean per night)
 
 | Bot | Table play | Cash rewards | Bounties | Seat fees | Vig |
 |---|---|---|---|---|---|
-| random | −$8,001 | $1,712 | $300 | −$1,730 | −$8 |
-| casual | $16,058 | $18,633 | $3,480 | −$11,840 | −$125 |
-| skilled | $41,736 | $46,020 | $8,885 | −$18,487 | −$166 |
-| bold | $54,595 | $39,725 | $6,335 | −$14,448 | −$138 |
-| expert | $96,345 | $41,770 | $5,929 | −$15,581 | −$141 |
-| cheater | $101,422 | $36,411 | $5,418 | −$15,609 | −$188 |
-| skilled (all unlocked) | $43,242 | $44,325 | $9,583 | −$18,402 | −$188 |
-| expert (all unlocked) | $89,761 | $41,090 | $5,700 | −$16,417 | −$182 |
+| random | −$9,149 | $1,700 | $301 | −$1,732 | −$9 |
+| casual | $16,076 | $18,573 | $3,487 | −$11,792 | −$123 |
+| skilled | $41,538 | $46,186 | $8,923 | −$18,542 | −$168 |
+| bold | $54,604 | $39,886 | $6,359 | −$14,518 | −$139 |
+| expert | $94,769 | $41,588 | $5,868 | −$15,493 | −$143 |
+| cheater | $109,791 | $37,097 | $5,645 | −$15,855 | −$192 |
+| skilled (all unlocked) | $43,192 | $44,407 | $9,580 | −$18,457 | −$186 |
+| expert (all unlocked) | $91,886 | $41,558 | $5,694 | −$16,609 | −$183 |
 
 ### Whole nights: Skilled table results by act and game
 
 | Act | Game | Sessions per night | Net per night | Return on action |
 |---|---|---|---|---|
 | Act 1 | Blackjack | 2.00 | $314 | 4.4% |
-| Act 2 | Blackjack | 1.39 | $4,064 | 14.3% |
-| Act 3 | Blackjack | 0.56 | $5,159 | 15.1% |
+| Act 2 | Blackjack | 1.39 | $4,040 | 14.1% |
+| Act 3 | Blackjack | 0.56 | $5,186 | 15.2% |
 | Act 1 | Blackjack (boss) | 1.00 | $833 | 7.0% |
-| Act 1 | Roulette | 1.92 | $438 | 7.3% |
-| Act 2 | Roulette | 1.28 | $3,911 | 18.2% |
-| Act 3 | Roulette | 0.52 | $4,396 | 17.5% |
-| Act 2 | Roulette (boss) | 0.65 | $5,917 | 12.4% |
-| Act 3 | Sette e Mezzo (boss) | 0.17 | $6,686 | 21.3% |
+| Act 1 | Roulette | 1.92 | $439 | 7.3% |
+| Act 2 | Roulette | 1.29 | $3,915 | 18.2% |
+| Act 3 | Roulette | 0.53 | $4,411 | 17.5% |
+| Act 2 | Roulette (boss) | 0.65 | $5,831 | 12.2% |
+| Act 3 | Sette e Mezzo (boss) | 0.17 | $6,564 | 20.9% |
 | Act 1 | Slots | 2.00 | $192 | 10.7% |
 | Act 2 | Slots | 1.31 | $3,378 | 30.6% |
-| Act 3 | Slots | 0.48 | $6,446 | 57.6% |
+| Act 3 | Slots | 0.48 | $6,436 | 57.5% |
 
 Return on action is net over everything wagered, items included.
 
@@ -410,10 +422,10 @@ Return on action is net over everything wagered, items included.
 
 | Bot | Rewards | Items at the end | Table net per $ wagered | Won |
 |---|---|---|---|---|
-| casual | Taken | 8.7 | 12.9% | 5.8% |
-| casual | Skipped | 0.7 | 0.0% | 0.2% |
-| skilled | Taken | 10.0 | 17.1% | 17.8% |
-| skilled | Skipped | 1.1 | 3.4% | 0.4% |
+| casual | Taken | 8.7 | 12.8% | 5.8% |
+| casual | Skipped | 0.7 | 0.1% | 0.2% |
+| skilled | Taken | 10.0 | 17.1% | 18.2% |
+| skilled | Skipped | 1.1 | 3.5% | 0.4% |
 
 Skipped: the bot passes on every reward and takes Introductions as its Offer, so it plays the bare casino plus its Offer.
 

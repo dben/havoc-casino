@@ -2,28 +2,40 @@
 
 The three base games ship first. Additional games join the map pool as collection unlocks, which adds variety and gives long-term players new rigs to build. Each new game needs an engine, a rig concept, rig items, and table bounties.
 
-Two special games exist only for specific moments: **Sette e Mezzo** (Gaetano's Act 3 table) and **In-Between** (the Back Office at Heat 100, and Sal's Walk Out).
+Three special games exist only for specific moments: **Sette e Mezzo** (Gaetano's Act 3 table), **In-Between** (Sal's Walk Out) and **Three Card Poker** (the Back Office at Heat 100, for now).
 
 > **Scope**
-> - **MVP:** In-Between (the Back Office). Sette e Mezzo if time allows; otherwise Gaetano's dawn table uses blackjack with his house rules.
+> - **MVP:** In-Between (the Back Office; Sal's Walk Out since doc 17). Sette e Mezzo if time allows; otherwise Gaetano's dawn table uses blackjack with his house rules.
 > - **Later:** Craps, then Three Card Poker, then the rest in the order at the bottom of this doc.
 > - **Expands via:** the game module contract in [14](14-expansion-points.md).
 
-## In-Between (the Back Office)
+## The Back Office: Three Card Poker with Carmine
 
-Played only when Heat reaches 100, against Carmine, Gaetano's enforcer. Based on the old casino game In-Between (also called Acey-Deucey or Red Dog). It keeps the plain name to avoid spoilers; at corruption stage 4+ it's renamed **Between the Horns**.
+Played only when Heat reaches 100, against Carmine, Gaetano's enforcer. Built as doc 17's step 2; until then Carmine dealt In-Between (below).
 
-- Carmine deals two cards face up.
-- You **Call Between** (the third card will land strictly between them), **Call Outside** (it will land outside them), or **Pass** (skip this pair). A third card matching either of Carmine's cards loses both calls.
-- **Win 5 calls before losing 2.** Wide spreads favor Between, narrow spreads and pairs favor Outside. The middle spreads (around 5 and 6 ranks apart) are close to a coin flip, and those are the pairs worth passing.
-- You get **3 Passes** for the whole game. Running out means you must call whatever comes.
-- **Each lost call costs 15% of your bankroll**, whatever the final result.
+- You and Carmine get three cards each. You see yours, then **Play** or **Fold**.
+- Carmine qualifies with Queen-high. If he doesn't, the hand is yours. Otherwise the higher hand wins; a straight beats a flush. Ties replay.
+- **Win 3 hands before losing 2.**
+- **3 Folds** for the whole game. A Fold throws the hand away and costs nothing else. Out of Folds, you play whatever you're dealt.
+- **Each lost hand costs 15% of your bankroll**, whatever the final result.
 - **Win:** keep everything. **Lose:** Carmine takes one Cheat item of your choice, or you owe Gaetano 25% of the bankroll you walked in with. Either way, Heat drops to 40 and the run continues.
 - Your rig and charms don't apply at his table.
+- **On screen:** your hand's exact chance to win and lose if you play it (over all 18,424 hands he could hold), and your chance to beat him from here.
 
-The skill is in deciding when to spend a Pass and which call to make. Target win rate: about 30% for a careless player and 50% or more for a careful one. The M0 sim measured about 41% for a player who never passes and about 57% for optimal play ([15](15-balance-report.md)). Call Outside was added after that sim: with Call Between only, even perfect play won about 3.5% of the time.
+The skill is in spending Folds: junk is worth folding early and playing late. Playing every hand beats Carmine about 38% of the time; folding by the solver about 61%. In-Between here was 41% / 57%. Numbers in [15](15-balance-report.md).
 
-**At Sal's Walk Out (built).** Sal deals the same game at the door, with no money on it and his own formats by mood ([02](02-run-structure.md#scram-sals-walk-out)). Peek (the blackjack Move) shows the next card before you call. Carmine moves to Three Card Poker next ([17](17-sal-carmine-games.md)).
+`src/games/threecard/`: the engine, a fold solver (`policies.js`), and an exact odds table (`table.js`, written by `tools/sim/threecard-table.js`: every hand against every hand, in 100 buckets). The floor version, with Pair Plus and the Ante Bonus, is step 3 of doc 17.
+
+## In-Between
+
+Based on the old casino game In-Between (also called Acey-Deucey or Red Dog). Carmine dealt it in the Back Office until doc 17; now **Sal deals it at the Walk Out** ([02](02-run-structure.md#scram-sals-walk-out)), with no money on it and his own formats by mood. It keeps the plain name to avoid spoilers.
+
+- Two cards face up.
+- **Call Between** (the third card will land strictly between them), **Call Outside** (it will land outside them), or **Pass** (skip this pair). A third card matching either card loses both calls.
+- Wide spreads favor Between, narrow spreads and pairs favor Outside. The middle spreads (around 5 and 6 ranks apart) are close to a coin flip, and those are the pairs worth passing.
+- Peek (the blackjack Move, with Card Mechanic) shows the next card before you call, at the Walk Out only.
+
+In Carmine's old format (win 5 calls before losing 2, 3 Passes, 15% per lost call), the M0 sim measured about 41% for a player who never passes and about 57% for optimal play. Call Outside was added after that sim: with Call Between only, even perfect play won about 3.5% of the time.
 
 ## Sette e Mezzo (Gaetano's game)
 

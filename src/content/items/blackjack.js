@@ -141,7 +141,7 @@ export const blackjackItems = [
   {
     id: 'peek',
     name: 'Peek',
-    text: "2 uses per session. See the dealer's hole card. At Sal's Walk Out: one look at the next card.",
+    text: "2 uses per session. See the dealer's hole card.",
     game: 'blackjack',
     family: 'move',
     rarity: 'common',
@@ -188,7 +188,7 @@ export const blackjackItems = [
   {
     id: 'card_mechanic',
     name: 'Card Mechanic',
-    text: '+1 use per session on every Move you own (Peek, Burn), and a second look at Sal\'s Walk Out.',
+    text: '+1 use per session on every Move you own (Peek, Burn). With Peek, one look at the next card at Sal\'s Walk Out.',
     game: 'blackjack',
     family: 'charm',
     rarity: 'rare',

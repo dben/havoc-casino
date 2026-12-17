@@ -30,6 +30,8 @@ import { FAVORS, FAVOR_BY_ID, FRIENDLY_LIMIT, LUCKY_CUT } from '../content/favor
 import { timesMult } from '../core/payout.js';
 import { generateMap, tutorialMap, isTable } from './map.js';
 import * as inbetween from '../games/inbetween/engine.js';
+import * as threecard from '../games/threecard/engine.js';
+import { bestMove as pokerMove } from '../games/threecard/policies.js';
 import { createWheel } from '../games/roulette/wheel.js';
 import { MOODS, moodFor, takeHomeOptions, createWalkOut, record, walkRules, walkChance, walkChoice, pairOdds } from './walkout.js';
 import {
@@ -1390,7 +1392,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     S.office = {
       returnTo,
       caught: !!S.run.caught && S.run.heat < HEAT.office,
-      session: inbetween.createSession({ bankroll: S.bankroll }, { rng }),
+      session: threecard.createSession({ bankroll: S.bankroll }, { rng }),
       lastEvents: [],
       taken: [],
       entry: S.bankroll,
@@ -1405,10 +1407,10 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   function officeAct(action) {
     if (S.screen !== 'office') fail('Not in the Back Office');
     const o = S.office;
-    const events = inbetween.apply(o.session, action, { rng });
+    const events = threecard.apply(o.session, action, { rng });
     o.lastEvents = events;
     S.bankroll = o.session.bankroll;
-    if (inbetween.isOver(o.session)) {
+    if (threecard.isOver(o.session)) {
       // Lost, with Cheat items: Carmine wants one of them, or a marker for a quarter of what you walked in with.
       if (!o.session.won) S.stats.officeLosses = (S.stats.officeLosses ?? 0) + 1;
       if (!o.session.won && cheats().length) o.penalty = { marker: Math.max(1, Math.ceil((o.entry ?? S.bankroll) * OFFICE_MARKER)), paid: null };
@@ -1439,8 +1441,31 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     save();
   }
 
+  /** The odds on screen at Carmine's table: this hand if you play it, and your chance to beat him. */
+  function officeOdds() {
+    const s = S.office?.session;
+    if (!s || threecard.isOver(s)) return null;
+    const hand = threecard.handOdds(s.hand, s.rules);
+    const move = pokerMove(s.rules.wins - s.wins, s.rules.losses - s.losses, s.foldsLeft, hand);
+    return { ...hand, overall: move.value };
+  }
+
+  /** A save from before Carmine dealt poker: deal him in with the score carried over. */
+  function upgradeOffice() {
+    const o = S?.office;
+    if (!o || o.session?.game === 'threecard') return;
+    const old = o.session ?? {};
+    const s = threecard.createSession({ bankroll: old.bankroll ?? S.bankroll }, { rng });
+    s.lost = old.lost ?? 0;
+    s.losses = Math.min(old.losses ?? 0, s.rules.losses);
+    s.wins = Math.min(old.wins ?? 0, s.rules.wins - 1);
+    if (old.phase === 'over') Object.assign(s, { phase: 'over', won: !!old.won, wins: old.won ? s.rules.wins : s.wins });
+    o.session = s;
+    o.lastEvents = [];
+  }
+
   function leaveOffice() {
-    if (S.screen !== 'office' || !inbetween.isOver(S.office.session)) fail('Carmine isn\'t finished with you');
+    if (S.screen !== 'office' || !threecard.isOver(S.office.session)) fail('Carmine isn\'t finished with you');
     if (S.office.penalty && !S.office.penalty.paid) fail('Carmine wants a Cheat item or a marker first');
     S.screen = S.office.returnTo;
     S.office = null;
@@ -1516,9 +1541,9 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     save();
   }
 
-  /** Exit items: Stan's Medal adds a Pass; Peek (and Card Mechanic) bring Peeks. */
+  /** Exit items: Stan's Medal adds a Pass; Peek with Card Mechanic brings one Peek. */
   const walkPasses = (mood) => mood.passes + (owns('stans_medal') ? 1 : 0);
-  const walkPeeks = () => (owns('peek') ? 1 + (owns('card_mechanic') ? 1 : 0) : 0);
+  const walkPeeks = () => (owns('peek') && owns('card_mechanic') ? 1 : 0);
 
   /** Sal's deal for a mood: In-Between with no money on it. */
   const walkSessionFor = (mood) => inbetween.createSession(
@@ -1853,6 +1878,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   };
 
   upgradeWalkout();
+  upgradeOffice();
 
   return {
     get state() { return S; },
@@ -1926,6 +1952,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     withdraw,
     drink,
     officeAct,
+    officeOdds,
     officePay,
     leaveOffice,
     scram,
