@@ -1,6 +1,7 @@
-// Feats (docs/09-meta-progression.md): in-run achievements. The first time you do one,
-// it's saved to the profile, pays Clout at the end of the night, and adds its unlocks
-// to the pool at once, so they can turn up later the same night.
+// Feats (docs/09-meta-progression.md): in-run achievements. They're noted quietly during
+// the night and revealed on the ending card. Up to FEAT_CAP new feats a night are kept:
+// saved to the profile, paid in Clout, and their unlocks join the pool from the next night.
+// Feats past the cap are lost for tonight and can be done again later.
 //
 // Each feat names a trigger and a check. The run (src/run/run.js) calls the checks for
 // one trigger at a time with a context:
@@ -17,6 +18,9 @@ import { handValue } from '../games/blackjack/cards.js';
 import { BET_BY_ID } from '../games/roulette/engine.js';
 import { BIG_WIN, icarusLine, HOUSES, HEAT } from '../run/economy.js';
 
+/** New feats kept per night. */
+export const FEAT_CAP = 3;
+
 const settles = (events) => events.filter((e) => e.type === 'settle' || e.type === 'spin');
 const won = (h) => ['win', 'blackjack', 'charlie'].includes(h.result);
 const minimum = (S) => S.node?.minimum ?? 0;
@@ -25,9 +29,13 @@ const housePrice = (S) => HOUSES.find((h) => h.id === S.house)?.price ?? HOUSES[
 export const feats = [
   // ---------- Blackjack ----------
   {
-    id: 'three_card_21', name: 'Twenty-One the Hard Way', hint: 'Win a blackjack hand of 21 with three or more cards.',
+    id: 'three_card_21', name: 'Twenty-One the Hard Way', hint: 'Win three blackjack hands of 21 with three or more cards in one night.',
     unlocks: ['lucky_seven'], trigger: 'round',
-    check: ({ game, events }) => game === 'blackjack' && settles(events).some((e) => e.hands.some((h) => won(h) && h.cards.length >= 3 && handValue(h.cards).total === 21)),
+    check: ({ game, events, track }) => {
+      if (game !== 'blackjack') return false;
+      for (const e of settles(events)) track.hard21 = (track.hard21 ?? 0) + e.hands.filter((h) => won(h) && h.cards.length >= 3 && handValue(h.cards).total === 21).length;
+      return (track.hard21 ?? 0) >= 3;
+    },
   },
   {
     id: 'five_cards', name: 'Five and Alive', hint: 'Win a blackjack hand holding five or more cards.',
@@ -53,9 +61,9 @@ export const feats = [
     },
   },
   {
-    id: 'clean_sal', name: 'Clean Hands', hint: 'Beat Sal at his table without using a Move or a cheat.',
+    id: 'clean_sal', name: 'Clean Hands', hint: 'Beat Sal by 5× his minimum or more without using a Move or a cheat.',
     unlocks: ['card_mechanic'], trigger: 'table',
-    check: ({ S, result }) => result.boss && result.beaten && S.run.act === 1 && !S.node.moved,
+    check: ({ S, result }) => result.boss && result.beaten && S.run.act === 1 && !S.node.moved && result.net >= 5 * minimum(S),
   },
 
   // ---------- Roulette ----------
@@ -76,20 +84,20 @@ export const feats = [
     check: ({ game, events }) => game === 'roulette' && settles(events).some((e) => e.results.some((r) => r.result === 'win' && (r.id === 'straight:0' || r.id === 'straight:00'))),
   },
   {
-    id: 'four_spins', name: 'Hot Wheel', hint: 'Win four roulette spins in a row.',
+    id: 'four_spins', name: 'Hot Wheel', hint: 'Win five roulette spins in a row.',
     unlocks: ['hot_sector'], trigger: 'round',
     check: ({ game, events, track }) => {
       if (game !== 'roulette') return false;
       for (const e of settles(events)) track.spinStreak = e.net > 0 ? (track.spinStreak ?? 0) + 1 : 0;
-      return (track.spinStreak ?? 0) >= 4;
+      return (track.spinStreak ?? 0) >= 5;
     },
   },
 
   // ---------- Slots ----------
   {
-    id: 'three_lines', name: 'Lit Up', hint: 'Win on three or more paylines in one pull.',
+    id: 'three_lines', name: 'Lit Up', hint: 'Win on four or more paylines in one pull.',
     unlocks: ['full_house'], trigger: 'round',
-    check: ({ game, events }) => game === 'slots' && events.some((e) => e.type === 'settle' && e.wins.length >= 3),
+    check: ({ game, events }) => game === 'slots' && events.some((e) => e.type === 'settle' && e.wins.length >= 4),
   },
   {
     id: 'free_spins', name: 'On the House', hint: 'Trigger free spins.',
@@ -97,13 +105,13 @@ export const feats = [
     check: ({ game, events }) => game === 'slots' && events.some((e) => e.type === 'freeSpins'),
   },
   {
-    id: 'dry_spell', name: 'Due', hint: 'Win a pull after eight losing pulls in a row.',
+    id: 'dry_spell', name: 'Due', hint: 'Win a pull after twelve losing pulls in a row.',
     unlocks: ['one_armed_bandit'], trigger: 'round',
     check: ({ game, events, track }) => {
       if (game !== 'slots') return false;
       let hit = false;
       for (const e of events.filter((x) => x.type === 'settle')) {
-        if (e.net > 0 && (track.dry ?? 0) >= 8) hit = true;
+        if (e.net > 0 && (track.dry ?? 0) >= 12) hit = true;
         track.dry = e.net > 0 ? 0 : (track.dry ?? 0) + 1;
       }
       return hit;
@@ -135,9 +143,9 @@ export const feats = [
     check: ({ S }) => S.run.heat >= HEAT.marked,
   },
   {
-    id: 'bar_crawl', name: 'Bar Crawl', hint: 'Visit Stan\'s Bar three times in one night.',
+    id: 'bar_crawl', name: 'Bar Crawl', hint: 'Visit Stan\'s Bar four times in one night.',
     unlocks: ['bloody_mary'], trigger: 'bar',
-    check: ({ track }) => (track.bars = (track.bars ?? 0) + 1) >= 3,
+    check: ({ track }) => (track.bars = (track.bars ?? 0) + 1) >= 4,
   },
 
   // ---------- Endings ----------
@@ -158,12 +166,12 @@ export const feats = [
   },
   {
     id: 'scrammed', name: 'Out the Door', hint: 'Get past Sal\'s Walk Out with the house price.',
-    unlocks: [], trigger: 'end',
+    unlocks: [], trigger: 'end', first: true,
     check: ({ ending }) => ending.id === 'scrammed',
   },
   {
     id: 'home_again', name: 'Home Again', hint: 'Beat Gaetano at his own table and leave with the house.',
-    unlocks: [], trigger: 'end',
+    unlocks: [], trigger: 'end', first: true,
     check: ({ ending }) => ending.id === 'dawnWin',
   },
   {

@@ -12,7 +12,7 @@ import { playRun, RUN_STYLES } from './run-bot.js';
 import { TUTORIAL_SEED } from '../../src/run/run.js';
 import { builds } from '../../src/content/builds.js';
 import { ROPES } from '../../src/run/economy.js';
-import { FEAT_BY_ID } from '../../src/content/feats.js';
+import { FEAT_BY_ID, FEAT_CAP } from '../../src/content/feats.js';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -228,7 +228,7 @@ if (only === 'all' || only === 'run') {
       const acts = [0, 0, 0, 0];
       const worth = [];
       let rounds = 0; let wins = 0; let milestones = 0;
-      const clout = { win: 0, loss: 0 }; let featNights = 0; let featCount = 0; let respect = 0;
+      const clout = { win: 0, loss: 0 }; let featNights = 0; let featCount = 0; let featAll = 0; let respect = 0;
       for (let i = 0; i < N; i++) {
         const r = playRun(`${seed}:night:${style}:${i}`, { style, unlockAll });
         counts[r.ending] = (counts[r.ending] ?? 0) + 1;
@@ -236,6 +236,7 @@ if (only === 'all' || only === 'run') {
         if (r.won) { wins += 1; milestones += r.milestones; }
         clout[r.won ? 'win' : 'loss'] += r.clout;
         featCount += r.feats.length;
+        featAll += r.featsAll.length;
         if (r.feats.some((id) => FEAT_BY_ID[id]?.unlocks.length)) featNights += 1;
         respect += r.respect;
         worth.push(r.netWorth);
@@ -250,7 +251,7 @@ if (only === 'all' || only === 'run') {
       }
       if (!unlockAll) won[style] = wins / N;
       if (!unlockAll) meta.push([style, money((clout.win + clout.loss) / N).slice(1), wins ? (clout.win / wins).toFixed(0) : '–',
-        wins < N ? (clout.loss / (N - wins)).toFixed(0) : '–', (featCount / N).toFixed(2), pct(featNights / N, 0), (respect / N).toFixed(1)]);
+        wins < N ? (clout.loss / (N - wins)).toFixed(0) : '–', (featAll / N).toFixed(2), (featCount / N).toFixed(2), pct(featNights / N, 0), (respect / N).toFixed(1)]);
       money2.push([label, money(src.tableNet), money(src.rewardCash), money(src.bounties), money(-src.fees), money(-src.vig)]);
       reach.push([label, pct(acts[1] / N, 0), pct(acts[2] / N, 0), pct(acts[3] / N, 0),
         ((acts[1] + 2 * acts[2] + 3 * acts[3]) / N).toFixed(2), wins ? (milestones / wins).toFixed(1) : '–']);
@@ -263,8 +264,8 @@ if (only === 'all' || only === 'run') {
     );
   }) + `\n\nWon is Scrammed plus Dawn win. ${won.random ? `Skilled wins ${(won.skilled / won.random).toFixed(0)}× as often as Random.` : 'Random never won.'}\n\nStyles (tools/sim/run-bot.js): random picks everything at random and scrams half the times it can; casual plays Casual bots at flat minimums, wanders the map and never scrams; skilled plays Skilled bots at about 5% of bankroll, prefers friendly tables, scores rewards and Walk Out games, and scrams whenever it can; bold is skilled at about 15%; expert counts cards at blackjack (spreading 1–8 units of 2% of bankroll, staying on a hot shoe, routing by the pit count with the Count Book) and reads croupiers' habits from the roulette board. The ropes are ${ROPES[2] * 100}% (Act 2) and ${ROPES[3] * 100}% (Act 3) of the house price.\n\nEvery line but the last two draws rewards, shop stock and drinks from the first-boot pool: feat-locked content stays out, as on a new profile. The \"all unlocked\" lines put it all back, as a ceiling once every feat is earned. No line uses the Black Book.`);
   section('Whole nights: Clout, feats and Respect (fresh profile every night)', table(
-    ['Bot', 'Clout per night', 'Per win', 'Per loss', 'Feats per night', 'Nights that unlock an item', 'Respect per night'], meta,
-  ) + '\n\nEvery night starts from a new profile, so any feat counts as new. The goal in [09](09-meta-progression.md): each of the first 10 nights opens something.');
+    ['Bot', 'Clout per night', 'Per win', 'Per loss', 'Feats done', 'Feats kept', 'Nights that unlock an item', 'Respect per night'], meta,
+  ) + `\n\nEvery night starts from a new profile, so any feat counts as new. A night keeps at most ${FEAT_CAP} new feats (winning endings first). The goal in [09](09-meta-progression.md): each of the first 10 nights opens something.`);
   section('Whole nights: how far they got', table(
     ['Bot', 'Ended in Act 1', 'Act 2', 'Act 3', 'Mean act', 'High Water milestones per win'], reach,
   ));

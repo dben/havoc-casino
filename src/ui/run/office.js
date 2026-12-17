@@ -11,6 +11,10 @@ import { milestoneList } from '../../run/economy.js';
 import { WALK_BETS } from '../../run/run.js';
 import { talk } from './common.js';
 import { describe } from '../terms.js';
+import { sfx } from '../sound.js';
+
+/** A click that deals a card: the sound, then the action. */
+const dealt = (fn) => () => { sfx('card'); fn(); };
 
 const pip = (on, color) => h('div', { class: 'pip', style: { background: on ? color : '#444' } });
 const pips = (label, n, total, color) => h('div', { class: 'row' },
@@ -76,9 +80,9 @@ export function office(run, ui) {
           h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Back to the floor', { onclick: ui.do(() => run.leaveOffice()) }))]
           : h('div', { class: 'row' },
             h('span', { class: 'small grow' }, `Spread ${spread(s.pair)} · Between ${pct(callChance(s))} · Outside ${pct(callChance(s, true))}`),
-            btn(`Pass (${s.passesLeft})`, { disabled: !can('pass'), onclick: ui.do(() => run.officeAct({ type: 'pass' })) }),
-            s.rules.outside ? btn('Call Outside', { disabled: !can('callOutside'), onclick: ui.do(() => run.officeAct({ type: 'callOutside' })) }) : null,
-            btn('Call', { disabled: !can('call'), onclick: ui.do(() => run.officeAct({ type: 'call' })) })))));
+            btn(`Pass (${s.passesLeft})`, { disabled: !can('pass'), onclick: dealt(ui.do(() => run.officeAct({ type: 'pass' }))) }),
+            s.rules.outside ? btn('Call Outside', { disabled: !can('callOutside'), onclick: dealt(ui.do(() => run.officeAct({ type: 'callOutside' }))) }) : null,
+            btn('Call', { disabled: !can('call'), onclick: dealt(ui.do(() => run.officeAct({ type: 'call' }))) })))));
 }
 
 // ---------- Sal's Walk Out ----------
@@ -147,7 +151,7 @@ export function walkout(run, ui) {
     const inRound = s.phase === 'play' || s.phase === 'insurance';
     const legal = bjLegal(s);
     const can = (t) => legal.some((a) => a.type === t);
-    const a = (label, type) => btn(label, { disabled: !can(type), onclick: ui.do(() => run.walkAct({ type })) });
+    const a = (label, type) => btn(label, { disabled: !can(type), onclick: dealt(ui.do(() => run.walkAct({ type }))) });
     table = h('div', { class: 'col walk-felt' },
       h('div', { class: 'row', style: { justifyContent: 'center' } },
         s.dealer.map((c, i) => (i === 1 && inRound && !s.peeked && !s.holeShown ? cardBack() : cardSVG(c))),

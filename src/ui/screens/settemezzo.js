@@ -1,5 +1,6 @@
 // Sette e Mezzo: Gaetano's table at dawn. Run only (no Free Play seat yet).
 import { balance, flyChips, point, settleCash } from '../cashMotion.js';
+import { sfx } from '../sound.js';
 import { playTableMotion } from '../tableMotion.js';
 import { h } from '../dom.js';
 import { btn, plaque, chipRack, chipStack, chipValues, statusPanel, heatBar, money, receiptLines, tableMessage } from '../widgets.js';
@@ -121,7 +122,7 @@ export default {
       else if (s.phase === 'bet') resetBet();
       draw();
       // Slide in the cards that weren't on the felt before this action.
-      await playTableMotion(root, () => [...root.querySelectorAll('.sm-new')].map((el, i) => el.animate([
+      await playTableMotion(root, () => [...root.querySelectorAll('.sm-new')].map((el, i) => (sfx('card', { delay: i * 170 }), el).animate([
         { transform: 'translate(260px, -160px) rotate(12deg)', opacity: 0 },
         { transform: 'none', opacity: 1 },
       ], { duration: 260, delay: i * 170, easing: 'ease-out', fill: 'backwards' })));

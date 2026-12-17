@@ -1,4 +1,5 @@
 import { cardBack, chipStack } from './widgets.js';
+import { sfx } from './sound.js';
 
 // Capture the old card centers before rebuilding the hands. Splitting moves
 // the second card into a new hand, and a hit recenters the whole fan.
@@ -46,19 +47,19 @@ export function animateHand(root, next, action, active, session, log) {
     play(card, [{ transform: offset(card, from) },
       { transform: offset(card, tray) + ' rotate(-12deg) scale(.7)', opacity: 0 }], 0, 210);
   }
-  const deal = (node, delay) => play(node, [
+  const deal = (node, delay) => (sfx('card', { delay: start + delay }), play(node, [
     { transform: offset(node, shoe) + ' rotate(22deg) scale(.8)', opacity: 0 },
     { opacity: 1, offset: .12 },
     { transform: 'rotate(-2deg)', offset: .86 },
     { transform: 'none' },
-  ], start + delay, 235);
+  ], start + delay, 235));
 
   let time = opening ? start + 700 : splitting ? 200 : 0;
   const boxes = [...next.querySelectorAll('.hand-box')];
   boxes.forEach((box, i) => {
     const cards = box.querySelector('.hand').children;
     const wager = box.querySelector('.chip-stack');
-    if (opening && stake) slide(wager, stake, 0);
+    if (opening && stake) { slide(wager, stake, 0); sfx('chip'); }
     if ((splitting && i === active + 1) || (action === 'double' && i === active)) {
       slide(wager, { x: center(wager).x, y: center(wager).y + 100 * scale }, 0);
     }
@@ -95,6 +96,7 @@ export function animateHand(root, next, action, active, session, log) {
     hole.append(back);
     time = Math.max(time, 190);
     play(back, [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], time, 130);
+    sfx('card', { delay: time + 60 });
     play(face, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], time + 130, 145);
     time += 290;
   }
@@ -116,6 +118,8 @@ export function animateHand(root, next, action, active, session, log) {
         wager.after(chips);
         play(chips, [{ transform: offset(chips, bank), opacity: 0 }, { opacity: 1, offset: .15 },
           { transform: 'none' }], time, 310);
+        sfx('chips', { delay: time + 150, count: hand.result === 'blackjack' ? 5 : 3 });
+        if (hand.result === 'blackjack') sfx('ding', { delay: time });
       }
       if (hand.result === 'blackjack') {
         play(box.querySelector('.hand'), [

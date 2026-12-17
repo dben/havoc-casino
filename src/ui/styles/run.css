@@ -47,6 +47,7 @@
 .map-time { fill: #dedcd3; font: bold 11px Arial,sans-serif; }
 .map-time.lit { fill: #89ffda; }
 .map-caption { font: bold 13px Georgia,serif; fill: #fff4cb; }
+.map-cash { font: bold 10px Verdana,sans-serif; fill: #e8ffe8; pointer-events: none; }
 .map-rim { fill: #21150e; stroke: #dbb671; stroke-width: 1.3; }
 .map-face { stroke: #0006; }
 .map-node.done .map-rim { stroke: #ffcf58; stroke-width: 2; }
@@ -62,6 +63,7 @@
 .map-key span:nth-child(2)::before { border-color: #ffcf58; }
 .map-key span:nth-child(3)::before { transform: rotate(45deg); border: none; border-radius: 0; background: #ffce55; vertical-align: 0; }
 .map-key span:nth-child(4)::before { border-color: #ff6c63; border-style: dashed; }
+.map-key span:nth-child(5)::before { content: '$'; width: 12px; height: 12px; border: none; background: #2f7d4a; color: #e8ffe8; font: bold 9px Verdana,sans-serif; text-align: center; line-height: 12px; vertical-align: -1px; }
 .route-panel { min-height: 112px; }
 .route-list { min-height: 0; overflow-y: auto; gap: 4px; }
 .route-choice { flex: none; gap: 7px; }

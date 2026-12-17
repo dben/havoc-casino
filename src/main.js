@@ -20,6 +20,7 @@ import { clockLabel, heatState } from './run/economy.js';
 import { loadProfile, shownStage } from './meta/profile.js';
 import { loadSettings } from './ui/settings.js';
 import { installTermTips } from './ui/terms.js';
+import { configureSound } from './ui/sound.js';
 
 import title from './ui/screens/title.js';
 import blackjack from './ui/screens/blackjack.js';
@@ -46,6 +47,7 @@ const app = document.getElementById('app');
 const fp = createFreePlay();
 const run = createRun();
 const settings = loadSettings();
+configureSound(settings);
 installTermTips();
 
 function currentId() {
@@ -137,6 +139,8 @@ function consoleBar(screen, stage) {
       { label: 'Slots', run: () => go('slots') }]),
     menu('Options', [
       { label: 'Blunder warnings', checked: settings.blunders, run: () => { settings.blunders = !settings.blunders; settings.save(); refreshConsole(); } },
+      { label: 'Sound effects', checked: settings.sound, run: () => { settings.sound = !settings.sound; settings.save(); configureSound(settings); refreshConsole(); } },
+      { label: 'Replay character scenes', checked: settings.replayScenes, run: () => { settings.replayScenes = !settings.replayScenes; settings.save(); refreshConsole(); } },
       '-',
       { label: 'Corruption: follow your nights', checked: previewStage === null, run: () => setCorruption(null) },
       { label: 'Corruption: Opening Night (0)', checked: previewStage === 0, run: () => setCorruption(0) },

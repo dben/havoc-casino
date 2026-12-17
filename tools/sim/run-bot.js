@@ -388,6 +388,7 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
     clout: s.ending?.clout?.total ?? 0,
     respect: s.ending?.respect ?? 0,
     feats: s.ending?.feats ?? [],
+    featsAll: s.feats ?? [],
     netWorth: s.ending?.netWorth ?? run.netWorth(),
     rows: s.ending?.rows ?? 0,
     rounds: s.stats.rounds,

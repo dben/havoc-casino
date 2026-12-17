@@ -10,10 +10,10 @@ import { HOUSES, VIG, ACT_NAMES, ACT_BG, clockLabel } from '../../run/economy.js
 import { statusBlock, tutorialTip, talk } from './common.js';
 import { describe } from '../terms.js';
 import { pickFrom } from '../../content/lines.js';
-import { FEAT_BY_ID } from '../../content/feats.js';
+import { FEAT_BY_ID, FEAT_CAP } from '../../content/feats.js';
 import { ITEM_BY_ID } from '../../content/items/index.js';
 import { DRINK_BY_ID } from '../../content/drinks.js';
-import { CORRUPTION } from '../../meta/profile.js';
+import { corruptionFor } from '../../meta/profile.js';
 
 const POCKETS = [0, '00', ...Array.from({ length: 36 }, (_, i) => i + 1)];
 const cap = (s) => `${s[0].toUpperCase()}${s.slice(1)}`;
@@ -358,10 +358,12 @@ export function ending(run, ui, go) {
           (e.milestones ?? []).map((m) => stat(m.label, m.awarded ? 'Kept' : 'Lost with the night')),
           e.feats?.length ? h('h3', {}, 'New feats') : null,
           (e.feats ?? []).map(featLine),
+          e.featsOver?.length ? h('div', { class: 'small' },
+            `Past tonight's limit of ${FEAT_CAP}, not kept: ${e.featsOver.map((id) => FEAT_BY_ID[id]?.name ?? id).join(', ')}`) : null,
           e.clout ? h('h3', {}, `Clout +${e.clout.total}`) : null,
           (e.clout?.lines ?? []).map((l) => stat(l.label, `+${l.amount}`)),
           e.respect ? stat('Gaetano\'s Respect', `${e.respect > 0 ? '+' : ''}${e.respect}`) : null,
-          S.tutorial ? null : stat('Corruption', `+${won ? CORRUPTION.win : CORRUPTION.loss}`),
+          S.tutorial || !corruptionFor(won, run.house().tier) ? null : stat('Corruption', `+${corruptionFor(won, run.house().tier)}`),
           stat('Seed', S.seed)),
         h('div', { class: 'row' }, h('span', { class: 'grow' }),
           btn('Title Screen', { onclick: () => go('title') }),

@@ -106,6 +106,12 @@ const ODDS = [
 export const RARITIES = ['common', 'uncommon', 'rare', 'legendary'];
 /** Cash rewards: this many table minimums (inclusive range). */
 export const CASH_REWARD = [2, 6];
+/**
+ * Cash tables: some ordinary tables pay a comp in cash instead of an item pick, so the
+ * slots fill more slowly. `chance` per act (row 1 is never one); `pay` is table minimums
+ * by comp tier (None, Bronze, Silver, Gold). Slots count 4 minimums as one, as in rewards.
+ */
+export const CASH_TABLE = { chance: { 1: 0.3, 2: 0.45, 3: 0.5 }, pay: [1, 2, 3, 4] };
 
 /** Comp tier (0–3) from action vs. the node's minimum bet. */
 export function compTier(action, minimum) {

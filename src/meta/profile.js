@@ -19,6 +19,7 @@ const DEFAULTS = {
   wins: 0,
   history: [], // newest first: { name, job, archetype, ending, won, netWorth, act }
   endedNight: null, // the last night whose ending was recorded, so a reload can't count it twice
+  scenes: [], // character scenes already played (src/content/scenes.js)
 };
 
 function store() {
@@ -28,7 +29,7 @@ function store() {
 export function loadProfile(storage = store()) {
   try {
     const p = { ...DEFAULTS, ...JSON.parse(storage?.getItem(KEY) ?? '{}') };
-    return { ...p, feats: { ...p.feats }, seen: [...p.seen], book: [...p.book], history: [...p.history] };
+    return { ...p, feats: { ...p.feats }, seen: [...p.seen], book: [...p.book], history: [...p.history], scenes: [...p.scenes] };
   } catch {
     return structuredClone(DEFAULTS);
   }
@@ -87,6 +88,14 @@ export function recordFeat(id, sucker, storage = store()) {
   return true;
 }
 
+/** A character scene has played. */
+export function recordScene(id, storage = store()) {
+  const p = loadProfile(storage);
+  if (p.scenes.includes(id)) return;
+  p.scenes.push(id);
+  saveProfile(p, storage);
+}
+
 /** Items (and drinks) the player has now seen. Only writes when something is new. */
 export function recordSeen(ids, storage = store()) {
   const p = loadProfile(storage);
@@ -107,7 +116,9 @@ export const CORRUPTION_STAGES = [
 ];
 /** Stages built so far. The counter keeps rising; the look stops here until later stages exist. */
 export const MAX_BUILT_STAGE = 1;
-export const CORRUPTION = { win: 6, loss: 1 };
+/** Corruption per night. Losing nights at the Starter Home (tier 1) add nothing, so the first change waits for a winner. */
+export const CORRUPTION = { win: 6, loss: 1, lossFromTier: 2 };
+export const corruptionFor = (won, tier = 1) => (won ? CORRUPTION.win : tier >= CORRUPTION.lossFromTier ? CORRUPTION.loss : 0);
 
 export function corruptionStage(corruption) {
   return CORRUPTION_STAGES.filter((s) => corruption >= s.at).at(-1);
@@ -120,7 +131,7 @@ export const shownStage = (corruption) => Math.min(MAX_BUILT_STAGE, corruptionSt
  * history line former players come from. `nightId` guards against counting it twice.
  * Returns the profile, or null if this night was already recorded.
  */
-export function recordNight(nightId, { clout = 0, respect = 0, won = false, tutorial = false, entry }, storage = store()) {
+export function recordNight(nightId, { clout = 0, respect = 0, won = false, tier = 1, tutorial = false, entry }, storage = store()) {
   const p = loadProfile(storage);
   if (nightId && p.endedNight === nightId) return null;
   p.endedNight = nightId ?? null;
@@ -130,7 +141,7 @@ export function recordNight(nightId, { clout = 0, respect = 0, won = false, tuto
   if (!tutorial) {
     p.nights++;
     if (won) p.wins++;
-    p.corruption += won ? CORRUPTION.win : CORRUPTION.loss;
+    p.corruption += corruptionFor(won, tier);
     if (entry) p.history = [entry, ...p.history].slice(0, HISTORY);
   }
   saveProfile(p, storage);

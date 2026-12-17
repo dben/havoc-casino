@@ -11,7 +11,7 @@
 import { quirks } from '../content/quirks.js';
 import { bounties } from '../content/bounties.js';
 import { ITEM_BY_ID, layerOf } from '../content/items/index.js';
-import { BOSSES, HARSH_CHANCE } from './economy.js';
+import { BOSSES, HARSH_CHANCE, CASH_TABLE } from './economy.js';
 
 export const COLS = 7;
 export const ROWS = 10;
@@ -142,13 +142,22 @@ function decorate(map, stream) {
   }
 }
 
+/** Mark some ordinary tables past row 1 as cash tables (n.prize = 'cash'). */
+function cashTables(map, stream) {
+  const chance = CASH_TABLE.chance[map.act] ?? 0;
+  for (const n of Object.values(map.nodes).sort((a, b) => a.row - b.row || a.col - b.col)) {
+    if (n.type === 'table' && n.row > 1 && stream.next() < chance) n.prize = 'cash';
+  }
+}
+
 /**
  * Generate an act map from the 'map' RNG stream.
  * @param {object} stream  rng.stream('map')
- * @param {object} opts    { act, items, noHighRoller } items: owned entries, for game weights;
- *                         noHighRoller: games never made High Roller tables (an archetype rule)
+ * @param {object} opts    { act, items, noHighRoller, prize } items: owned entries, for game weights;
+ *                         noHighRoller: games never made High Roller tables (an archetype rule);
+ *                         prize: rng.stream('prize') to mark cash tables (none without it)
  */
-export function generateMap(stream, { act = 1, items = [], noHighRoller = [] } = {}) {
+export function generateMap(stream, { act = 1, items = [], noHighRoller = [], prize = null } = {}) {
   for (let attempt = 0; attempt < 200; attempt++) {
     const nodes = layout(stream);
     // A few tries at the types on this layout before laying out again.
@@ -157,6 +166,7 @@ export function generateMap(stream, { act = 1, items = [], noHighRoller = [] } =
       const map = toMap(nodes, act);
       if (valid(map)) {
         decorate(map, stream);
+        if (prize) cashTables(map, prize);
         return map;
       }
     }

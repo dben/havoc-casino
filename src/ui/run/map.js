@@ -78,6 +78,10 @@ function mapSVG(run, ui, choices, cards, preview) {
     icon.innerHTML = venueArt(n);
     g.append(icon);
     if (n.bounty) g.append(el('path', { d: 'M12 -22l6 7-6 7-6-7Z', fill: '#ffce55', stroke: '#492109' }));
+    if (n.prize === 'cash') {
+      g.append(el('circle', { cx: -14, cy: -14, r: 7, fill: '#2f7d4a', stroke: '#0f2a18' }));
+      g.append(el('text', { x: -14, y: -10.5, 'text-anchor': 'middle', class: 'map-cash' }, '$'));
+    }
     if (S.tutorial) {
       const side = n.row % 2 ? 1 : -1;
       g.append(el('text', { x: side * 31, y: 4, 'text-anchor': side > 0 ? 'start' : 'end', class: 'map-caption' }, nodeName(n)));
@@ -150,7 +154,7 @@ export function floor(run, ui) {
         h('div', { class: 'map-box' }, mapSVG(run, ui, choices, cards, preview)),
         h('div', { class: 'map-key' },
           h('span', {}, 'Next stop'), h('span', {}, 'Your path'),
-          h('span', {}, 'Bounty'), h('span', {}, 'Short on cash'))),
+          h('span', {}, 'Bounty'), h('span', {}, 'Short on cash'), S.tutorial ? null : h('span', {}, 'Cash table'))),
       h('div', { class: 'abs col floor-side', style: { left: `${W + 30}px`, right: '8px', top: '8px', bottom: '8px', gap: '6px' } },
         h('div', { class: 'panel bevel-out col route-panel' },
           h('h3', {}, 'Where to next?'),

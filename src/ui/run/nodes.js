@@ -1,5 +1,4 @@
 // Node screens: the reward pick, Encounters, Stan's Bar, the Gift Shop, Gaetano's Booth, the Cage.
-import { FEAT_BY_ID } from '../../content/feats.js';
 import { FAVOR_BY_ID } from '../../content/favors.js';
 import { portraitImage } from '../portrait.js';
 import { itemIcon } from '../icons.js';
@@ -12,6 +11,7 @@ import { DRINK_BY_ID } from '../../content/drinks.js';
 import { RATINGS, drinkPrice, BAR, BOOTH, CAGE, VIG, TRIM_SYMBOLS, upgradable, GAME_NAMES, ACT_BG } from '../../run/economy.js';
 import { itemCard, ownedList, statusBlock, drinkRow, tutorialTip, talk } from './common.js';
 import { describe } from '../terms.js';
+import { sfx } from '../sound.js';
 
 const actBg = (run) => asset(ACT_BG[run.state.run.act] ?? 'bg.lobby');
 
@@ -56,10 +56,10 @@ export function reward(run, ui) {
     : n.rewards.map((o, i) => (o.kind === 'item'
       ? itemCard(o.id, { params: o.params, width: '170px', extra: takeItem(run, ui, o.id, o.partner ? 'Take build item' : 'Take it', take(i)) })
       : h('div', { class: 'run-card bevel-in col', style: { width: '170px', borderTop: '5px solid #2f7d4a' } },
-        h('b', {}, 'Cash bonus'),
-        h('div', { class: 'small' }, 'From the pit, with compliments.'),
+        h('b', {}, o.comp ? 'Cash comp' : 'Cash bonus'),
+        h('div', { class: 'small' }, o.comp ? `A cash table. ${RATINGS[r.tier]} rating.` : 'From the pit, with compliments.'),
         h('div', { class: 'grow', style: { font: 'bold 22px Georgia, serif', textAlign: 'center', paddingTop: '14px' } }, money(o.amount)),
-        btn('Take it', { class: 'wide', onclick: ui.do(() => run.takeReward(i)) }))));
+        btn('Take it', { class: 'wide', onclick: () => { sfx('cash'); ui.do(() => run.takeReward(i))(); } }))));
   const sign = r.net > 0 ? `up ${money(r.net)}` : r.net < 0 ? `down ${money(-r.net)}` : 'even';
   return h('div', { class: 'screen', style: { backgroundImage: `url(${actBg(run)})` } },
     h('div', { class: 'dim' }),
@@ -68,9 +68,9 @@ export function reward(run, ui) {
         h('h3', {}, boss ? `${who.name}'s charm: choose 1` : `Comps: ${RATINGS[r.tier]}`),
         h('div', {}, boss
           ? talk(run, `${who.id === 'valentina' ? 'valentina' : 'sal'}.reward`)
-          : `${GAME_NAMES[r.game]}: ${r.rounds} rounds, ${sign}. Action ${money(r.action)}.${r.bounty ? ` Bounty paid ${money(r.bounty)}.` : ''} Pick one.`),
+          : `${GAME_NAMES[r.game]}: ${r.rounds} rounds, ${sign}. Action ${money(r.action)}.${r.bounty ? ` Bounty paid ${money(r.bounty)}.` : ''}${n.prize === 'cash' ? '' : ' Pick one.'}`),
         h('div', { class: 'row', style: { flexWrap: 'wrap', alignItems: 'stretch', gap: '8px', justifyContent: 'center', padding: '6px 0' } }, options),
-        h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Skip', { onclick: ui.do(() => run.takeReward(null)) }))),
+        n.prize === 'cash' ? null : h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Skip', { onclick: ui.do(() => run.takeReward(null)) }))),
       tutorialTip(run, 'reward'),
       sidePanel(run, ui)));
 }
@@ -141,7 +141,6 @@ export function bar(run, ui) {
         n.stan.map((id) => rowItem(id, ITEM_BY_ID[id].text, BAR.items[id],
           btn('Buy', { class: 'tiny', onclick: ui.do(() => run.buyStan(id)) }))),
         n.gift ? h('div', { class: 'small' }, `Stan gave you the ${ITEM_BY_ID[n.gift].name}.`) : null,
-        (n.feats ?? []).map((id) => h('b', { class: 'small' }, `Feat · ${FEAT_BY_ID[id].name}`)),
         n.former ? h('div', { class: 'row bevel-in paper', style: { padding: '3px 6px', alignItems: 'flex-start' } },
           portraitImage(n.former.portrait, n.former.name, { width: '40px', height: '40px', flexShrink: 0 }),
           h('div', { class: 'small' }, h('b', {}, `${n.former.name}, on the next stool: `), n.former.line)) : null,

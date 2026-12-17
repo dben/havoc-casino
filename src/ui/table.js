@@ -40,7 +40,6 @@ export function sessionOver(ctx, summary, again) {
     h('p', { class: 'small' }, `Action ${money(summary.action)}` +
       (summary.compAction != null && summary.compAction !== summary.action ? ` (${money(summary.compAction)} counts for comps; hedges cancel)` : '') +
       ` · Comps: ${summary.rating}`),
-    summary.feats?.length ? h('b', {}, 'Feat · ' + summary.feats.join(', ')) : null,
     summary.unlocks?.length ? h('b', {}, 'Unlocked for next night · ' + summary.unlocks.join(', ')) : null,
     summary.bounty ? h('p', { class: 'small' }, `Bounty met: +${money(summary.bounty)}`) : null,
     fee ? h('p', {}, 'Seat fee −' + money(fee)) : null,

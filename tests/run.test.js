@@ -1193,3 +1193,47 @@ describe('expert edges: the pit shoe, one more hand, the Count Book and croupier
     expect(Math.max(...readCroupier(fair, CROUPIER).values())).toBeCloseTo(1 / 38, 5);
   });
 });
+
+describe('cash tables', () => {
+  it('mark some ordinary tables past row 1, more in later acts', () => {
+    const share = (act) => {
+      let cash = 0; let tables = 0;
+      for (let i = 0; i < 60; i++) {
+        const rng = createRng(`CASH-${act}-${i}`);
+        const m = generateMap(rng.stream('map'), { act, prize: rng.stream('prize') });
+        for (const n of Object.values(m.nodes)) {
+          if (n.prize) {
+            expect(n.type).toBe('table');
+            expect(n.row).toBeGreaterThan(1);
+          }
+          if (n.type === 'table' && n.row > 1) { tables++; if (n.prize === 'cash') cash++; }
+        }
+      }
+      return cash / tables;
+    };
+    expect(share(1)).toBeGreaterThan(0.2);
+    expect(share(3)).toBeGreaterThan(share(1));
+    // Without a prize stream (older callers), no cash tables.
+    expect(Object.values(generateMap(createRng('CASH-NONE').stream('map')).nodes).some((n) => n.prize)).toBe(false);
+  });
+
+  it('pay one cash comp by rating, with no Skip and no item', () => {
+    const run = onFloor('CASH-RUN');
+    const S = run.state;
+    const target = Object.values(S.map.nodes).find((n) => n.prize === 'cash');
+    expect(target).toBeTruthy();
+    S.at = Object.values(S.map.nodes).find((n) => n.next.includes(target.id))?.id ?? null;
+    run.enter(target.id);
+    playOut(run);
+    run.collect();
+    expect(S.screen).toBe('reward');
+    expect(S.node.rewards).toHaveLength(1);
+    const o = S.node.rewards[0];
+    expect(o).toMatchObject({ kind: 'cash', comp: true });
+    const per = target.game === 'slots' ? S.node.minimum * 4 : S.node.minimum;
+    expect(o.amount % per).toBe(0);
+    const before = S.bankroll;
+    run.takeReward(0);
+    expect(S.bankroll).toBe(before + o.amount);
+  });
+});

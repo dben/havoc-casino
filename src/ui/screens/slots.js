@@ -2,6 +2,7 @@
 // The cabinet is drawn from the session: its reels, lines, pay table and meters.
 import { balance, flyChips, point, settleCash } from '../cashMotion.js';
 import { playTableMotion } from '../tableMotion.js';
+import { sfx } from '../sound.js';
 import { h } from '../dom.js';
 import { plaque, btn, symbolSVG, money, receiptLines } from '../widgets.js';
 import { asset } from '../../assets/assets.js';
@@ -158,6 +159,7 @@ function spinReels(root, s, before, action) {
   const pull = action.type === 'pull';
   const motions = [];
   if (pull) {
+    sfx('lever');
     const timing = { duration: 420, easing: 'ease-in-out' };
     // Foreshorten the shaft while keeping the knob round and the pivot fixed.
     motions.push(cabinet.querySelector('.lever-shaft').animate([
@@ -194,6 +196,7 @@ function spinReels(root, s, before, action) {
       { transform: move(up ? travel - 2 : 3), offset: .93 },
       { transform: move(up ? travel : 0) },
     ], { duration: pull ? 880 + 245 * i : 190, fill: 'both' }));
+    sfx('reelStop', { delay: (pull ? 880 + 245 * i : 190) * 0.93 });
   });
   return motions;
 }
@@ -289,6 +292,9 @@ export default {
       const settled = r.events.find((event) => event.type === 'settle');
       settleCash(root, bankroll, s.bankroll, settled?.net, settled?.paid);
       if (settled?.paid) flyChips(root, paid, spot('.cab-tray'), spot('[data-led="credits"]'));
+      if (settled?.net > 0 || r.events.some((e) => e.type === 'freeSpins')) {
+        sfx('ding', { big: (settled?.wins?.length ?? 0) >= 3 || r.events.some((e) => e.type === 'freeSpins') });
+      }
     }
 
     function spin(lead = null) {

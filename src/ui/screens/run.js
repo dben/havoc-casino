@@ -15,7 +15,9 @@ import { reward, encounter, bar, shop, booth, cage } from '../run/nodes.js';
 import { office, walkout } from '../run/office.js';
 import { nodeName, tutorialTip } from '../run/common.js';
 import { ACT_NAMES } from '../../run/economy.js';
-import { markTutorialDone } from '../../meta/profile.js';
+import { markTutorialDone, loadProfile } from '../../meta/profile.js';
+import { SCENE_BY_ID, sceneFor, sceneContext } from '../../content/scenes.js';
+import { sceneOverlay } from '../scene.js';
 
 const TABLES = { blackjack, roulette, slots, settemezzo };
 const VIEWS = { shrine, offer, map: floor, reward, encounter, bar, shop, booth, cage, office, walkout, actEnd, dawn, door };
@@ -81,6 +83,16 @@ export default {
       el = ending(run, ui, go);
     } else {
       el = VIEWS[S.screen](run, ui);
+    }
+    // A character scene the first time you meet someone (Carmine every time).
+    const seen = new Set(ctx.settings?.replayScenes ? [] : loadProfile().scenes);
+    const scene = sceneFor(S, seen, S.scenesShown ?? []);
+    if (scene) {
+      const where = S.screen;
+      el = h('div', { class: 'screen' }, el, sceneOverlay(SCENE_BY_ID[scene.id], sceneContext(S, where), () => {
+        run.markScene(scene.key, scene.id);
+        rerender();
+      }));
     }
     // A one-time notice from the run (a Favor coming due at the rope, say).
     if (!flash && S.notice) {
