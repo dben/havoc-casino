@@ -9,6 +9,7 @@
 //   roulette   compAction(lastBets): Red against Black risks nothing, a lone bet risks it all
 //   blackjack  the hands' bets after splits and doubles; insurance is a hedge and doesn't count
 //   slots      the pull's stake; free spins risk nothing
+//   poker      Ante, Pair Plus and the Play bet once it's made
 // Once-per-round money is paid on the first winning hand, so a split can't double it.
 
 import { addFlat, addMult, timesMult } from '../../core/payout.js';
@@ -23,6 +24,7 @@ export function roundStake(session, state = {}) {
   if (session.game === 'blackjack') return sum(session.hands ?? [], (h) => h.bet);
   if (session.game === 'slots') return session.pending?.bet ?? 0;
   if (session.game === 'settemezzo') return session.bet ?? 0;
+  if (session.game === 'poker') return (session.bets?.ante ?? 0) + (session.bets?.pairPlus ?? 0) + (session.bets?.play ?? 0);
   return state.placed ?? 0;
 }
 
@@ -52,7 +54,7 @@ const roundHooks = {
     self.state.before = session ? bankrollBefore(session) : 0;
   },
   'bet:placed': ({ self, session, bet }) => {
-    if (session?.game === 'roulette' || session?.game === 'blackjack' || session?.game === 'slots') return;
+    if (['roulette', 'blackjack', 'slots', 'poker'].includes(session?.game)) return;
     self.state.placed = (self.state.placed ?? 0) + (bet?.amount ?? 0);
   },
 };

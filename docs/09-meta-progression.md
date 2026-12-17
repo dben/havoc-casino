@@ -110,7 +110,7 @@ Rules for feats:
 - Many feats come from failure or odd play, so even a bad run makes progress.
 - No feat should require grinding counts across many runs (except the long-tail stamps).
 
-**As built (M4).** 22 feats in `src/content/feats.js`, checked after rounds, cheats, tables, ropes, Bar visits and the night's end. Feats, seen items and the run history live in the profile (`havoc:profile:v2`).
+**As built (M4).** 22 feats (25 with the poker feats from doc 17) in `src/content/feats.js`, checked after rounds, cheats, tables, ropes, Bar visits and the night's end. Feats, seen items and the run history live in the profile (`havoc:profile:v2`).
 
 **After the first playtests.** Feats are noted quietly during the night and revealed on the ending card. A night keeps at most 3 new feats (`FEAT_CAP`), in the order they happened, except that Out the Door and Home Again always make the cut. The rest are listed as not kept and can be done again on a later night. Kept feats open their items from the next night, not the same one. Six feats that fired on most first nights got harder (marked * below).
 
@@ -127,6 +127,9 @@ Rules for feats:
 | Lit Up * | Four or more paylines in one pull | Full House |
 | On the House | Trigger free spins | Wild Card |
 | Due * | Win after twelve losing pulls in a row | One-Armed Bandit |
+| Flush Hour | Play three flushes or better at poker in a night | Flush Pin |
+| Nothing Doing | The poker dealer fails to qualify three hands in a row | The Low Bar |
+| Trips | Three of a kind at poker | Triple Crown |
 | The Big One | Win 20× the minimum in one round | The Big Score |
 | Bad Beat | Lose 20× the minimum in one round | Long Island |
 | Sleight of Mind | Three different cheats in one night | Velvet Glove |
@@ -144,7 +147,7 @@ Rules for feats:
 - From a fresh profile, bots now do 1.5–2.7 feats a night and keep 1.4–2.1 (no single feat above 35% of nights). Before the cap and the harder six it was 3–5, with the easy six firing on most first nights ([15](15-balance-report.md)).
 - Free Play still offers every item.
 
-**Collection screen (M4).** Title → Collection, or Night → Collection. Tabs: Charms, Blackjack, Roulette, Slots, Drinks, Feats, Suckers, Record. Locked entries show a silhouette and their feat's hint; unlocked but unseen entries show "?". Stamps wait for house tiers.
+**Collection screen (M4).** Title → Collection, or Night → Collection. Tabs: Charms, Blackjack, Roulette, Slots, Poker, Drinks, Feats, Suckers, Record. Locked entries show a silhouette and their feat's hint; unlocked but unseen entries show "?". Stamps wait for house tiers.
 
 ## 2. Characters (sucker archetypes)
 

@@ -1,6 +1,6 @@
 # 17 — Sal Deals In-Between, Carmine Deals Three Card Poker
 
-> **Status:** steps 1 and 2 built: Sal's Walk Out is In-Between, Carmine's Back Office is Three Card Poker. Step 3 (poker on the floor) is planned.
+> **Status:** all three steps built: Sal's Walk Out is In-Between, Carmine's Back Office is Three Card Poker, and Three Card Poker deals on the floor with the shared deck. See "As built" below for where the build differs from the plan.
 > **Why:** the Walk Out's mini-rounds (one blackjack hand, one roulette spin, one slot pull) are one of the weaker devices in the game. In-Between already has the Walk Out's shape ("win W before losing L"), so it can replace them. Carmine gets Three Card Poker, which also starts poker as a game for the floor.
 
 ## Who plays what
@@ -10,7 +10,7 @@
 | Sal, Act 1 boss table | Blackjack | Blackjack (unchanged) |
 | Sal, the Walk Out | Pick a game each round: blackjack, roulette or slots | In-Between |
 | Carmine, the Back Office | In-Between | Three Card Poker |
-| The floor (later) | — | Three Card Poker tables |
+| The floor | — | Three Card Poker tables (built) |
 
 Sal's boss table stays blackjack. Act 1 is blackjack-heavy, his reshuffle rule is built around the shoe, and Sal's Marked Queen and the Ex-Dealer unlock both depend on it. Sal dealing blackjack at his table and In-Between at the door also reads well: he's the pit boss everywhere, and the door is his side game.
 
@@ -170,6 +170,33 @@ Two to three days: payouts and side bets on the shared pipeline, a table screen,
 - Old saves caught in the Back Office are dealt in at poker with the score carried over.
 - Carmine's scene and lines name poker. The corruption Stage 4 name for his game needs choosing.
 
+## As built (step 3)
+
+The floor game is `src/games/poker/engine.js` (game id `poker`); Carmine's contest stays in `src/games/threecard/`, and both use the same hand scores.
+
+**Table.** Ante, Pair Plus (the size of the Ante, or off), then Play or Fold. The paytables are the plan's. You need the Ante, Pair Plus and room for the Play bet to deal, so a session ends when you're down to less than two minimums. Every winning bet of a hand goes through the payout pipeline as one payout, so an item fires once per hand. Hands you play and lose fire `bet:lost` with the Ante and Play; folds and Pair Plus losses don't, so Rabbit's Foot and the Iron Queen never refund a fold.
+
+**The shared deck.** One item list. `appliesTo(item, 'poker')` takes poker items, any-game charms and any item with a `poker` field: the 16 items in the tables above. Item cards show an "At poker:" line under the "At dawn:" one. Shoe Cards are shuffled into every poker deck, Peek turns one dealer card face up (once a hand), the Strategy Card highlights Play or Fold on the Queen-6-4 line, and Cold Read pays +0.5 Mult per dealer card you saw. Card Mechanic adds its use as usual.
+
+Changed from the plan:
+- **Burn** at poker spends both uses for one swap. At one use a swap, a Burn added 17 points of return per Ante: a redraw turns folds into playable hands. At two it adds about 8, in line with the other items.
+- **The Qualifier** became **The Low Bar**: dealers qualify with Jack-high. King-high, as planned, costs the player: when the dealer fails to qualify, Play only pushes, so a stricter dealer turns Play wins into pushes (9.8% edge against you). Jack-high gives the player about 3.4% of the Ante.
+- **Suit stripper** became **Stripped Deck**: the 2s come out. Taking out one suit's 2–5 makes that suit's flushes rarer, so it does little. Without the 2s there are more pairs and straights; the edge drops from 3.2% to 0.5%.
+- **Triple Crown** pays 100 to 1 on Pair Plus and 10 to 1 on the Ante Bonus. At 50 or 60 to 1 Pair Plus still loses money, so the item did nothing alone.
+- **Pairs pay 2:1** is **Fat Pairs**, uncommon (it makes Pair Plus pay about +10%).
+
+| Item | Rarity | Pool | Effect |
+|------|--------|------|--------|
+| Fat Pairs | Uncommon | Start | Pairs pay 2 to 1 on Pair Plus |
+| Stripped Deck | Common | Start | The 2s come out of the deck (Deck edit, a rig item) |
+| Flush Pin | Uncommon | Feat: Flush Hour (play three flushes or better in a night) | ×2 Mult on rounds won holding a flush |
+| The Low Bar | Uncommon | Feat: Nothing Doing (dealer fails to qualify three hands in a row) | Dealers qualify with Jack-high |
+| Triple Crown | Rare | Feat: Trips (three of a kind) | Trips pay 100 to 1 on Pair Plus, 10 to 1 on the Ante Bonus |
+
+**Map and run.** `GAMES` has four entries. Poker tables weigh ×0.75 against the others and a map needs at least one (two of each other game). Shoe Cards count toward poker's weight, as rig items do for their own games. Poker tables have their own quirks (three friendly, two harsh) and bounties (three in a row, play a straight or better, win Pair Plus with a flush or better). Rewards at a poker table draw from poker items and the shared deck; the Gift Shop stocks a fourth game item. Lucky Table gives a Jack-high qualifier at poker. Free Play has a poker table and a fourth item column.
+
+**Sim** (doc 15, floor section, 20,000 ten-hand sessions at a $100 Ante): Skilled loses 3.5% of the Ante, Casual (Pair Plus every hand, plays any Queen) about 12%. Items add 2 (Peek) to 10 (Triple Crown with Pair Plus) points per Ante.
+
 ## Order
 
 1. Sal's Walk Out on In-Between, retune the mood ladder in the sim.
@@ -187,4 +214,4 @@ Steps 1 and 2 stand alone; step 3 can wait for playtests of the first two.
 | Rig at the Walk Out | Only the exit items above |
 | Carmine not qualifying in the Back Office | Counts as a win |
 | One deck or two | One deck, with poker versions of 8 items |
-| Poker on the floor | After steps 1 and 2 are playtested |
+| Poker on the floor | Built after steps 1 and 2, before their playtests |

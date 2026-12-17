@@ -1,7 +1,7 @@
 # 02 — Run Structure
 
 > **Scope**
-> - **MVP:** a fresh generated sucker each run, the tutorial night, tier 1 ($250k) over 3 acts, map generation, base node types (blackjack, roulette and slots tables, High Roller, Encounter, the Bar, Gift Shop, Cage, Gaetano's Booth, bosses), Velvet Ropes, seat fees and session caps, Sal's Walk Out, the Back Office, High Water milestones and burnout feats.
+> - **MVP:** a fresh generated sucker each run, the tutorial night, tier 1 ($250k) over 3 acts, map generation, base node types (blackjack, roulette, slots and Three Card Poker tables, High Roller, Encounter, the Bar, Gift Shop, Cage, Gaetano's Booth, bosses), Velvet Ropes, seat fees and session caps, Sal's Walk Out, the Back Office, High Water milestones and burnout feats.
 > - **Later:** tiers 2–4, Act 4 (the Penthouse), Repeat Offenders, alternate bosses, extra node types (Pawn Shop, Wedding Chapel, Rooftop, Lounge).
 > - **Expands via:** node types, bosses, table quirks, bounties, house tiers. See [14](14-expansion-points.md).
 
@@ -117,6 +117,7 @@ A table node is a session with a required minimum, an optional middle, and a har
 | Blackjack | 3 hands | 6 hands | 12 hands |
 | Roulette | 3 spins | 5 spins | 12 spins |
 | Slots | 5 pulls | 10 pulls | 30 pulls |
+| Three Card Poker | 5 hands | 10 hands | 15 hands |
 | Boss tables | 8 rounds | 8 rounds | 10 rounds |
 
 P1 shortened the sessions (they were 4/8/12 hands, 4/8/12 spins and 10/20/30 pulls) so a full night fits the 35–50 minute target. The tutorial keeps each engine's own defaults.
@@ -215,7 +216,7 @@ Modeled on Slay the Spire's approach, with rules tuned for a casino.
 
 - No two Bars, Shops or Booths in a row on the same path.
 - Each path has at least 4 table nodes.
-- Each base game appears at least twice per act.
+- Blackjack, roulette and slots appear at least twice per act, Three Card Poker at least once. Poker tables are drawn at ×0.75 the weight of the others (doc 17), plus the usual boost for owned rig items, which for poker includes Shoe Cards.
 - Two nodes branching from the same parent must differ in type (or in game, if both are tables).
 - Row 1 counts as one family, so the first choice mixes games.
 - M2 also keeps Bars, Shops and Booths off the row just below a fixed row of the same type (row 4 has no Booth, row 9 no Bar).

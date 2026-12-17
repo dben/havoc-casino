@@ -2,11 +2,12 @@
 
 The three base games ship first. Additional games join the map pool as collection unlocks, which adds variety and gives long-term players new rigs to build. Each new game needs an engine, a rig concept, rig items, and table bounties.
 
-Three special games exist only for specific moments: **Sette e Mezzo** (Gaetano's Act 3 table), **In-Between** (Sal's Walk Out) and **Three Card Poker** (the Back Office at Heat 100, for now).
+Two special games exist only for specific moments: **Sette e Mezzo** (Gaetano's Act 3 table) and **In-Between** (Sal's Walk Out). **Three Card Poker** is both: Carmine deals it in the Back Office at Heat 100, and since doc 17 step 3 it is also a fourth floor game.
 
 > **Scope**
 > - **MVP:** In-Between (the Back Office; Sal's Walk Out since doc 17). Sette e Mezzo if time allows; otherwise Gaetano's dawn table uses blackjack with his house rules.
-> - **Later:** Craps, then Three Card Poker, then the rest in the order at the bottom of this doc.
+> - **Built:** Three Card Poker on the floor (doc 17, step 3).
+> - **Later:** Craps, then the rest in the order at the bottom of this doc.
 > - **Expands via:** the game module contract in [14](14-expansion-points.md).
 
 ## The Back Office: Three Card Poker with Carmine
@@ -74,7 +75,7 @@ Standing on 5 returns about +0.9% with no items, and finishes 8 hands ahead abou
   - Snake Charmer: rolling 2 pays your Field bet ×5
 - Session: one shooter turn, must play 6 rolls, hard cap 20.
 
-## Three Card Poker (the trimmed-down poker)
+## Three Card Poker on the floor (built)
 
 For the poker game I'd recommend Three Card Poker over head-to-head Texas Hold'em. It's a real casino game played against the house, so it fits the table and payout systems the other games already use. Heads-up Hold'em would need opponent AI and bluffing, which is a large project, and casinos don't play poker against you anyway.
 
@@ -89,6 +90,8 @@ For the poker game I'd recommend Three Card Poker over head-to-head Texas Hold'e
 - Moves: Peek at one dealer card, redraw one card (Cheat).
 
 Session: 10 hands, must play 5, hard cap 15.
+
+**As built.** `src/games/poker/engine.js`, scored with Carmine's hand ranks. A fresh 52-card deck each hand, plus your Shoe Cards. Pair Plus is the size of the Ante or off. Every winning bet of a hand goes through the payout pipeline as one payout, so an item fires once per hand. Hands you play and lose fire `bet:lost` with the Ante and Play; folds and Pair Plus losses don't. Item versions and the new poker items are listed in [17](17-sal-carmine-games.md#as-built-step-3).
 
 Later option: a **Hold'em-flavored variant** against the house (such as Ultimate Texas Hold'em style), if the poker table proves popular.
 
@@ -123,7 +126,7 @@ Later option: a **Hold'em-flavored variant** against the house (such as Ultimate
 | MVP | In-Between | Needed for Heat 100. Small engine |
 | M4 (built) | Sette e Mezzo | Gaetano's table at dawn |
 | 1 | Craps | Fresh mechanic (dice), big fan appeal |
-| 2 | Three Card Poker | Your poker ask; reuses deck code from blackjack |
+| Built | Three Card Poker | On the floor since doc 17; also Carmine's Back Office game |
 | 3 | Baccarat | Easy engine, novel rig |
 | 4 | Big Six | Small scope, Act 1 variety |
 | 5 | Keno | Small scope |

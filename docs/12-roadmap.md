@@ -6,7 +6,7 @@ Each milestone ends with something playable. M0–M4 together make the **MVP**. 
 
 | In | Out (later) |
 |----|-------------|
-| Blackjack, roulette, slots (3×3, growing to 5×3) | Craps, Three Card Poker, other games |
+| Blackjack, roulette, slots (3×3, growing to 5×3), and Three Card Poker since doc 17 | Craps, other games |
 | Tier 1 house ($250k), 3 acts | Tiers 2–4, Act 4, Terms, challenges |
 | 3 archetypes: The Regular, The Ex-Dealer, Nonna Rosa | The Physicist next, then the other 8 |
 | Tutorial night with Frankie | Repeat Offenders |
@@ -147,7 +147,7 @@ Simplified or left out:
 - Tiers 2–4, Deeds, Act 4
 - Corruption stages 2–5 and the secret ending
 - More archetypes, Repeat Offenders
-- Craps, then Three Card Poker (see [07](07-more-games.md))
+- Craps (see [07](07-more-games.md)). Three Card Poker came early, with doc 17
 - Slots up to 8×5
 - Push toward content targets in [09](09-meta-progression.md)
 

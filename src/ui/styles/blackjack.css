@@ -111,3 +111,13 @@
 .sm-rules { margin-top: 8px; font-size: 13px; color: var(--felt-line); }
 .sm-table .card svg { display: block; }
 .result-tag.natural { background: #b8860b; }
+
+/* Three Card Poker */
+.pk-table .pk-pays { font-size: 13px; letter-spacing: 1px; }
+.pk-table .bet-circle { position: absolute; cursor: default; }
+.pk-table .pk-pp { cursor: pointer; }
+.pk-table .pk-pp.off { opacity: .55; border-style: dotted; }
+.pk-spot { position: absolute; top: -17px; left: -10px; right: -10px; text-align: center; font-size: 10px; font-weight: bold; letter-spacing: 1px; color: var(--felt-line); }
+.pk-wagers { gap: 6px; }
+.pk-burnable { cursor: pointer; }
+.pk-burnable:hover { transform: translateY(-6px); box-shadow: 0 0 0 3px #f0c020; border-radius: 6px; }

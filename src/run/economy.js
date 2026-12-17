@@ -1,15 +1,16 @@
 // Run economy (docs/03-economy.md): minimums, seat fees, session lengths,
 // comps, reward picks, shop prices, Heat thresholds and the clock. No DOM.
 
-import { ITEMS, ITEM_BY_ID } from '../content/items/index.js';
+import { ITEMS, ITEM_BY_ID, forGame } from '../content/items/index.js';
 import { drinks } from '../content/drinks.js';
 import * as blackjack from '../games/blackjack/engine.js';
 import * as roulette from '../games/roulette/engine.js';
 import * as slots from '../games/slots/engine.js';
 import * as settemezzo from '../games/settemezzo/engine.js';
+import * as poker from '../games/poker/engine.js';
 
-export const ENGINES = { blackjack, roulette, slots, settemezzo };
-export const GAME_NAMES = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots', settemezzo: 'Sette e Mezzo' };
+export const ENGINES = { blackjack, roulette, slots, poker, settemezzo };
+export const GAME_NAMES = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots', poker: 'Three Card Poker', settemezzo: 'Sette e Mezzo' };
 
 export const HOUSES = [
   { id: 'starter', name: 'The Starter Home', price: 250000, tier: 1 },
@@ -72,6 +73,7 @@ export const SESSION = {
   blackjack: { minRounds: 3, rounds: 6, maxRounds: 12 },
   roulette: { minRounds: 3, rounds: 5, maxRounds: 12 },
   slots: { minRounds: 5, rounds: 10, maxRounds: 30 },
+  poker: { minRounds: 5, rounds: 10, maxRounds: 15 },
 };
 /** Bosses play all eight rounds. */
 export const BOSS_SESSION = { minRounds: 8, rounds: 8, maxRounds: 10 };
@@ -137,7 +139,7 @@ function pool(filter = {}) {
   const open = filter.open ?? FIRST_BOOT;
   return ITEMS.filter((it) => open(it) && !it.tags.includes('stan')
     && (!filter.family || it.family === filter.family)
-    && (!filter.game || it.game === filter.game)
+    && (!filter.game || forGame(it, filter.game))
     && (!filter.rarity || it.rarity === filter.rarity)
     && (!filter.notFamily || it.family !== filter.notFamily)
     && (!filter.tag || it.tags.includes(filter.tag)));
@@ -223,7 +225,7 @@ export const drinkPrice = (id, act = 1) => Math.round((drinks.find((d) => d.id =
 export const REMOVE_PRICE = { base: 500, step: 250 };
 export const REROLL_PRICE = { base: 200, step: 100 };
 
-/** Gift Shop stock: 3 charms (+extra), one rig item per game, 2 drinks. `open`: the pool predicate. */
+/** Gift Shop stock: 3 charms (+extra), one item per floor game, 2 drinks. `open`: the pool predicate. */
 export function shopStock(stream, owned, { rarityOdds = ODDS[1], extra = 0, open = FIRST_BOOT } = {}) {
   const exclude = new Set(owned);
   const rarity = () => RARITIES[stream.weighted(rarityOdds)];
@@ -232,7 +234,7 @@ export function shopStock(stream, owned, { rarityOdds = ODDS[1], extra = 0, open
     const id = pickItem(stream, { rarity: rarity(), family: 'charm', game: 'any', exclude, open });
     if (id) { exclude.add(id); items.push(id); }
   }
-  for (const game of ['blackjack', 'roulette', 'slots']) {
+  for (const game of ['blackjack', 'roulette', 'slots', 'poker']) {
     const id = pickItem(stream, { rarity: rarity(), game, exclude, open });
     if (id) { exclude.add(id); items.push(id); }
   }

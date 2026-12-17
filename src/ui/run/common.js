@@ -2,7 +2,7 @@
 import { itemIcon } from '../icons.js';
 import { h } from '../dom.js';
 import { btn, heatBar, money, RARITY_COLOR } from '../widgets.js';
-import { ITEM_BY_ID, FAMILY_LABEL } from '../../content/items/index.js';
+import { ITEM_BY_ID, FAMILY_LABEL, pokerLine } from '../../content/items/index.js';
 import { DRINK_BY_ID } from '../../content/drinks.js';
 import { QUIRK_BY_ID } from '../../content/quirks.js';
 import { BOUNTY_BY_ID, BOUNTY_PAY } from '../../content/bounties.js';
@@ -93,6 +93,7 @@ export function itemCard(id, { params, extra, width = '170px' } = {}) {
     h('div', { class: 'small', style: { color: '#555' } }, drink ? 'One use' : describe(`${FAMILY_LABEL[def.family] ?? def.family}${def.game !== 'any' ? ` · ${GAME_NAMES[def.game]}` : ''}`)),
     h('div', { class: 'small grow' }, describe(def?.text ?? drink?.text), params?.pocket !== undefined ? ` On ${params.pocket}.` : ''),
     def?.twin && def.rarity !== 'legendary' ? h('div', { class: 'small twin-line' }, `At dawn: ${def.twin.name}${def.twin.text ? `, ${def.twin.text}` : ', same effect'}.`) : null,
+    def && pokerLine(def) ? h('div', { class: 'small twin-line' }, pokerLine(def)) : null,
     extra ?? null);
 }
 

@@ -21,6 +21,7 @@ import { policies as ibBots } from '../../src/games/inbetween/policies.js';
 import { policies as tcBots } from '../../src/games/threecard/policies.js';
 import { legalActions as tcLegal } from '../../src/games/threecard/engine.js';
 import { policies as smBots } from '../../src/games/settemezzo/policies.js';
+import { policies as pkBots } from '../../src/games/poker/policies.js';
 import { ENCOUNTER_BY_ID } from '../../src/content/encounters.js';
 import { ITEM_BY_ID } from '../../src/content/items/index.js';
 import { walkChoice } from '../../src/run/walkout.js';
@@ -152,7 +153,7 @@ function tableAction(run, s, legal, stream, st) {
   return action;
 }
 
-const BOTS = { blackjack: bjBots, roulette: rlBots, slots: slBots, settemezzo: smBots };
+const BOTS = { blackjack: bjBots, roulette: rlBots, slots: slBots, poker: pkBots, settemezzo: smBots };
 export const RUN_STYLES = {
   random: { bot: 'random', share: 0, scram: 0.5, randomPicks: true },
   casual: { bot: 'casual', share: 0, scram: 0 },
@@ -179,6 +180,12 @@ function sized(game, s, action, share, st = {}) {
   if ((game === 'blackjack' || game === 'settemezzo') && action.type === 'bet') {
     const amount = Math.min(s.maximum, s.bankroll, Math.floor(target / s.minimum) * s.minimum);
     return { type: 'bet', amount: Math.max(s.minimum, amount) };
+  }
+  if (game === 'poker' && action.type === 'bet') {
+    // A hand risks the Ante twice (Play), so the Ante is half the target.
+    const per = action.pairPlus ? 3 : 2;
+    const ante = Math.max(s.minimum, Math.min(s.maximum, Math.floor(Math.min(target / 2, s.bankroll / per) / s.minimum) * s.minimum));
+    return { type: 'bet', amount: ante, pairPlus: action.pairPlus ? ante : 0 };
   }
   if (game === 'roulette' && action.type === 'spin' && action.bets.length === 1 && ['red', 'black', 'odd', 'even', 'low', 'high'].includes(action.bets[0].id)) {
     return { type: 'spin', bets: [{ id: action.bets[0].id, amount: Math.max(s.minimum, Math.min(s.maximum, s.bankroll, target)) }] };

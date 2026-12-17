@@ -2,7 +2,7 @@
 // Balance simulator CLI. Prints markdown tables.
 //
 //   npm run sim                         every report, default sample sizes
-//   npm run sim -- --game blackjack     one game (blackjack, roulette, slots, inbetween, threecard, settemezzo, walkout, items, run)
+//   npm run sim -- --game blackjack     one game (blackjack, roulette, slots, poker, inbetween, threecard, settemezzo, walkout, items, run)
 //   npm run sim -- --scale 0.1          quicker, noisier
 //   npm run sim -- --report docs/15-balance-report.md   also write the results into that doc
 
@@ -160,6 +160,27 @@ if (only === 'all' || only === 'threecard') {
   )) + "\n\nTarget: about 30% careless, 50%+ careful. Skilled folds by a solver over (wins needed, losses left, Folds) on each hand's exact odds; the solver's table assumes Carmine not qualifying is a win, so the replay row is approximate.");
 }
 
+if (only === 'all' || only === 'poker') {
+  const S = n(20_000);
+  const rows = [];
+  for (const b of ['random', 'casual', 'skilled']) {
+    const r = sim.pokerEdge(b, S, { seed });
+    rows.push([b[0].toUpperCase() + b.slice(1), 'none', pct(r.perAnte, 1), pct(r.perWagered, 1), pct(r.pairPlus, 0), pct(r.folds, 0)]);
+  }
+  const kits = [
+    ['Peek', ['peek']], ['Peek + Card Mechanic', ['peek', 'card_mechanic']], ['Burn', ['burn']],
+    ['Fat Pairs', ['fat_pairs']], ['Stripped Deck', ['stripped_deck']], ['The Low Bar', ['low_bar']], ['Triple Crown', ['triple_crown']],
+    ['Flush Pin', ['flush_pin']], ['Gilded Ace + Golden King', ['gilded_ace', 'golden_king']], ['La Matta Nera', ['la_matta_nera']],
+  ];
+  for (const [label, ids] of kits) {
+    const r = sim.pokerEdge('skilled', S, { seed, items: ids.map((id) => ({ id })) });
+    rows.push(['Skilled', label, pct(r.perAnte, 1), pct(r.perWagered, 1), pct(r.pairPlus, 0), pct(r.folds, 0)]);
+  }
+  section(`Three Card Poker on the floor (${S.toLocaleString()} ten-hand sessions, $100 Ante)`, timed(() => table(
+    ['Bot', 'Items', 'Return per Ante', 'Per $ wagered', 'Pair Plus on', 'Folds'], rows,
+  )) + '\n\nCasual plays Queen-high or better with Pair Plus on every hand. Skilled plays Queen-6-4, bets Pair Plus only when its paytable pays, and spends free Peeks and Burns (on hands below the line). Textbook edges: Ante and Play −3.37% of the Ante, Pair Plus −7.3%.');
+}
+
 if (only === 'all' || only === 'settemezzo') {
   const G = n(50_000);
   const formats = [
@@ -279,7 +300,7 @@ if (only === 'all' || only === 'run') {
   section('Whole nights: where the money comes from (mean per night)', table(
     ['Bot', 'Table play', 'Cash rewards', 'Bounties', 'Seat fees', 'Vig'], money2,
   ));
-  const GAME = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots', settemezzo: 'Sette e Mezzo' };
+  const GAME = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots', poker: 'Three Card Poker', settemezzo: 'Sette e Mezzo' };
   const gameRows = Object.entries(games).sort(([x], [y]) => x.localeCompare(y)).map(([k, g]) => {
     const [name, act] = k.split(/:(?=\d$)/);
     const [game, boss] = name.split(':');

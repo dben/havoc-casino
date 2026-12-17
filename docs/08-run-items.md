@@ -35,7 +35,7 @@ Everything you collect during a single night. All of it is lost at dawn; the met
 
 Items carry tags so charms can reference them and so the UI can filter:
 
-- **Game**: Blackjack, Roulette, Slots, Any
+- **Game**: Blackjack, Roulette, Slots, Poker, Any. Items with a `poker` version (Shoe Cards, Peek, Burn and a few others) also play at Three Card Poker: the shared deck in [17](17-sal-carmine-games.md)
 - **Cheat**: adds Heat when it triggers
 - **Debt**: interacts with markers
 - **Night**: cares about the clock
@@ -177,7 +177,7 @@ Granted by Gaetano at the Booth or in Encounters. One held at a time. Each one s
 |-------|-----|-------|
 | A Word with the Pit Boss | Heat to 0 | Next Encounter is his errand, and the bag can't go back. Never reach one: Respect −5 |
 | Friendly Dealer | Next blackjack table: Peek costs no Heat, can't get you caught | Finish that table over 10× the minimum ahead: Respect −10 |
-| Lucky Table | Next table: surrender and DAS at blackjack, La Partage at roulette, wins ×1.1 at slots | Gaetano takes 10% of that table's winnings |
+| Lucky Table | Next table: surrender and DAS at blackjack, La Partage at roulette, wins ×1.1 at slots, Jack-high qualifier at poker | Gaetano takes 10% of that table's winnings |
 | The Fix | Pick a number; your next spin lands on it | Next rope or dawn: Carmine takes a random charm |
 
 ## Shops
@@ -185,7 +185,7 @@ Granted by Gaetano at the Booth or in Encounters. One held at a time. Each one s
 See [03](03-economy.md) for pricing. Stock per Gift Shop:
 
 - 3 charms (one guaranteed to match a game you've built into)
-- 3 rig items (one for each base game)
+- 4 game items (one each for blackjack, roulette, slots and poker)
 - 2 drinks
 - Remove service, reroll button
 

@@ -8,15 +8,17 @@ import * as sl from '../../src/games/slots/engine.js';
 import * as ib from '../../src/games/inbetween/engine.js';
 import * as sm from '../../src/games/settemezzo/engine.js';
 import * as tc from '../../src/games/threecard/engine.js';
+import * as pk from '../../src/games/poker/engine.js';
 import { policies as bjBots, wantsToSit } from '../../src/games/blackjack/policies.js';
 import { policies as rlBots } from '../../src/games/roulette/policies.js';
 import { policies as slBots } from '../../src/games/slots/policies.js';
 import { policies as ibBots, solve as solveInBetween } from '../../src/games/inbetween/policies.js';
 import { policies as smBots } from '../../src/games/settemezzo/policies.js';
 import { policies as tcBots, startChance as tcStart } from '../../src/games/threecard/policies.js';
+import { policies as pkBots } from '../../src/games/poker/policies.js';
 import { createWheel, MAGNET_WEIGHT } from '../../src/games/roulette/wheel.js';
 import { buildStrip, createReels } from '../../src/games/slots/reels.js';
-import { busFor } from '../../src/content/items/index.js';
+import { busFor, itemsFor } from '../../src/content/items/index.js';
 import { MOODS, walkOutChance, walkRules, walkChance, walkChoice, pairOdds } from '../../src/run/walkout.js';
 
 export const BOTS = ['random', 'casual', 'skilled', 'expert'];
@@ -274,4 +276,40 @@ export function setteEMezzo(bot, sessions, { rules = {}, peek = false, hands = 8
     if (s.net > 0) ahead++; else if (s.net === 0) even++;
   }
   return { edge: net / action, ahead: ahead / sessions, even: even / sessions };
+}
+
+// ---------- Three Card Poker (floor) ----------
+
+/**
+ * Floor poker: return per Ante over `sessions` ten-hand sessions at a $100 minimum, flat
+ * minimum Antes. `items`: owned entries ({ id }), set up and hooked as at a run table.
+ * Returns { perAnte, perWagered, pairPlus (share of hands with Pair Plus on), folds }.
+ */
+export function pokerEdge(bot, sessions, { items = [], seed = 'sim' } = {}) {
+  const rng = createRng(`${seed}:poker:${bot}:${items.map((e) => e.id).join(',')}`);
+  const stream = rng.stream('bot');
+  const hooks = busFor(items, 'poker');
+  const table = { game: 'poker', minimum: MIN, maximum: MIN * 50, markers: 0 };
+  const env = { rng, hooks, run: { act: 1, heat: 0 }, table };
+  let net = 0; let action = 0; let hands = 0; let pp = 0; let folds = 0;
+  for (let i = 0; i < sessions; i++) {
+    const cfg = { bankroll: BIG, minimum: MIN, maximum: MIN * 50, rounds: 10, minRounds: 10, rules: {}, shoeCards: [], charges: {} };
+    for (const it of itemsFor(items, 'poker')) it.setup?.(cfg, it);
+    const s = pk.createSession(cfg);
+    hooks.fire('session:start', { session: s, run: env.run, table, rng, note: () => {} });
+    while (!pk.isOver(s)) {
+      const before = s.roundsPlayed;
+      do {
+        const legal = pk.legalActions(s);
+        let a = pkBots[bot](s, legal, stream);
+        if (a.type === 'bet') a = { ...a, amount: MIN, pairPlus: a.pairPlus ? MIN : 0 };
+        const ev = pk.apply(s, a, env);
+        for (const e of ev) if (e.type === 'settle') { if (e.pairPlus) pp++; if (e.result === 'fold') folds++; }
+      } while (s.roundsPlayed === before && !pk.isOver(s));
+      hands++;
+    }
+    net += s.net;
+    action += s.action;
+  }
+  return { perAnte: net / hands / MIN, perWagered: net / action, pairPlus: pp / hands, folds: folds / hands };
 }

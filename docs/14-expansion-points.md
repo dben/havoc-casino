@@ -56,7 +56,9 @@ M1 keeps each game's items in one file, `src/content/items/<game>.js`. Split a f
 | Slots symbols | `reel-symbols.js` | `slots:strips`, `slots:lines` |
 | Slots grid and line items | `reel-kit.js` | `slots:strips` (grid size, pattern lines) |
 
-New games bring their own rig item file.
+New games bring their own rig item file (Three Card Poker: `poker.js`).
+
+**One item, two games.** An item plays at another game when `appliesTo` says so: a `twin` takes a Shoe Card to Gaetano's table, a `poker` field (true, or the poker text) takes it to Three Card Poker. Hooks that differ between games branch on `session.game`. `forGame(item, game)` decides map weights, rewards and shop stock the same way.
 
 ### Active abilities (Moves, Chips, Controls)
 
@@ -89,9 +91,9 @@ Each game is a module under `src/games/<name>/` that follows one contract:
 | `policies.js` | Sim bot policies for Random, Casual, Skilled, Expert |
 | `content/` | Rig items, abilities, quirks, bounties for this game |
 
-Registering a game adds it to the map's game weights and the collection.
+Registering a game adds it to the map's game weights and the collection. As built for poker: `ENGINES` and `GAME_NAMES` in `economy.js` and `freeplay.js`, `GAMES`, `GAME_BASE` and `GAME_MIN` in `map.js`, `SESSION`, the shop's game list, quirks and bounties, a screen in `TABLES` (run) and `SCREENS` (main), the Collection tab, a venue icon, `roundStake` in `stakes.js`, and the run bot's `BOTS` and `sized()`.
 
-**Planned order:** Craps, Three Card Poker, Baccarat, Big Six, Keno, Video Poker (see [07](07-more-games.md)).
+**Planned order:** Craps, Baccarat, Big Six, Keno, Video Poker (see [07](07-more-games.md)).
 
 ### Slot machines
 

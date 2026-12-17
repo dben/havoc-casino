@@ -19,7 +19,7 @@ export const FAVORS = [
   },
   {
     id: 'lucky_table', name: 'Lucky Table',
-    when: 'Your next table plays a friendly rule: surrender and double after split at blackjack, La Partage at roulette, wins ×1.1 at slots.',
+    when: 'Your next table plays a friendly rule: surrender and double after split at blackjack, La Partage at roulette, wins ×1.1 at slots, dealers qualify with Jack-high at poker.',
     cost: 'Gaetano takes 10% of that table\'s winnings, rounded up.',
   },
   {

@@ -10,7 +10,7 @@ You have until dawn to turn $10k into enough to buy your house back.
 
 ## One-line pitch
 
-Slay the Spire's route-picking and Balatro's build-crafting, applied to blackjack, roulette and slots, where every upgrade is a way to cheat the house.
+Slay the Spire's route-picking and Balatro's build-crafting, applied to blackjack, roulette, slots and Three Card Poker, where every upgrade is a way to cheat the house.
 
 ## Design pillars
 

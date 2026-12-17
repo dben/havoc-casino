@@ -32,11 +32,18 @@ export const blackjackItems = [
     rarity: 'common',
     tags: ['blackjack'],
     unlock: 'start',
+    poker: 'one dealer card shows on 10% of hands',
     hooks: {
       'bj:deal': ({ session, rng, note }) => {
         if (rng.stream('items').next() < 0.1) {
           session.holeShown = true;
           note('The dealer flashes the hole card.', "Dealer's Friend");
+        }
+      },
+      'poker:deal': ({ session, rng, note }) => {
+        if (rng.stream('items').next() < 0.1) {
+          session.shown[0] = true;
+          note('The dealer flashes a card.', "Dealer's Friend");
         }
       },
     },
@@ -90,6 +97,7 @@ export const blackjackItems = [
     rarity: 'common',
     tags: ['blackjack'],
     unlock: 'start',
+    poker: true,
     card: { rank: 'A', suit: 'D' },
     twin: { rank: 1, suit: 'denari', name: "Asso d'Oro", metal: 'gold' },
     setup: shoeCard('A', 'D', 'gilded_ace'),
@@ -106,6 +114,7 @@ export const blackjackItems = [
     rarity: 'common',
     tags: ['blackjack'],
     unlock: 'start',
+    poker: true,
     card: { rank: '10', suit: 'S' },
     twin: { rank: 7, suit: 'denari', name: 'Sette Bello', metal: 'silver' },
     setup: shoeCard('10', 'S', 'silver_ten'),
@@ -122,13 +131,18 @@ export const blackjackItems = [
     rarity: 'common',
     tags: ['blackjack'],
     unlock: 'feat:three_card_21',
+    poker: 'three 7s, this one included, pay Pair Plus twice',
     card: { rank: '7', suit: 'H' },
     twin: { rank: 7, suit: 'coppe', name: 'Sette di Coppe', metal: 'gold', text: 'a two-card 7½ holding it pays 4 to 1' },
     setup: shoeCard('7', 'H', 'lucky_seven'),
     hooks: {
-      'payout:base': ({ hand, payout, session, kind }) => {
+      'payout:base': ({ hand, payout, session, kind, parts }) => {
         if (session?.game === 'settemezzo') {
           if (kind === 'natural' && has(hand, 'lucky_seven')) payout.base = Math.max(payout.base, hand.bet * 4);
+          return;
+        }
+        if (session?.game === 'poker') {
+          if (parts?.pairPlus && hand.cards.filter((c) => c.rank === '7').length >= 3 && has(hand, 'lucky_seven')) payout.base += parts.pairPlus;
           return;
         }
         const sevens = hand?.cards.filter((c) => c.rank === '7').length ?? 0;
@@ -147,6 +161,7 @@ export const blackjackItems = [
     rarity: 'common',
     tags: ['blackjack'],
     unlock: 'start',
+    poker: "see one of the dealer's three cards before you Play or Fold",
     charges: 2,
     setup: (cfg) => { cfg.charges.peek = (cfg.charges.peek ?? 0) + 2; },
   },
@@ -159,6 +174,7 @@ export const blackjackItems = [
     rarity: 'common',
     tags: ['blackjack'],
     unlock: 'start',
+    poker: 'spend both uses to swap one of your cards for the next card in the deck',
     charges: 2,
     setup: (cfg) => { cfg.charges.burn = (cfg.charges.burn ?? 0) + 2; },
   },
@@ -173,6 +189,7 @@ export const blackjackItems = [
     rarity: 'common',
     tags: ['blackjack'],
     unlock: 'start',
+    poker: 'Play with Queen-6-4 or better',
   },
   {
     id: 'count_book',
@@ -194,6 +211,7 @@ export const blackjackItems = [
     rarity: 'rare',
     tags: ['blackjack'],
     unlock: 'feat:clean_sal',
+    poker: true,
     hooks: {
       'session:start': ({ session }) => {
         for (const k of Object.keys(session.charges)) if (session.charges[k] > 0) session.charges[k] += 1;
@@ -231,6 +249,7 @@ export const blackjackItems = [
     rarity: 'common',
     tags: ['blackjack'],
     unlock: 'start',
+    poker: true,
     card: { rank: 'Q', suit: 'C' },
     twin: { rank: 'F', suit: 'spade', name: 'Fante di Ferro', metal: 'iron' },
     setup: shoeCard('Q', 'C', 'iron_queen'),
@@ -247,6 +266,7 @@ export const blackjackItems = [
     rarity: 'uncommon',
     tags: ['blackjack'],
     unlock: 'start',
+    poker: true,
     card: { rank: 'K', suit: 'H' },
     twin: { rank: 'R', suit: 'coppe', name: 'Re di Coppe', metal: 'gold' },
     setup: shoeCard('K', 'H', 'golden_king'),
@@ -267,6 +287,7 @@ export const blackjackItems = [
     rarity: 'legendary',
     tags: ['blackjack', 'legendary'],
     unlock: 'introductions',
+    poker: true,
     card: { rank: 'A', suit: 'S' },
     twin: { rank: 1, suit: 'spade', name: "L'Asso del Diavolo", metal: 'legend', wild: true, text: 'wild, and the same ×2 Mult' },
     setup: shoeCard('A', 'S', 'devils_ace'),
@@ -283,11 +304,16 @@ export const blackjackItems = [
     rarity: 'legendary',
     tags: ['blackjack', 'legendary'],
     unlock: 'feat:scrammed',
+    poker: 'a hand holding it that loses to a qualifying dealer gets the Play bet back',
     card: { rank: '7', suit: 'C' },
     twin: { rank: 7, suit: 'bastoni', name: 'Il Sette di Stan', metal: 'legend' },
     setup: shoeCard('7', 'C', 'stans_seven'),
     hooks: {
-      'bet:lost': ({ hand, bet, refund }) => { if (hand?.result === 'bust' && has(hand, 'stans_seven')) refund(bet.amount, "Stan's Lucky Seven"); },
+      'bet:lost': ({ hand, bet, refund, session }) => {
+        if (!has(hand, 'stans_seven')) return;
+        if (session?.game === 'poker') refund(session.bets.play, "Stan's Lucky Seven");
+        else if (hand.result === 'bust') refund(bet.amount, "Stan's Lucky Seven");
+      },
     },
   },
   {
@@ -299,6 +325,7 @@ export const blackjackItems = [
     rarity: 'legendary',
     tags: ['blackjack', 'legendary'],
     unlock: 'boss:sal:clean',
+    poker: "when it's dealt, one of the dealer's cards is face up",
     card: { rank: 'Q', suit: 'D' },
     twin: { rank: 'F', suit: 'coppe', name: 'Il Fante Segnato', metal: 'legend', text: "when it's dealt or drawn, Gaetano's card is face up" },
     setup: shoeCard('Q', 'D', 'marked_queen'),
@@ -308,6 +335,12 @@ export const blackjackItems = [
           session.holeShown = true;
           note('The marked Queen: the hole card is face up.', "Sal's Marked Queen");
         }
+      },
+      'poker:deal': ({ session, note }) => {
+        const i = session.dealer.findIndex((c) => c.sc === 'marked_queen');
+        if (i < 0 && !session.hand.some((c) => c.sc === 'marked_queen')) return;
+        session.shown[Math.max(0, i)] = true;
+        note("The marked Queen: one of the dealer's cards is face up.", "Sal's Marked Queen");
       },
       'sm:deal': ({ session, note }) => {
         if ([...session.hand, ...session.banker].some((c) => c.sc === 'marked_queen') && !session.peeked) {
@@ -332,6 +365,7 @@ export const blackjackItems = [
     rarity: 'legendary',
     tags: ['blackjack', 'legendary'],
     unlock: 'boss:valentina',
+    poker: true,
     card: { rank: 'Q', suit: 'S' },
     twin: { rank: 'C', suit: 'spade', name: 'La Regina Nera', metal: 'legend' },
     setup: shoeCard('Q', 'S', 'black_queen'),
@@ -351,6 +385,7 @@ export const blackjackItems = [
     rarity: 'legendary',
     tags: ['blackjack', 'legendary'],
     unlock: 'feat:home_again',
+    poker: 'wild, whatever makes your best hand',
     card: { rank: 'K', suit: 'S', wild: true },
     twin: { rank: 'R', suit: 'bastoni', name: 'La Matta Nera', metal: 'legend', wild: true },
     setup: shoeCard('K', 'S', 'la_matta_nera', { wild: true }),

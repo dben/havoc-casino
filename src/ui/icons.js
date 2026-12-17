@@ -31,6 +31,7 @@ const bills = tilt(box(2,7,28,18,mint) + box(5,10,22,12,'#289757') + disc(16,16,
 
 const venues = {
   blackjack: card('A'), roulette: wheel, slots: slot,
+  poker: tilt(box(3, 6, 16, 22, cream), -18) + tilt(box(13, 4, 16, 22, cream) + text('3', red, 13, 21, 19), 14),
   encounter: text('?',cream,29,16,26), bar: martini, booth: hat, offer: hat, cage: bills, boss: crown,
   shop: box(5,10,22,18,red) + path('M11 11V8a5 5 0 0 1 10 0V11','none',cream,2) + text('♦',cream,16,16,24),
   walkout: box(6,3,20,26,gold) + box(9,6,14,21,ink) + path('M13 16H30M24 10L30 16 24 22','none',cream,3),
@@ -115,6 +116,12 @@ export const itemArt = {
   strategy_card: box(4,3,24,26,cream)+path('M6 10H26M6 16H26M6 22H26M12 5V28M20 5V28','none','#27866c',2),
   count_book: box(6,3,21,26,violet)+path('M9 4V28','none',ink,2)+text('+3',cream,11,18,15)+path('M12 20V26M15 20V26M18 20V26M21 20V26M11 25L23 21','none',cream,1.5),
   card_mechanic: fan,
+  // Three Card Poker: a pair, a flush pin, a thin deck, a low bar, a crown.
+  fat_pairs: card('9')+tilt(card('9',gold,ink),24),
+  flush_pin: disc(16,16,12,gold)+text('♥',red,16,16,22),
+  stripped_deck: box(7,5,18,24,cream)+box(10,3,18,24,cream)+text('2',ink,11,19,15)+path('M11 24L27 6','none',red,2.5),
+  low_bar: path('M3 22H29','none',gold,4)+card('J',cream,ink),
+  triple_crown: path('M4 10L10 16 16 6 22 16 28 10 25 24H7Z',gold)+text('3',ink,9,16,22),
   surrender_flag: path('M6 3V30','none',gold,3)+path('M7 5Q12 1 19 5T30 5L28 19Q23 23 16 19T7 19Z',cream),
   soft_touch: glove(cream),
   iron_queen: card('Q',silver,ink),

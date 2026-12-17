@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createRng } from '../src/core/rng.js';
-import { generateMap, minTablesOnPaths, isTable, GAMES, ROWS } from '../src/run/map.js';
+import { generateMap, minTablesOnPaths, isTable, GAMES, GAME_MIN, ROWS } from '../src/run/map.js';
 import { createRun } from '../src/run/run.js';
 import { ENGINES, nodeMinimum, compTier, rollRewards, HEAT, CAUGHT, clockLabel, rowClock } from '../src/run/economy.js';
 import { ITEM_BY_ID } from '../src/content/items/index.js';
@@ -79,11 +79,11 @@ describe('act map', () => {
     }
   });
 
-  it('keeps the constraints: 4+ tables per path, each game twice, no High Roller before row 4', () => {
+  it('keeps the constraints: 4+ tables per path, each game its minimum, no High Roller before row 4', () => {
     for (const m of maps) {
       expect(minTablesOnPaths(m)).toBeGreaterThanOrEqual(4);
       const tables = Object.values(m.nodes).filter(isTable);
-      for (const g of GAMES) expect(tables.filter((n) => n.game === g).length).toBeGreaterThanOrEqual(2);
+      for (const g of GAMES) expect(tables.filter((n) => n.game === g).length).toBeGreaterThanOrEqual(GAME_MIN[g]);
       for (const n of Object.values(m.nodes)) if (n.type === 'highroller') expect(n.row).toBeGreaterThanOrEqual(4);
     }
   });

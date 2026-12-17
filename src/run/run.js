@@ -677,6 +677,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (game === 'roulette' && regular && book('big_board')) base.rules.straightMaxShare = 0.03;
     if (game === 'roulette' && S.node?.croupier) Object.assign(base, { bias: S.node.croupier.bias, board: S.node.croupier.board });
     if (game === 'settemezzo') base.mazzoCards = [];
+    if (game === 'poker') Object.assign(base, { rules: {}, shoeCards: [], charges: {} });
+    if (game === 'poker' && S.node?.lucky) base.rules.qualify = 11;
     if (game === 'slots') Object.assign(base, { machine: S.node?.machine ?? 'standard', extraLines: [], stripAdds: { ...S.trims }, middleAdds: {}, nudges: 0, holds: 0 });
     if (game === 'slots') {
       if (book('v_line')) base.extraLines.push('v');
@@ -1379,7 +1381,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
 
   function recharge(s) {
     const cfg = configFor(s.game);
-    if (s.game === 'blackjack') s.charges = { peek: 0, burn: 0, ...cfg.charges };
+    if (s.game === 'blackjack' || s.game === 'poker') s.charges = { peek: 0, burn: 0, ...cfg.charges };
     if (s.game === 'roulette') s.charges = { ...cfg.chips };
     if (s.game === 'slots') s.charges = { nudge: cfg.nudges, hold: cfg.holds };
   }

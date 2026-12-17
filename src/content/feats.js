@@ -118,6 +118,31 @@ export const feats = [
     },
   },
 
+  // ---------- Three Card Poker ----------
+  {
+    id: 'flush_hour', name: 'Flush Hour', hint: 'Play three flushes or better at Three Card Poker in one night.',
+    unlocks: ['flush_pin'], trigger: 'round',
+    check: ({ game, events, track }) => {
+      if (game !== 'poker') return false;
+      for (const e of settles(events)) if (e.result !== 'fold' && e.category !== 'high' && e.category !== 'pair') track.flushes = (track.flushes ?? 0) + 1;
+      return (track.flushes ?? 0) >= 3;
+    },
+  },
+  {
+    id: 'no_qualify', name: 'Nothing Doing', hint: 'The poker dealer fails to qualify three hands in a row.',
+    unlocks: ['low_bar'], trigger: 'round',
+    check: ({ game, events, track }) => {
+      if (game !== 'poker') return false;
+      for (const e of settles(events)) track.noQualify = e.qualified ? 0 : (track.noQualify ?? 0) + 1;
+      return (track.noQualify ?? 0) >= 3;
+    },
+  },
+  {
+    id: 'trips', name: 'Trips', hint: 'Get three of a kind at Three Card Poker.',
+    unlocks: ['triple_crown'], trigger: 'round',
+    check: ({ game, events }) => game === 'poker' && settles(events).some((e) => e.category === 'trips'),
+  },
+
   // ---------- Any game ----------
   {
     id: 'big_round', name: 'The Big One', hint: `Win ${BIG_WIN}× the table minimum in one round.`,

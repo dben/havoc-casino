@@ -4,7 +4,7 @@ import { h } from './dom.js';
 import { portraitImage } from './portrait.js';
 import { SUIT_GLYPH, isRed } from '../games/blackjack/cards.js';
 import { formatMoney } from '../core/money.js';
-import { ITEM_BY_ID, FAMILY_LABEL } from '../content/items/index.js';
+import { ITEM_BY_ID, FAMILY_LABEL, pokerLine } from '../content/items/index.js';
 
 export const btn = (label, props = {}) => h('button', { ...props, class: `btn bevel-out ${props.class ?? ''}` }, label);
 
@@ -130,7 +130,7 @@ export function itemList(items, title = 'Items') {
   return h('div', { class: 'panel bevel-out col item-list' },
     h('h3', {}, title),
     items.length
-      ? items.map((it) => h('div', { class: 'item-row', title: `${FAMILY_LABEL[it.family] ?? ''}: ${it.text}` },
+      ? items.map((it) => h('div', { class: 'item-row', title: `${FAMILY_LABEL[it.family] ?? ''}: ${it.text}${pokerLine(it) ? ' ' + pokerLine(it) : ''}` },
         itemIcon(it.id, RARITY_COLOR[it.rarity], 18), h('span', {}, it.name,
           it.id === 'grudge' && it.state?.bank ? ` +${formatMoney(it.state.bank)} · bet over ${formatMoney(it.state.bar ?? 0)}` :
           it.id === 'last_laugh' && it.state?.down ? ' ≤' + formatMoney(Math.floor(it.state.down / 2)) : '')))

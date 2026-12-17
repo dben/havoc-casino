@@ -54,6 +54,15 @@ export const bounties = [
     t.run = e.paid > 0 ? (t.run ?? 0) + 1 : 0;
     return t.run >= 3;
   } },
+  { id: 'pk_streak', game: 'poker', text: 'Win 3 hands in a row', check: streak(3) },
+  {
+    id: 'pk_straight', game: 'poker', text: 'Play a straight or better',
+    check: (t, events) => events.some((e) => e.type === 'settle' && e.result !== 'fold' && ['straight', 'trips', 'straightFlush'].includes(e.category)),
+  },
+  {
+    id: 'pk_pairplus', game: 'poker', text: 'Win Pair Plus with a flush or better',
+    check: (t, events) => events.some((e) => e.type === 'settle' && e.pairPlusWon > 0 && e.category !== 'pair'),
+  },
 ];
 
 export const BOUNTY_BY_ID = Object.fromEntries(bounties.map((b) => [b.id, b]));

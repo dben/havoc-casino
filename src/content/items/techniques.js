@@ -38,9 +38,14 @@ export const techniques = [
     rarity: 'uncommon',
     tags: ['blackjack'],
     unlock: 'build:sharp',
+    poker: "+0.5 Mult on a win for each of the dealer's cards you saw before deciding",
     hooks: {
       'payout:mult': ({ session, hand, payout }) => {
         if (!hand) return;
+        if (session.game === 'poker') {
+          if (hand.seen) addMult(payout, 0.5 * hand.seen, `Cold Read (${hand.seen} seen)`);
+          return;
+        }
         if (session.peeked || session.holeShown) addMult(payout, 0.5, 'Cold Read (hole card)');
         if (hand.seen) addMult(payout, 0.5 * hand.seen, `Cold Read (${hand.seen} seen)`);
       },

@@ -18,6 +18,7 @@ const TABS = [
   { id: 'blackjack', label: 'Blackjack', items: () => ITEMS.filter((it) => it.game === 'blackjack') },
   { id: 'roulette', label: 'Roulette', items: () => ITEMS.filter((it) => it.game === 'roulette') },
   { id: 'slots', label: 'Slots', items: () => ITEMS.filter((it) => it.game === 'slots') },
+  { id: 'poker', label: 'Poker', items: () => ITEMS.filter((it) => it.game === 'poker') },
   { id: 'drinks', label: 'Drinks', items: () => drinks },
   { id: 'feats', label: 'Feats' },
   { id: 'suckers', label: 'Suckers' },

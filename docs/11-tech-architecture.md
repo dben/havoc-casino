@@ -55,7 +55,7 @@ src/
     blackjack/cards.js    ✓ deck, shoe, hand values
     roulette/wheel.js     ✓ pockets, weights, spin
     slots/reels.js        ✓ strips and any-size grids
-    <game>/engine.js      ✓ rules and resolution (contract in docs/14): blackjack, roulette, slots, inbetween, settemezzo, threecard
+    <game>/engine.js      ✓ rules and resolution (contract in docs/14): blackjack, roulette, slots, poker (floor), inbetween, settemezzo, threecard (Back Office)
     <game>/policies.js    ✓ sim bots: Random, Casual, Skilled, Expert
     blackjack/advice.js   ✓ blunder warnings and the Strategy Card chart
     threecard/table.js    ✓ exact hand odds in 100 buckets for the Back Office fold solver (generated)
@@ -78,7 +78,7 @@ src/
     widgets.js            ✓ buttons, plaques, cards, chips, slot symbols, dialogs, item receipts
     table.js              ✓ shared table plumbing: sitting down, session-over dialog
     settings.js           ✓ player settings (blunder warnings)
-    screens/              ✓ title, freeplay, blackjack, roulette, slots, run (dispatches by run screen)
+    screens/              ✓ title, freeplay, blackjack, roulette, slots, poker, settemezzo, run (dispatches by run screen)
     run/                  ✓ run screens: start (shrine, offer, act end, ending), map, nodes
                             (reward, encounter, bar, shop, booth), office (Back Office, Walk Out)
     styles/base.css       ✓ frame, console bar, thin bevels, felt, plaques

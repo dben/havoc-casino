@@ -6,15 +6,16 @@ import { charms } from '../charms.js';
 import { blackjackItems } from './blackjack.js';
 import { rouletteItems } from './roulette.js';
 import { slotsItems } from './slots.js';
+import { pokerItems } from './poker.js';
 import { createHookBus } from '../../core/hooks.js';
 
-export const ITEMS = [...charms, ...blackjackItems, ...rouletteItems, ...slotsItems, ...techniques, ...stakes];
+export const ITEMS = [...charms, ...blackjackItems, ...rouletteItems, ...slotsItems, ...pokerItems, ...techniques, ...stakes];
 export const ITEM_BY_ID = Object.fromEntries(ITEMS.map((it) => [it.id, it]));
 
 export const FAMILY_LABEL = {
   charm: 'Charm', shoe: 'Shoe Card', move: 'Move', aid: 'Aid',
   pocket: 'Wheel mod', chip: 'Chip',
-  control: 'Control', grid: 'Reel kit', mult: 'Multiplier',
+  control: 'Control', grid: 'Reel kit', mult: 'Multiplier', deck: 'Deck edit',
 };
 
 /** Hook layer by family (docs/11-tech-architecture.md): charms first, then rig items. */
@@ -32,8 +33,15 @@ export function instantiate(entry) {
   return { ...def, params: entry.params, state: entry.state };
 }
 
-/** Items that apply at a table: its game's and any-game items. Cards with an Italian twin also play at Gaetano's table. */
-export const appliesTo = (it, game) => it.game === game || it.game === 'any' || (game === 'settemezzo' && !!it.twin);
+/**
+ * Items that apply at a table: its game's and any-game items. Cards with an Italian twin also
+ * play at Gaetano's table, and items with a `poker` version play at Three Card Poker.
+ */
+export const appliesTo = (it, game) => it.game === game || it.game === 'any' || (game === 'settemezzo' && !!it.twin) || (game === 'poker' && !!it.poker);
+/** Does this item count toward a game (map weights, rewards, shop)? Its own game, or poker for the shared deck. */
+export const forGame = (it, game) => it.game === game || (game === 'poker' && !!it.poker);
+/** The item's line for the poker table, or null. */
+export const pokerLine = (it) => (it.poker ? `At poker: ${it.poker === true ? 'same effect' : it.poker}.` : null);
 export const itemsFor = (owned, game) => owned.map(instantiate).filter((it) => appliesTo(it, game));
 /** A card item's Italian face for the mazzo: { rank, suit, sc, wild?, metal }. */
 export const mazzoCard = (it) => ({ rank: it.twin.rank, suit: it.twin.suit, sc: it.id, metal: it.twin.metal, ...(it.twin.wild ? { wild: true } : {}) });
