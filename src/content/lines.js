@@ -257,6 +257,17 @@ export const LINES = {
       '"These are on me. Mostly." The dealers behind him are all wearing his pinky ring.',
     ],
   },
+  luckyLady: {
+    slots: [
+      '"This little guy is my secret charm!"',
+      '"One more pull, and then a nap."',
+      '"Grandma is going to win big tonight!"',
+      '"He likes the bells. Don\'t you, sweetheart?"',
+      '"My granddaughter thinks he\'s ugly. What does she know?"',
+      '"I told my daughter I\'d be home by supper. Oops!"',
+      '"Oh, listen to those reels sing!"',
+    ],
+  },
   // Past suckers (docs/10-gaetano-and-story.md, "Former players"), by how their night ended.
   former: {
     busted: [

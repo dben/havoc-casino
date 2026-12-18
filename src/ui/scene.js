@@ -21,7 +21,7 @@ export function sceneOverlay(scene, ctx, onDone) {
   const count = h('span', { class: 'scene-count small' });
   const next = h('button', { class: 'btn bevel-out scene-next' }, 'Next ▸');
   const skip = h('button', { class: 'btn bevel-out tiny scene-skip' }, 'Skip');
-  const box = h('div', { class: 'scene-box panel bevel-out', role: 'dialog', 'aria-label': scene.title, tabindex: '-1' },
+  const box = h('div', { class: 'scene-box panel bevel-out', role: 'dialog', 'aria-modal': 'true', 'aria-label': scene.title, tabindex: '-1' },
     portraitBox,
     h('div', { class: 'col grow scene-body' },
       name, text,
@@ -64,7 +64,7 @@ export function sceneOverlay(scene, ctx, onDone) {
 
   function onKey(e) {
     if (!root.isConnected) return document.removeEventListener('keydown', onKey, true);
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); advance(); }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); if (e.target === skip) finish(); else advance(); }
     if (e.key === 'Escape') { e.preventDefault(); finish(); }
     return undefined;
   }

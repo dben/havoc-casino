@@ -63,6 +63,14 @@
     "stage-4": "img/bg/backroom-stage4.jpg",
     "stage-5": "img/bg/backroom-stage5.jpg"
   },
+  "bg.penthouse": {
+    "default": "img/bg/penthouse.jpg",
+    "stage-1": "img/bg/penthouse-stage1.jpg",
+    "stage-2": "img/bg/penthouse-stage2.jpg",
+    "stage-3": "img/bg/penthouse-stage3.jpg",
+    "stage-4": "img/bg/penthouse-stage4.jpg",
+    "stage-5": "img/bg/penthouse-stage5.jpg"
+  },
   "bg.bar": {
     "default": "img/bg/bar.jpg",
     "stage-1": "img/bg/bar-stage1.jpg",
@@ -95,6 +103,14 @@
     "stage-4": "img/bg/settemezzo-stage4.jpg",
     "stage-5": "img/bg/settemezzo-stage5.jpg"
   },
+  "bg.penthouseSettemezzo": {
+    "default": "img/bg/penthouse-settemezzo.jpg",
+    "stage-1": "img/bg/penthouse-settemezzo-stage1.jpg",
+    "stage-2": "img/bg/penthouse-settemezzo-stage2.jpg",
+    "stage-3": "img/bg/penthouse-settemezzo-stage3.jpg",
+    "stage-4": "img/bg/penthouse-settemezzo-stage4.jpg",
+    "stage-5": "img/bg/penthouse-settemezzo-stage5.jpg"
+  },
   "bg.blackjack": {
     "default": "img/bg/blackjack.jpg",
     "stage-1": "img/bg/blackjack-stage1.jpg",
@@ -119,6 +135,18 @@
     "stage-4": "img/bg/walkout-stage4.jpg",
     "stage-5": "img/bg/walkout-stage5.jpg"
   },
+  "venue.blackjack": { "default": "img/venues/blackjack.webp" },
+  "venue.roulette": { "default": "img/venues/roulette.webp" },
+  "venue.slots": { "default": "img/venues/slots.webp" },
+  "venue.poker": { "default": "img/venues/poker.webp" },
+  "venue.encounter": { "default": "img/venues/encounter.webp" },
+  "venue.bar": { "default": "img/venues/bar.webp" },
+  "venue.booth": { "default": "img/venues/booth.webp" },
+  "venue.cage": { "default": "img/venues/cage.webp" },
+  "venue.boss": { "default": "img/venues/boss.webp" },
+  "venue.shop": { "default": "img/venues/shop.webp" },
+  "venue.walkout": { "default": "img/venues/walkout.webp" },
+  "venue.star": { "default": "img/venues/star.webp" },
   "card.jack": { "default": "img/cards/jack.webp" },
   "card.queen": { "default": "img/cards/queen.webp" },
   "card.king": { "default": "img/cards/king.webp" },

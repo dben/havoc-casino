@@ -6,12 +6,16 @@ import { sfx } from '../sound.js';
 import { h } from '../dom.js';
 import { plaque, btn, symbolSVG, money, receiptLines } from '../widgets.js';
 import { asset } from '../../assets/assets.js';
-import { MACHINES, machinePaytable, stripCounts, gridFromStops, evaluateGrid, lineBetOptions, defaultLines, FREE_SPINS, canStash, canSwap } from '../../games/slots/engine.js';
+import { ACT_BG } from '../../run/economy.js';
+import { MACHINES, machinePaytable, stripCounts, gridFromStops, evaluateGrid, slotPayout, lineBetOptions, defaultLines, FREE_SPINS, canStash, canSwap } from '../../games/slots/engine.js';
 import { createReels, buildStrip, spinGrid } from '../../games/slots/reels.js';
-import { createRng } from '../../core/rng.js';
+import { createRng, hashSeed } from '../../core/rng.js';
+import { say } from '../../content/lines.js';
 import { tableRail, cheatLabel, cheatTitle, seat, sessionOver, roundLabel, leaveLabel, leaveTitle } from '../table.js';
 
 const GAME = 'slots';
+const CAB_CENTER = 170;
+const CAB_SPACING = 526;
 const LOOK = {
   luckySevens: { name: 'LUCKY SEVENS', tagline: 'TWO SEVENS ON EVERY REEL', c: 'var(--neon-2)' },
   fruitStand: { name: 'FRUIT STAND', tagline: 'FRUIT PAYS DOUBLE', c: '#ffe14a' },
@@ -123,8 +127,8 @@ function lineTabs(lines, side) {
     tabs.map(([n, ty]) => h('div', { class: 'line-tab', style: { top: `${ty + 4}px`, background: LINE_COLOR[n] } }, String(n))));
 }
 
-function led(label, value, digits, counter) {
-  return h('div', { class: 'meter' },
+function led(label, value, digits, counter, title) {
+  return h('div', { class: 'meter', title },
     h('div', { class: 'led' }, h('span', { class: 'ghost' }, '8'.repeat(digits)), h('span', { class: 'val', 'data-led': counter, 'data-balance': counter === 'credits' }, String(value))),
     h('label', {}, label));
 }
@@ -239,7 +243,8 @@ export default {
   title: 'Slots — Free Play',
   render(ctx) {
     const { fp, refresh, go } = ctx;
-    const root = h('div', { class: 'screen', style: { background: '#000' } });
+    const floor = fp.mode === 'run' && fp.state.run.act === 4 ? ACT_BG[4] : 'bg.lobby';
+    const root = h('div', { class: 'screen slot-screen', style: { background: '#000' } });
     let s = null;
     let lineBet = 0;
     let holdMode = false;
@@ -247,7 +252,6 @@ export default {
     let held = new Set();
     let binMode = null; // 'stash' or 'swap' while picking a symbol for the Parts Bin
     let lastWins = null; // { wins, lit: Set of line indexes }
-    let paid = 0;
     let msg = null;
     let dialog = null;
 
@@ -273,7 +277,7 @@ export default {
     }
 
     function finished(summary) {
-      dialog = sessionOver(ctx, summary, () => { dialog = null; lastWins = null; paid = 0; sitDown(); draw(); });
+      dialog = sessionOver(ctx, summary, () => { dialog = null; lastWins = null; sitDown(); draw(); });
     }
 
     function result(r) {
@@ -286,7 +290,6 @@ export default {
         if (e.type === 'pull' && e.free) parts.push('Free spin.');
         if (e.type === 'settle') {
           lastWins = { wins: e.wins, lit: new Set(e.wins.map((w) => w.line)) };
-          paid = e.paid;
           if (e.paid > 0) {
             parts.push(`${e.wins.length} line${e.wins.length > 1 ? 's pay' : ' pays'} ${money(e.paid)}.`);
             tone = 'win';
@@ -300,9 +303,9 @@ export default {
       }
       if (s.phase === 'adjust') {
         const pre = evaluateGrid(s.grid, s.lines, s.paytable);
+        const { linePay, jackpot } = slotPayout(s, pre);
         lastWins = { wins: pre.wins, lit: new Set(pre.wins.map((w) => w.line)) };
-        paid = 0;
-        parts.push(`Pays ${money(pre.pays * s.lineBet)} as it stands.`);
+        parts.push(`Pays ${money(linePay + (jackpot ?? 0))} as it stands.`);
       }
       return { text: parts.join(' '), tone, receipt: receiptLines(r.log) };
     }
@@ -311,6 +314,7 @@ export default {
     async function act(action, lead = null) {
       const before = [...s.stops];
       const bankroll = s.bankroll;
+      const previousPayout = s.phase === 'adjust' ? slotPayout(s) : null;
       const spot = (selector) => point(root, root.querySelector('.slot-cab:not(.neighbor) ' + selector));
       if (action.type === 'pull' && !s.freeSpins) {
         flyChips(root, action.lineBet * s.lines.length, spot('[data-led="credits"]'), spot('.bill-slot'));
@@ -327,8 +331,9 @@ export default {
       else if (s.phase === 'bet') fixBet();
       draw();
       const settled = r.events.find((event) => event.type === 'settle');
-      settleCash(root, bankroll, s.bankroll, settled?.net, settled?.paid);
-      if (settled?.paid) flyChips(root, paid, spot('.cab-tray'), spot('[data-led="credits"]'));
+      const beforePaid = settled && previousPayout ? previousPayout.linePay + (previousPayout.jackpot ?? 0) : 0;
+      settleCash(root, bankroll, s.bankroll, settled?.net, settled?.paid, beforePaid);
+      if (settled?.paid) flyChips(root, settled.paid, spot('.cab-tray'), spot('[data-led="credits"]'));
       if (settled?.net > 0 || r.events.some((e) => e.type === 'freeSpins')) {
         sfx('ding', { big: (settled?.wins?.length ?? 0) >= 3 || r.events.some((e) => e.type === 'freeSpins') });
       }
@@ -363,24 +368,51 @@ export default {
       return spin(first);
     }
 
-    function switchMachine(id) {
+    async function switchMachine(target, direction) {
+      if (root.inert) return;
       if (!fp.canSwitch()) {
         msg = { text: fp.mode === 'run' ? 'You can only switch machines before your first pull.' : 'Finish this pull first.' };
         return draw();
       }
-      fp.switchMachine(id);
+      const strip = root.querySelector('.slot-bank');
+      const incoming = strip?.querySelector(`[data-side="${direction}"]`);
+      const outgoing = strip?.querySelector('.slot-cab:not(.neighbor)');
+      const neighborFilter = incoming && getComputedStyle(incoming).filter;
+      fp.switchMachine(target);
       lastWins = null;
-      paid = 0;
+      holdMode = false;
+      held = new Set();
+      binMode = null;
       sitDown();
+      root.classList.remove('machine-played');
+      root.querySelector('.slot-neighbor-character')?.remove();
+      if (incoming && outgoing && s && strip.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const row = machineRow();
+        const next = withMeter(cabinet(CAB_CENTER + direction * CAB_SPACING), row.bank[row.at], '', bankLights(row.bank, row.at));
+        incoming.replaceWith(next);
+        const beyond = neighborCabinet(row, direction, CAB_CENTER + 2 * direction * CAB_SPACING);
+        if (beyond) strip.append(beyond);
+        const options = { duration: 340, easing: 'cubic-bezier(.2,.7,.25,1)', fill: 'forwards' };
+        root.classList.add('switching-machines');
+        await playTableMotion(root, () => [
+          strip.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-direction * CAB_SPACING}px)` }], options),
+          outgoing.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(.5) saturate(.85)' }], options),
+          next.animate([{ filter: neighborFilter }, { filter: 'brightness(1)' }], options),
+        ]);
+        root.classList.remove('switching-machines');
+        if (!root.isConnected) return;
+      }
       return draw();
     }
 
-    function cabinet() {
+    function cabinet(x = CAB_CENTER) {
       const look = LOOK[s.machine];
       const grid = s.grid ?? gridFromStops(s.reels, s.stops, s.rows);
       const betting = s.phase === 'bet';
       const free = s.freeSpins > 0;
       const adjust = s.phase === 'adjust';
+      const preview = adjust ? slotPayout(s) : null;
+      const payout = preview ? preview.linePay + (preview.jackpot ?? 0) : s.lastPaid ?? 0;
       const opts = lineBetOptions(s);
       const canHold = betting && !free && s.charges.hold > 0 && !!s.grid;
       const nudging = adjust && s.charges.nudge > 0;
@@ -401,7 +433,7 @@ export default {
       nudging ? h('button', { class: 'nudge up', title: 'Nudge up', onclick: (e) => { e.stopPropagation(); act({ type: 'nudge', reel: i, dir: 1 }); } }, '▲') : null,
       nudging ? h('button', { class: 'nudge down', title: 'Nudge down', onclick: (e) => { e.stopPropagation(); act({ type: 'nudge', reel: i, dir: -1 }); } }, '▼') : null);
 
-      return h('div', { class: 'slot-cab', style: cabinetStyle(s.machine, 170) },
+      return h('div', { class: 'slot-cab', style: cabinetStyle(s.machine, x) },
         h('div', { class: 'cab-crown' }, h('div', { class: 'cab-candle', html: candleArt(s.machine) })),
         h('div', { class: 'cab-body' },
           h('div', { class: 'cab-glass' },
@@ -423,9 +455,14 @@ export default {
             led('CREDITS', String(s.bankroll), 6, 'credits'),
             h('div', { class: 'meter' }, h('div', { class: 'denom' }, money(free ? s.lineBet : lineBet)), h('label', {}, 'PER LINE')),
             led('BET', String(free ? 0 : lineBet * s.lines.length), 4),
-            led('WINNER PAID', String(paid), 5, 'paid')),
+            led(adjust ? 'WINNER PAYS' : 'WINNER PAID', String(payout), 5, 'paid',
+              adjust ? 'Current payout including any jackpot, before item effects.' : 'Amount paid on the last collected pull.')),
           h('div', { class: 'cab-warning' }, 'MALFUNCTION VOIDS ALL PAYS AND PLAYS'),
           h('div', { class: 'cab-deck' },
+            s.cheats ? h('div', { class: 'cab-kick' }, key(cheatLabel(fp, 'kick', 'KICK'), '#ed7842', {
+              title: cheatTitle(fp, 'kick', 'Shift one or two random reels by one stop. Repeat until you collect or hit the Heat cap.'),
+              disabled: !adjust || !fp.canCheat('kick'), lit: adjust && fp.canCheat('kick'), onclick: () => act({ type: 'kick' }),
+            })) : null,
             key(leaveLabel(s).toUpperCase(), '#e8e8e8', { disabled: !betting || free || !fp.canLeave(s), title: leaveTitle(fp, s), onclick: () => { finished(fp.leave(GAME)); draw(); } }),
             key('BET ONE', '#ffd23a', { disabled: !betting || free, onclick: () => { lineBet = opts[(opts.indexOf(lineBet) + 1) % opts.length]; draw(); } }),
             key('BET MAX', '#ffd23a', { disabled: !betting || free, onclick: () => { lineBet = opts[opts.length - 1]; draw(); } }),
@@ -434,9 +471,9 @@ export default {
             key('NUDGE', '#3fd8d8', { note: `${s.charges.nudge} left`, disabled: !nudging, on: nudging, title: 'After a pull, use the arrows on a reel' }),
             // Lights up while a pull waits for Kick, Nudge or Collect: take the pay and pull again.
             key('COLLECT & SPIN', '#ff8a1e', { lit: adjust, disabled: !adjust, title: 'Collect this pull, then pull again at the same bet', onclick: collectAndSpin }),
-            key(adjust ? 'COLLECT' : free ? 'FREE SPIN' : 'SPIN', '#3ccf4e', { big: true, lit: true, disabled: !(betting || adjust), onclick: spin })),
+            key(adjust ? 'COLLECT' : free ? 'FREE SPIN' : 'SPIN', '#3ccf4e', { big: true, lit: true, disabled: !(betting || adjust), onclick: () => spin() })),
           h('div', { class: 'cab-tray' })),
-        h('button', { class: 'cab-lever', html: leverArt(s.machine), title: adjust ? 'Collect' : 'Pull', onclick: spin }));
+        h('button', { class: 'cab-lever', html: leverArt(s.machine), title: adjust ? 'Collect' : 'Pull', onclick: () => spin() }));
     }
 
     /** Parts Bin: what's stashed, swaps left, and a button to pick a symbol. */
@@ -467,31 +504,44 @@ export default {
         s.charges.swap !== undefined ? binPanel() : null,
         s.cheats ? h('div', { class: 'col' },
           h('b', {}, 'Heat ' + fp.state.run.heat),
-          s.phase === 'adjust' ? btn(cheatLabel(fp, 'kick', 'Kick'), {
-            title: cheatTitle(fp, 'kick', 'Shift one or two random reels by one stop. Repeat until you collect or hit the Heat cap.'),
-            disabled: !fp.canCheat('kick'), onclick: () => act({ type: 'kick' }),
-          }) : h('label', { title: 'Pause after each pull to decide whether to kick the machine.' },
-            h('input', { type: 'checkbox', checked: pause, onchange: (e) => { pause = e.target.checked; } }), ' Pause for kicks'),
-          s.phase === 'adjust' ? h('div', { class: 'small' }, 'Kick moves 1–2 random reels one stop. Collect to lock in the result.') : null) : null,
+          s.phase !== 'adjust' ? h('label', { title: 'Pause after each pull to decide whether to kick the machine.' },
+            h('input', { type: 'checkbox', checked: pause, onchange: (e) => { pause = e.target.checked; } }), ' Pause for kicks')
+            : h('div', { class: 'small' }, 'Kick moves 1–2 random reels one stop. Collect to lock in the result.')) : null,
         msg ? h('div', { class: `bevel-in slot-msg ${msg.tone ?? ''}` },
           h('div', {}, msg.text),
           msg.receipt?.length ? h('div', { class: 'receipt' }, msg.receipt.join(' · ')) : null) : null);
     }
 
+    const machinePlayed = () => !!s && (s.roundsPlayed > 0 || !!s.pending);
+
     // A past sucker at the next machine (runs only), else the Lucky Lady.
     function neighborPlaque() {
+      if (!machinePlayed()) return null;
       const who = fp.neighbor?.();
-      return h('div', { class: 'abs col', style: { right: '4px', bottom: '16px', transform: 'scale(.75)', transformOrigin: 'bottom right', pointerEvents: 'none', alignItems: 'flex-end' } },
-        who ? h('div', { class: 'speech', style: { maxWidth: '260px', marginBottom: '6px' } }, who.line) : null,
-        plaque(who ? { portrait: who.portrait, name: who.name, sub: 'Next machine' } : { portrait: 'portrait.old_lady', name: 'Lucky Lady', sub: 'Next machine' }));
+      // Pick chatter per paid pull so it stays consistent while the player kicks or collects.
+      const pull = s.roundsPlayed + (s.pending && !s.pending.free ? 1 : 0);
+      const key = `${fp.state.seed}|${fp.state.node?.id ?? 'free'}|${s.machine}|${pull}`;
+      const line = who ? who.line : (pull === 1 || hashSeed(`lucky-lady|${key}`)[0] % 3 === 0 ? say('luckyLady.slots', key) : '');
+      return h('div', { class: 'abs col slot-neighbor-character' },
+        plaque(who ? { portrait: who.portrait, name: who.name, sub: 'Next machine' } : { portrait: 'portrait.old_lady', name: 'Lucky Lady', sub: 'Next machine' }),
+        line ? h('div', { class: 'speech', 'aria-live': 'polite' }, line) : null);
     }
 
     // ---------- The slot bank (runs): meters, arrows, where you are in the row ----------
 
-    /** The bank's cabinet `d` from the seated one ({ machine, meter, setting? }), or null outside a run's bank. */
-    function meterAt(bank, at, d) {
-      if (!bank.length || at == null) return null;
-      return bank[(at + d + bank.length) % bank.length];
+    /** Keep the displayed order aligned with the actual bank, including repeated machine types. */
+    function machineRow() {
+      const bank = fp.bank?.() ?? [];
+      const machines = bank.length ? bank.map((cab) => cab.machine) : fp.machines();
+      const at = bank.length ? fp.cabinet() ?? 0 : machines.indexOf(s?.machine ?? fp.state.machine);
+      return { bank, machines, at };
+    }
+
+    function adjacent(row, direction) {
+      if (row.machines.length < 2) return null;
+      const index = (row.at + direction + row.machines.length) % row.machines.length;
+      const machine = row.machines[index];
+      return { machine, target: row.bank.length ? index : machine, entry: row.bank[index] };
     }
 
     /** A cabinet with its jackpot meter over the crown; `side` pins a neighbor's toward the middle. */
@@ -505,15 +555,25 @@ export default {
     }
 
     /** Left and right through the row, plus a light for each cabinet. */
-    function bankControls(others, bank, at) {
-      if (!others.length) return null;
+    function neighborCabinet(row, direction, x = CAB_CENTER + direction * CAB_SPACING) {
+      const cab = adjacent(row, direction);
+      if (!cab) return null;
+      const el = neighbor(cab.machine, x, () => switchMachine(cab.target, direction));
+      el.dataset.side = String(direction);
+      return withMeter(el, cab.entry, direction < 0 ? 'to-right' : 'to-left');
+    }
+
+    function bankControls(row) {
+      if (row.machines.length < 2) return null;
       const open = fp.canSwitch();
-      const arrow = (dir, id) => h('button', {
-        class: `bank-arrow ${dir}`, disabled: !open, 'aria-label': dir === 'left' ? 'Previous machine' : 'Next machine',
-        title: open ? `Move to ${MACHINES[id].name}` : 'Seated until the session ends',
-        onclick: () => switchMachine(id),
-      }, dir === 'left' ? '‹' : '›');
-      return [arrow('left', others[0]), arrow('right', others[1] ?? others[0])];
+      return [-1, 1].map((direction) => {
+        const cab = adjacent(row, direction);
+        return h('button', {
+          class: `bank-arrow ${direction < 0 ? 'left' : 'right'}`, disabled: !open, 'aria-label': direction < 0 ? 'Previous machine' : 'Next machine',
+          title: open ? `Move to ${MACHINES[cab.machine].name}` : 'Seated until the session ends',
+          onclick: () => switchMachine(cab.target, direction),
+        }, direction < 0 ? '‹' : '›');
+      });
     }
 
     /** A light for each cabinet in the row, the seated one lit. */
@@ -524,17 +584,16 @@ export default {
     }
 
     function draw() {
-      const others = fp.machines().filter((m) => m !== (s?.machine ?? fp.state.machine));
-      const bank = fp.bank?.() ?? [];
-      const at = fp.cabinet?.() ?? null;
+      const row = machineRow();
+      root.classList.toggle('machine-played', machinePlayed());
       root.replaceChildren(
-        h('div', { class: 'slot-floor', style: { backgroundImage: `url(${asset('bg.lobby')})` } }),
+        h('div', { class: 'slot-floor', style: { backgroundImage: `url(${asset(floor)})` } }),
         h('div', { class: 'safe' },
-          others[0] ? withMeter(neighbor(others[0], -356, () => switchMachine(others[0])), meterAt(bank, at, -1), 'to-right') : null,
-          others[1] ? withMeter(neighbor(others[1], 696, () => switchMachine(others[1])), meterAt(bank, at, 1), 'to-left') : null,
-          neighborPlaque(),
-          s ? withMeter(cabinet(), meterAt(bank, at, 0), '', bankLights(bank, at)) : null,
-          bankControls(others, bank, at)),
+          h('div', { class: 'slot-bank' },
+            neighborCabinet(row, -1), neighborCabinet(row, 1),
+            s ? withMeter(cabinet(), row.bank[row.at], '', bankLights(row.bank, row.at)) : null),
+          bankControls(row)),
+        neighborPlaque(),
         tableRail(fp, GAME, s ? sessionPanel() : null),
         dialog);
       refresh();

@@ -28,10 +28,10 @@ Prompts for every current image are in `prompts/`.
 
 ## Lobby and slot glass refresh
 
-The updated lobby uses a single wide image edit of the original lobby with Stan as a painting reference. Preserve the continuous machine banks when making variants. Use the wide master directly for each stage edit. Center-crop to 1366×768 at JPEG quality 87.
+The lobby is a vacant, pre-rendered 3D casino floor with continuous machine banks and mirrored ceilings. Preserve the layout across stage variants, including reflections of the room's fixtures. Use the wide master directly for each stage edit. Center-crop to 1366×768 at JPEG quality 87. For the shrine, reference the corresponding exterior master to keep the distant casino recognizable across all six stages.
 
 The slot glass master is a 1254×1254 square. Export the three full-width strips at y = 5, 423 and 841, each 408 pixels tall, scaled to 860 pixels wide at WebP quality 90. The cabinet draws live type and pay data over the middle of each strip.
 
 ## Corruption artwork
 
-All environment backgrounds, slot glass designs, both deck backs and the eleven corrupting portraits have artwork for all six stages in the manifest. Edit the original or adjacent stage masters, preserving the room geometry and leaving live table rules, cards, wheels and betting zones to the game. The five human portraits (Stan, Frankie, the Regular, Ex-Dealer and Nonna) retain their original artwork and animation anchors. Portrait atlases use an alphabetical 4×4 grid, cropped to 256×256 indexed PNGs for the game. The intermediate stage artwork uses its own baked lighting.
+All environment backgrounds, slot glass designs, both deck backs and the eleven corrupting portraits have artwork for all six stages in the manifest. Edit the original or adjacent stage masters, preserving the room geometry and leaving live table rules, cards, wheels and betting zones to the game. The five human portraits (Stan, Frankie, the Regular, Ex-Dealer and Nonna) retain their original artwork and animation anchors. Portrait atlases use an alphabetical 4×4 grid, cropped to 256×256 indexed PNGs for the game. Individual portrait masters take precedence when present, including the tourist at stages 4 and 5. The intermediate stage artwork uses its own baked lighting.

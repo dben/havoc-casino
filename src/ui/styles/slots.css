@@ -1,6 +1,7 @@
 /* Slot cabinet: chrome, glass, reels, meters, button deck.
    Machine colors come from --glass / --m-c set per machine (see screens/slots.js). */
 
+.slot-screen { container-type: inline-size; }
 .slot-cab {
   --metal: linear-gradient(90deg, var(--metal-deep), var(--metal-hi) 1%, var(--metal-mid) 2%,
     var(--metal-lo) 3%, var(--metal-hi) 12%, var(--metal-mid) 30%, var(--metal-hi) 48%,
@@ -11,6 +12,13 @@
   filter: drop-shadow(0 8px 14px rgba(0,0,0,0.6));
 }
 .slot-cab.dimmed { filter: brightness(0.5) saturate(0.85); }
+.slot-screen.machine-played .slot-cab.dimmed { filter: brightness(0.29) saturate(0.75); }
+.slot-bank { position: absolute; inset: 0; }
+.slot-neighbor-character { top: 10px; right: 8px; width: 144px; align-items: flex-end; gap: 6px; pointer-events: none; }
+.slot-neighbor-character .plaque { width: 116px; }
+.slot-neighbor-character .plaque .portrait { width: 84px; height: 84px; }
+.slot-neighbor-character .plaque .plate { width: 116px; }
+.slot-neighbor-character .speech { width: fit-content; max-width: 100%; }
 
 /* ---------- Crown and candle ---------- */
 .cab-crown {
@@ -227,6 +235,7 @@
 .meter label { font: bold 8px Arial, sans-serif; letter-spacing: 0.5px; color: #ddd; }
 .led {
   position: relative;
+  display: grid;
   padding: 1px 5px;
   background: #1c0202;
   border: 1px solid #000;
@@ -236,7 +245,8 @@
   color: #ff3424;
   text-shadow: 0 0 6px rgba(255,40,20,0.8);
 }
-.led .ghost { position: absolute; right: 5px; top: 1px; color: #3a0806; text-shadow: none; }
+.led .ghost, .led .val { grid-area: 1 / 1; justify-self: end; }
+.led .ghost { color: #3a0806; text-shadow: none; }
 .led .val { position: relative; }
 .denom {
   padding: 1px 10px;
@@ -295,6 +305,15 @@
 .key:active { transform: translateY(2px); box-shadow: 0 1px 0 #000, inset 0 -2px 0 rgba(0,0,0,0.2); }
 .key.big { flex: 1.6; height: 40px; font-size: 14px; }
 .key small { display: block; font-size: 8px; font-weight: normal; }
+.key .cheat-label { font-size: 9px; line-height: 1; }
+.key .cheat-label small.cheat-risk { font-size: 8px; color: #582014; }
+.cab-kick { position: absolute; width: 52px; height: 34px; right: calc(100% + 6px); bottom: 10px; }
+.cab-kick .key { width: 100%; }
+@container (max-width: 860px) {
+  .cab-kick { width: 34px; right: calc(100% - 14px); }
+  .cab-kick .key { padding: 0; }
+  .cab-kick .key .cheat-label { font-size: 8px; }
+}
 
 /* Recessed payout tray */
 .cab-tray {
@@ -387,6 +406,7 @@ button.cab-lever:active { transform: scaleY(.65); transform-origin: 50% 82%; }
 .bank-arrow.left { left: 136px; }
 .bank-arrow.right { left: 666px; }
 .bank-arrow:disabled { opacity: .35; cursor: default; }
+.switching-machines .bank-arrow { visibility: hidden; }
 .bank-arrow:enabled:hover { background: #3a2346e0; }
 .bank-arrow:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 .bank-lights { display: flex; justify-content: center; gap: 5px; margin: 3px 0 2px; }

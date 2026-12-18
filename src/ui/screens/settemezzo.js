@@ -97,7 +97,8 @@ export default {
   title: 'Sette e Mezzo',
   render(ctx) {
     const { fp, refresh, go } = ctx;
-    const root = h('div', { class: 'screen', style: { backgroundColor: '#490e17', backgroundImage: `url("${asset('bg.settemezzo')}")` } });
+    const background = fp.mode === 'run' && fp.state.run.act === 4 ? 'bg.penthouseSettemezzo' : 'bg.settemezzo';
+    const root = h('div', { class: 'screen', style: { backgroundColor: '#490e17', backgroundImage: `url("${asset(background)}")` } });
     let s = null;
     let pending = 0;
     let msg = null;
