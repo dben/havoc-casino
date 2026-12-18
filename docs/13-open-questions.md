@@ -65,7 +65,7 @@
 
 - **Feat pace.** Capped at 3 kept a night, with the easy six made harder. Bots keep 1.4–2.1 a night. Playtests should say whether the cap or the hints need moving.
 - **Tiered tables.** First pass built: harsh-quirk tables pay a tier up ([02](02-run-structure.md#tiered-tables)). The sim calls it even; playtests should say whether it's worth the detour. Next: harder game variants and shady dealers at Stage 2 ([16](16-italian-cards.md#tiered-tables-answer-to-how-hard-would-that-be)).
-- **Slot banks.** Engine and sim built ([18](18-slot-banks.md)); meters don't show until the carousel screen. Playtests should say whether the meter reads well and whether ±3 points between settings is felt.
+- **Slot banks.** Built ([18](18-slot-banks.md)). Playtests should say whether the meter reads well and whether ±3 points between settings is felt.
 - **Respect** is counted and shown but spends on nothing until the Family branch.
 - **Keystones** need Deeds, which arrive with house tiers.
 - **Corruption** looks are capped at Stage 1; stages 2–5 need their content first.

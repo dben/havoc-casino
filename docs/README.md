@@ -27,7 +27,7 @@ Blackjack, roulette, slots (3×3 to 5×3) and Three Card Poker; tier 1 ($250k) o
 | 15 | [Balance Report](15-balance-report.md) | Simulator results: edges, RTP, In-Between, Three Card Poker (Back Office and floor), Sette e Mezzo and Walk Out odds, whole nights, Clout |
 | 16 | [Italian and Legendary Cards](16-italian-cards.md) | Built: Shoe Card twins at Gaetano's table, legendary cards, tiered tables (first pass). Planned: shady dealers |
 | 17 | [Sal and Carmine's Games](17-sal-carmine-games.md) | Built: In-Between at Sal's Walk Out, Three Card Poker in the Back Office and on the floor, the shared deck across both card games, five poker items |
-| 18 | [Slot Banks](18-slot-banks.md) | Built (screen pending): nine cabinets a slots table, hidden Easy/Medium/Hard settings, a progressive meter on each as the read |
+| 18 | [Slot Banks](18-slot-banks.md) | Built: nine cabinets a slots table, hidden Easy/Medium/Hard settings, a progressive meter on each as the read |
 | — | [Builds](builds.md) | Gaetano's build starters, partners and unlocks |
 | — | [Deals](deals.md) | Gaetano's rope deals |
 | — | [Future Unlockables](future-unlockables.md) | Unbuilt item and build ideas |

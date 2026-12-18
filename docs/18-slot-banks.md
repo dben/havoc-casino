@@ -1,6 +1,6 @@
 # 18 — Slot Banks
 
-> **Status:** engine, run and sim built. The carousel screen and the meter on each cabinet wait for Codex's slots screen cleanup; until then, meters and settings work but don't show.
+> **Status:** built: engine, run, sim and screen.
 > **Why:** picking a machine at a slots table is a one-click choice with no information behind it. A bank of cabinets with hidden settings, and a meter on each that hints at the setting, turns it into a read, the slots version of the croupier bias at roulette. It also gives tiered slots tables ([02](02-run-structure.md#tiered-tables)) a harder bank instead of a flat penalty.
 
 ## The bank
@@ -86,11 +86,13 @@ The first tune (pays ×1.00 / ×0.96 / ×0.90) left slots about 3 points looser 
 - `run.ctl.switchMachine(to)`: a cabinet index, or a machine id (the next cabinet of that machine to the right, else to the left).
 - `run.ctl.machines()`: the seated machine, then the machines either side. The current screen shows those two as neighbors, so clicking one already steps through the loop.
 
-## Still to do
+## Screen
 
-| Part | Where |
-|------|-------|
-| Carousel with left and right, meter on each cabinet, a jackpot message | `src/ui/screens/slots.js`, after Codex's slots cleanup lands |
+- **‹ ›** beside the seated cabinet step left and right; clicking a dimmed neighbor does the same. Both lock after the first pull.
+- **Progressive** meter over each cabinet's crown. A neighbor's sits at the edge nearest the seated cabinet, so it shows on narrow screens.
+- Nine lights under the seated meter mark your place in the row.
+- A jackpot adds "Jackpot! The progressive pays $X." to the pull's message.
+- Free Play has the arrows but no meters or lights.
 
 ## Open
 
