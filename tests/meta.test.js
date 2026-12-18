@@ -137,7 +137,7 @@ describe('Clout, Respect and corruption', () => {
     expect(p).toMatchObject({ clout: 440, cloutEarned: 440, nights: 2, wins: 1, corruption: CORRUPTION.win });
     expect(p.history[0].won).toBe(true);
     expect(corruptionStage(p.corruption).stage).toBe(1);
-    expect(shownStage(200)).toBe(1); // stages past 1 aren't built yet
+    expect(shownStage(200)).toBe(1); // later-stage encounter rules aren't built yet
   });
 
   it('losing nights add corruption only above the Starter Home', () => {

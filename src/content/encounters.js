@@ -113,7 +113,7 @@ export const encounters = [
         run(api) {
           api.cash(-250);
           api.effect('tip', {});
-          return '"The pit is generous tonight. Ask for the good comps." Your next reward pick gets +1 rarity tier.';
+          return 'She tucks the tip under her sheet music. "I sing at the pit boss\'s birthday. Tell him I sent you." Your next reward pick gets +1 rarity tier.';
         },
       },
       { label: 'Keep walking', run: () => 'She starts "My Way" without you.' },
@@ -138,7 +138,7 @@ export const encounters = [
         run(api) {
           api.heat(-8);
           const d = api.drink('club_soda');
-          return `"Appreciate it." He gives you a nod${d ? ' and a drink ticket (Club Soda)' : ''}. Heat −8.`;
+          return `"I was wondering when you\'d pick that up." He gives you a nod${d ? ' and a drink ticket (Club Soda)' : ''}. Heat −8.`;
         },
       },
     ],
@@ -298,7 +298,7 @@ export const encounters = [
   {
     id: 'stan_note',
     title: 'A Note on a Napkin',
-    text: 'A cocktail waitress drops off a napkin you didn\'t order. In neat handwriting: "Easy on the cheating. They\'ve noticed. — S."',
+    text: 'A cocktail waitress drops off a napkin you didn\'t order. In neat handwriting: "The man by the cage has been watching your hands. Come sit at the bar a while. — S."',
     choices: [
       {
         label: 'Tip her (2× min)',
@@ -348,7 +348,7 @@ export const encounters = [
         run(api) {
           if (api.roll() < 0.5) return 'He walks right past you. Your knees hurt.';
           api.cash(-api.minimum * 8);
-          return `He finds you. "Eight. Now." −${api.money(api.minimum * 8)}.`;
+          return `He finds you. "You can hide from my sister. You can\'t hide from me." −${api.money(api.minimum * 8)}.`;
         },
       },
     ],
@@ -358,7 +358,7 @@ export const encounters = [
     character: { portrait: 'portrait.gaetano', name: 'Gaetano' },
     title: 'A Drink with Gaetano',
     acts: [2, 3],
-    text: 'Gaetano waves you into a booth. Two glasses are already poured. "You\'re doing well. Let me help you do better. A gift, between friends."',
+    text: 'Gaetano waves you into a booth. Two glasses are already poured. "I saw you at the shrine. I thought you might like a little something to carry with you."',
     choices: [
       {
         label: 'Take the gift (a rare charm, on a marker)',
@@ -368,7 +368,7 @@ export const encounters = [
           if (id) api.give(id);
           api.marker(owed);
           return id
-            ? `He slides a box across the table. Inside is the ${api.name(id)}. "Pay me when you can." Marker +${api.money(owed)}.`
+            ? `He slides a box across the table. Inside is the ${api.name(id)}. "Go on, open it. We can do the paperwork in a minute." Marker +${api.money(owed)}.`
             : `He has nothing you don't already own, but the marker is already written. Marker +${api.money(owed)}.`;
         },
       },
@@ -415,7 +415,7 @@ export const encounters = [
     character: { portrait: 'portrait.fortune_teller', name: 'Fortune Teller' },
     title: 'The Fortune Teller',
     acts: [3],
-    text: 'In a back corridor that wasn\'t there an hour ago, a woman with a deck of Italian cards sits behind a card table. "Cut the deck. Three times the minimum."',
+    text: 'In a back corridor that wasn\'t there an hour ago, a woman sets a deck of Italian cards on the table. "Go on, cut. You\'ve paid to see worse things tonight."',
     choices: [
       {
         label: 'Cut the deck (3× min)',
@@ -507,7 +507,7 @@ export const encounters = [
         label: 'Tell Stan',
         run(api) {
           api.heat(-8);
-          return 'Stan looks at the sheeting for a long time. "Stay on this side of it." He walks you back to the floor. Heat −8.';
+          return 'Stan puts down his broom. "Come back with me. I don\'t want you walking that hall alone." He walks you back to the floor. Heat −8.';
         },
       },
       { label: 'Keep walking', run: () => 'When you look back, the gap in the sheeting is gone.' },
@@ -520,7 +520,7 @@ export const securitySweep = {
   id: 'security',
   character: { portrait: 'portrait.sal', name: 'Sal' },
   title: 'Security Sweep',
-  text: 'Two guards with earpieces fall in step beside you. "Got a minute? Just a couple of questions."',
+  text: 'Two guards with earpieces fall in step beside you. Sal cuts you off at the end of the aisle. "You see me coming and you keep walking? Stop."',
   choices: [
     {
       label: 'Smooth it over (10× min)',
@@ -528,7 +528,7 @@ export const securitySweep = {
       run(api) {
         api.cash(-api.minimum * 10);
         api.heat(-15);
-        return 'A handshake with something folded in it. "Have a good night." Heat −15.';
+        return 'Sal palms the folded bills. "Get out of my sight." Heat −15.';
       },
     },
     {
@@ -560,7 +560,7 @@ export const collection = {
   id: 'collection',
   character: { portrait: 'portrait.carmine', name: 'Carmine', sub: "Gaetano's man" },
   title: 'Collection',
-  text: 'Carmine is waiting at the top of the stairs. "Gaetano says you owe more than he lends. He\'s a patient man. I\'m not. Pick one."',
+  text: 'Carmine is waiting at the top of the stairs. "Mr. Gaetano sent me to collect. He said to let you decide how. I told him that was generous."',
   choices: [
     {
       label: 'Give up a charm',
@@ -583,7 +583,7 @@ export const collection = {
       label: 'Run an errand',
       run(api) {
         api.effect('errand', true);
-        return 'Your next winning table goes straight to Gaetano: its winnings pay down your markers.';
+        return '"When you win, bring the rack to me. I\'ll see that he gets it." Your next winning table pays down your markers.';
       },
     },
   ],

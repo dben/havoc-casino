@@ -49,6 +49,7 @@ html, body {
   overflow: hidden;
   background: var(--screen-bg) center / cover no-repeat;
 }
+.roulette-table-art { background-size: auto 108%; background-position: center bottom; }
 /* The 800×600 safe area, centered however wide the frame is. */
 .safe {
   position: absolute;
@@ -81,7 +82,7 @@ html, body {
 }
 .console-where { font-weight: bold; margin-right: 8px; }
 .console-clock { padding: 3px 8px; background: #fff; color: #000; font-weight: bold; }
-:root[data-stage="5"] .console-clock { background: #1a0402; color: var(--neon-2); }
+:root:is([data-stage="4"], [data-stage="5"]) .console-clock { background: #1a0402; color: var(--neon-2); }
 
 .menu { position: relative; }
 .menu.open > .menu-label { background: var(--title-a); color: var(--title-text); }
@@ -127,7 +128,7 @@ button.btn.wide { width: 100%; }
   text-align: right;
   font-weight: bold;
 }
-:root[data-stage="5"] .field { background: #1a0402; color: var(--neon-2); }
+:root:is([data-stage="4"], [data-stage="5"]) .field { background: #1a0402; color: var(--neon-2); }
 
 .heat-bar { height: 10px; background: #fff; position: relative; }
 .heat-bar > span { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #f0d000, #ff3a00); }
@@ -554,10 +555,30 @@ button.hint { outline: 2px solid #f2c14e; outline-offset: -2px; background: #fff
 
 /* ---------- Legendary cards ---------- */
 .card-legend svg { filter: drop-shadow(0 0 4px rgba(255, 200, 70, 0.85)); }
+.card-devil svg { filter: drop-shadow(0 0 3px #ff632b9c); }
+.court-portrait.gold { filter: grayscale(1) sepia(.95) saturate(1.85); }
+.court-portrait.iron, .court-portrait.silver { filter: grayscale(1); }
+.court-portrait.legend { filter: grayscale(1) invert(1) contrast(1.25) sepia(.3); }
 .legend-card { box-shadow: 0 0 0 2px #d9a400, 0 0 12px rgba(255, 200, 70, 0.7); }
 .twin-line { color: #7a5a10; font-style: italic; }
 @media (prefers-reduced-motion: no-preference) {
   .card-legend svg { animation: legend-glow 2.4s ease-in-out infinite; }
+  .ace-flame { animation: ace-flame 1.4s ease-in-out infinite; }
+  .ace-flame-alt { animation-name: ace-flame-alt; }
+  .ace-embers { animation: ace-embers 1.9s ease-out infinite; }
   @keyframes legend-glow { 50% { filter: drop-shadow(0 0 8px rgba(255, 200, 70, 1)); } }
+  @keyframes ace-flame {
+    14%, 86% { opacity: 1; }
+    53% { opacity: .34; }
+  }
+  @keyframes ace-flame-alt {
+    14%, 86% { opacity: 0; }
+    53% { opacity: 1; }
+  }
+  @keyframes ace-embers {
+    from { transform: translateY(7px); opacity: 0; }
+    28% { opacity: .8; }
+    to { transform: translateY(-9px); opacity: 0; }
+  }
 }
 button.advised { box-shadow: 0 0 0 3px #f0c020; }

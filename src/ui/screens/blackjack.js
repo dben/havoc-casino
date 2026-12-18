@@ -4,6 +4,7 @@ import { animateHand } from '../blackjackMotion.js';
 import { balance, flyChips, point, settleCash } from '../cashMotion.js';
 import { playTableMotion } from '../tableMotion.js';
 import { h } from '../dom.js';
+import { asset } from '../../assets/assets.js';
 import {
   btn, plaque, cardSVG, cardBack, chipRack, chipStack, chipValues, statusPanel, heatBar, money,
   modal, receiptLines, tableMessage,
@@ -63,7 +64,7 @@ export default {
   title: 'Blackjack — Free Play',
   render(ctx) {
     const { fp, settings, refresh, go } = ctx;
-    const root = h('div', { class: 'screen', style: { background: 'var(--chrome-face)' } });
+    const root = h('div', { class: 'screen', style: { backgroundColor: 'var(--felt-dark)', backgroundImage: `url("${asset('bg.blackjack')}")` } });
     let s = null; // the live session (or the finished one while its summary shows)
     let pending = 0; // the bet being built between hands
     let msg = null;
@@ -175,8 +176,6 @@ export default {
       const values = s ? chipValues(s.minimum, s.maximum) : [];
 
       return h('div', { class: 'abs bj-table', style: { left: '160px', top: 0, right: 0, bottom: 0 } },
-        h('div', { class: 'felt' }),
-        h('div', { class: 'felt-rail' }),
         !fp.dealer() ? h('div', { class: 'abs', style: { left: '14px', top: '14px', transform: 'scale(0.75)', transformOrigin: 'top left' } },
           plaque({ portrait: 'portrait.dealer', name: 'Dealer' })) : null,
         h('div', { class: 'abs', style: { right: '14px', top: '14px', transform: 'scale(0.75)', transformOrigin: 'top right' } },

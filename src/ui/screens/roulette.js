@@ -5,6 +5,7 @@ import { wheelFace, spinWheel } from '../rouletteWheel.js';
 import { balance, flyChips, point, settleCash } from '../cashMotion.js';
 import { playTableMotion } from '../tableMotion.js';
 import { h } from '../dom.js';
+import { asset } from '../../assets/assets.js';
 import { portraitImage } from '../portrait.js';
 import { btn, chip, CHIP_COLORS, chipRack, chipValues, statusPanel, heatBar, money, receiptLines, tableMessage } from '../widgets.js';
 import { layoutRows, colorOf } from '../../games/roulette/wheel.js';
@@ -64,7 +65,7 @@ export default {
   title: 'Roulette — Free Play',
   render(ctx) {
     const { fp, refresh, go } = ctx;
-    const root = h('div', { class: 'screen', style: { background: 'var(--chrome-face)' } });
+    const root = h('div', { class: 'screen roulette-table-art', style: { backgroundColor: 'var(--felt-dark)', backgroundImage: `url("${asset('bg.roulette')}")` } });
     let s = null;
     let placed = []; // [{ id, amount, chip? }] in the order placed, for Undo
     let value = 0; // selected chip value
@@ -385,8 +386,6 @@ export default {
       const values = s ? chipValues(s.minimum, s.maximum) : [];
       const special = s ? Object.entries(s.charges).filter(([, n]) => n > 0) : [];
       return h('div', { class: 'abs', style: { left: '160px', top: 0, right: 0, bottom: 0, overflow: 'hidden' } },
-        h('div', { class: 'felt' }),
-        h('div', { class: 'felt-rail square' }),
         h('div', { class: 'abs', style: { left: '50%', width: '640px', marginLeft: '-320px', top: 0, bottom: 0 } },
           s ? wheelFace(s.wheel, s.pendingSpin?.pocket ?? fp.state.spins.at(-1)) : null,
           wheelPanel(),

@@ -3,6 +3,7 @@ import { balance, flyChips, point, settleCash } from '../cashMotion.js';
 import { sfx } from '../sound.js';
 import { playTableMotion } from '../tableMotion.js';
 import { h } from '../dom.js';
+import { asset } from '../../assets/assets.js';
 import { btn, plaque, cardSVG, cardBack, chipRack, chipStack, chipValues, statusPanel, heatBar, money, receiptLines, tableMessage } from '../widgets.js';
 import { SUIT_GLYPH } from '../../games/blackjack/cards.js';
 import { legalActions, validBet, handName, pokerScore, PLAY_LINE, roundCost } from '../../games/poker/engine.js';
@@ -43,7 +44,7 @@ export default {
   title: 'Three Card Poker — Free Play',
   render(ctx) {
     const { fp, refresh, go } = ctx;
-    const root = h('div', { class: 'screen', style: { background: 'var(--chrome-face)' } });
+    const root = h('div', { class: 'screen', style: { backgroundColor: '#073b28', backgroundImage: `url("${asset('bg.poker')}")` } });
     let s = null;
     let pending = 0;
     let pairPlus = false;
@@ -140,8 +141,6 @@ export default {
       const bets = s?.bets;
 
       return h('div', { class: 'abs bj-table sm-table pk-table', style: { left: '160px', top: 0, right: 0, bottom: 0 } },
-        h('div', { class: 'felt' }),
-        h('div', { class: 'felt-rail' }),
         h('div', { class: 'abs', style: { left: '14px', top: '14px', transform: 'scale(0.75)', transformOrigin: 'top left' } },
           plaque({ portrait: 'portrait.dealer', name: 'Dealer' })),
         h('div', { class: 'abs', style: { right: '14px', top: '14px', transform: 'scale(0.75)', transformOrigin: 'top right' } },
@@ -151,7 +150,7 @@ export default {
             h('div', { class: 'sm-title' }, 'THREE CARD POKER'),
             h('div', { class: 'sm-pays pk-pays' }, ppLine),
             h('div', { class: 'sm-rules' }, abLine)),
-          h('div', { class: 'abs row', style: { left: 0, right: 0, top: '22px', justifyContent: 'center' } },
+          h('div', { class: 'abs row sm-dealer-row' },
             h('div', { class: 'hand bj-dealer' }, dealer)),
           h('div', { class: `bj-light ${deciding ? 'player' : ''}` }, turn),
           tableMessage(msg, { style: { left: '90px', width: '460px', top: '276px' } }),

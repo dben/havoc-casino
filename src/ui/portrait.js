@@ -152,7 +152,10 @@ export function portraitImage(id, name, style) {
       </svg>` }));
   }
   // The middle dealer only gains ears. Keep the ordinary card glint.
-  const light = reflection(id, id === 'portrait.dealer' && stage === 1 ? 0 : stage);
+  // The hand-positioned effects are anchored to these specific original images.
+  const light = [0, 1, 5].includes(stage)
+    ? reflection(id, id === 'portrait.dealer' && stage === 1 ? 0 : stage)
+    : null;
   if (light) frame.append(light);
   return frame;
 }

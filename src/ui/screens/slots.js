@@ -19,9 +19,11 @@ const LOOK = {
 };
 
 function cabinetStyle(machineId, x) {
+  // A relative URL in --glass would resolve against the built stylesheet.
+  const glass = new URL(asset('glass.' + machineId), document.baseURI);
   return {
     left: `${x}px`, top: '26px',
-    '--glass': `url("${asset('glass.' + machineId)}")`,
+    '--glass': `url("${glass.href}")`,
     '--m-c': LOOK[machineId].c,
   };
 }
@@ -38,24 +40,55 @@ const RW = 3 * REEL_W + 2 * GAP;
 const LABEL = [2, 1, 3, 4, 5, 6, 7, 8];
 const LINE_COLOR = { 1: '#ff2a2a', 2: '#ffd400', 3: '#29d0ff', 4: '#ff5ad8', 5: '#6cff5a', 6: '#ff9a2a', 7: '#ffffff', 8: '#b07aff' };
 
-const CANDLE = `<svg viewBox="0 0 28 30" width="28" height="30" xmlns="http://www.w3.org/2000/svg">
-  <defs><linearGradient id="cdl" x1="0" x2="1"><stop offset="0" stop-color="#7a0000"/><stop offset=".35" stop-color="#ff6a5a"/><stop offset="1" stop-color="#8a0000"/></linearGradient>
-  <linearGradient id="cdw" x1="0" x2="1"><stop offset="0" stop-color="#999"/><stop offset=".35" stop-color="#fff"/><stop offset="1" stop-color="#aaa"/></linearGradient></defs>
-  <rect x="2" y="24" width="24" height="6" rx="1" fill="url(#cdw)" stroke="#222"/>
-  <rect x="5" y="14" width="18" height="10" fill="url(#cdw)" stroke="#222"/>
-  <path d="M5 14 V7 a9 7 0 0 1 18 0 V14z" fill="url(#cdl)" stroke="#300"/>
-  <ellipse cx="11" cy="7" rx="2.5" ry="3" fill="#fff" opacity=".6"/></svg>`;
+function candleArt(machineId) {
+  const lens = `candle-lens-${machineId}`;
+  const metal = `candle-metal-${machineId}`;
+  return `<svg viewBox="0 0 28 30" width="28" height="30" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="${lens}" cx="39%" cy="29%" r="76%">
+        <stop offset="0" stop-color="#fff3c2"/><stop offset=".25" stop-color="#ff6250"/>
+        <stop offset=".65" stop-color="#c81f26"/><stop offset="1" stop-color="#751b33"/>
+      </radialGradient>
+      <linearGradient id="${metal}">
+        <stop offset="0" style="stop-color:var(--metal-mid)"/><stop offset=".24" style="stop-color:var(--metal-hi)"/>
+        <stop offset=".5" style="stop-color:var(--metal-mid)"/><stop offset=".75" style="stop-color:var(--metal-hi)"/>
+        <stop offset="1" style="stop-color:var(--metal-lo)"/>
+      </linearGradient>
+    </defs>
+    <rect x="1" y="24" width="26" height="5" rx="2" fill="url(#${metal})"/>
+    <path d="M5 24 V15 Q14 12 23 15 V24 Q14 27 5 24Z" fill="url(#${metal})"/>
+    <path d="M5 14 V9 C5 3 8 1 14 1 S23 3 23 9 V14 Q14 17 5 14Z" fill="url(#${lens})"/>
+    <path d="M8 12 V8 Q8 5 11 4" fill="none" stroke="#ffe7bb" stroke-opacity=".65" stroke-width="1.5" stroke-linecap="round"/>
+  </svg>`;
+}
 
-const LEVER = `<svg viewBox="0 0 44 220" width="44" height="220" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="lvm" x1="0" x2="1"><stop offset="0" style="stop-color:var(--metal-lo)"/><stop offset=".4" style="stop-color:var(--metal-hi)"/><stop offset="1" style="stop-color:var(--metal-lo)"/></linearGradient>
-    <radialGradient id="lvb" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffb0a0"/><stop offset=".35" stop-color="#e01a10"/><stop offset="1" stop-color="#4a0000"/></radialGradient>
-  </defs>
-  <rect x="0" y="140" width="20" height="74" rx="4" style="fill:url(#lvm)" stroke="#111"/>
-  <rect class="lever-shaft" x="24" y="30" width="7" height="160" rx="3" style="fill:url(#lvm)" stroke="#111"/>
-  <circle cx="22" cy="180" r="13" style="fill:url(#lvm)" stroke="#111"/>
-  <circle cx="22" cy="180" r="5" fill="#333"/>
-  <circle class="lever-knob" cx="30" cy="26" r="13" fill="url(#lvb)" stroke="#2a0000"/></svg>`;
+function leverArt(machineId) {
+  const metal = `lever-metal-${machineId}`;
+  const pivot = `lever-pivot-${machineId}`;
+  const knob = `lever-knob-${machineId}`;
+  return `<svg viewBox="0 0 44 220" width="44" height="220" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="${metal}">
+        <stop offset="0" style="stop-color:var(--metal-lo)"/><stop offset=".24" style="stop-color:var(--metal-mid)"/>
+        <stop offset=".41" style="stop-color:var(--metal-hi)"/><stop offset=".64" style="stop-color:var(--metal-mid)"/>
+        <stop offset=".89" style="stop-color:var(--metal-lo)"/><stop offset="1" style="stop-color:var(--metal-mid)"/>
+      </linearGradient>
+      <radialGradient id="${pivot}" cx="32%" cy="26%" r="80%">
+        <stop offset="0" style="stop-color:var(--metal-hi)"/><stop offset=".52" style="stop-color:var(--metal-mid)"/>
+        <stop offset=".86" style="stop-color:var(--metal-lo)"/><stop offset="1" style="stop-color:var(--metal-mid)"/>
+      </radialGradient>
+      <radialGradient id="${knob}" cx="32%" cy="24%" r="80%">
+        <stop offset="0" stop-color="#ffbb9e"/><stop offset=".26" stop-color="#f96148"/>
+        <stop offset=".69" stop-color="#ae2027"/><stop offset=".9" stop-color="#681731"/><stop offset="1" stop-color="#8a3444"/>
+      </radialGradient>
+    </defs>
+    <rect x="0" y="142" width="20" height="70" rx="7" fill="url(#${metal})"/>
+    <rect class="lever-shaft" x="23" y="30" width="8" height="151" rx="4" fill="url(#${metal})"/>
+    <circle cx="22" cy="180" r="13" fill="url(#${pivot})"/>
+    <circle cx="22" cy="180" r="5" fill="url(#${metal})"/>
+    <circle class="lever-knob" cx="30" cy="26" r="13" fill="url(#${knob})"/>
+  </svg>`;
+}
 
 const ptX = (reel) => reel * (REEL_W + GAP) + REEL_W / 2;
 const ptY = (row) => row * ROW + ROW / 2;
@@ -132,7 +165,7 @@ function neighbor(machineId, x, onclick) {
     class: 'slot-cab dimmed neighbor', style: cabinetStyle(machineId, x),
     onclick, title: `Move to ${MACHINES[machineId].name}`,
   },
-  h('div', { class: 'cab-crown' }, h('div', { class: 'cab-candle', html: CANDLE })),
+  h('div', { class: 'cab-crown' }, h('div', { class: 'cab-candle', html: candleArt(machineId) })),
   h('div', { class: 'cab-body' },
     h('div', { class: 'cab-glass' },
       h('div', { class: 'cab-logo' }, h('span', {}, look.name), h('small', {}, look.tagline)),
@@ -149,7 +182,7 @@ function neighbor(machineId, x, onclick) {
       ['COLOR UP', 'BET ONE', 'BET MAX', 'HOLD', 'NUDGE'].map((k, i) => key(k, ['#e8e8e8', '#ffd23a', '#ffd23a', '#3fd8d8', '#3fd8d8'][i], { disabled: true })),
       key('SPIN', '#3ccf4e', { big: true, disabled: true })),
     h('div', { class: 'cab-tray' })),
-  h('div', { class: 'cab-lever', html: LEVER }));
+  h('div', { class: 'cab-lever', html: leverArt(machineId) }));
 }
 
 // Build a temporary strip from the actual reel, including both visible windows.
@@ -365,7 +398,7 @@ export default {
       nudging ? h('button', { class: 'nudge down', title: 'Nudge down', onclick: (e) => { e.stopPropagation(); act({ type: 'nudge', reel: i, dir: -1 }); } }, '▼') : null);
 
       return h('div', { class: 'slot-cab', style: cabinetStyle(s.machine, 170) },
-        h('div', { class: 'cab-crown' }, h('div', { class: 'cab-candle', html: CANDLE })),
+        h('div', { class: 'cab-crown' }, h('div', { class: 'cab-candle', html: candleArt(s.machine) })),
         h('div', { class: 'cab-body' },
           h('div', { class: 'cab-glass' },
             h('div', { class: 'cab-logo' }, h('span', {}, look.name), h('small', {}, free ? `FREE SPINS: ${s.freeSpins} LEFT` : look.tagline)),
@@ -399,7 +432,7 @@ export default {
             key('COLLECT & SPIN', '#ff8a1e', { lit: adjust, disabled: !adjust, title: 'Collect this pull, then pull again at the same bet', onclick: collectAndSpin }),
             key(adjust ? 'COLLECT' : free ? 'FREE SPIN' : 'SPIN', '#3ccf4e', { big: true, lit: true, disabled: !(betting || adjust), onclick: spin })),
           h('div', { class: 'cab-tray' })),
-        h('button', { class: 'cab-lever', html: LEVER, title: adjust ? 'Collect' : 'Pull', onclick: spin }));
+        h('button', { class: 'cab-lever', html: leverArt(s.machine), title: adjust ? 'Collect' : 'Pull', onclick: spin }));
     }
 
     /** Parts Bin: what's stashed, swaps left, and a button to pick a symbol. */
