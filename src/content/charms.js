@@ -370,7 +370,7 @@ export const charms = [
     rarity: 'legendary',
     tags: ['any', 'boss', 'night'],
     unlock: 'boss:valentina',
-    hooks: { 'payout:xmult': ({ run, payout }) => { if ((run.row ?? 0) >= 9) timesMult(payout, 1.25, 'Diamond Cufflinks'); } },
+    hooks: { 'payout:xmult': ({ run, payout }) => { if ((run.row ?? 0) >= (run.rows ?? 10) - 1) timesMult(payout, 1.25, 'Diamond Cufflinks'); } },
   },
   {
     id: 'black_pearl',
@@ -393,6 +393,42 @@ export const charms = [
     tags: ['any', 'boss', 'run'],
     unlock: 'boss:valentina',
     hooks: { 'run:seatFee': ({ fee }) => { fee.amount = 0; } },
+  },
+
+  // ---------- Boss charms: Carmine, the Estate's Back Room (choose 1 of 3) ----------
+  {
+    id: 'carmines_ledger',
+    name: "Carmine's Ledger",
+    text: 'Markers take no vig.',
+    game: 'any',
+    family: 'charm',
+    rarity: 'legendary',
+    tags: ['any', 'boss', 'run'],
+    unlock: 'boss:carmine',
+    // Checked in run.js (nextAct), where vig is added.
+    hooks: {},
+  },
+  {
+    id: 'brass_knuckles',
+    name: 'Brass Knuckles',
+    text: '+0.2 Mult on every win.',
+    game: 'any',
+    family: 'charm',
+    rarity: 'legendary',
+    tags: ['any', 'boss'],
+    unlock: 'boss:carmine',
+    hooks: { 'payout:mult': ({ payout }) => addMult(payout, 0.2, 'Brass Knuckles') },
+  },
+  {
+    id: 'carmines_cigar',
+    name: "Carmine's Cigar",
+    text: 'One more pick at every item table.',
+    game: 'any',
+    family: 'charm',
+    rarity: 'legendary',
+    tags: ['any', 'boss', 'run'],
+    unlock: 'boss:carmine',
+    hooks: { 'run:reward': ({ reward }) => { reward.count += 1; } },
   },
 
   // ---------- Stan's items (only at the Bar) ----------

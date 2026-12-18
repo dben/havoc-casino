@@ -6,11 +6,12 @@ import { ITEM_BY_ID, FAMILY_LABEL, pokerLine } from '../../content/items/index.j
 import { DRINK_BY_ID } from '../../content/drinks.js';
 import { QUIRK_BY_ID } from '../../content/quirks.js';
 import { BOUNTY_BY_ID, BOUNTY_PAY } from '../../content/bounties.js';
+import { isTierUp } from '../../run/map.js';
 import { TUTORIAL_TIPS } from '../../content/tutorial.js';
 import { say, pool } from '../../content/lines.js';
 import { FAVOR_BY_ID } from '../../content/favors.js';
 import { describe } from '../terms.js';
-import { GAME_NAMES, BOSSES, CASH_TABLE, nodeMinimum, heatState, clockLabel } from '../../run/economy.js';
+import { GAME_NAMES, BOSSES, BOSS_BY_ID, CASH_TABLE, nodeMinimum, heatState, clockLabel } from '../../run/economy.js';
 
 /**
  * A line of dialogue from src/content/lines.js. The pick is keyed to the night, the screen
@@ -32,7 +33,7 @@ export const NODE_COLOR = {
 export function nodeName(n) {
   if (n.type === 'table') return `${GAME_NAMES[n.game]}${n.game === 'slots' ? ' Bank' : ' Table'}`;
   if (n.type === 'highroller') return `High Roller ${GAME_NAMES[n.game]}`;
-  if (n.type === 'boss') return Object.values(BOSSES).find((b) => b.id === n.boss)?.title ?? BOSSES[1].title;
+  if (n.type === 'boss') return BOSS_BY_ID[n.boss]?.title ?? BOSSES[1].title;
   return { encounter: 'Encounter', bar: "Stan's Bar", shop: 'Gift Shop', booth: "Gaetano's Booth", cage: 'The Cage', offer: "Gaetano's Offer", walkout: 'The Door' }[n.type];
 }
 
@@ -40,6 +41,7 @@ const BOSS_LINES = {
   sal: ['Reshuffles every hand, hits soft 17.', 'Play all 8 hands. Finish ahead to win his charm.'],
   valentina: ['Names a number before each spin: if the ball lands there, nothing pays.', 'Play all 8 spins. Finish ahead to win her charm.'],
   gaetano: ['Dawn. Sette e Mezzo: closest to 7½.', 'Each hand he pockets one of your charms.', 'Play all 8 hands. Finish ahead to win.'],
+  carmine: ['Three Card Poker. His dealer always qualifies.', 'Play all 8 hands. Finish ahead to win his charm.'],
 };
 
 /** Short lines describing a node, for map cards and tooltips. */
@@ -49,20 +51,22 @@ export function nodeLines(n, run) {
   const bankroll = run.state.bankroll;
   const act = run.state.run.act;
   if (n.type === 'table' || n.type === 'highroller') {
-    const min = nodeMinimum(n, bankroll, act);
+    const min = nodeMinimum(n, bankroll, act, run.stakes());
     const c = run.choices().find((x) => x.id === n.id);
     const q = QUIRK_BY_ID[n.quirk.id];
     return [
       `Min ${money(min)} · Seat fee ${money(c?.fee ?? min)}`,
       `${q.name}${n.quirk.params?.pocket !== undefined ? ` (around ${n.quirk.params.pocket})` : ''}`,
       n.bounty ? `Bounty: ${BOUNTY_BY_ID[n.bounty].text} (+${money(BOUNTY_PAY * min)})` : n.type === 'highroller' ? 'Reward: a charm and rare items' : 'No bounty',
+      isTierUp(n) ? 'Tiered table: picks one rarity up (Gold: +1 pick)' : null,
+      n.openHand ? 'Open Hand: both dealer cards face up' : null,
       n.prize === 'cash' ? `Cash table, no item: ${['Bronze', 'Silver', 'Gold'].map((r, i) => `${r} ${money(CASH_TABLE.pay[i + 1] * (n.game === 'slots' ? 4 : 1) * min)}`).join(' · ')}` : null,
       n.game === 'blackjack' && run.pitCount?.() != null ? `Count Book: the pit shoe is at a true count of ${signed(run.pitCount())}` : null,
     ].filter(Boolean);
   }
   if (n.type === 'boss') {
-    const floor = nodeMinimum({ type: 'boss' }, 0, act);
-    return [`Min ${money(nodeMinimum(n, bankroll, act))} (10% of your bankroll, at least ${money(floor)}).`, ...(BOSS_LINES[n.boss] ?? BOSS_LINES.sal)];
+    const floor = nodeMinimum({ type: 'boss' }, 0, act, run.stakes());
+    return [`Min ${money(nodeMinimum(n, bankroll, act, run.stakes()))} (10% of your bankroll, at least ${money(floor)}).`, ...(BOSS_LINES[n.boss] ?? BOSS_LINES.sal)];
   }
   return {
     encounter: ['Someone wants a word.', 'Choices can win or cost cash, items or Heat.'],

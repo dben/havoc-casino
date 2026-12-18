@@ -37,6 +37,8 @@ Table minimums for each band of rows. Maximum bet is 50× the row's table minimu
 | 3 Back Room | $5,000 | $7,500 | $10,000 | $25,000 |
 | 4 Penthouse | $25,000 | $50,000 | $50,000 | $100,000 |
 
+The Penthouse has 5 rows: rows 1–3 at $25,000 and rows 4–5 at $50,000 (×2.5 at the Estate: $62,500 and $125,000, boss floor $250,000).
+
 - Multiply by the house tier's stake multiplier.
 - Slots minimums are 25% of the row's table minimum.
 - Bosses use `max(boss minimum, 10% of bankroll at entry)`.

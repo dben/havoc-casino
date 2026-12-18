@@ -5,8 +5,8 @@
 // Fields: branch, tier (1–3, or 'key' for keystones), cost in Clout, `needs` (node ids,
 // any one of which must be bought first; by default any node one tier lower in the same
 // branch), `who` (the contact) and `text` (the effect).
-// Keystones need a Deed as well as Clout. Deeds come with house tiers 2–4, so keystones are
-// shown but can't be bought yet.
+// Keystones need a Deed as well as Clout. A Deed comes with the first win at each house
+// from tier 2 up, with any character (src/meta/profile.js).
 
 export const BRANCHES = [
   { id: 'shoe', name: 'The Shoe', game: 'blackjack' },
@@ -40,7 +40,7 @@ export const BOOK = [
   { id: 'loose_1', branch: 'reels', tier: 2, cost: 90, who: 'The slot floor supervisor', text: 'Slot wins pay ×1.02.' },
   { id: 'nudge_button', branch: 'reels', tier: 3, cost: 180, who: 'The repair shop', text: '+1 Nudge at every slot bank.' },
   { id: 'loose_2', branch: 'reels', tier: 3, cost: 200, needs: ['loose_1'], who: 'The slot director', text: 'Slot wins pay ×1.04 (replaces ×1.02).' },
-  { id: 'repairman', branch: 'reels', tier: 'key', cost: 400, deed: 1, who: 'The Repairman', text: 'Choose your machine\'s quirk at every slot bank.' },
+  { id: 'repairman', branch: 'reels', tier: 'key', cost: 400, deed: 1, who: 'The Repairman', text: 'Shows how every cabinet in a slot bank is set: Easy, Medium or Hard.' },
 
   // ---------- The Hustle ----------
   { id: 'seed_1', branch: 'hustle', tier: 1, cost: 30, who: 'Your cousin', text: 'Start with $1,000 more.' },
@@ -72,7 +72,7 @@ export function needsFor(node) {
  */
 export function canBuy(node, bought, clout, deeds = 0) {
   if (bought.includes(node.id)) return { ok: false, why: 'In your book' };
-  if (node.deed && deeds < node.deed) return { ok: false, why: 'Needs a Deed (house tiers 2–4)' };
+  if (node.deed && deeds < node.deed) return { ok: false, why: 'Needs a Deed (first win at the Colonial or above)' };
   const needs = needsFor(node);
   if (needs.length && !needs.some((id) => bought.includes(id))) {
     return { ok: false, why: `Needs ${needs.length === 1 ? NODE_BY_ID[needs[0]].who : `a tier ${NODE_BY_ID[needs[0]].tier} contact`}` };

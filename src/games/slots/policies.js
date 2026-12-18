@@ -110,3 +110,32 @@ export const policies = {
     return minPull(legal);
   },
 };
+
+/** Chance a pull pays the meter on 3x3, by machine (docs/18-slot-banks.md). */
+export const JACKPOT_ODDS = { standard: 1 / 1000, luckySevens: 1 / 1521, fruitStand: 1 / 1000 };
+
+/**
+ * A careful read of a slot bank (the Expert's): for each cabinet, the expected pay scale given
+ * its meter (each setting's meter starts uniform in its range, weighted by the table's `mix`),
+ * times the base return, plus the meter's share of return at minimum pulls. `bank` is
+ * [{ machine, meter }] with meters in dollars. Returns the best cabinet's index.
+ */
+export function readBank(bank, minimum, mix, settings, baseRtp = 0.89) {
+  const value = (c) => {
+    const m = c.meter / minimum;
+    let w = 0;
+    let pays = 0;
+    for (const [k, set] of Object.entries(settings)) {
+      const [lo, hi] = set.meter;
+      const like = m >= lo && m <= hi ? (mix[k] ?? 0) / (hi - lo + 1) : 0;
+      w += like;
+      pays += like * set.pays;
+    }
+    // A meter past every range (it grew in play) reads as the tightest setting.
+    const scale = w ? pays / w : Math.min(...Object.values(settings).map((x) => x.pays));
+    return baseRtp * scale + m * (JACKPOT_ODDS[c.machine] ?? 0);
+  };
+  let best = 0;
+  bank.forEach((c, i) => { if (value(c) > value(bank[best])) best = i; });
+  return best;
+}

@@ -65,6 +65,12 @@ Most of the parts exist already:
 
 A first pass at tiers is a map rule: ordinary tables pay cash or a normal pick; tables with a harsh quirk pay items a tier up; High Rollers stay the top tier. That's a few hours: one rule in `decorate()` and `collect()`, a map marker, sim runs to tune. A full version, with harder game variants (triple-zero roulette, a one-deck hand-dealt blackjack game, a tighter slot cabinet) and feats tied to them, is a few days, mostly content and art.
 
+**First pass, built.** Rules in [02](02-run-structure.md#tiered-tables): harsh-quirk ordinary tables pay picks a tier up (one more pick at Gold) and are never cash tables. `isTierUp()` in `src/run/map.js` decides it from the quirk, so saved maps need no new field. Careful sim bots now sit at one when their bankroll covers 30 minimums.
+
+Sim, 1,000 nights a line: Skilled 18.8% → 17.5%, Expert 24.2% → 23.8%, both inside the noise (about ±1.5 points). A tier up roughly pays back the harsh quirk's cost, so it's a fair choice and not a trap. Tier up plus an extra pick measured the same (16.7% / 24.2%) and fills slots faster, so it wasn't kept. Item picks move win rates little in the sim, so playtests should judge whether tiered tables feel worth the detour.
+
+Not yet: harder game variants, feats tied to them, and shady dealers (Stage 2).
+
 ## Decisions
 
 | Question | Decision |

@@ -11,7 +11,7 @@ import * as tc from '../../src/games/threecard/engine.js';
 import * as pk from '../../src/games/poker/engine.js';
 import { policies as bjBots, wantsToSit } from '../../src/games/blackjack/policies.js';
 import { policies as rlBots } from '../../src/games/roulette/policies.js';
-import { policies as slBots } from '../../src/games/slots/policies.js';
+import { policies as slBots, readBank } from '../../src/games/slots/policies.js';
 import { policies as ibBots, solve as solveInBetween } from '../../src/games/inbetween/policies.js';
 import { policies as smBots } from '../../src/games/settemezzo/policies.js';
 import { policies as tcBots, startChance as tcStart } from '../../src/games/threecard/policies.js';
@@ -144,6 +144,60 @@ export function slotsPlay(bot, sessions, { reels = 3, rows = 3, nudges = 0, hold
     net += s.net;
   }
   return { sessions, rtp: 1 + net / action };
+}
+
+/**
+ * Slot banks (docs/18-slot-banks.md): played return of each setting with its meter, and of a
+ * whole bank sat at by cabinet 0 against the meter read. Skilled pulls, minimum bets.
+ * `pulls` per session; every session starts a fresh meter in its setting's range.
+ */
+export function slotsBank(sessions, { bank, pulls = 20, seed = 'sim' } = {}) {
+  const rng = createRng(`${seed}:bank`);
+  const env = { rng };
+  const stream = rng.stream('bot');
+  const minimum = 25;
+  const play = (machine, setting) => {
+    const set = bank.settings[setting];
+    const [lo, hi] = set.meter;
+    const meter = (lo + stream.int(hi - lo + 1)) * minimum;
+    const s = sl.createSession({ bankroll: BIG, minimum, machine, rounds: pulls, minRounds: Infinity, payScale: set.pays, meter, meterReset: lo * minimum }, env);
+    let jackpots = 0;
+    while (!sl.isOver(s)) for (const e of sl.apply(s, slBots.skilled(s, sl.legalActions(s), stream), env)) if (e.type === 'jackpot') jackpots += e.amount;
+    return { action: s.action, net: s.net, jackpots, meter };
+  };
+  const bySetting = {};
+  for (const setting of Object.keys(bank.settings)) {
+    let action = 0; let net = 0; let jp = 0;
+    for (let i = 0; i < sessions; i++) {
+      const r = play(stream.pick(['standard', 'luckySevens', 'fruitStand']), setting);
+      action += r.action; net += r.net; jp += r.jackpots;
+    }
+    bySetting[setting] = { rtp: 1 + net / action, meterShare: jp / action };
+  }
+  // Whole banks: cabinet 0 (a blind pick) against the read.
+  const byMix = {};
+  for (const [name, mix] of Object.entries(bank.mix)) {
+    const keys = Object.keys(bank.settings);
+    const tally = { blind: [0, 0], read: [0, 0], readHard: 0 };
+    for (let i = 0; i < sessions; i++) {
+      const order = stream.shuffle(['luckySevens', 'fruitStand', 'standard']);
+      const cabs = Array.from({ length: bank.size }, (_, k) => {
+        const setting = keys[stream.weighted(keys.map((x) => mix[x]))];
+        const [lo, hi] = bank.settings[setting].meter;
+        return { machine: order[k % 3], setting, meter: (lo + stream.int(hi - lo + 1)) * minimum };
+      });
+      const pick = readBank(cabs, minimum, mix, bank.settings);
+      for (const [key, c] of [['blind', cabs[0]], ['read', cabs[pick]]]) {
+        const set = bank.settings[c.setting];
+        const s = sl.createSession({ bankroll: BIG, minimum, machine: c.machine, rounds: pulls, minRounds: Infinity, payScale: set.pays, meter: c.meter, meterReset: set.meter[0] * minimum }, env);
+        while (!sl.isOver(s)) sl.apply(s, slBots.skilled(s, sl.legalActions(s), stream), env);
+        tally[key][0] += s.action; tally[key][1] += s.net;
+      }
+      if (cabs[pick].setting === 'hard') tally.readHard++;
+    }
+    byMix[name] = { blind: 1 + tally.blind[1] / tally.blind[0], read: 1 + tally.read[1] / tally.read[0], readHard: tally.readHard / sessions };
+  }
+  return { bySetting, byMix };
 }
 
 // ---------- In-Between ----------

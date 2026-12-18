@@ -260,6 +260,10 @@ export default {
           } else parts.push('No win.');
         }
         if (e.type === 'freeSpins') parts.push(`Three coins: ${e.added} free spins!`);
+        if (e.type === 'jackpot') {
+          parts.push(`Jackpot! ${money(e.amount)}.`);
+          tone = 'win';
+        }
       }
       if (s.phase === 'adjust') {
         const pre = evaluateGrid(s.grid, s.lines, s.paytable);
@@ -449,15 +453,55 @@ export default {
         plaque(who ? { portrait: who.portrait, name: who.name, sub: 'Next machine' } : { portrait: 'portrait.old_lady', name: 'Lucky Lady', sub: 'Next machine' }));
     }
 
+    // ---------- The slot bank (runs): meters, arrows, where you are in the row ----------
+
+    /** The bank's cabinet `d` from the seated one ({ machine, meter, setting? }), or null outside a run's bank. */
+    function meterAt(bank, at, d) {
+      if (!bank.length || at == null) return null;
+      return bank[(at + d + bank.length) % bank.length];
+    }
+
+    /** A cabinet with its jackpot meter over the crown; `side` pins a neighbor's toward the middle. */
+    function withMeter(cab, entry, side = '', extra = null) {
+      if (!entry) return cab;
+      const text = money(entry.meter);
+      // With the Repairman (Black Book keystone) each cabinet shows how it's set.
+      const setting = entry.setting ? h('span', { class: `cab-setting ${entry.setting}` }, entry.setting.toUpperCase()) : null;
+      cab.append(h('div', { class: `cab-progressive ${side}`, title: 'Pays on the top symbol across the middle row' }, led('JACKPOT', text, text.length), setting, extra));
+      return cab;
+    }
+
+    /** Left and right through the row, plus a light for each cabinet. */
+    function bankControls(others, bank, at) {
+      if (!others.length) return null;
+      const open = fp.canSwitch();
+      const arrow = (dir, id) => h('button', {
+        class: `bank-arrow ${dir}`, disabled: !open, 'aria-label': dir === 'left' ? 'Previous machine' : 'Next machine',
+        title: open ? `Move to ${MACHINES[id].name}` : 'Seated until the session ends',
+        onclick: () => switchMachine(id),
+      }, dir === 'left' ? '‹' : '›');
+      return [arrow('left', others[0]), arrow('right', others[1] ?? others[0])];
+    }
+
+    /** A light for each cabinet in the row, the seated one lit. */
+    function bankLights(bank, at) {
+      if (!bank.length) return null;
+      return h('div', { class: 'bank-lights', role: 'img', 'aria-label': `Machine ${at + 1} of ${bank.length}` },
+        bank.map((_, i) => h('span', { class: i === at ? 'on' : '' })));
+    }
+
     function draw() {
       const others = fp.machines().filter((m) => m !== (s?.machine ?? fp.state.machine));
+      const bank = fp.bank?.() ?? [];
+      const at = fp.cabinet?.() ?? null;
       root.replaceChildren(
         h('div', { class: 'slot-floor', style: { backgroundImage: `url(${asset('bg.lobby')})` } }),
         h('div', { class: 'safe' },
-          others[0] ? neighbor(others[0], -356, () => switchMachine(others[0])) : null,
-          others[1] ? neighbor(others[1], 696, () => switchMachine(others[1])) : null,
+          others[0] ? withMeter(neighbor(others[0], -356, () => switchMachine(others[0])), meterAt(bank, at, -1), 'to-right') : null,
+          others[1] ? withMeter(neighbor(others[1], 696, () => switchMachine(others[1])), meterAt(bank, at, 1), 'to-left') : null,
           neighborPlaque(),
-          s ? cabinet() : null),
+          s ? withMeter(cabinet(), meterAt(bank, at, 0), '', bankLights(bank, at)) : null,
+          bankControls(others, bank, at)),
         tableRail(fp, GAME, s ? sessionPanel() : null),
         dialog);
       refresh();

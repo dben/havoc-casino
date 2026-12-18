@@ -350,3 +350,45 @@ button.cab-lever:active { transform: scaleY(.65); transform-origin: 50% 82%; }
 .lever-knob { transform-origin: 30px 26px; }
 .reel > .reel-track { position: absolute; top: 0; display: block; height: auto; }
 .reel-track > div { height: 44px; display: flex; align-items: center; }
+
+/* ---------- Slot bank (docs/18-slot-banks.md) ---------- */
+.cab-progressive {
+  position: absolute;
+  top: -24px; left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 6px 1px;
+  background: #120a16;
+  border: 1px solid var(--m-c);
+  border-radius: 3px;
+  box-shadow: 0 0 6px color-mix(in srgb, var(--m-c) 50%, transparent);
+  pointer-events: none;
+}
+/* Neighbors' meters sit at the edge nearest the seated cabinet, where they show. */
+.cab-progressive.to-right { left: auto; right: 56px; transform: none; }
+.cab-progressive.to-left { left: 16px; transform: none; }
+.cab-progressive .meter { display: flex; align-items: center; gap: 6px; flex-direction: row-reverse; }
+.cab-progressive label { font: bold 9px Verdana, sans-serif; color: #f4e3b0; letter-spacing: .05em; }
+.bank-arrow {
+  position: absolute;
+  top: 250px;
+  width: 30px; height: 64px;
+  font: bold 32px/1 Georgia, serif;
+  color: #fff2c4;
+  background: #1a0f20d0;
+  border: 1px solid #e9bd69;
+  border-radius: 6px;
+  cursor: pointer;
+  z-index: 2;
+}
+.bank-arrow.left { left: 136px; }
+.bank-arrow.right { left: 666px; }
+.bank-arrow:disabled { opacity: .35; cursor: default; }
+.bank-arrow:enabled:hover { background: #3a2346e0; }
+.bank-arrow:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.bank-lights { display: flex; justify-content: center; gap: 5px; margin: 3px 0 2px; }
+.bank-lights span { width: 6px; height: 6px; border-radius: 50%; background: #3a2a40; box-shadow: inset 0 1px 1px #000; }
+.bank-lights span.on { background: #ffd23a; box-shadow: 0 0 5px #ffd23a; }
+.cab-setting { display: block; text-align: center; font: bold 9px Verdana, sans-serif; letter-spacing: .08em; margin-top: 2px; }
+.cab-setting.easy { color: #6cff5a; }
+.cab-setting.medium { color: #ffd23a; }
+.cab-setting.hard { color: #ff5a4a; }

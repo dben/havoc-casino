@@ -49,7 +49,7 @@ Pays are × line bet and include the stake. Cherries also pay 1× for 2 from the
 
 ## Machines
 
-A slot node offers a choice of 2–3 machines. The grid comes from your rig; the machine adds a twist and its own base strip:
+A slot node is a bank of 9 cabinets, the three machines looped, each with a hidden setting and a progressive meter ([18](18-slot-banks.md)). The grid comes from your rig; the machine adds a twist and its own base strip:
 
 | Machine | Twist |
 |---------|-------|

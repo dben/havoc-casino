@@ -136,7 +136,7 @@ export default {
       const betting = s && s.phase === 'bet';
       const values = s ? chipValues(s.minimum, s.maximum) : [];
       const ppLine = rules ? 'PAIR PLUS · ' + PP_ORDER.map(([k, label]) => `${label} ${rules.pairPlus[k]}`).join(' · ') : '';
-      const abLine = rules ? `Dealer qualifies with ${QUAL[rules.qualify] ?? rules.qualify}-high · Ante Bonus: ` + AB_ORDER.map(([k, label]) => `${label} ${rules.anteBonus[k]}`).join(' · ') : '';
+      const abLine = rules ? `${rules.qualify > 0 ? `Dealer qualifies with ${QUAL[rules.qualify] ?? rules.qualify}-high` : 'Dealer always qualifies'} · Ante Bonus: ` + AB_ORDER.map(([k, label]) => `${label} ${rules.anteBonus[k]}`).join(' · ') : '';
       const bets = s?.bets;
 
       return h('div', { class: 'abs bj-table sm-table pk-table', style: { left: '160px', top: 0, right: 0, bottom: 0 } },
@@ -145,7 +145,7 @@ export default {
         h('div', { class: 'abs', style: { left: '14px', top: '14px', transform: 'scale(0.75)', transformOrigin: 'top left' } },
           plaque({ portrait: 'portrait.dealer', name: 'Dealer' })),
         h('div', { class: 'abs', style: { right: '14px', top: '14px', transform: 'scale(0.75)', transformOrigin: 'top right' } },
-          plaque({ portrait: 'portrait.carmine', name: 'Carmine', sub: 'Floor man · watching' })),
+          plaque(fp.dealer?.() ?? { portrait: 'portrait.carmine', name: 'Carmine', sub: 'Floor man · watching' })),
         h('div', { class: 'abs', style: { left: '50%', width: '640px', marginLeft: '-320px', top: 0, bottom: 0 } },
           h('div', { class: 'sm-print' },
             h('div', { class: 'sm-title' }, 'THREE CARD POKER'),

@@ -20,7 +20,16 @@ const DEFAULTS = {
   history: [], // newest first: { name, job, archetype, ending, won, netWorth, act }
   endedNight: null, // the last night whose ending was recorded, so a reload can't count it twice
   scenes: [], // character scenes already played (src/content/scenes.js)
+  tierWins: {}, // archetype id → highest house tier won with it
+  deeds: 0, // unspent Deeds, for Black Book keystones
+  deedTiers: [], // house tiers whose first win has paid a Deed
 };
+
+/** House tiers that pay a Deed on their first win, with any character (docs/09-meta-progression.md). */
+export const DEED_FROM_TIER = 2;
+
+/** The highest house tier this archetype has won (0 for none). */
+export const tierWon = (p, archetype) => p.tierWins?.[archetype] ?? 0;
 
 function store() {
   try { return globalThis.localStorage ?? null; } catch { return null; }
@@ -28,8 +37,11 @@ function store() {
 
 export function loadProfile(storage = store()) {
   try {
-    const p = { ...DEFAULTS, ...JSON.parse(storage?.getItem(KEY) ?? '{}') };
-    return { ...p, feats: { ...p.feats }, seen: [...p.seen], book: [...p.book], history: [...p.history], scenes: [...p.scenes] };
+    const raw = JSON.parse(storage?.getItem(KEY) ?? '{}');
+    const p = { ...DEFAULTS, ...raw };
+    // Profiles from before house tiers: every win was at the Starter Home.
+    if (!raw.tierWins) p.tierWins = Object.fromEntries(p.history.filter((e) => e.won).map((e) => [e.archetype, 1]));
+    return { ...p, feats: { ...p.feats }, seen: [...p.seen], book: [...p.book], history: [...p.history], scenes: [...p.scenes], tierWins: { ...p.tierWins }, deedTiers: [...p.deedTiers] };
   } catch {
     return structuredClone(DEFAULTS);
   }
@@ -131,7 +143,7 @@ export const shownStage = (corruption) => Math.min(MAX_BUILT_STAGE, corruptionSt
  * history line former players come from. `nightId` guards against counting it twice.
  * Returns the profile, or null if this night was already recorded.
  */
-export function recordNight(nightId, { clout = 0, respect = 0, won = false, tier = 1, tutorial = false, entry }, storage = store()) {
+export function recordNight(nightId, { clout = 0, respect = 0, won = false, tier = 1, tutorial = false, archetype = null, entry }, storage = store()) {
   const p = loadProfile(storage);
   if (nightId && p.endedNight === nightId) return null;
   p.endedNight = nightId ?? null;
@@ -141,6 +153,11 @@ export function recordNight(nightId, { clout = 0, respect = 0, won = false, tier
   if (!tutorial) {
     p.nights++;
     if (won) p.wins++;
+    if (won && archetype) p.tierWins[archetype] = Math.max(tierWon(p, archetype), tier);
+    if (won && tier >= DEED_FROM_TIER && !p.deedTiers.includes(tier)) {
+      p.deedTiers.push(tier);
+      p.deeds++;
+    }
     p.corruption += corruptionFor(won, tier);
     if (entry) p.history = [entry, ...p.history].slice(0, HISTORY);
   }
@@ -148,12 +165,14 @@ export function recordNight(nightId, { clout = 0, respect = 0, won = false, tier
   return p;
 }
 
-/** Spend Clout on a Black Book node. Checks the price only; the caller checks prerequisites. */
-export function buyNode(id, cost, storage = store()) {
+/** Spend Clout (and Deeds, for a keystone) on a Black Book node. Checks the price only; the caller checks prerequisites. */
+export function buyNode(id, cost, storage = store(), deeds = 0) {
   const p = loadProfile(storage);
   if (p.book.includes(id)) throw new Error('Already in your book');
   if (p.clout < cost) throw new Error(`You need ${cost} Clout`);
+  if (p.deeds < deeds) throw new Error('You need a Deed');
   p.clout -= cost;
+  p.deeds -= deeds;
   p.book.push(id);
   saveProfile(p, storage);
   return p;

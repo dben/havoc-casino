@@ -64,9 +64,12 @@
 ### M4
 
 - **Feat pace.** Capped at 3 kept a night, with the easy six made harder. Bots keep 1.4–2.1 a night. Playtests should say whether the cap or the hints need moving.
-- **Tiered tables.** Cash tables are the first step. Next: harsh-quirk tables pay items a tier up, and shady dealers at Stage 2 ([16](16-italian-cards.md#tiered-tables-answer-to-how-hard-would-that-be)).
+- **Tiered tables.** First pass built: harsh-quirk tables pay a tier up ([02](02-run-structure.md#tiered-tables)). The sim calls it even; playtests should say whether it's worth the detour. Next: harder game variants and shady dealers at Stage 2 ([16](16-italian-cards.md#tiered-tables-answer-to-how-hard-would-that-be)).
+- **Slot banks.** Built ([18](18-slot-banks.md)). Playtests should say whether the meter reads well and whether ±3 points between settings is felt.
 - **Respect** is counted and shown but spends on nothing until the Family branch.
-- **Keystones** need Deeds, which arrive with house tiers.
+- **Keystones** are built. Only three Deeds exist (first wins at the Colonial, Lake House and Estate), for four keystones. Doc 09's "12 Deeds" for the full tree doesn't fit one Deed per tier; it needs a rule (per character per tier?) once the Family and House branches arrive.
+- **The Penthouse is rarely reached.** About 3% of bot nights at the Estate get there; most Estate wins are scrams at $1M during Acts 2–3. A player who would scram there skips the Penthouse entirely.
+- **House tiers** (M5). The Lake House is no harder than the Colonial for the Expert (15.4% against 14.6%), and only a little for Skilled (7.5% against 8.8%). Playtests should check the ladder, and the Black Book's help, which the bots don't buy.
 - **Corruption** looks are capped at Stage 1; stages 2–5 need their content first.
 
 ### Story

@@ -90,6 +90,11 @@ Offered as a choice of 1 of 3 after beating a boss.
 | Diamond Cufflinks | Legendary | ×1.25 Mult on every win in the last 2 rows of each act |
 | Black Pearl | Legendary | ×1.5 Mult on every win at High Roller and boss tables |
 | The Countess's Ring | Legendary | Seat fees waived, and the Booth clears Heat for free |
+| Carmine's Ledger | Legendary | Markers take no vig |
+| Brass Knuckles | Legendary | +0.2 Mult on every win |
+| Carmine's Cigar | Legendary | One more pick at every item table |
+
+Carmine's three come from his Back Room table on Estate nights. Diamond Cufflinks count the last 2 rows of the Penthouse's 5 (rows 4–5).
 
 ### Blackjack
 
