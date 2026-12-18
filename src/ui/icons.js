@@ -1,6 +1,7 @@
-// Small enamel-style illustrations shared by the floor and inventory.
+// Illustrated venue badges and small enamel-style inventory illustrations.
 // All geometry and lettering below comes from this catalog, never save data.
 import { h } from './dom.js';
+import { asset } from '../assets/assets.js';
 
 const gold = '#ffcb54', cream = '#fff5cf', red = '#ee364b', ink = '#211831';
 const mint = '#5cedac', sky = '#78dfff', silver = '#ccd9ed', violet = '#cb94ff';
@@ -16,30 +17,20 @@ const tilt = (svg, angle) => `<g transform="rotate(${angle} 16 16)">${svg}</g>`;
 const gem = (x, y, color) => `<g transform="translate(${x} ${y})">` +
   path('M-9 0L-5 -5H5L9 0 0 10Z', color) + path('M-7 0H7M-3 -4L-4 0 0 8 4 0 2 -4', 'none', cream, 1) + '</g>';
 const card = (rank, color = cream, suit = red) => tilt(box(6, 3, 20, 26, color) + text(rank, suit), -12);
-const crown = path('M4 8L11 14 16 4 21 14 29 8 25 25H7Z', gold) +
-  path('M8 22H24') + disc(16, 17, 2.8, red);
 const wheel = disc(16,16,14,gold) + disc(16,16,11,ink) +
   Array.from({length: 8}, (_,i) => tilt(path('M16 5V11','none',i ? red : mint,4), i*45)).join('') +
   disc(16,16,4,gold) + disc(24,12,2.5,cream);
 const martini = path('M3 7H29L16 20Z', sky) + path('M16 20V28M9 28H23','none',cream,2.5) +
   path('M22 11L28 3','none',gold,2) + disc(21,12,3,mint);
-const hat = path('M7 5H25L23 22H9Z', '#47304f', cream) + box(3,21,26,5,ink) + box(8,15,16,6,red,0) + path('M4 25H28','none',gold,2);
 const stars = path('M16 2L20 11 30 12 22 19 25 29 16 24 7 29 10 19 2 12 12 11Z',gold);
 const slot = box(2,7,26,21,red,4) + box(4,10,22,13,cream) + text('777',red,11,15,20) +
   path('M28 19V6','none',silver,2) + disc(28,5,3,gold);
 const bills = tilt(box(2,7,28,18,mint) + box(5,10,22,12,'#289757') + disc(16,16,7,cream) + text('$',ink,14,16,21), -14);
 
-const venues = {
-  blackjack: card('A'), roulette: wheel, slots: slot,
-  poker: tilt(box(3, 6, 16, 22, cream), -18) + tilt(box(13, 4, 16, 22, cream) + text('3', red, 13, 21, 19), 14),
-  encounter: text('?',cream,29,16,26), bar: martini, booth: hat, offer: hat, cage: bills, boss: crown,
-  shop: box(5,10,22,18,red) + path('M11 11V8a5 5 0 0 1 10 0V11','none',cream,2) + text('♦',cream,16,16,24),
-  walkout: box(6,3,20,26,gold) + box(9,6,14,21,ink) + path('M13 16H30M24 10L30 16 24 22','none',cream,3),
-};
-
 export function venueArt(n) {
-  if (n.type === 'highroller') return venues[n.game] + starPin;
-  return venues[n.type === 'table' ? n.game : n.type];
+  const name = ['table', 'highroller'].includes(n.type) ? n.game : n.type === 'offer' ? 'booth' : n.type;
+  const image = (id, x, y, size) => `<image href="${asset('venue.' + id)}" x="${x}" y="${y}" width="${size}" height="${size}"/>`;
+  return image(name, 1, 1, 30) + (n.type === 'highroller' ? image('star', 19, 19, 13) : '');
 }
 
 export function venueBadge(n) {

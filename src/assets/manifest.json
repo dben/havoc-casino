@@ -1,72 +1,265 @@
 {
-  "glass.luckySevens": { "default": "img/slots/luckySevens.webp" },
-  "glass.fruitStand": { "default": "img/slots/fruitStand.webp" },
-  "glass.standard": { "default": "img/slots/standard.webp" },
-  "bg.exterior": { "default": "img/bg/exterior.jpg" },
-  "bg.shrine": { "default": "img/bg/shrine.jpg" },
+  "glass.luckySevens": {
+    "default": "img/slots/luckySevens.webp",
+    "stage-1": "img/slots/luckySevens-stage1.webp",
+    "stage-2": "img/slots/luckySevens-stage2.webp",
+    "stage-3": "img/slots/luckySevens-stage3.webp",
+    "stage-4": "img/slots/luckySevens-stage4.webp",
+    "stage-5": "img/slots/luckySevens-stage5.webp"
+  },
+  "glass.fruitStand": {
+    "default": "img/slots/fruitStand.webp",
+    "stage-1": "img/slots/fruitStand-stage1.webp",
+    "stage-2": "img/slots/fruitStand-stage2.webp",
+    "stage-3": "img/slots/fruitStand-stage3.webp",
+    "stage-4": "img/slots/fruitStand-stage4.webp",
+    "stage-5": "img/slots/fruitStand-stage5.webp"
+  },
+  "glass.standard": {
+    "default": "img/slots/standard.webp",
+    "stage-1": "img/slots/standard-stage1.webp",
+    "stage-2": "img/slots/standard-stage2.webp",
+    "stage-3": "img/slots/standard-stage3.webp",
+    "stage-4": "img/slots/standard-stage4.webp",
+    "stage-5": "img/slots/standard-stage5.webp"
+  },
+  "bg.exterior": {
+    "default": "img/bg/exterior.jpg",
+    "stage-1": "img/bg/exterior-stage1.jpg",
+    "stage-2": "img/bg/exterior-stage2.jpg",
+    "stage-3": "img/bg/exterior-stage3.jpg",
+    "stage-4": "img/bg/exterior-stage4.jpg",
+    "stage-5": "img/bg/exterior-stage5.jpg"
+  },
+  "bg.shrine": {
+    "default": "img/bg/shrine.jpg",
+    "stage-1": "img/bg/shrine-stage1.jpg",
+    "stage-2": "img/bg/shrine-stage2.jpg",
+    "stage-3": "img/bg/shrine-stage3.jpg",
+    "stage-4": "img/bg/shrine-stage4.jpg",
+    "stage-5": "img/bg/shrine-stage5.jpg"
+  },
   "bg.lobby": {
     "default": "img/bg/lobby.jpg",
     "stage-1": "img/bg/lobby-stage1.jpg",
+    "stage-2": "img/bg/lobby-stage2.jpg",
+    "stage-3": "img/bg/lobby-stage3.jpg",
+    "stage-4": "img/bg/lobby-stage4.jpg",
     "stage-5": "img/bg/lobby-stage5.jpg"
   },
-  "bg.highlimit": { "default": "img/bg/highlimit.jpg" },
-  "bg.backroom": { "default": "img/bg/backroom.jpg" },
-  "bg.bar": { "default": "img/bg/bar.jpg" },
-  "bg.office": { "default": "img/bg/office.jpg" },
+  "bg.highlimit": {
+    "default": "img/bg/highlimit.jpg",
+    "stage-1": "img/bg/highlimit-stage1.jpg",
+    "stage-2": "img/bg/highlimit-stage2.jpg",
+    "stage-3": "img/bg/highlimit-stage3.jpg",
+    "stage-4": "img/bg/highlimit-stage4.jpg",
+    "stage-5": "img/bg/highlimit-stage5.jpg"
+  },
+  "bg.backroom": {
+    "default": "img/bg/backroom.jpg",
+    "stage-1": "img/bg/backroom-stage1.jpg",
+    "stage-2": "img/bg/backroom-stage2.jpg",
+    "stage-3": "img/bg/backroom-stage3.jpg",
+    "stage-4": "img/bg/backroom-stage4.jpg",
+    "stage-5": "img/bg/backroom-stage5.jpg"
+  },
+  "bg.penthouse": {
+    "default": "img/bg/penthouse.jpg",
+    "stage-1": "img/bg/penthouse-stage1.jpg",
+    "stage-2": "img/bg/penthouse-stage2.jpg",
+    "stage-3": "img/bg/penthouse-stage3.jpg",
+    "stage-4": "img/bg/penthouse-stage4.jpg",
+    "stage-5": "img/bg/penthouse-stage5.jpg"
+  },
+  "bg.bar": {
+    "default": "img/bg/bar.jpg",
+    "stage-1": "img/bg/bar-stage1.jpg",
+    "stage-2": "img/bg/bar-stage2.jpg",
+    "stage-3": "img/bg/bar-stage3.jpg",
+    "stage-4": "img/bg/bar-stage4.jpg",
+    "stage-5": "img/bg/bar-stage5.jpg"
+  },
+  "bg.office": {
+    "default": "img/bg/office.jpg",
+    "stage-1": "img/bg/office-stage1.jpg",
+    "stage-2": "img/bg/office-stage2.jpg",
+    "stage-3": "img/bg/office-stage3.jpg",
+    "stage-4": "img/bg/office-stage4.jpg",
+    "stage-5": "img/bg/office-stage5.jpg"
+  },
+  "bg.poker": {
+    "default": "img/bg/poker.jpg",
+    "stage-1": "img/bg/poker-stage1.jpg",
+    "stage-2": "img/bg/poker-stage2.jpg",
+    "stage-3": "img/bg/poker-stage3.jpg",
+    "stage-4": "img/bg/poker-stage4.jpg",
+    "stage-5": "img/bg/poker-stage5.jpg"
+  },
+  "bg.settemezzo": {
+    "default": "img/bg/settemezzo.jpg",
+    "stage-1": "img/bg/settemezzo-stage1.jpg",
+    "stage-2": "img/bg/settemezzo-stage2.jpg",
+    "stage-3": "img/bg/settemezzo-stage3.jpg",
+    "stage-4": "img/bg/settemezzo-stage4.jpg",
+    "stage-5": "img/bg/settemezzo-stage5.jpg"
+  },
+  "bg.penthouseSettemezzo": {
+    "default": "img/bg/penthouse-settemezzo.jpg",
+    "stage-1": "img/bg/penthouse-settemezzo-stage1.jpg",
+    "stage-2": "img/bg/penthouse-settemezzo-stage2.jpg",
+    "stage-3": "img/bg/penthouse-settemezzo-stage3.jpg",
+    "stage-4": "img/bg/penthouse-settemezzo-stage4.jpg",
+    "stage-5": "img/bg/penthouse-settemezzo-stage5.jpg"
+  },
+  "bg.blackjack": {
+    "default": "img/bg/blackjack.jpg",
+    "stage-1": "img/bg/blackjack-stage1.jpg",
+    "stage-2": "img/bg/blackjack-stage2.jpg",
+    "stage-3": "img/bg/blackjack-stage3.jpg",
+    "stage-4": "img/bg/blackjack-stage4.jpg",
+    "stage-5": "img/bg/blackjack-stage5.jpg"
+  },
+  "bg.roulette": {
+    "default": "img/bg/roulette.jpg",
+    "stage-1": "img/bg/roulette-stage1.jpg",
+    "stage-2": "img/bg/roulette-stage2.jpg",
+    "stage-3": "img/bg/roulette-stage3.jpg",
+    "stage-4": "img/bg/roulette-stage4.jpg",
+    "stage-5": "img/bg/roulette-stage5.jpg"
+  },
+  "bg.walkout": {
+    "default": "img/bg/walkout.jpg",
+    "stage-1": "img/bg/walkout-stage1.jpg",
+    "stage-2": "img/bg/walkout-stage2.jpg",
+    "stage-3": "img/bg/walkout-stage3.jpg",
+    "stage-4": "img/bg/walkout-stage4.jpg",
+    "stage-5": "img/bg/walkout-stage5.jpg"
+  },
+  "venue.blackjack": { "default": "img/venues/blackjack.webp" },
+  "venue.roulette": { "default": "img/venues/roulette.webp" },
+  "venue.slots": { "default": "img/venues/slots.webp" },
+  "venue.poker": { "default": "img/venues/poker.webp" },
+  "venue.encounter": { "default": "img/venues/encounter.webp" },
+  "venue.bar": { "default": "img/venues/bar.webp" },
+  "venue.booth": { "default": "img/venues/booth.webp" },
+  "venue.cage": { "default": "img/venues/cage.webp" },
+  "venue.boss": { "default": "img/venues/boss.webp" },
+  "venue.shop": { "default": "img/venues/shop.webp" },
+  "venue.walkout": { "default": "img/venues/walkout.webp" },
+  "venue.star": { "default": "img/venues/star.webp" },
+  "card.jack": { "default": "img/cards/jack.webp" },
+  "card.queen": { "default": "img/cards/queen.webp" },
+  "card.king": { "default": "img/cards/king.webp" },
+  "card.cavallo": { "default": "img/cards/cavallo.webp" },
+  "card.devilsAceSpade1": { "default": "img/cards/devils-ace-spade-1.webp" },
+  "card.devilsAceSpade2": { "default": "img/cards/devils-ace-spade-2.webp" },
+  "card.devilsAceSword1": { "default": "img/cards/devils-ace-sword-1.webp" },
+  "card.devilsAceSword2": { "default": "img/cards/devils-ace-sword-2.webp" },
+  "card.setteDiCoppe": { "default": "img/cards/sette-di-coppe.webp" },
+  "card.setteDiStan": { "default": "img/cards/sette-di-stan.webp" },
+  "card.backHavoc": {
+    "default": "img/cards/back-havoc.webp",
+    "stage-1": "img/cards/back-havoc-stage1.webp",
+    "stage-2": "img/cards/back-havoc-stage2.webp",
+    "stage-3": "img/cards/back-havoc-stage3.webp",
+    "stage-4": "img/cards/back-havoc-stage4.webp",
+    "stage-5": "img/cards/back-havoc-stage5.webp"
+  },
+  "card.backGaetano": {
+    "default": "img/cards/back-gaetano.webp",
+    "stage-1": "img/cards/back-gaetano-stage1.webp",
+    "stage-2": "img/cards/back-gaetano-stage2.webp",
+    "stage-3": "img/cards/back-gaetano-stage3.webp",
+    "stage-4": "img/cards/back-gaetano-stage4.webp",
+    "stage-5": "img/cards/back-gaetano-stage5.webp"
+  },
   "portrait.old_lady": {
     "default": "img/portraits/old_lady.png",
     "stage-1": "img/portraits/old_lady-stage1.png",
+    "stage-2": "img/portraits/old_lady-stage2.png",
+    "stage-3": "img/portraits/old_lady-stage3.png",
+    "stage-4": "img/portraits/old_lady-stage4.png",
     "stage-5": "img/portraits/old_lady-stage5.png"
   },
   "portrait.mechanic": {
     "default": "img/portraits/mechanic.png",
     "stage-1": "img/portraits/mechanic-stage1.png",
+    "stage-2": "img/portraits/mechanic-stage2.png",
+    "stage-3": "img/portraits/mechanic-stage3.png",
+    "stage-4": "img/portraits/mechanic-stage4.png",
     "stage-5": "img/portraits/mechanic-stage5.png"
   },
   "portrait.lounge_singer": {
     "default": "img/portraits/lounge_singer.png",
     "stage-1": "img/portraits/lounge_singer-stage1.png",
+    "stage-2": "img/portraits/lounge_singer-stage2.png",
+    "stage-3": "img/portraits/lounge_singer-stage3.png",
+    "stage-4": "img/portraits/lounge_singer-stage4.png",
     "stage-5": "img/portraits/lounge_singer-stage5.png"
   },
   "portrait.whale": {
     "default": "img/portraits/whale.png",
     "stage-1": "img/portraits/whale-stage1.png",
+    "stage-2": "img/portraits/whale-stage2.png",
+    "stage-3": "img/portraits/whale-stage3.png",
+    "stage-4": "img/portraits/whale-stage4.png",
     "stage-5": "img/portraits/whale-stage5.png"
   },
   "portrait.croupier": {
     "default": "img/portraits/croupier.png",
     "stage-1": "img/portraits/croupier-stage1.png",
+    "stage-2": "img/portraits/croupier-stage2.png",
+    "stage-3": "img/portraits/croupier-stage3.png",
+    "stage-4": "img/portraits/croupier-stage4.png",
     "stage-5": "img/portraits/croupier-stage5.png"
   },
   "portrait.dealer": {
     "default": "img/portraits/dealer.png",
     "stage-1": "img/portraits/dealer-stage1.png",
+    "stage-2": "img/portraits/dealer-stage2.png",
+    "stage-3": "img/portraits/dealer-stage3.png",
+    "stage-4": "img/portraits/dealer-stage4.png",
     "stage-5": "img/portraits/dealer-stage5.png"
   },
   "portrait.fortune_teller": {
     "default": "img/portraits/fortune_teller.png",
     "stage-1": "img/portraits/fortune_teller-stage1.png",
+    "stage-2": "img/portraits/fortune_teller-stage2.png",
+    "stage-3": "img/portraits/fortune_teller-stage3.png",
+    "stage-4": "img/portraits/fortune_teller-stage4.png",
     "stage-5": "img/portraits/fortune_teller-stage5.png"
   },
   "portrait.gaetano": {
     "default": "img/portraits/gaetano.png",
     "stage-1": "img/portraits/gaetano-stage1.png",
+    "stage-2": "img/portraits/gaetano-stage2.png",
+    "stage-3": "img/portraits/gaetano-stage3.png",
+    "stage-4": "img/portraits/gaetano-stage4.png",
     "stage-5": "img/portraits/gaetano-stage5.png"
   },
   "portrait.stan": { "default": "img/portraits/stan.png" },
   "portrait.sal": {
     "default": "img/portraits/sal.png",
     "stage-1": "img/portraits/sal-stage1.png",
+    "stage-2": "img/portraits/sal-stage2.png",
+    "stage-3": "img/portraits/sal-stage3.png",
+    "stage-4": "img/portraits/sal-stage4.png",
     "stage-5": "img/portraits/sal-stage5.png"
   },
   "portrait.carmine": {
     "default": "img/portraits/carmine.png",
     "stage-1": "img/portraits/carmine-stage1.png",
+    "stage-2": "img/portraits/carmine-stage2.png",
+    "stage-3": "img/portraits/carmine-stage3.png",
+    "stage-4": "img/portraits/carmine-stage4.png",
     "stage-5": "img/portraits/carmine-stage5.png"
   },
   "portrait.valentina": {
     "default": "img/portraits/valentina.png",
     "stage-1": "img/portraits/valentina-stage1.png",
+    "stage-2": "img/portraits/valentina-stage2.png",
+    "stage-3": "img/portraits/valentina-stage3.png",
+    "stage-4": "img/portraits/valentina-stage4.png",
     "stage-5": "img/portraits/valentina-stage5.png"
   },
   "portrait.frankie": { "default": "img/portraits/frankie.png" },

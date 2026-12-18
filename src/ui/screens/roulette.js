@@ -5,6 +5,7 @@ import { wheelFace, spinWheel } from '../rouletteWheel.js';
 import { balance, flyChips, point, settleCash } from '../cashMotion.js';
 import { playTableMotion } from '../tableMotion.js';
 import { h } from '../dom.js';
+import { asset } from '../../assets/assets.js';
 import { portraitImage } from '../portrait.js';
 import { btn, chip, CHIP_COLORS, chipRack, chipValues, statusPanel, heatBar, money, receiptLines, tableMessage } from '../widgets.js';
 import { layoutRows, colorOf } from '../../games/roulette/wheel.js';
@@ -64,7 +65,7 @@ export default {
   title: 'Roulette — Free Play',
   render(ctx) {
     const { fp, refresh, go } = ctx;
-    const root = h('div', { class: 'screen', style: { background: 'var(--chrome-face)' } });
+    const root = h('div', { class: 'screen roulette-table-art', style: { backgroundColor: 'var(--felt-dark)', backgroundImage: `url("${asset('bg.roulette')}")` } });
     let s = null;
     let placed = []; // [{ id, amount, chip? }] in the order placed, for Undo
     let value = 0; // selected chip value
@@ -187,7 +188,7 @@ export default {
     }
 
     /** Keep or Bump a stopped ball, then settle the layout it locked. */
-    async function decide(type) {
+    async function decide(type, repeatBet = false) {
       const layout = s.lastBets.map((b) => ({ ...b }));
       const bankroll = s.bankroll; // what the counter shows: the stakes are already down
       const r = fp.act(GAME, { type });
@@ -196,10 +197,10 @@ export default {
         await playTableMotion(root, () => spinWheel(root, s.wheel, e.pocket));
         if (!root.isConnected) return;
       }
-      settle(r, layout, bankroll);
+      settle(r, layout, bankroll, repeatBet);
     }
 
-    function settle(r, layout, bankroll) {
+    function settle(r, layout, bankroll, repeatBet = false) {
       const e = r.events.find((x) => x.type === 'spin');
       landed = e.pocket;
       const half = e.results.some((x) => x.result === 'half');
@@ -213,6 +214,7 @@ export default {
       placed = [];
       armed = null;
       if (r.over) finished(r.summary);
+      const repeated = repeatBet && !r.over && s.phase === 'bet' && restoreBet();
       draw();
       settleCash(root, bankroll, s.bankroll, net);
       const house = location('.rl-wheel');
@@ -225,17 +227,30 @@ export default {
         if (result.amount < 0) flyChips(root, -result.amount, spot, house, delay);
         flyChips(root, stake + result.amount, spot, player, delay + (result.amount > 0 ? 300 : 0));
       }
+      if (repeated) placed.forEach((b) => flyChips(root, b.amount, player, betSpot(b.id), 500));
     }
 
-    function repeat() {
+    function restoreBet() {
       const left = { ...s.charges };
-      placed = s.lastBets.map((b) => {
+      const layout = s.lastBets.map((b) => {
         const p = { id: b.id, amount: b.amount };
         if (b.chip && left[b.chip] > 0) { p.chip = b.chip; left[b.chip]--; }
         return p;
       });
+      const error = validateBets(s, layout);
+      if (error) {
+        msg = { ...msg, text: `${msg?.text ?? ''} Can't repeat the full bet: ${error}.`.trim() };
+        return false;
+      }
+      placed = layout;
+      armed = null;
+      return true;
+    }
+
+    function repeat() {
+      const repeated = restoreBet();
       draw();
-      placed.forEach((b) => flyChips(root, b.amount, rack(), betSpot(b.id)));
+      if (repeated) placed.forEach((b) => flyChips(root, b.amount, rack(), betSpot(b.id)));
     }
 
     function finished(summary) {
@@ -385,8 +400,6 @@ export default {
       const values = s ? chipValues(s.minimum, s.maximum) : [];
       const special = s ? Object.entries(s.charges).filter(([, n]) => n > 0) : [];
       return h('div', { class: 'abs', style: { left: '160px', top: 0, right: 0, bottom: 0, overflow: 'hidden' } },
-        h('div', { class: 'felt' }),
-        h('div', { class: 'felt-rail square' }),
         h('div', { class: 'abs', style: { left: '50%', width: '640px', marginLeft: '-320px', top: 0, bottom: 0 } },
           s ? wheelFace(s.wheel, s.pendingSpin?.pocket ?? fp.state.spins.at(-1)) : null,
           wheelPanel(),
@@ -418,6 +431,7 @@ export default {
             btn(cheatLabel(fp, 'bump', 'Bump'), { class: 'wide', disabled: !fp.canCheat('bump'),
               title: cheatTitle(fp, 'bump', `Once per table. The ball stays put ${BUMP_ODDS[0]}% of the time; otherwise it moves one pocket (${BUMP_ODDS[1]}% each way) or two (${BUMP_ODDS[3]}% each way).`),
               onclick: () => decide('bump') }),
+            btn('Repeat Bet', { class: 'wide', title: 'Keep this result and place the same bets for the next spin.', onclick: () => decide('keep', true) }),
           ] : [
             btn('Spin', { class: 'wide', disabled: !betting || !placed.length, onclick: spin }),
             btn('Repeat Bet', { class: 'wide', disabled: !betting || !s.lastBets.length, onclick: repeat }),

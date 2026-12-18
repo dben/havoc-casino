@@ -1,0 +1,7 @@
+A professional game sprite atlas for a late 1990s CD-ROM casino adventure game. Transparent background, strict 4 columns by 3 rows of 12 equally spaced icons, all isolated with generous transparent padding in their respective cells. A coherent set of small 3D rendered casino objects, simple bold silhouettes, glossy polished metal, hand-lit beveled geometry, restrained Art Deco gold and chrome, dark shadowing and rich jewel colors. Each icon should be readable at 32 pixels.
+
+Row 1: ivory ace of spades, brass roulette wheel, compact chrome slot machine with 777 reels, three-card poker fan.
+Row 2: gold question mark, turquoise martini with olive, black fedora with red silk band, green banknotes with dollar coin.
+Row 3: gold crown with red ruby, red leather gift bag with gold handles and diamond emblem, brass doorway with green arrow, faceted gold star.
+
+No people, backgrounds, borders or labels. Preserve alpha. Export individually centered at 128×128 into public/img/venues from the master in art/source/venue-icons.webp.

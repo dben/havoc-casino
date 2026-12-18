@@ -29,12 +29,12 @@ function count(nodes, before, after) {
   tick(start);
 }
 
-export function settleCash(root, before, after, net, paid = 0) {
+export function settleCash(root, before, after, net, paid = 0, paidBefore = 0) {
   const counters = [...root.querySelectorAll('[data-balance]')];
   const consoleBalance = root.closest('.frame')?.querySelector('.console-plate [data-balance]');
   if (consoleBalance?.textContent === money(after)) counters.push(consoleBalance);
   count(counters, before, after);
-  count(root.querySelectorAll('[data-led="paid"]'), 0, paid);
+  count(root.querySelectorAll('[data-led="paid"]'), paidBefore, paid);
   if (!net || !moving()) return;
   const anchor = root.querySelector('.cash-field, .slot-session').closest('.panel');
   const tag = h('div', { class: 'cash-change ' + (net > 0 ? 'gain' : 'loss'),

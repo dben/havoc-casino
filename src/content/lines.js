@@ -13,7 +13,7 @@ export const LINES = {
       '"Lovely night for it. You look like someone who could use a friend."',
       '"There you are. I had a feeling you\'d come tonight."',
       '"Light a candle. It can\'t hurt. Then come see me before you go in."',
-      '"San Gaetano looks after people like you. I\'m happy to help, for a small consideration."',
+      '"They light candles to San Gaetano when the money runs out. Funny how often I happen to be nearby."',
       '"You have the look of somebody about to win it all back. I like that look."',
     ],
     offer: [
@@ -26,19 +26,19 @@ export const LINES = {
     builds: [
       '"Or tell me what kind of night you want, and I\'ll set you up for it."',
       '"Some people like a plan. Tell me how you want to play, and I\'ll get you started."',
-      '"Pick a style. I\'ll put the first piece in your hand and keep the second one warm."',
+      '"Some people pray for luck. I prefer to know what table they\'ll be sitting at."',
       '"You know what kind of player you are. Show me, and I\'ll help."',
     ],
     offerTaken: [
       '"Good. Now go in and have some fun. I\'ll be around."',
       '"Smart choice. Go on, the tables are waiting."',
       '"That\'s settled, then. Enjoy yourself, and remember who helped."',
-      '"Go get them. I\'ll be watching, in a friendly way."',
+      '"Go on. What kind of friend would I be if I didn\'t see how you got on?"',
     ],
     buildTaken: [
       '"Now that\'s a plan. Go on in. I\'ll find you when it\'s time."',
       '"I like a player with a direction. The rest will come to you."',
-      '"You have the first piece. Win a little and I\'ll send the second."',
+      '"Keep that close. When your luck turns, I\'ll come find you."',
       '"Good. Play it the way it wants to be played, and come back to me."',
     ],
     boothOwed: [
@@ -50,7 +50,7 @@ export const LINES = {
     ],
     boothClear: [
       '"Sit, sit. How is my casino treating you?"',
-      '"My favorite guest. Need anything? Money, a favor, a quiet word with security?"',
+      '"My favorite guest. Sit a minute. Something tells me I can make your night a little easier."',
       '"You don\'t owe me a dime. I find that a little sad."',
       '"Have a seat. The booth is always open for you."',
     ],
@@ -79,7 +79,7 @@ export const LINES = {
       '"Breakfast is on me. The markers are on you."',
     ],
     coverGap: [
-      '"I\'ll cover it. Pay me back whenever."',
+      '"I\'ll cover it. You can sign right here."',
       '"What\'s a few thousand between friends? Go on."',
       '"Don\'t let a little gap stop you. I\'ll put it on your tab."',
     ],
@@ -113,28 +113,28 @@ export const LINES = {
     reward: [
       'Sal slides something across the felt without looking at you. "Take one. Then get out of my pit."',
       'Sal counts the chips twice, then opens a drawer. "Pick one. The pit doesn\'t like owing anybody."',
-      'Sal breathes out through his nose. "You beat the house. The house has rules about that. Take one."',
+      'Sal has to tug twice to get the drawer open. "Of course. Take something before I shut it."',
       'Sal drops a box on the felt. "Comps. Don\'t let it go to your head."',
     ],
     door: [
       '"Leaving so soon? One for the road. House insists."',
-      '"Wait a minute. Nobody walks out with that much without a few hands of In-Between."',
+      '"Hey. I said wait. Put the rack down and pull up a chair."',
       '"Where are you going with all that? Sit. One for the road."',
       '"The door\'s right there. You just have to get past me first."',
     ],
     takeHome: [
       '"You came in here for a house. I\'m offering you a house. Now you\'re telling me you want a swimming pool?"',
       '"Take a little less and I\'ll go easy on you. Take it all and we\'ll see."',
-      '"Pick a number. The bigger it is, the meaner I get."',
+      '"Look at me when I\'m talking to you. How much are you planning to walk out with?"',
       '"How much do you really need? Think about it before you answer."',
     ],
-    win: ['"Hm."', '"Lucky."', '"Don\'t get used to it."', '"Fine. That one\'s yours."'],
+    win: ['"Again."', '"Lucky."', '"Don\'t grin at me."', '"Fine. That one\'s yours."'],
     loss: ['"House insists."', '"That\'s how it goes."', '"Told you."', '"Sit back down."'],
     cutOff: [
       '"House rules. Nothing personal."',
       '"You should have left when you had the chance."',
       '"Everybody thinks they\'re the one who walks out."',
-      '"Sit down, have a coffee. Security will count it for you."',
+      '"Hands off the rack. I said hands off."',
     ],
   },
 
@@ -152,11 +152,11 @@ export const LINES = {
       '"Sooner or later, the house wins. If you\'re ahead, there\'s no shame in going home."',
       '"What can I get you? Water\'s free, by the way. Most people forget that."',
       '"Pull up a stool. You look like you\'ve been at it a while."',
-      '"Twenty years I\'ve poured here. The ones who leave early are the ones I never see again, and I mean that kindly."',
+      '"Twenty years I\'ve poured here. I like seeing people leave early. Usually means they\'ve got somewhere better to be."',
       '"Take a breather. Your money can\'t get lost while you\'re sitting on this stool."',
     ],
     gift: [
-      '"First time? Here. Keep this in your pocket at the blackjack tables. On the house."',
+      '"Here. I keep a few of these for folks who are new to blackjack. Take your time with it."',
       '"You look new. Take this card to the blackjack tables, and do what it says."',
       '"On the house. It\'s a cheat sheet for blackjack, and it\'s perfectly legal."',
     ],
@@ -166,18 +166,18 @@ export const LINES = {
       '"That\'s the house, right there in your pocket. Every bet from here is a bet with it."',
     ],
     needMore: [
-      (m) => `"You need ${m} more for the house. Bet bigger where the rules are kind to you, and don't chase."`,
-      (m) => `"${m} to go. Pick the friendly tables, and don't try to win it all on one hand."`,
-      (m) => `"You're ${m} short of the house. Bet big where the rules help you and small everywhere else."`,
+      (m) => `"You're ${m} short. I know how that feels. It doesn't all have to come out of the next hand."`,
+      (m) => `"${m} to go. If you're staying, look for a table that gives you a fair shake."`,
+      (m) => `"You're ${m} short of the house. That's a hard spot to be in. Take a minute before you go back out."`,
     ],
     heat: [
-      '"They\'re watching you. Cheat items start to fail past 25 Heat."',
-      '"Security keeps looking this way. Past 25 Heat, Cheat items can fizzle."',
-      '"The eye in the sky knows your face now. Expect a few Cheat items to misfire."',
+      '"The floor man\'s been following you with his eyes. Give him a chance to get bored."',
+      '"Security keeps looking this way. Whatever you\'ve been doing at the tables, give it a rest."',
+      '"See that camera over the cage? It\'s been pointing this way since you sat down."',
     ],
     markers: [
-      (m) => `"You owe Gaetano ${m}. He'll add a quarter to it every act."`,
-      (m) => `"Gaetano has ${m} of your paper. It grows by a quarter every act, so don't sit on it."`,
+      (m) => `"You owe Gaetano ${m}. If you can pay any of it down now, do it. He charges for waiting."`,
+      (m) => `"Gaetano has ${m} of your paper. I've seen that kind of debt get away from people."`,
       (m) => `"${m} to Gaetano. Pay it down when you can. That vig adds up fast."`,
     ],
     friendly: [
@@ -192,9 +192,9 @@ export const LINES = {
       '"Sun\'s up. Go home, sleep, and stay away for a while."',
     ],
     short: [
-      '"Smart. Come back when you\'re ready. I\'ll be here."',
+      '"I\'m glad you\'re going. Is there somebody you can call for a ride?"',
       '"Going home is the hardest bet in the building. You just won it."',
-      '"No trailer, but no marker either. That\'s a decent night."',
+      '"I know you wanted the house back. I\'m glad you kept enough to get home."',
     ],
   },
 
@@ -206,7 +206,7 @@ export const LINES = {
     ],
     open: [
       '"Mr. Gaetano don\'t like cheats in his house. Sit. We play a little poker."',
-      '"Too much Heat, my friend. Sit down. We play a little game, you and me."',
+      '"My guys have been taking turns watching you. Sit down. You can look at me now."',
       '"Everybody upstairs is talking about you. Sit. Three cards, you and me."',
       '"Relax. It\'s just cards. Mostly."',
     ],
@@ -221,7 +221,7 @@ export const LINES = {
     ],
     fold: ['"Fold. Sure. You got a few of those."', '"Scared of that one? Okay."', '"Fine. New cards."'],
     won: [
-      '"Fine. Go. Heat\'s off you, for now."',
+      '"Fine. Go. I\'ll tell the boys to find somebody else to watch."',
       '"You win. Don\'t come back here tonight."',
       '"Go on. I\'ll tell Mr. Gaetano you were polite."',
     ],
@@ -255,6 +255,17 @@ export const LINES = {
       'He signs the marker pad without looking. The ink is a little too red. "Choose one."',
       '"I put a few things aside for you." His reading glasses don\'t seem to have lenses.',
       '"These are on me. Mostly." The dealers behind him are all wearing his pinky ring.',
+    ],
+  },
+  luckyLady: {
+    slots: [
+      '"This little guy is my secret charm!"',
+      '"One more pull, and then a nap."',
+      '"Grandma is going to win big tonight!"',
+      '"He likes the bells. Don\'t you, sweetheart?"',
+      '"My granddaughter thinks he\'s ugly. What does she know?"',
+      '"I told my daughter I\'d be home by supper. Oops!"',
+      '"Oh, listen to those reels sing!"',
     ],
   },
   // Past suckers (docs/10-gaetano-and-story.md, "Former players"), by how their night ended.

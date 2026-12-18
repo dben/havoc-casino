@@ -275,8 +275,7 @@ export function door(run, ui) {
   const price = run.house().price;
   const cash = run.cash();
   const gap = price - cash;
-  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.exterior')})` } },
-    h('div', { class: 'dim' }),
+  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.walkout')})` } },
     h('div', { class: 'safe' },
       h('div', { class: 'abs col', style: { left: '16px', top: '16px', width: '200px', alignItems: 'center' } },
         plaque({ portrait: 'portrait.sal', name: 'Sal', sub: 'Pit boss' }),

@@ -1,6 +1,7 @@
 /* Slot cabinet: chrome, glass, reels, meters, button deck.
    Machine colors come from --glass / --m-c set per machine (see screens/slots.js). */
 
+.slot-screen { container-type: inline-size; }
 .slot-cab {
   --metal: linear-gradient(90deg, var(--metal-deep), var(--metal-hi) 1%, var(--metal-mid) 2%,
     var(--metal-lo) 3%, var(--metal-hi) 12%, var(--metal-mid) 30%, var(--metal-hi) 48%,
@@ -11,16 +12,24 @@
   filter: drop-shadow(0 8px 14px rgba(0,0,0,0.6));
 }
 .slot-cab.dimmed { filter: brightness(0.5) saturate(0.85); }
+.slot-screen.machine-played .slot-cab.dimmed { filter: brightness(0.29) saturate(0.75); }
+.slot-bank { position: absolute; inset: 0; }
+.slot-neighbor-character { top: 10px; right: 8px; width: 144px; align-items: flex-end; gap: 6px; pointer-events: none; }
+.slot-neighbor-character .plaque { width: 116px; }
+.slot-neighbor-character .plaque .portrait { width: 84px; height: 84px; }
+.slot-neighbor-character .plaque .plate { width: 116px; }
+.slot-neighbor-character .speech { width: fit-content; max-width: 100%; }
 
 /* ---------- Crown and candle ---------- */
 .cab-crown {
   position: relative;
   height: 20px;
   margin: 0 10px;
-  background: var(--metal);
-  border: 1px solid var(--metal-deep);
-  border-bottom: none;
-  border-radius: 60px 60px 0 0 / 34px 34px 0 0;
+  background:
+    linear-gradient(180deg, #fff8, transparent 23%, #19142614 64%, #19142665 92%, #fff4),
+    var(--metal);
+  border-radius: 48px 48px 3px 3px / 22px 22px 3px 3px;
+  box-shadow: inset 0 1px 1px var(--metal-hi), 0 2px 3px #23152f60;
 }
 .cab-crown::after { /* light strip across the crown */
   content: '';
@@ -29,9 +38,10 @@
   height: 10px;
   border-radius: 5px;
   background:
-    radial-gradient(circle, #fffbe0 0 2px, var(--m-c) 3px, transparent 4.5px) 0 0 / 12px 10px repeat-x,
-    #1a1020;
-  box-shadow: inset 0 1px 2px #000;
+    radial-gradient(circle, #fffce5 12%, var(--m-c) 32%, transparent 63%) center / 12px 10px repeat-x,
+    linear-gradient(#392a47, #544361 64%, #796787);
+  box-shadow: inset 0 1px 2px #24183199, 0 1px 1px #fff9;
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--m-c) 60%, transparent));
 }
 .cab-candle {
   position: absolute;
@@ -55,6 +65,7 @@
   padding: 9px 0;
   height: 214px;
   border: 2px solid #160e0d;
+  border-top-color: #78604a;
   background: linear-gradient(115deg, transparent 30%, #fff2 32%, transparent 40%),
     var(--glass) center / 100% 100% no-repeat, #210e26;
   box-shadow: inset 0 0 0 2px #e9bd69, inset 0 0 16px #000, 0 1px 1px var(--metal-hi);
@@ -224,6 +235,7 @@
 .meter label { font: bold 8px Arial, sans-serif; letter-spacing: 0.5px; color: #ddd; }
 .led {
   position: relative;
+  display: grid;
   padding: 1px 5px;
   background: #1c0202;
   border: 1px solid #000;
@@ -233,7 +245,8 @@
   color: #ff3424;
   text-shadow: 0 0 6px rgba(255,40,20,0.8);
 }
-.led .ghost { position: absolute; right: 5px; top: 1px; color: #3a0806; text-shadow: none; }
+.led .ghost, .led .val { grid-area: 1 / 1; justify-self: end; }
+.led .ghost { color: #3a0806; text-shadow: none; }
 .led .val { position: relative; }
 .denom {
   padding: 1px 10px;
@@ -292,6 +305,15 @@
 .key:active { transform: translateY(2px); box-shadow: 0 1px 0 #000, inset 0 -2px 0 rgba(0,0,0,0.2); }
 .key.big { flex: 1.6; height: 40px; font-size: 14px; }
 .key small { display: block; font-size: 8px; font-weight: normal; }
+.key .cheat-label { font-size: 9px; line-height: 1; }
+.key .cheat-label small.cheat-risk { font-size: 8px; color: #582014; }
+.cab-kick { position: absolute; width: 52px; height: 34px; right: calc(100% + 6px); bottom: 10px; }
+.cab-kick .key { width: 100%; }
+@container (max-width: 860px) {
+  .cab-kick { width: 34px; right: calc(100% - 14px); }
+  .cab-kick .key { padding: 0; }
+  .cab-kick .key .cheat-label { font-size: 8px; }
+}
 
 /* Recessed payout tray */
 .cab-tray {
@@ -305,6 +327,7 @@
 
 /* ---------- Lever ---------- */
 .cab-lever { position: absolute; right: -40px; top: 170px; width: 44px; height: 220px; }
+.cab-lever svg { filter: drop-shadow(1px 2px 2px #2e182870); }
 
 /* ---------- Floor under the machines ---------- */
 .slot-floor {
@@ -383,6 +406,7 @@ button.cab-lever:active { transform: scaleY(.65); transform-origin: 50% 82%; }
 .bank-arrow.left { left: 136px; }
 .bank-arrow.right { left: 666px; }
 .bank-arrow:disabled { opacity: .35; cursor: default; }
+.switching-machines .bank-arrow { visibility: hidden; }
 .bank-arrow:enabled:hover { background: #3a2346e0; }
 .bank-arrow:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 .bank-lights { display: flex; justify-content: center; gap: 5px; margin: 3px 0 2px; }

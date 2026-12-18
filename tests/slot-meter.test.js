@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createRng } from '../src/core/rng.js';
 import { createHookBus } from '../src/core/hooks.js';
-import { createSession, apply, hitsJackpot, MACHINES, METER_FEED } from '../src/games/slots/engine.js';
+import { createSession, apply, hitsJackpot, MACHINES, METER_FEED, slotPayout } from '../src/games/slots/engine.js';
 
 const env = (seed) => ({ rng: createRng(seed), hooks: createHookBus() });
 const S = 'seven'; const W = 'wild'; const C = 'cherry';
@@ -38,5 +38,23 @@ describe('cabinet meters', () => {
       return s.bankroll;
     };
     expect(play(0.9)).toBeLessThan(play(1));
+  });
+
+  it('previews the pending return and retains the actual payout after collecting', () => {
+    const e = env('WINNER-PAID');
+    const s = createSession({ bankroll: 100000, minimum: 50, strips: [[S], [S], [S]], payScale: 0.9, meter: 1000, meterReset: 500 }, e);
+    s.cheats = true;
+    apply(s, { type: 'pull', lineBet: s.unit, review: true }, e);
+    expect(s.phase).toBe('adjust');
+    expect(slotPayout(s)).toEqual({ linePay: 4500, jackpot: 1000 });
+    expect(s.lastPaid).toBe(0);
+    const result = apply(s, { type: 'collect' }, e).find((event) => event.type === 'settle');
+    expect(result.paid).toBe(5500);
+    expect(s.lastPaid).toBe(result.paid);
+    s.reels = [[C], ['lemon'], ['bell']];
+    apply(s, { type: 'pull', lineBet: s.unit, review: true }, e);
+    expect(slotPayout(s)).toEqual({ linePay: 0, jackpot: null });
+    apply(s, { type: 'collect' }, e);
+    expect(s.lastPaid).toBe(0);
   });
 });

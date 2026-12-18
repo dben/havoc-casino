@@ -126,7 +126,7 @@ export const CORRUPTION_STAGES = [
   { stage: 4, at: 70, name: 'The Lower Floors' },
   { stage: 5, at: 110, name: 'Hell Itself' },
 ];
-/** Stages built so far. The counter keeps rising; the look stops here until later stages exist. */
+/** Highest stage with implemented narrative and encounter rules. Artwork follows the full counter. */
 export const MAX_BUILT_STAGE = 1;
 /** Corruption per night. Losing nights at the Starter Home (tier 1) add nothing, so the first change waits for a winner. */
 export const CORRUPTION = { win: 6, loss: 1, lossFromTier: 2 };
@@ -135,7 +135,7 @@ export const corruptionFor = (won, tier = 1) => (won ? CORRUPTION.win : tier >= 
 export function corruptionStage(corruption) {
   return CORRUPTION_STAGES.filter((s) => corruption >= s.at).at(-1);
 }
-/** The stage the casino shows: the counter's stage, capped at what's built. */
+/** Stage used by the story and encounter rules, capped at implemented content. */
 export const shownStage = (corruption) => Math.min(MAX_BUILT_STAGE, corruptionStage(corruption).stage);
 
 /**

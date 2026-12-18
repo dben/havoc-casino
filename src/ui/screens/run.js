@@ -15,13 +15,14 @@ import { floor } from '../run/map.js';
 import { reward, encounter, bar, shop, booth, cage } from '../run/nodes.js';
 import { office, walkout } from '../run/office.js';
 import { nodeName, tutorialTip } from '../run/common.js';
-import { ACT_NAMES } from '../../run/economy.js';
+import { ACT_NAMES, ACT_BG } from '../../run/economy.js';
 import { markTutorialDone, loadProfile } from '../../meta/profile.js';
 import { SCENE_BY_ID, sceneFor, sceneContext } from '../../content/scenes.js';
 import { sceneOverlay } from '../scene.js';
 
 const TABLES = { blackjack, roulette, slots, poker, settemezzo };
 const VIEWS = { shrine, offer, map: floor, reward, encounter, bar, shop, booth, cage, office, walkout, actEnd, dawn, door };
+const SCENE_BG = { shrine: 'bg.shrine', offer: 'bg.shrine', booth: 'bg.highlimit', bar: 'bg.bar', office: 'bg.office', walkout: 'bg.walkout' };
 
 const TITLES = {
   shrine: 'The Shrine of San Gaetano', offer: "Gaetano's Offer", reward: 'Comps',
@@ -52,6 +53,17 @@ export default {
         modal('No night in progress', h('p', {}, 'Start a new night from the title screen.'),
           [['Title Screen', () => go('title')], ['New Night', () => { run.start(); rerender(); }]]));
     }
+    // A scene gets the location's artwork and its dialogue, before the interactive view is built.
+    const seen = new Set(ctx.settings?.replayScenes ? [] : loadProfile().scenes);
+    const scene = sceneFor(S, seen, S.scenesShown ?? []);
+    if (scene) {
+      const background = SCENE_BG[S.screen] ?? ACT_BG[S.run.act] ?? 'bg.lobby';
+      return h('div', { class: 'screen', style: { backgroundImage: `url(${asset(background)})` } },
+        sceneOverlay(SCENE_BY_ID[scene.id], sceneContext(S, S.screen), () => {
+          run.markScene(scene.key, scene.id);
+          rerender();
+        }));
+    }
     const ui = {
       /** Click handler: run fn, show its message if `show`, show the error if it throws, then redraw. */
       do: (fn, show = false) => () => {
@@ -76,7 +88,7 @@ export default {
       }
       else {
         // Reloaded on the session-over dialog.
-        el = h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.lobby')})` } },
+        el = h('div', { class: 'screen', style: { backgroundImage: `url(${asset(ACT_BG[S.run.act] ?? 'bg.lobby')})` } },
           sessionOver({ ...ctx, fp: run.ctl }, S.node.result));
       }
     } else if (S.screen === 'end') {
@@ -84,16 +96,6 @@ export default {
       el = ending(run, ui, go);
     } else {
       el = VIEWS[S.screen](run, ui);
-    }
-    // A character scene the first time you meet someone (Carmine every time).
-    const seen = new Set(ctx.settings?.replayScenes ? [] : loadProfile().scenes);
-    const scene = sceneFor(S, seen, S.scenesShown ?? []);
-    if (scene) {
-      const where = S.screen;
-      el = h('div', { class: 'screen' }, el, sceneOverlay(SCENE_BY_ID[scene.id], sceneContext(S, where), () => {
-        run.markScene(scene.key, scene.id);
-        rerender();
-      }));
     }
     // A one-time notice from the run (a Favor coming due at the rope, say).
     if (!flash && S.notice) {
