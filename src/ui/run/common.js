@@ -6,6 +6,7 @@ import { ITEM_BY_ID, FAMILY_LABEL, pokerLine } from '../../content/items/index.j
 import { DRINK_BY_ID } from '../../content/drinks.js';
 import { QUIRK_BY_ID } from '../../content/quirks.js';
 import { BOUNTY_BY_ID, BOUNTY_PAY } from '../../content/bounties.js';
+import { isTierUp } from '../../run/map.js';
 import { TUTORIAL_TIPS } from '../../content/tutorial.js';
 import { say, pool } from '../../content/lines.js';
 import { FAVOR_BY_ID } from '../../content/favors.js';
@@ -56,6 +57,7 @@ export function nodeLines(n, run) {
       `Min ${money(min)} · Seat fee ${money(c?.fee ?? min)}`,
       `${q.name}${n.quirk.params?.pocket !== undefined ? ` (around ${n.quirk.params.pocket})` : ''}`,
       n.bounty ? `Bounty: ${BOUNTY_BY_ID[n.bounty].text} (+${money(BOUNTY_PAY * min)})` : n.type === 'highroller' ? 'Reward: a charm and rare items' : 'No bounty',
+      isTierUp(n) ? 'Tiered table: picks one rarity up (Gold: +1 pick)' : null,
       n.prize === 'cash' ? `Cash table, no item: ${['Bronze', 'Silver', 'Gold'].map((r, i) => `${r} ${money(CASH_TABLE.pay[i + 1] * (n.game === 'slots' ? 4 : 1) * min)}`).join(' · ')}` : null,
       n.game === 'blackjack' && run.pitCount?.() != null ? `Count Book: the pit shoe is at a true count of ${signed(run.pitCount())}` : null,
     ].filter(Boolean);

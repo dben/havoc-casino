@@ -28,7 +28,7 @@ import { SCENE_BY_ID } from '../content/scenes.js';
 import { cloutFor, respectFor } from '../meta/clout.js';
 import { FAVORS, FAVOR_BY_ID, FRIENDLY_LIMIT, LUCKY_CUT } from '../content/favors.js';
 import { timesMult } from '../core/payout.js';
-import { generateMap, tutorialMap, isTable } from './map.js';
+import { generateMap, tutorialMap, isTable, isTierUp } from './map.js';
 import * as inbetween from '../games/inbetween/engine.js';
 import * as threecard from '../games/threecard/engine.js';
 import { bestMove as pokerMove } from '../games/threecard/policies.js';
@@ -1037,6 +1037,11 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (S.effects.tip) {
       reward.tierBonus += 1;
       delete S.effects.tip;
+    }
+    // A tiered table: picks a tier up; at Gold, where there's no tier above, one more pick.
+    if (isTierUp(mapNode(n.id))) {
+      if (n.result.tier + reward.tierBonus >= 3) reward.count += 1;
+      else reward.tierBonus += 1;
     }
     const legendary = n.type === 'highroller' && !!S.effects.introductions;
     if (legendary) delete S.effects.introductions;

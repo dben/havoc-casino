@@ -138,10 +138,19 @@ Each table also rolls a **table quirk** from a pool, shown on the map when hover
 
 Some ordinary tables pay their comp in cash instead of an item pick, so the item slots fill more slowly. They're marked with a green $ on the map, and their line on the map lists what each rating pays.
 
-- Share of ordinary tables past row 1: 30% in Act 1, 45% in Act 2, 50% in Act 3. Row 1 and High Roller tables always pay items.
+- Share of ordinary tables past row 1: 30% in Act 1, 45% in Act 2, 50% in Act 3. Row 1, tiered and High Roller tables always pay items.
 - Pay by comp rating: None 1×, Bronze 2×, Silver 3×, Gold 4× the table minimum (slots count 4 slot minimums as one). No Skip.
 - Drinks that improve the next pick (Champagne, a tip) wait for the next item table.
 - Rolled from their own RNG stream (`prize`), so the map layout for a seed doesn't change.
+
+### Tiered tables
+
+An ordinary table with a harsh quirk (Acts 2 and 3: 40% and 60% of tables) pays its item picks a rarity tier up, so the harder table is worth choosing. Marked with a purple up arrow on the map.
+
+- None rolls with Bronze odds, Bronze with Silver, Silver with Gold. At Gold, one more pick instead.
+- Stacks with Champagne and a tip; past Gold, the tier-up becomes one more pick.
+- Never a cash table. Saves from before this rule keep their cash tables.
+- High Roller tables are unchanged: they already pay a charm and rare items.
 
 Sim ([15](15-balance-report.md)): Skilled wins 14.1% of nights (12.4% before), Expert 26.0% (26.9%), and bots end the night with 9.8 items instead of 11.3. Comps of 2–9 minimums had lifted Skilled to about 30%, because cash in Act 3 is worth more than another item.
 

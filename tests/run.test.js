@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createRng } from '../src/core/rng.js';
-import { generateMap, minTablesOnPaths, isTable, GAMES, GAME_MIN, ROWS } from '../src/run/map.js';
+import { generateMap, minTablesOnPaths, isTable, isTierUp, GAMES, GAME_MIN, ROWS } from '../src/run/map.js';
+import { quirks } from '../src/content/quirks.js';
 import { createRun } from '../src/run/run.js';
 import { ENGINES, nodeMinimum, compTier, rollRewards, HEAT, CAUGHT, clockLabel, rowClock } from '../src/run/economy.js';
 import { ITEM_BY_ID } from '../src/content/items/index.js';
@@ -1231,7 +1232,8 @@ describe('cash tables', () => {
             expect(n.type).toBe('table');
             expect(n.row).toBeGreaterThan(1);
           }
-          if (n.type === 'table' && n.row > 1) { tables++; if (n.prize === 'cash') cash++; }
+          // Harsh tables are tiered tables, never cash ones; the share is of the rest.
+          if (n.type === 'table' && n.row > 1 && !isTierUp(n) || n.prize === 'cash') { tables++; if (n.prize === 'cash') cash++; }
         }
       }
       return cash / tables;
@@ -1260,5 +1262,41 @@ describe('cash tables', () => {
     const before = S.bankroll;
     run.takeReward(0);
     expect(S.bankroll).toBe(before + o.amount);
+  });
+});
+
+describe('tiered tables', () => {
+  it('are the ordinary tables with a harsh quirk, never cash tables', () => {
+    let tiered = 0;
+    for (let i = 0; i < 40; i++) {
+      const rng = createRng(`TIER-${i}`);
+      const m = generateMap(rng.stream('map'), { act: 3, prize: rng.stream('prize') });
+      for (const n of Object.values(m.nodes)) {
+        if (!isTierUp(n)) continue;
+        tiered++;
+        expect(n.type).toBe('table');
+        expect(n.prize).toBeUndefined();
+      }
+      expect(Object.values(m.nodes).some((n) => n.type === 'highroller' && isTierUp(n))).toBe(false);
+    }
+    expect(tiered).toBeGreaterThan(40);
+  });
+
+  it('raise the reward tier, or add a pick at Gold', () => {
+    const rolls = (harsh, tier) => {
+      const run = onFloor('TIER-RUN');
+      const S = run.state;
+      const target = Object.values(S.map.nodes).find((n) => n.type === 'table' && n.row > 1 && ['blackjack', 'roulette'].includes(n.game));
+      delete target.prize;
+      target.quirk = { id: quirks.find((q) => q.game === target.game && !!q.harsh === harsh).id };
+      S.at = Object.values(S.map.nodes).find((n) => n.next.includes(target.id))?.id ?? null;
+      run.enter(target.id);
+      playOut(run);
+      S.node.result.tier = tier;
+      run.collect();
+      return S.node.rewards;
+    };
+    expect(rolls(true, 3)).toHaveLength(rolls(false, 3).length + 1);
+    expect(rolls(true, 0)).toHaveLength(rolls(false, 0).length);
   });
 });

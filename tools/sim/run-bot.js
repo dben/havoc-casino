@@ -26,6 +26,7 @@ import { ENCOUNTER_BY_ID } from '../../src/content/encounters.js';
 import { ITEM_BY_ID } from '../../src/content/items/index.js';
 import { walkChoice } from '../../src/run/walkout.js';
 import { QUIRK_BY_ID } from '../../src/content/quirks.js';
+import { isTierUp } from '../../src/run/map.js';
 
 const RARITY_SCORE = { common: 2, uncommon: 4, rare: 6, legendary: 8 };
 
@@ -246,7 +247,9 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
               // With the Count Book the Expert sits down at blackjack on a hot pit shoe and skips a cold one.
               const pit = st.bot === 'expert' && n.game === 'blackjack' ? run.pitCount() : null;
               const shoe = pit == null ? 0 : pit >= 1 ? 1 : pit <= -1 ? -2 : 0;
-              return (harsh ? 1 : 4) + shoe + (n.type === 'highroller' ? (deep ? 1 : -3) : 0);
+              // A tiered table (harsh quirk, picks a tier up) is worth it with a deep bankroll.
+              const tiered = isTierUp(n) && deep;
+              return (harsh && !tiered ? 1 : 4) + shoe + (n.type === 'highroller' ? (deep ? 1 : -3) : 0);
             }
             return 2;
           };

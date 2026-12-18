@@ -76,7 +76,7 @@ New games bring their own rig item file (Three Card Poker: `poker.js`).
 
 - **Files:** `quirks.js`, `bounties.js`, each tagged by game and act.
 - Quirks change rules through the same hooks as items. Bounties are a condition plus a reward tier.
-- Built in M2: a quirk is `{ id, name, text, game, harsh?, params?, setup?, hooks? }`; `setup(config)` changes rules at sit-down, `hooks` work like an item's. Harsh quirks go to High Roller tables. A bounty is `{ id, game, text, check(track, events, session) }` and pays 3× the minimum (10× in M2). Since M3, harsh quirks also appear on regular tables in later acts (40% of tables in Act 2, 60% in Act 3).
+- Built in M2: a quirk is `{ id, name, text, game, harsh?, params?, setup?, hooks? }`; `setup(config)` changes rules at sit-down, `hooks` work like an item's. Harsh quirks go to High Roller tables. A bounty is `{ id, game, text, check(track, events, session) }` and pays 3× the minimum (10× in M2). Since M3, harsh quirks also appear on regular tables in later acts (40% of tables in Act 2, 60% in Act 3). After M4 those are tiered tables: picks a tier up, never cash. A new harsh quirk makes a tiered table automatically.
 - Cheap content: a new quirk or bounty is usually a few lines.
 
 ### Games

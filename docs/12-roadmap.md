@@ -133,7 +133,8 @@ Sim results, Starter house, first-boot pool ([15](15-balance-report.md)): Skille
 - Corruption: only winners move it at the Starter Home.
 - Character scenes for first meetings, Carmine every visit, with a replay toggle.
 - Sound effects, synthesized, with an on/off toggle.
-- Planned, not built: Italian twins for Shoe Cards, legendary cards, shady dealers and tiered tables ([16](16-italian-cards.md)).
+- Tiered tables, first pass: harsh-quirk tables pay item picks a tier up and are never cash tables ([02](02-run-structure.md#tiered-tables)).
+- Planned, not built: shady dealers and harder game variants ([16](16-italian-cards.md)).
 
 Simplified or left out:
 

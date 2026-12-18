@@ -8,7 +8,7 @@
 //
 // A node: { id, row, col, type, next: [ids], game?, quirk?, bounty?, machines?, minimum? }
 
-import { quirks } from '../content/quirks.js';
+import { quirks, QUIRK_BY_ID } from '../content/quirks.js';
 import { bounties } from '../content/bounties.js';
 import { ITEM_BY_ID, layerOf, forGame } from '../content/items/index.js';
 import { BOSSES, HARSH_CHANCE, CASH_TABLE } from './economy.js';
@@ -146,11 +146,18 @@ function decorate(map, stream) {
   }
 }
 
-/** Mark some ordinary tables past row 1 as cash tables (n.prize = 'cash'). */
+/**
+ * Tiered tables (docs/16-italian-cards.md): an ordinary table with a harsh quirk pays its
+ * item picks a tier up. It is never a cash table, except in saves from before this rule.
+ */
+export const isTierUp = (n) => n?.type === 'table' && !!QUIRK_BY_ID[n.quirk?.id]?.harsh && n.prize !== 'cash';
+
+/** Mark some ordinary tables past row 1 as cash tables (n.prize = 'cash'). Harsh tables stay item tables. */
 function cashTables(map, stream) {
   const chance = CASH_TABLE.chance[map.act] ?? 0;
   for (const n of Object.values(map.nodes).sort((a, b) => a.row - b.row || a.col - b.col)) {
-    if (n.type === 'table' && n.row > 1 && stream.next() < chance) n.prize = 'cash';
+    // Every ordinary table past row 1 takes a draw, so the others keep their old rolls.
+    if (n.type === 'table' && n.row > 1 && stream.next() < chance && !QUIRK_BY_ID[n.quirk?.id]?.harsh) n.prize = 'cash';
   }
 }
 

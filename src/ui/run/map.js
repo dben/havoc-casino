@@ -4,7 +4,7 @@ import { venueArt, venueBadge } from '../icons.js';
 import { h } from '../dom.js';
 import { btn, money, modal } from '../widgets.js';
 import { asset } from '../../assets/assets.js';
-import { COLS } from '../../run/map.js';
+import { COLS, isTierUp } from '../../run/map.js';
 import { rowClock, clockLabel, ACT_NAMES, ACT_BG, BOSSES } from '../../run/economy.js';
 import { NODE_COLOR, nodeName, nodeLines, statusBlock, drinkRow, ownedList, tutorialTip, talk } from './common.js';
 import { describe } from '../terms.js';
@@ -81,6 +81,10 @@ function mapSVG(run, ui, choices, cards, preview) {
     if (n.prize === 'cash') {
       g.append(el('circle', { cx: -14, cy: -14, r: 7, fill: '#2f7d4a', stroke: '#0f2a18' }));
       g.append(el('text', { x: -14, y: -10.5, 'text-anchor': 'middle', class: 'map-cash' }, '$'));
+    }
+    if (isTierUp(n)) {
+      g.append(el('circle', { cx: -14, cy: -14, r: 7, fill: '#7a3fb0', stroke: '#2a0f3d' }));
+      g.append(el('path', { d: 'M-14 -18.5l4 5h-2.5v3h-3v-3h-2.5Z', fill: '#fff' }));
     }
     if (S.tutorial) {
       const side = n.row % 2 ? 1 : -1;
