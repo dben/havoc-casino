@@ -261,7 +261,7 @@ export default {
         }
         if (e.type === 'freeSpins') parts.push(`Three coins: ${e.added} free spins!`);
         if (e.type === 'jackpot') {
-          parts.push(`Jackpot! The progressive pays ${money(e.amount)}.`);
+          parts.push(`Jackpot! ${money(e.amount)}.`);
           tone = 'win';
         }
       }
@@ -461,11 +461,11 @@ export default {
       return bank[(at + d + bank.length) % bank.length].meter;
     }
 
-    /** A cabinet with its progressive meter over the crown; `side` pins a neighbor's toward the middle. */
+    /** A cabinet with its jackpot meter over the crown; `side` pins a neighbor's toward the middle. */
     function withMeter(cab, amount, side = '', extra = null) {
       if (amount == null) return cab;
       const text = money(amount);
-      cab.append(h('div', { class: `cab-progressive ${side}`, title: 'Pays on the top symbol across the middle row' }, led('PROGRESSIVE', text, text.length), extra));
+      cab.append(h('div', { class: `cab-progressive ${side}`, title: 'Pays on the top symbol across the middle row' }, led('JACKPOT', text, text.length), extra));
       return cab;
     }
 

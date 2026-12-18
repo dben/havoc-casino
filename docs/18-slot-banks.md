@@ -39,7 +39,7 @@ The mix, by weight:
 
 ## The meter (the read)
 
-Every cabinet has a **progressive meter**.
+Every cabinet has a **jackpot meter**, labeled JACKPOT on the cabinet.
 
 - **Start:** random in its setting's range, in slot minimums. The ranges overlap, so a Hard cabinet can show a low meter and an Easy one a high meter.
 - **While you play:** each losing pull adds 5% of its stake.
@@ -89,9 +89,9 @@ The first tune (pays ×1.00 / ×0.96 / ×0.90) left slots about 3 points looser 
 ## Screen
 
 - **‹ ›** beside the seated cabinet step left and right; clicking a dimmed neighbor does the same. Both lock after the first pull.
-- **Progressive** meter over each cabinet's crown. A neighbor's sits at the edge nearest the seated cabinet, so it shows on narrow screens.
+- **Jackpot** meter over each cabinet's crown. A neighbor's sits at the edge nearest the seated cabinet, so it shows on narrow screens.
 - Nine lights under the seated meter mark your place in the row.
-- A jackpot adds "Jackpot! The progressive pays $X." to the pull's message.
+- A jackpot adds "Jackpot! $X." to the pull's message.
 - Free Play has the arrows but no meters or lights.
 
 ## Open
