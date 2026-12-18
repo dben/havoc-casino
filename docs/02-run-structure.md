@@ -200,9 +200,10 @@ A boss is a table with a personality, a special rule set, and a minimum bet tied
 | 1 | Sal, the Pit Boss | Blackjack | Reshuffles every hand; hits soft 17 |
 | 2 | Countess Valentina | Roulette | Chooses one pocket each spin that pays nothing |
 | 3 | Gaetano | Sette e Mezzo | His game, his rules (see [07](07-more-games.md)). Each hand he holds one of your charms so it does nothing. Until M4 he dealt blackjack with Sal's rules |
-| 4 | The Chairman | Dealer's choice | Rotates games every 3 rounds |
+| 3 (Estate) | Carmine | Three Card Poker | His dealer always qualifies |
+| 4 | Gaetano | Sette e Mezzo | His dawn table, moved up to the Penthouse |
 
-**As built (Act 4).** Gaetano keeps the last table of every night, so at the Estate his Sette e Mezzo table moves up to the Penthouse and **Carmine** takes the Back Room: Three Card Poker, eight hands, and his dealer always qualifies (items that lower the qualifier don't help). His charms are Carmine's Ledger, Brass Knuckles and Carmine's Cigar ([08](08-run-items.md)). The Chairman isn't built.
+**As built (Act 4).** Gaetano keeps the last table of every night, so at the Estate his Sette e Mezzo table moves up to the Penthouse and **Carmine** takes the Back Room: Three Card Poker, eight hands, and his dealer always qualifies (items that lower the qualifier don't help). His charms are Carmine's Ledger, Brass Knuckles and Carmine's Cigar ([08](08-run-items.md)). Decided: Carmine stays, and the Chairman is dropped.
 
 In M3, Valentina names her pocket before each spin and shows it on the layout; half the time she picks a pocket one of your items has rigged. Bosses rotate from a pool once more are made; the list above is the starting set. Sal is also the exit boss when you scram (see Winning), and he remembers whether you beat him in Act 1. Beating a boss gives a boss charm (choose 1 of 3) and a large Clout bonus.
 
