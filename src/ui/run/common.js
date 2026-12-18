@@ -11,7 +11,7 @@ import { TUTORIAL_TIPS } from '../../content/tutorial.js';
 import { say, pool } from '../../content/lines.js';
 import { FAVOR_BY_ID } from '../../content/favors.js';
 import { describe } from '../terms.js';
-import { GAME_NAMES, BOSSES, CASH_TABLE, nodeMinimum, heatState, clockLabel } from '../../run/economy.js';
+import { GAME_NAMES, BOSSES, BOSS_BY_ID, CASH_TABLE, nodeMinimum, heatState, clockLabel } from '../../run/economy.js';
 
 /**
  * A line of dialogue from src/content/lines.js. The pick is keyed to the night, the screen
@@ -33,7 +33,7 @@ export const NODE_COLOR = {
 export function nodeName(n) {
   if (n.type === 'table') return `${GAME_NAMES[n.game]}${n.game === 'slots' ? ' Bank' : ' Table'}`;
   if (n.type === 'highroller') return `High Roller ${GAME_NAMES[n.game]}`;
-  if (n.type === 'boss') return Object.values(BOSSES).find((b) => b.id === n.boss)?.title ?? BOSSES[1].title;
+  if (n.type === 'boss') return BOSS_BY_ID[n.boss]?.title ?? BOSSES[1].title;
   return { encounter: 'Encounter', bar: "Stan's Bar", shop: 'Gift Shop', booth: "Gaetano's Booth", cage: 'The Cage', offer: "Gaetano's Offer", walkout: 'The Door' }[n.type];
 }
 
@@ -41,6 +41,7 @@ const BOSS_LINES = {
   sal: ['Reshuffles every hand, hits soft 17.', 'Play all 8 hands. Finish ahead to win his charm.'],
   valentina: ['Names a number before each spin: if the ball lands there, nothing pays.', 'Play all 8 spins. Finish ahead to win her charm.'],
   gaetano: ['Dawn. Sette e Mezzo: closest to 7½.', 'Each hand he pockets one of your charms.', 'Play all 8 hands. Finish ahead to win.'],
+  carmine: ['Three Card Poker. His dealer always qualifies.', 'Play all 8 hands. Finish ahead to win his charm.'],
 };
 
 /** Short lines describing a node, for map cards and tooltips. */

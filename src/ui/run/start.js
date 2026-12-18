@@ -249,7 +249,7 @@ export function dawn(run, ui) {
   const lines = [];
   if (d.beaten) lines.push(`You beat Gaetano's table, ${money(d.net)} up. He smiles like he expected it.`);
   else lines.push(`Gaetano's table took ${money(Math.max(0, -d.net))}. He gathers the cards himself.`);
-  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.backroom')})` } },
+  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset(ACT_BG[S.run.act] ?? 'bg.backroom')})` } },
     h('div', { class: 'dim' }),
     h('div', { class: 'safe' },
       h('div', { class: 'abs col', style: { left: '16px', top: '16px', width: '220px', alignItems: 'center' } },

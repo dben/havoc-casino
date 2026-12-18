@@ -7,7 +7,7 @@ import { itemIcon } from '../icons.js';
 import { ITEM_BY_ID } from '../../content/items/index.js';
 import { asset } from '../../assets/assets.js';
 import { COLS, isTierUp } from '../../run/map.js';
-import { rowClock, clockLabel, ACT_NAMES, ACT_BG, BOSSES } from '../../run/economy.js';
+import { rowClock, clockLabel, ACT_NAMES, ACT_BG, BOSSES, BOSS_BY_ID } from '../../run/economy.js';
 import { NODE_COLOR, nodeName, nodeLines, statusBlock, drinkRow, ownedList, tutorialTip, talk } from './common.js';
 import { describe } from '../terms.js';
 
@@ -152,7 +152,7 @@ export function floor(run, ui) {
   const details = h('div', { class: 'route-details row' });
   const destination = S.map.nodes[S.map.boss] ?? Object.values(S.map.nodes).find((n) => n.type === 'walkout');
   function preview(n = destination) {
-    const boss = n.type === 'boss' ? BOSSES[act] : null;
+    const boss = n.type === 'boss' ? BOSS_BY_ID[n.boss] ?? BOSSES[act] : null;
     const clock = clockLabel(rowClock(n.row, act));
     details.replaceChildren(
       boss ? portraitImage(boss.portrait, boss.name, { width: '62px', height: '62px', flexShrink: 0 }) : venueBadge(n),

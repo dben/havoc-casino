@@ -49,7 +49,7 @@ describe('house tiers', () => {
     const store = storage();
     const run = createRun(store);
     run.start('TIER-1');
-    expect(run.houseChoices().map((h) => h.unlocked)).toEqual([true, false, false]);
+    expect(run.houseChoices().map((h) => h.unlocked)).toEqual([true, false, false, false]);
     expect(() => run.setHouse('colonial')).toThrow(/Starter Home/);
     won(store, 'n1', 1);
     run.setHouse('colonial');

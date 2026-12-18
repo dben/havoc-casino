@@ -16,12 +16,14 @@ export const GAME_NAMES = { blackjack: 'Blackjack', roulette: 'Roulette', slots:
  * House tiers (docs/02-run-structure.md). `stakes` multiplies table minimums, boss floors,
  * shop and Booth prices, the credit line and (unless `start` is set) the $10,000 starting
  * bankroll. A tier opens for an archetype once it has won
- * the tier below (src/meta/profile.js). Tier 4, the Estate, waits for Act 4.
+ * the tier below (src/meta/profile.js). `acts`: the Estate's night has a fourth act, the
+ * Penthouse; `ropes` replaces the default share of the price for its later ropes.
  */
 export const HOUSES = [
   { id: 'starter', name: 'The Starter Home', price: 250000, tier: 1, stakes: 1 },
   { id: 'colonial', name: 'The Colonial', price: 500000, tier: 2, stakes: 1.5 },
   { id: 'lake', name: 'The Lake House', price: 750000, tier: 3, stakes: 2, start: 17500 },
+  { id: 'estate', name: 'The Estate', price: 1000000, tier: 4, stakes: 2.5, acts: 4, start: 15000, ropes: { 4: 0.5 } },
   // The tutorial night's house. Not offered at the Shrine.
   { id: 'trailer', name: 'A Single-Wide Trailer', price: 40000, tier: 1, stakes: 1, hidden: true },
 ];
@@ -34,7 +36,9 @@ export const START_BANKROLL = 10000;
 export const startBankroll = (house) => HOUSE_BY_ID[house]?.start ?? Math.round(START_BANKROLL * stakesOf(house));
 export const CREDIT_LINE = 10000; // × tier multiplier (tier 1 = ×1)
 export const ACTS = 3;
-/** The Velvet Rope into each act, as a share of the house price. */
+/** Acts in a night at a house: 3, or 4 at the Estate. */
+export const actsOf = (house) => HOUSE_BY_ID[house]?.acts ?? ACTS;
+/** The Velvet Rope into each act, as a share of the house price (a house's `ropes` override). */
 export const ROPES = { 2: 0.08, 3: 0.35 };
 /**
  * The rope into `act` at a house. Act 2's is twice the house's starting bankroll (8% of the
@@ -44,25 +48,34 @@ export const ROPES = { 2: 0.08, 3: 0.35 };
 export function ropeFor(houseId, act) {
   const price = HOUSE_BY_ID[houseId]?.price ?? HOUSES[0].price;
   if (act === 2) return Math.min(Math.round(price * ROPES[2]), 2 * startBankroll(houseId));
-  return Math.round(price * (ROPES[act] ?? 0));
+  return Math.round(price * (HOUSE_BY_ID[houseId]?.ropes?.[act] ?? ROPES[act] ?? 0));
 }
 export const VIG = 0.25; // added to markers at the start of each new act
 
-export const ACT_NAMES = { 1: 'The Main Floor', 2: 'The High Limit Salon', 3: 'The Back Room' };
-export const ACT_BG = { 1: 'bg.lobby', 2: 'bg.highlimit', 3: 'bg.backroom' };
+export const ACT_NAMES = { 1: 'The Main Floor', 2: 'The High Limit Salon', 3: 'The Back Room', 4: 'The Penthouse' };
+// The Penthouse borrows the Salon's background until it has its own art.
+export const ACT_BG = { 1: 'bg.lobby', 2: 'bg.highlimit', 3: 'bg.backroom', 4: 'bg.highlimit' };
 
-/** Each act's boss. Sal also runs the Walk Out; Gaetano's table is dawn. */
+/** Each act's boss in a three-act night. Sal also runs the Walk Out; Gaetano's table is dawn. */
 export const BOSSES = {
   1: { id: 'sal', name: 'Sal', title: 'Sal, the Pit Boss', game: 'blackjack', portrait: 'portrait.sal', sub: 'Pit boss · Act 1 boss' },
   2: { id: 'valentina', name: 'Countess Valentina', title: 'Countess Valentina', game: 'roulette', portrait: 'portrait.valentina', sub: 'High Limit Salon · Act 2 boss' },
   3: { id: 'gaetano', name: 'Gaetano', title: "Gaetano's Table", game: 'settemezzo', portrait: 'portrait.gaetano', sub: 'Dawn · His table, his rules' },
 };
+/** The Back Room's boss when the night goes on to the Penthouse. His dealer always qualifies. */
+export const CARMINE_BOSS = { id: 'carmine', name: 'Carmine', title: "Carmine's Game", game: 'poker', portrait: 'portrait.carmine', sub: 'Back Room · Act 3 boss' };
+export const BOSS_BY_ID = Object.fromEntries([...Object.values(BOSSES), CARMINE_BOSS].map((b) => [b.id, b]));
+/** The boss of `act` in a night of `acts` acts: Gaetano always has the last table. */
+export function bossFor(act, acts = ACTS) {
+  if (act >= acts) return BOSSES[3];
+  return act === 3 ? CARMINE_BOSS : BOSSES[act] ?? BOSSES[1];
+}
 
 // ---------- Minimums ----------
 
 /** Table minimums by act for rows 1–3, 4–6 and 7–10 (docs/03-economy.md). */
-const ROW_MINIMUMS = { 1: [100, 250, 500], 2: [1000, 2500, 5000], 3: [5000, 7500, 10000] };
-export const BOSS_MINIMUM = { 1: 1000, 2: 10000, 3: 25000 };
+const ROW_MINIMUMS = { 1: [100, 250, 500], 2: [1000, 2500, 5000], 3: [5000, 7500, 10000], 4: [25000, 50000, 50000] };
+export const BOSS_MINIMUM = { 1: 1000, 2: 10000, 3: 25000, 4: 100000 };
 
 /** Scale a tier-1 dollar amount by a house's stakes, to the nearest $25 (unchanged at ×1). */
 export const atStakes = (amount, stakes = 1) => (stakes === 1 ? amount : Math.round((amount * stakes) / 25) * 25);
@@ -137,7 +150,7 @@ export const BANK = {
 };
 
 /** Chance a regular table rolls a harsh quirk, by act. High Rollers always do. */
-export const HARSH_CHANCE = { 1: 0, 2: 0.4, 3: 0.6 };
+export const HARSH_CHANCE = { 1: 0, 2: 0.4, 3: 0.6, 4: 0.75 };
 
 // ---------- Comps and rewards ----------
 
@@ -158,7 +171,7 @@ export const CASH_REWARD = [2, 6];
  * slots fill more slowly. `chance` per act (row 1 is never one); `pay` is table minimums
  * by comp tier (None, Bronze, Silver, Gold). Slots count 4 minimums as one, as in rewards.
  */
-export const CASH_TABLE = { chance: { 1: 0.3, 2: 0.45, 3: 0.5 }, pay: [1, 2, 3, 4] };
+export const CASH_TABLE = { chance: { 1: 0.3, 2: 0.45, 3: 0.5, 4: 0.5 }, pay: [1, 2, 3, 4] };
 
 /** Comp tier (0–3) from action vs. the node's minimum bet. */
 export function compTier(action, minimum) {
@@ -355,8 +368,14 @@ export function heatState(heat) {
 
 export const ROW_MINUTES = 18;
 export const ACT_MINUTES = 180;
-/** Minutes after 8 PM when you reach a row of an act (each boss on the hour: 11 PM, 2 AM, 5 AM). */
-export const rowClock = (row, act = 1) => (act - 1) * ACT_MINUTES + (row - 1) * ROW_MINUTES;
+/** Rows in an act's map: 10, or 5 in the Penthouse (5 AM to 6 AM, 12 minutes a row). */
+export const ACT_ROWS = { 4: 5 };
+export const rowsOf = (act) => ACT_ROWS[act] ?? 10;
+const actLength = (act) => (act >= 4 ? 60 : ACT_MINUTES);
+/** Minutes after 8 PM when you reach a row of an act (each boss on the hour: 11 PM, 2 AM, 5 AM, 6 AM). */
+export const rowClock = (row, act = 1) => (act - 1) * ACT_MINUTES + (row - 1) * (actLength(act) / rowsOf(act));
+/** Dawn: when the last act's boss table ends (5 AM, or 6 AM after the Penthouse). */
+export const dawnClock = (acts = ACTS) => (acts - 1) * ACT_MINUTES + actLength(acts);
 
 // ---------- High Water milestones (docs/02-run-structure.md) ----------
 

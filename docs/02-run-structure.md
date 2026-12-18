@@ -37,17 +37,19 @@ Before each run you choose which house you're buying back. Higher tiers open up 
 
 Beyond tier 4, **Gaetano's Terms** add stacking difficulty modifiers (see [09](09-meta-progression.md)).
 
-**As built (M5, tiers 1–3).** The Estate waits for Act 4.
+**As built (M5, all four tiers).**
 
-| Tier | Start | Credit line | Rope into Act 2 | Rope into Act 3 |
-|------|-------|-------------|-----------------|-----------------|
-| 1 Starter Home | $10,000 | $10,000 | $20,000 | $87,500 |
-| 2 Colonial | $15,000 | $15,000 | $30,000 | $175,000 |
-| 3 Lake House | $17,500 | $20,000 | $35,000 | $262,500 |
+| Tier | Start | Credit line | Rope into Act 2 | Rope into Act 3 | Rope into Act 4 |
+|------|-------|-------------|-----------------|-----------------|-----------------|
+| 1 Starter Home | $10,000 | $10,000 | $20,000 | $87,500 | — |
+| 2 Colonial | $15,000 | $15,000 | $30,000 | $175,000 | — |
+| 3 Lake House | $17,500 | $20,000 | $35,000 | $262,500 | — |
+| 4 Estate | $15,000 | $25,000 | $30,000 | $350,000 | $500,000 |
 
 - Stakes multiply table minimums (to the nearest $25), boss floors, Gift Shop and drink prices, and the Booth's Heat clearing. Encounter costs stay as they are.
 - The rope into Act 2 is twice the starting bankroll (the Starter Home's 8% of price). At 8% of price, 92% of Skilled nights at the Colonial ended at the first rope.
 - The Lake House starts at $17,500, not $20,000 (×2), so it's harder than the Colonial.
+- The Estate starts at $15,000 (the steepest climb: the price is 67× the start) and keeps the default 35% rope into Act 3. With the planned $25,000 start and 20% rope, it measured easier than the Lake House (Skilled 19%, Expert 26%): the fourth act gives nights that would reach dawn short another hour.
 - The shrine lists every house; one opens when the chosen character has won the house below. Switching to a character without it drops to their highest open house.
 
 Sim, first-boot pool, 800 nights each ([15](15-balance-report.md)):
@@ -97,6 +99,8 @@ The first run on a new profile is a short, scripted night. It's replayable from 
 | 4 | The Penthouse (tier 4 only) | 5 AM – 6 AM | Short, brutal, enormous stakes |
 
 Each act map has **10 rows plus a boss**. Each row advances the clock about 18 minutes. The clock is shown at all times and drives music, lighting and table minimums.
+
+**As built (Act 4).** The Penthouse is a 5-row map, 12 minutes a row: row 1 tables, row 5 the Bar, High Rollers from row 2, no fixed Booth. Each path needs 2 tables; blackjack, roulette and slots appear at least once and poker may not. 75% of regular tables roll a harsh quirk and half of the rest are cash tables. Gaetano's table is the last boss at 6 AM, and dawn follows it. The Penthouse uses the Salon's background until it has art of its own.
 
 ## Velvet Rope
 
@@ -194,6 +198,8 @@ A boss is a table with a personality, a special rule set, and a minimum bet tied
 | 2 | Countess Valentina | Roulette | Chooses one pocket each spin that pays nothing |
 | 3 | Gaetano | Sette e Mezzo | His game, his rules (see [07](07-more-games.md)). Each hand he holds one of your charms so it does nothing. Until M4 he dealt blackjack with Sal's rules |
 | 4 | The Chairman | Dealer's choice | Rotates games every 3 rounds |
+
+**As built (Act 4).** Gaetano keeps the last table of every night, so at the Estate his Sette e Mezzo table moves up to the Penthouse and **Carmine** takes the Back Room: Three Card Poker, eight hands, and his dealer always qualifies (items that lower the qualifier don't help). His charms are Carmine's Ledger, Brass Knuckles and Carmine's Cigar ([08](08-run-items.md)). The Chairman isn't built.
 
 In M3, Valentina names her pocket before each spin and shows it on the layout; half the time she picks a pocket one of your items has rigged. Bosses rotate from a pool once more are made; the list above is the starting set. Sal is also the exit boss when you scram (see Winning), and he remembers whether you beat him in Act 1. Beating a boss gives a boss charm (choose 1 of 3) and a large Clout bonus.
 

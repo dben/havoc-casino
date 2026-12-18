@@ -184,7 +184,7 @@ The generated identity is flavor only. Gaetano and the encounters refer to the s
 - The character select screen shows the highest tier won with a stamp, as in Balatro.
 - First win at each tier with any character gives a **Deed** (used for keystone Black Book nodes).
 
-**As built (M5).** Tiers 1–3 (the Estate waits for Act 4). The profile keeps each character's highest tier won (`tierWins`); older profiles count their past wins as Starter Home wins. A Deed comes with the first win at the Colonial and at the Lake House, with any character, so two of the four keystones can be bought before Act 4 (see [13](13-open-questions.md)). The ending card names a Deed and the house a win opens. Stamps on the character select wait.
+**As built (M5).** All four tiers. The profile keeps each character's highest tier won (`tierWins`); older profiles count their past wins as Starter Home wins. A Deed comes with the first win at the Colonial, the Lake House and the Estate, with any character, so three of the four keystones can be bought (see [13](13-open-questions.md)). The ending card names a Deed and the house a win opens. Stamps on the character select wait.
 
 12 characters × 4 tiers = 48 tier wins, plus Terms.
 

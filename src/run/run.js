@@ -35,10 +35,10 @@ import { bestMove as pokerMove } from '../games/threecard/policies.js';
 import { createWheel } from '../games/roulette/wheel.js';
 import { MOODS, moodFor, takeHomeOptions, createWalkOut, record, walkRules, walkChance, walkChoice, pairOdds } from './walkout.js';
 import {
-  ENGINES, HOUSES, startBankroll, ropeFor, CREDIT_LINE, ACTS, ROPES, VIG, BOSSES, bossMinimum, stakesOf, MAGNET_CAP, rowMinimum, nodeMinimum, nodeMaximum, seatFee,
+  ENGINES, HOUSES, startBankroll, ropeFor, CREDIT_LINE, actsOf, ROPES, VIG, bossFor, bossMinimum, stakesOf, MAGNET_CAP, rowMinimum, nodeMinimum, nodeMaximum, seatFee,
   SESSION, BOSS_SESSION, BANK, BOSS_RULES, PIT_RULES, CROUPIER, EXTRA_HAND_HEAT, CHEAT_HEAT, CAUGHT, RATING_AT, RATINGS, PICKS, compTier, rollRewards, bossCharms, pickItem, randomPocket,
   shopStock, itemPrice, drinkPrice, isOpen, REMOVE_PRICE, REROLL_PRICE, BAR, TRIM_SYMBOLS, CHARGED, upgradable,
-  BOOTH, CAGE, CASH_TABLE, CHARM_SLOTS, ACTIVE_SLOTS, LIMITED, HEAT, HEAT_DECAY, BIG_WIN, COUNTING_JUMP, heatState, rowClock, ACT_MINUTES, OFFICE_MARKER, milestoneList,
+  BOOTH, CAGE, CASH_TABLE, CHARM_SLOTS, ACTIVE_SLOTS, LIMITED, HEAT, HEAT_DECAY, BIG_WIN, COUNTING_JUMP, heatState, rowClock, dawnClock, ACT_MINUTES, OFFICE_MARKER, milestoneList,
 } from './economy.js';
 
 const KEY = 'havoc:run:v2';
@@ -151,7 +151,9 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   const netWorth = () => cash() + S.safe.amount - S.markers;
   const mapNode = (id) => S.map?.nodes[id];
   const actNo = () => S.run.act;
-  const boss = () => BOSSES[actNo()] ?? BOSSES[1];
+  /** Acts tonight: 3, or 4 at the Estate (the Penthouse). */
+  const acts = () => actsOf(S.house);
+  const boss = () => bossFor(actNo(), acts());
   const owned = () => new Set(S.items.map((e) => e.id));
   const owns = (id) => S.items.some((e) => e.id === id);
   const name = (id) => ITEM_BY_ID[id]?.name ?? DRINK_BY_ID[id]?.name ?? id;
@@ -436,7 +438,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     }
   }
 
-  const mapOpts = () => ({ act: actNo(), items: S.items, prize: rng.stream('prize'), ...(archetype().noHighRoller ? { noHighRoller: archetype().noHighRoller } : {}) });
+  const mapOpts = () => ({ act: actNo(), acts: acts(), items: S.items, prize: rng.stream('prize'), ...(archetype().noHighRoller ? { noHighRoller: archetype().noHighRoller } : {}) });
 
   function buildChoices() {
     if (S.tutorial || !S.buildPool) return [];
@@ -571,6 +573,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     S.run.heat = Math.max(0, S.run.heat - move.decay);
     S.clock = rowClock(node.row, actNo());
     S.run.row = node.row;
+    S.run.rows = S.map?.rows ?? 10;
     if (isTable(node) || node.type === 'boss') sitAt(node, c);
     else if (node.type === 'offer') {
       S.node = { id, type: 'offer' };
@@ -639,6 +642,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       result: null, rewards: null, stage: null,
       ...(node.prize ? { prize: node.prize } : {}),
       ...(node.openHand ? { openHand: true } : {}),
+      ...(node.boss ? { boss: node.boss } : {}),
     };
     if (node.type === 'boss') S.node.bossState = bossPick({ id: node.boss ?? boss().id });
     // A held Favor that fires at the next (regular) table.
@@ -754,6 +758,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       it.setup?.(base, it);
       if (CHARGED.has(it.family)) for (let i = 0; i < (S.items.find((e) => e.id === it.id)?.up ?? 0); i++) it.setup(base, it);
     }
+    // Carmine's game: his dealer always qualifies, whatever your items say.
+    if (game === 'poker' && isBoss && S.node?.bossState?.id === 'carmine') base.rules.qualify = 0;
     if (game === 'blackjack') {
       const rules = { ...ENGINES.blackjack.DEFAULT_RULES, ...base.rules };
       const pitRules = { ...ENGINES.blackjack.DEFAULT_RULES, ...(S.tutorial ? {} : PIT_RULES) };
@@ -1093,7 +1099,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       // Past the boss: the Velvet Rope, or dawn.
       featCheck('rope');
     }
-    if (n.type === 'boss' && actNo() >= ACTS) return toDawn();
+    if (n.type === 'boss' && actNo() >= acts()) return toDawn();
     if (n.prize === 'cash') {
       // A cash table: the comp is cash, by rating. Drinks that boost picks wait for an item table.
       const per = n.game === 'slots' ? n.minimum * 4 : n.minimum;
@@ -1741,7 +1747,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
 
   /** After the act's boss: step past the rope. Short? Gaetano covers it with a marker if your credit allows. */
   function rope({ borrowGap = false } = {}) {
-    if (S.screen !== 'actEnd' || actNo() >= ACTS) fail('Not at the rope');
+    if (S.screen !== 'actEnd' || actNo() >= acts()) fail('Not at the rope');
     const gap = ropeNeeded() - ropeHave();
     if (gap > 0) {
       if (!borrowGap) return end('rope');
@@ -1768,7 +1774,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
    */
   function dealOffer() {
     if (!S || S.tutorial || S.deal) return null;
-    if (S.screen !== 'actEnd' || actNo() >= ACTS) return null;
+    if (S.screen !== 'actEnd' || actNo() >= acts()) return null;
     const short = ropeNeeded() - ropeHave();
     const credit = Math.max(0, S.credit - S.markers);
     const waived = short - credit;
@@ -1817,7 +1823,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     collectFix();
     S.acts.push({ act: actNo(), netWorth: netWorth(), clock: S.clock });
     S.run.act++;
-    const vig = Math.round(Math.max(0, S.markers - graceFor) * VIG);
+    // Carmine's Ledger (his boss charm): no vig.
+    const vig = owns('carmines_ledger') ? 0 : Math.round(Math.max(0, S.markers - graceFor) * VIG);
     S.markers += vig;
     S.stats.vig += vig;
     S.map = generateMap(rng.stream('map'), mapOpts());
@@ -1846,7 +1853,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     S.at = n.id;
     S.scramLock = false;
     S.node = null;
-    S.clock = ACTS * ACT_MINUTES;
+    S.clock = dawnClock(acts());
     S.dawn = { beaten: n.result.beaten, net: n.result.net, repaid: 0, mustWalk: false, settled: false };
     S.screen = 'dawn';
     save();
@@ -1981,7 +1988,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     switchMachine,
     dealer: () => {
       if (S.node?.type !== 'boss') return null;
-      const b = BOSSES[actNo()] ?? BOSSES[1];
+      const b = boss();
       const st = S.node.bossState;
       const note = st?.pocket !== undefined ? `Her number: ${st.pocket}`
         : st?.taken ? `Holding your ${ITEM_BY_ID[st.taken]?.name ?? st.taken}` : null;

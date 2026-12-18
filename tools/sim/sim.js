@@ -11,7 +11,7 @@ import * as sim from './lib.js';
 import { playRun, RUN_STYLES } from './run-bot.js';
 import { TUTORIAL_SEED } from '../../src/run/run.js';
 import { builds } from '../../src/content/builds.js';
-import { ROPES, BANK, HOUSES, startBankroll, ropeFor } from '../../src/run/economy.js';
+import { ROPES, BANK, HOUSES, startBankroll, ropeFor, actsOf } from '../../src/run/economy.js';
 import { FEAT_BY_ID, FEAT_CAP } from '../../src/content/feats.js';
 
 const args = process.argv.slice(2);
@@ -346,12 +346,12 @@ if (only === 'all' || only === 'run') {
       }
       return { wins: wins / T, acts: acts / T, rope: rope / T };
     });
-    tierRows.push([`${h.tier}. ${h.name}`, money(h.price), money(startBankroll(h.id)), `×${h.stakes}`, money(ropeFor(h.id, 2)), money(ropeFor(h.id, 3)),
+    tierRows.push([`${h.tier}. ${h.name}`, money(h.price), money(startBankroll(h.id)), `×${h.stakes}`, money(ropeFor(h.id, 2)), money(ropeFor(h.id, 3)), actsOf(h.id) > 3 ? money(ropeFor(h.id, 4)) : '—',
       ...cells.map((c) => pct(c.wins, 1)), cells[1].acts.toFixed(2), pct(cells[1].rope, 0)]);
   }
   section(`Whole nights by house (first-boot item pool, ${T.toLocaleString()} nights each)`, table(
-    ['House', 'Price', 'Start', 'Stakes', 'Rope 2', 'Rope 3', 'Casual', 'Skilled', 'Expert', 'Skilled mean act', 'Skilled refused at a rope'], tierRows,
-  ) + '\n\nA player who opens a higher house has won the one below and usually holds Black Book nodes; the bots buy none, so these are floors.');
+    ['House', 'Price', 'Start', 'Stakes', 'Rope 2', 'Rope 3', 'Rope 4', 'Casual', 'Skilled', 'Expert', 'Skilled mean act', 'Skilled refused at a rope'], tierRows,
+  ) + '\n\nA player who opens a higher house has won the one below and usually holds Black Book nodes; the bots buy none, so these are floors. The Estate\'s night has a fourth act, the Penthouse.');
   const tut = ['random', 'casual', 'skilled'].map((style) => {
     const r = playRun(TUTORIAL_SEED, { style, tutorial: true });
     return [style, r.ending, money(r.netWorth), String(r.rounds)];
