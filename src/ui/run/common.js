@@ -50,7 +50,7 @@ export function nodeLines(n, run) {
   const bankroll = run.state.bankroll;
   const act = run.state.run.act;
   if (n.type === 'table' || n.type === 'highroller') {
-    const min = nodeMinimum(n, bankroll, act);
+    const min = nodeMinimum(n, bankroll, act, run.stakes());
     const c = run.choices().find((x) => x.id === n.id);
     const q = QUIRK_BY_ID[n.quirk.id];
     return [
@@ -58,13 +58,14 @@ export function nodeLines(n, run) {
       `${q.name}${n.quirk.params?.pocket !== undefined ? ` (around ${n.quirk.params.pocket})` : ''}`,
       n.bounty ? `Bounty: ${BOUNTY_BY_ID[n.bounty].text} (+${money(BOUNTY_PAY * min)})` : n.type === 'highroller' ? 'Reward: a charm and rare items' : 'No bounty',
       isTierUp(n) ? 'Tiered table: picks one rarity up (Gold: +1 pick)' : null,
+      n.openHand ? 'Open Hand: both dealer cards face up' : null,
       n.prize === 'cash' ? `Cash table, no item: ${['Bronze', 'Silver', 'Gold'].map((r, i) => `${r} ${money(CASH_TABLE.pay[i + 1] * (n.game === 'slots' ? 4 : 1) * min)}`).join(' · ')}` : null,
       n.game === 'blackjack' && run.pitCount?.() != null ? `Count Book: the pit shoe is at a true count of ${signed(run.pitCount())}` : null,
     ].filter(Boolean);
   }
   if (n.type === 'boss') {
-    const floor = nodeMinimum({ type: 'boss' }, 0, act);
-    return [`Min ${money(nodeMinimum(n, bankroll, act))} (10% of your bankroll, at least ${money(floor)}).`, ...(BOSS_LINES[n.boss] ?? BOSS_LINES.sal)];
+    const floor = nodeMinimum({ type: 'boss' }, 0, act, run.stakes());
+    return [`Min ${money(nodeMinimum(n, bankroll, act, run.stakes()))} (10% of your bankroll, at least ${money(floor)}).`, ...(BOSS_LINES[n.boss] ?? BOSS_LINES.sal)];
   }
   return {
     encounter: ['Someone wants a word.', 'Choices can win or cost cash, items or Heat.'],

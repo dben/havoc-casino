@@ -146,7 +146,7 @@ Simplified or left out:
 
 ## M5 — Content expansion
 
-- Tiers 2–4, Deeds, Act 4
+- Tiers 2–4, Deeds, Act 4. **Built:** tiers 2–3 with per-character unlocks, Deeds and the four keystones ([02](02-run-structure.md#house-tiers-difficulty), [09](09-meta-progression.md)). Next: Act 4 and the Estate
 - Corruption stages 2–5 and the secret ending
 - More archetypes, Repeat Offenders
 - Craps (see [07](07-more-games.md)). Three Card Poker came early, with doc 17

@@ -18,7 +18,7 @@ export default {
 
     function buy(node) {
       try {
-        buyNode(node.id, node.cost);
+        buyNode(node.id, node.cost, undefined, node.deed ?? 0);
         rerender();
       } catch (e) {
         root.append(modal('Not yet', h('p', {}, e.message), [['OK', () => rerender()]]));
@@ -27,7 +27,7 @@ export default {
 
     const card = (node) => {
       const bought = p.book.includes(node.id);
-      const check = canBuy(node, p.book, p.clout, 0);
+      const check = canBuy(node, p.book, p.clout, p.deeds);
       const needs = needsFor(node);
       return h('div', {
         class: `book-node bevel-in col${bought ? ' bought' : ''}${node.tier === 'key' ? ' keystone' : ''}`,
@@ -38,7 +38,7 @@ export default {
           h('b', { class: 'grow' }, node.who)),
         h('div', { class: 'small grow' }, node.text),
         bought ? h('div', { class: 'small book-have' }, 'In your book')
-          : check.ok ? btn(`Buy · ${node.cost} Clout`, { class: 'tiny', onclick: () => buy(node) })
+          : check.ok ? btn(`Buy · ${node.cost} Clout${node.deed ? ' + Deed' : ''}`, { class: 'tiny', onclick: () => buy(node) })
             : h('div', { class: 'small book-why' }, check.why === `${node.cost} Clout` ? `${node.cost} Clout` : `${check.why} · ${node.cost} Clout`));
     };
 
@@ -47,6 +47,7 @@ export default {
         h('div', { class: 'row' },
           h('h3', { class: 'grow', style: { margin: 0 } }, 'The Black Book'),
           h('span', { class: 'book-clout' }, `${p.clout} Clout`),
+          h('span', { class: 'book-clout', title: 'First win at each house from the Colonial up' }, `${p.deeds} Deed${p.deeds === 1 ? '' : 's'}`),
           h('span', { class: 'small' }, `${p.cloutEarned} earned · ${p.book.length} of ${BOOK.filter((n) => n.tier !== 'key').length} contacts`)),
         midNight ? h('div', { class: 'small' }, 'Contacts you add now help from your next night.') : null,
         h('div', { class: 'row book-branches grow' },

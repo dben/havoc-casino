@@ -455,17 +455,19 @@ export default {
 
     // ---------- The slot bank (runs): meters, arrows, where you are in the row ----------
 
-    /** The bank's meter `d` cabinets from the seated one, or null outside a run's bank. */
+    /** The bank's cabinet `d` from the seated one ({ machine, meter, setting? }), or null outside a run's bank. */
     function meterAt(bank, at, d) {
       if (!bank.length || at == null) return null;
-      return bank[(at + d + bank.length) % bank.length].meter;
+      return bank[(at + d + bank.length) % bank.length];
     }
 
     /** A cabinet with its jackpot meter over the crown; `side` pins a neighbor's toward the middle. */
-    function withMeter(cab, amount, side = '', extra = null) {
-      if (amount == null) return cab;
-      const text = money(amount);
-      cab.append(h('div', { class: `cab-progressive ${side}`, title: 'Pays on the top symbol across the middle row' }, led('JACKPOT', text, text.length), extra));
+    function withMeter(cab, entry, side = '', extra = null) {
+      if (!entry) return cab;
+      const text = money(entry.meter);
+      // With the Repairman (Black Book keystone) each cabinet shows how it's set.
+      const setting = entry.setting ? h('span', { class: `cab-setting ${entry.setting}` }, entry.setting.toUpperCase()) : null;
+      cab.append(h('div', { class: `cab-progressive ${side}`, title: 'Pays on the top symbol across the middle row' }, led('JACKPOT', text, text.length), setting, extra));
       return cab;
     }
 

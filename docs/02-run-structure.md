@@ -37,6 +37,29 @@ Before each run you choose which house you're buying back. Higher tiers open up 
 
 Beyond tier 4, **Gaetano's Terms** add stacking difficulty modifiers (see [09](09-meta-progression.md)).
 
+**As built (M5, tiers 1–3).** The Estate waits for Act 4.
+
+| Tier | Start | Credit line | Rope into Act 2 | Rope into Act 3 |
+|------|-------|-------------|-----------------|-----------------|
+| 1 Starter Home | $10,000 | $10,000 | $20,000 | $87,500 |
+| 2 Colonial | $15,000 | $15,000 | $30,000 | $175,000 |
+| 3 Lake House | $17,500 | $20,000 | $35,000 | $262,500 |
+
+- Stakes multiply table minimums (to the nearest $25), boss floors, Gift Shop and drink prices, and the Booth's Heat clearing. Encounter costs stay as they are.
+- The rope into Act 2 is twice the starting bankroll (the Starter Home's 8% of price). At 8% of price, 92% of Skilled nights at the Colonial ended at the first rope.
+- The Lake House starts at $17,500, not $20,000 (×2), so it's harder than the Colonial.
+- The shrine lists every house; one opens when the chosen character has won the house below. Switching to a character without it drops to their highest open house.
+
+Sim, first-boot pool, 800 nights each ([15](15-balance-report.md)):
+
+| House | Casual | Skilled | Expert |
+|-------|--------|---------|--------|
+| Starter Home | 7.8% | 17.3% | 26.5% |
+| Colonial | 2.5% | 8.8% | 14.6% |
+| Lake House | 3.4% | 7.5% | 15.4% |
+
+The bots buy no Black Book nodes, and a player at the Colonial has usually bought some, so these are floors.
+
 **Repeat Offenders (post-MVP):** now and then the shrine offers a hand-written returning sucker in place of a random one. They match an archetype with a small twist, and their story moves on each time ("Won the trailer back. Bought a ranch house. Lost the ranch house."). The tutorial sucker is the first. See [10](10-gaetano-and-story.md).
 
 ## Tutorial night

@@ -184,6 +184,8 @@ The generated identity is flavor only. Gaetano and the encounters refer to the s
 - The character select screen shows the highest tier won with a stamp, as in Balatro.
 - First win at each tier with any character gives a **Deed** (used for keystone Black Book nodes).
 
+**As built (M5).** Tiers 1–3 (the Estate waits for Act 4). The profile keeps each character's highest tier won (`tierWins`); older profiles count their past wins as Starter Home wins. A Deed comes with the first win at the Colonial and at the Lake House, with any character, so two of the four keystones can be bought before Act 4 (see [13](13-open-questions.md)). The ending card names a Deed and the house a win opens. Stamps on the character select wait.
+
 12 characters × 4 tiers = 48 tier wins, plus Terms.
 
 ## 4. The Black Book (Clout tree)
@@ -245,7 +247,7 @@ Six branches, about 20–25 nodes each, 130 nodes total. Within a branch, nodes 
 - Nudge control from the start
 - Jackpot seed +50%
 - Remove a symbol at the start of each run
-- Keystone: **The Repairman** — choose your machine's twist at each slot node
+- Keystone: **The Repairman** — shows each cabinet's setting (Easy, Medium or Hard) at every slot bank ([18](18-slot-banks.md)). Was: choose your machine's twist
 
 #### The Hustle (general)
 
@@ -284,7 +286,17 @@ Requires Respect thresholds as well as Clout.
 3. Every keystone changes how a run plays.
 4. The player can see the whole tree from the start, with costs and prerequisites.
 
-**As built (M4).** Title → Black Book. 28 nodes across the Shoe, Wheel, Reels and Hustle branches (`src/content/blackbook.js`), 20–300 Clout each, 2,860 in all. Buying a node needs one node from the tier below in the same branch. Each branch also shows its keystone (400–450 Clout and a Deed); Deeds arrive with house tiers, so keystones can't be bought yet. Nodes apply from the next night: kit items when the candle is lit, house rules at regular tables only (never a boss or the Walk Out). The tutorial plays without the book. The Family and House branches wait.
+**As built (M4).** Title → Black Book. 28 nodes across the Shoe, Wheel, Reels and Hustle branches (`src/content/blackbook.js`), 20–300 Clout each, 2,860 in all. Buying a node needs one node from the tier below in the same branch. Each branch also has a keystone (400–450 Clout and a Deed). Nodes apply from the next night: kit items when the candle is lit, house rules at regular tables only (never a boss or the Walk Out). The tutorial plays without the book. The Family and House branches wait.
+
+**Keystones as built (M5).**
+
+| Keystone | Effect |
+|----------|--------|
+| The shift manager (Open Hand) | One regular blackjack table per act deals both dealer cards face up; its map line says so |
+| The Engineer | Tune-Ups take a Magnet to level 7; the cap without him is 5 |
+| The Repairman | Each cabinet's meter shows its setting |
+| Old Friends | The first map opens with a choice of 3 uncommon charms from your pool, or none |
+
 
 ## 5. Gaetano's Respect
 

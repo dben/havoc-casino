@@ -12,17 +12,40 @@ import * as poker from '../games/poker/engine.js';
 export const ENGINES = { blackjack, roulette, slots, poker, settemezzo };
 export const GAME_NAMES = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots', poker: 'Three Card Poker', settemezzo: 'Sette e Mezzo' };
 
+/**
+ * House tiers (docs/02-run-structure.md). `stakes` multiplies table minimums, boss floors,
+ * shop and Booth prices, the credit line and (unless `start` is set) the $10,000 starting
+ * bankroll. A tier opens for an archetype once it has won
+ * the tier below (src/meta/profile.js). Tier 4, the Estate, waits for Act 4.
+ */
 export const HOUSES = [
-  { id: 'starter', name: 'The Starter Home', price: 250000, tier: 1 },
+  { id: 'starter', name: 'The Starter Home', price: 250000, tier: 1, stakes: 1 },
+  { id: 'colonial', name: 'The Colonial', price: 500000, tier: 2, stakes: 1.5 },
+  { id: 'lake', name: 'The Lake House', price: 750000, tier: 3, stakes: 2, start: 17500 },
   // The tutorial night's house. Not offered at the Shrine.
-  { id: 'trailer', name: 'A Single-Wide Trailer', price: 40000, tier: 1, hidden: true },
+  { id: 'trailer', name: 'A Single-Wide Trailer', price: 40000, tier: 1, stakes: 1, hidden: true },
 ];
+export const HOUSE_BY_ID = Object.fromEntries(HOUSES.map((h) => [h.id, h]));
+/** A house's stake multiplier (1 for unknown ids). */
+export const stakesOf = (id) => HOUSE_BY_ID[id]?.stakes ?? 1;
 
 export const START_BANKROLL = 10000;
+/** The night's starting bankroll at a house: its own `start`, else $10,000 scaled by stakes. */
+export const startBankroll = (house) => HOUSE_BY_ID[house]?.start ?? Math.round(START_BANKROLL * stakesOf(house));
 export const CREDIT_LINE = 10000; // × tier multiplier (tier 1 = ×1)
 export const ACTS = 3;
 /** The Velvet Rope into each act, as a share of the house price. */
 export const ROPES = { 2: 0.08, 3: 0.35 };
+/**
+ * The rope into `act` at a house. Act 2's is twice the house's starting bankroll (8% of the
+ * Starter Home's price), so a higher tier's first rope is no harder to reach than tier 1's;
+ * later ropes are a share of the price.
+ */
+export function ropeFor(houseId, act) {
+  const price = HOUSE_BY_ID[houseId]?.price ?? HOUSES[0].price;
+  if (act === 2) return Math.min(Math.round(price * ROPES[2]), 2 * startBankroll(houseId));
+  return Math.round(price * (ROPES[act] ?? 0));
+}
 export const VIG = 0.25; // added to markers at the start of each new act
 
 export const ACT_NAMES = { 1: 'The Main Floor', 2: 'The High Limit Salon', 3: 'The Back Room' };
@@ -41,19 +64,23 @@ export const BOSSES = {
 const ROW_MINIMUMS = { 1: [100, 250, 500], 2: [1000, 2500, 5000], 3: [5000, 7500, 10000] };
 export const BOSS_MINIMUM = { 1: 1000, 2: 10000, 3: 25000 };
 
-/** Table minimum by row and act. */
-export function rowMinimum(row, act = 1) {
+/** Scale a tier-1 dollar amount by a house's stakes, to the nearest $25 (unchanged at ×1). */
+export const atStakes = (amount, stakes = 1) => (stakes === 1 ? amount : Math.round((amount * stakes) / 25) * 25);
+
+/** Table minimum by row and act, at the house's stakes. */
+export function rowMinimum(row, act = 1, stakes = 1) {
   const band = ROW_MINIMUMS[act] ?? ROW_MINIMUMS[1];
-  if (row <= 3) return band[0];
-  if (row <= 6) return band[1];
-  return band[2];
+  return atStakes(row <= 3 ? band[0] : row <= 6 ? band[1] : band[2], stakes);
 }
 
+/** A boss's floor minimum at the house's stakes. */
+export const bossMinimum = (act = 1, stakes = 1) => atStakes(BOSS_MINIMUM[act] ?? BOSS_MINIMUM[1], stakes);
+
 /** Minimum bet at a node: slots 25% of the row's table minimum, High Roller ×3, boss tied to bankroll. */
-export function nodeMinimum(node, bankroll = 0, act = 1) {
+export function nodeMinimum(node, bankroll = 0, act = 1, stakes = 1) {
   if (node.minimum) return node.minimum; // tutorial nodes set their own
-  if (node.type === 'boss') return Math.max(BOSS_MINIMUM[act] ?? BOSS_MINIMUM[1], Math.round((bankroll * 0.1) / 100) * 100);
-  const base = rowMinimum(node.row, act) * (node.type === 'highroller' ? 3 : 1);
+  if (node.type === 'boss') return Math.max(bossMinimum(act, stakes), Math.round((bankroll * 0.1) / 100) * 100);
+  const base = rowMinimum(node.row, act, stakes) * (node.type === 'highroller' ? 3 : 1);
   return node.game === 'slots' ? Math.round(base * 0.25) : base;
 }
 
@@ -234,12 +261,12 @@ const CHARM_PRICE = { common: 600, uncommon: 1200, rare: 2500, legendary: 6000 }
 const RIG_PRICE = { common: 400, uncommon: 900, rare: 2000, legendary: 5000 };
 export const ACT_PRICE_SCALE = 1.6;
 
-export function itemPrice(id, act = 1) {
+export function itemPrice(id, act = 1, stakes = 1) {
   const def = ITEM_BY_ID[id];
   const table = def.family === 'charm' ? CHARM_PRICE : RIG_PRICE;
-  return Math.round((table[def.rarity] * ACT_PRICE_SCALE ** (act - 1)) / 10) * 10;
+  return Math.round((table[def.rarity] * stakes * ACT_PRICE_SCALE ** (act - 1)) / 10) * 10;
 }
-export const drinkPrice = (id, act = 1) => Math.round((drinks.find((d) => d.id === id).price * ACT_PRICE_SCALE ** (act - 1)) / 10) * 10;
+export const drinkPrice = (id, act = 1, stakes = 1) => Math.round((drinks.find((d) => d.id === id).price * stakes * ACT_PRICE_SCALE ** (act - 1)) / 10) * 10;
 export const REMOVE_PRICE = { base: 500, step: 250 };
 export const REROLL_PRICE = { base: 200, step: 100 };
 
@@ -274,6 +301,8 @@ export const BAR = {
 };
 export const TRIM_SYMBOLS = ['cherry', 'lemon', 'bell', 'bar'];
 
+/** Highest Magnet level from Tune-Ups; the Engineer (keystone) raises it. */
+export const MAGNET_CAP = { base: 5, engineer: 7 };
 export const CHARM_SLOTS = 6;
 export const ACTIVE_SLOTS = 3; // Moves, Chips, Controls or slot Multipliers per game
 /** Families that share the per-game active slots. */
@@ -293,7 +322,7 @@ export const upgradable = (entry) => {
 export const CAGE = { depositFee: 0.1, withdrawFee: 0.05 };
 
 export const BOOTH = {
-  clearHeat: (act) => 1500 * act,
+  clearHeat: (act, stakes = 1) => atStakes(1500 * act, stakes),
   borrow: [1000, 2500, 5000],
 };
 

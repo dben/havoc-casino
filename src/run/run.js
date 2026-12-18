@@ -22,7 +22,7 @@ import { generateSucker } from '../content/suckers.js';
 import { say } from '../content/lines.js';
 import { archetypes, ARCHETYPE_BY_ID, unlockProgress, isUnlocked } from '../content/archetypes.js';
 import { builds, buildById, buildReady } from '../content/builds.js';
-import { saveProfile, loadProfile, chooseArchetype, recordPaidPulls, recordSalBeaten, recordFeat, recordSeen, recordNight, recordScene, shownStage } from '../meta/profile.js';
+import { saveProfile, loadProfile, tierWon, chooseArchetype, recordPaidPulls, recordSalBeaten, recordFeat, recordSeen, recordNight, recordScene, shownStage } from '../meta/profile.js';
 import { feats as FEATS, FEAT_BY_ID, FEAT_CAP } from '../content/feats.js';
 import { SCENE_BY_ID } from '../content/scenes.js';
 import { cloutFor, respectFor } from '../meta/clout.js';
@@ -35,7 +35,7 @@ import { bestMove as pokerMove } from '../games/threecard/policies.js';
 import { createWheel } from '../games/roulette/wheel.js';
 import { MOODS, moodFor, takeHomeOptions, createWalkOut, record, walkRules, walkChance, walkChoice, pairOdds } from './walkout.js';
 import {
-  ENGINES, HOUSES, START_BANKROLL, CREDIT_LINE, ACTS, ROPES, VIG, BOSSES, BOSS_MINIMUM, rowMinimum, nodeMinimum, nodeMaximum, seatFee,
+  ENGINES, HOUSES, startBankroll, ropeFor, CREDIT_LINE, ACTS, ROPES, VIG, BOSSES, bossMinimum, stakesOf, MAGNET_CAP, rowMinimum, nodeMinimum, nodeMaximum, seatFee,
   SESSION, BOSS_SESSION, BANK, BOSS_RULES, PIT_RULES, CROUPIER, EXTRA_HAND_HEAT, CHEAT_HEAT, CAUGHT, RATING_AT, RATINGS, PICKS, compTier, rollRewards, bossCharms, pickItem, randomPocket,
   shopStock, itemPrice, drinkPrice, isOpen, REMOVE_PRICE, REROLL_PRICE, BAR, TRIM_SYMBOLS, CHARGED, upgradable,
   BOOTH, CAGE, CASH_TABLE, CHARM_SLOTS, ACTIVE_SLOTS, LIMITED, HEAT, HEAT_DECAY, BIG_WIN, COUNTING_JUMP, heatState, rowClock, ACT_MINUTES, OFFICE_MARKER, milestoneList,
@@ -62,10 +62,10 @@ export function newRunState(seed, { house = 'starter', tutorial = false } = {}) 
     sucker: tutorial ? { name: 'Frankie Russo', job: 'a forklift driver', house: 'a single-wide trailer', cause: 'the dog track' } : sucker,
     archetype: 'regular',
     house,
-    bankroll: START_BANKROLL,
+    bankroll: startBankroll(house),
     markers: 0,
-    credit: CREDIT_LINE,
-    run: { act: 1, heat: 0, row: 0, actStart: START_BANKROLL, housePrice: HOUSES.find((h) => h.id === house)?.price ?? HOUSES[0].price },
+    credit: Math.round(CREDIT_LINE * stakesOf(house)),
+    run: { act: 1, heat: 0, row: 0, actStart: startBankroll(house), housePrice: HOUSES.find((h) => h.id === house)?.price ?? HOUSES[0].price },
     items: [],
     drinks: [],
     effects: {},
@@ -92,7 +92,7 @@ export function newRunState(seed, { house = 'starter', tutorial = false } = {}) 
     bosses: {},
     acts: [],
     dawn: null,
-    stats: { rounds: 0, wagered: 0, biggestWin: 0, peak: START_BANKROLL, tables: 0, fees: 0, offices: 0, tableNet: 0, rewardCash: 0, bounties: 0, vig: 0 },
+    stats: { rounds: 0, wagered: 0, biggestWin: 0, peak: startBankroll(house), tables: 0, fees: 0, offices: 0, tableNet: 0, rewardCash: 0, bounties: 0, vig: 0 },
     ending: null,
     // Feats (src/content/feats.js): done before tonight (from the profile), done tonight (kept at the end), and tonight's counters.
     known: [],
@@ -145,6 +145,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   }
 
   const house = () => HOUSES.find((h) => h.id === S.house) ?? HOUSES[0];
+  /** The night's stake multiplier (docs/02-run-structure.md, house tiers). */
+  const stakes = () => house().stakes ?? 1;
   const cash = () => (S.session ? S.session.bankroll : S.bankroll);
   const netWorth = () => cash() + S.safe.amount - S.markers;
   const mapNode = (id) => S.map?.nodes[id];
@@ -284,7 +286,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     return {
       get bankroll() { return S.bankroll; },
       get heatNow() { return S.run.heat; },
-      minimum: rowMinimum(mapNode(S.node?.id)?.row ?? 1, actNo()),
+      minimum: rowMinimum(mapNode(S.node?.id)?.row ?? 1, actNo(), stakes()),
       act: actNo(),
       cash(n) { S.bankroll = Math.max(0, S.bankroll + n); },
       heat: addHeat,
@@ -347,11 +349,31 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   function setHouse(id) {
     if (S.screen !== 'shrine') fail('The house is chosen at the shrine');
     if (!HOUSES.some((h) => h.id === id && !h.hidden)) fail(`Unknown house ${id}`);
-    S.house = id;
+    const open = houseChoices().find((h) => h.id === id);
+    if (!open?.unlocked) fail(`Win ${HOUSES.find((h) => h.tier === open.tier - 1)?.name ?? 'the house below'} with ${archetype().name} first`);
+    applyHouse(id);
     save();
   }
 
+  /** Set the night's house, with its credit line and price. */
+  function applyHouse(id) {
+    S.house = id;
+    S.credit = Math.round(CREDIT_LINE * stakes());
+    S.run.housePrice = house().price;
+    // Chosen at the shrine, before anything is spent: the night starts at this house's bankroll.
+    S.bankroll = S.run.actStart = S.stats.peak = startBankroll(id);
+  }
+
   const archetype = () => ARCHETYPE_BY_ID[S.archetype] ?? ARCHETYPE_BY_ID.regular;
+
+  /** The shrine's houses, each open once this archetype has won the tier below. Build tests open all. */
+  function houseChoices() {
+    const won = tierWon(loadProfile(storage), S.archetype);
+    return HOUSES.filter((h) => !h.hidden).map((h) => ({
+      id: h.id, name: h.name, price: h.price, tier: h.tier, stakes: h.stakes,
+      unlocked: !!S.buildTest || h.tier <= won + 1, chosen: S.house === h.id,
+    }));
+  }
 
   /** The shrine's archetype list: each with its unlock progress from the profile. */
   function archetypeChoices() {
@@ -369,6 +391,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (!S.buildTest && !isUnlocked(id, loadProfile(storage))) fail(`${ARCHETYPE_BY_ID[id].name} is locked`);
     S.archetype = id;
     if (!S.buildTest) chooseArchetype(id, storage);
+    // A house this character hasn't opened yet falls back to the highest one it has.
+    if (!houseChoices().find((h) => h.chosen)?.unlocked) applyHouse(houseChoices().filter((h) => h.unlocked).at(-1).id);
     save();
   }
 
@@ -401,6 +425,15 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (book('old_deck')) give(pickItem(stream, { family: 'shoe', rarity: 'common', open: openPool, exclude: owned() }));
     if (book('one_for_road')) giveDrink(stream.pick(openDrinks()).id);
     if (book('lemon_squeezer')) S.trims.lemon = (S.trims.lemon ?? 0) - 1;
+    // Old Friends (keystone): a choice of 1 of 3 uncommon charms, offered on the first map.
+    if (book('old_friends')) {
+      const options = [];
+      for (let i = 0; i < 3; i++) {
+        const id = pickItem(stream, { family: 'charm', rarity: 'uncommon', open: openPool, exclude: new Set([...owned(), ...options]) });
+        if (id) options.push(id);
+      }
+      if (options.length) S.friends = { options };
+    }
   }
 
   const mapOpts = () => ({ act: actNo(), items: S.items, prize: rng.stream('prize'), ...(archetype().noHighRoller ? { noHighRoller: archetype().noHighRoller } : {}) });
@@ -460,12 +493,34 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       return;
     }
     S.map = generateMap(rng.stream('map'), mapOpts());
+    markOpenHand();
     S.screen = 'map';
     save();
     officeCheck('map');
   }
 
   // ---------- The map ----------
+
+  /** Old Friends: take one of the three charms (or null to pass). Needs a free charm slot. */
+  function takeFriend(id) {
+    if (!S.friends) fail('No old friends waiting');
+    if (id !== null) {
+      if (!S.friends.options.includes(id)) fail('Not one of the three');
+      if (slotClash(id)) fail('Your charm slots are full');
+      giveItem(id);
+      discover([id]);
+    }
+    S.friends = null;
+    save();
+  }
+
+  /** Open Hand (keystone): one regular blackjack table per act deals both dealer cards face up. */
+  function markOpenHand() {
+    if (!book('open_hand')) return;
+    const tables = Object.values(S.map.nodes).filter((n) => n.type === 'table' && n.game === 'blackjack')
+      .sort((a, b) => a.row - b.row || a.col - b.col);
+    if (tables.length) rng.stream('book').pick(tables).openHand = true;
+  }
 
   /** Next nodes with what they cost to enter. */
   function choices() {
@@ -474,7 +529,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     return ids.map((id) => {
       const node = mapNode(id);
       if (!isTable(node) && node.type !== 'boss') return { id, node, cost: 0, ok: true };
-      const minimum = nodeMinimum(node, S.bankroll, actNo());
+      const minimum = nodeMinimum(node, S.bankroll, actNo(), stakes());
       const fee = feeFor(node, minimum);
       const cost = fee + minimum;
       return { id, node, minimum, fee, cost, ok: S.bankroll >= cost };
@@ -583,6 +638,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       bounty: node.bounty ? { id: node.bounty, met: false, track: {} } : null,
       result: null, rewards: null, stage: null,
       ...(node.prize ? { prize: node.prize } : {}),
+      ...(node.openHand ? { openHand: true } : {}),
     };
     if (node.type === 'boss') S.node.bossState = bossPick({ id: node.boss ?? boss().id });
     // A held Favor that fires at the next (regular) table.
@@ -727,6 +783,9 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     const q = S.walkout ? null : nodeQuirk();
     if (q?.hooks) hooks.register(q, 'quirk');
     if (bs?.id === 'valentina' && game === 'roulette') hooks.register(valentinaHooks(bs.pocket), 'quirk');
+    if (game === 'blackjack' && S.node?.openHand && !S.walkout) {
+      hooks.register({ id: 'book:open_hand', name: 'Open Hand', state: {}, hooks: { 'bj:deal': ({ session }) => { session.holeShown = true; } } }, 'quirk');
+    }
     if (game === 'slots' && S.node?.lucky && !S.walkout) {
       hooks.register({ id: 'favor:lucky', name: 'Lucky Table', state: {}, hooks: { 'payout:xmult': ({ payout }) => timesMult(payout, 1.1, 'Lucky Table') } }, 'quirk');
     }
@@ -1160,7 +1219,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     S.bankroll -= amount;
   }
 
-  function buyDrink(id, price = drinkPrice(id, S.run.act)) {
+  function buyDrink(id, price = drinkPrice(id, S.run.act, stakes())) {
     if (S.drinks.length >= drinkSlots()) fail('Your drink slots are full');
     spend(price);
     S.drinks.push(id);
@@ -1180,11 +1239,15 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     save();
   }
 
+  /** The highest level a level item (Magnet) can reach: 5, or 7 with the Engineer (keystone). */
+  const magnetCap = () => (book('engineer') ? MAGNET_CAP.engineer : MAGNET_CAP.base);
+
   /** Tune-Up: +1 level on a level item (Magnet), or more charges for a Move, Chip or Control. */
   function tuneUp(index) {
     if (S.screen !== 'bar' || S.node.tuned) fail('One Tune-Up per visit');
     const e = S.items[index];
     if (!e || !upgradable(e)) fail('Stan can\'t tune that');
+    if ((e.params?.level ?? 0) >= magnetCap()) fail(`Level ${magnetCap()} is as far as it goes${book('engineer') ? '' : ' without the Engineer'}`);
     spend(BAR.tuneUp);
     if (ITEM_BY_ID[e.id].params?.level !== undefined) e.params = { ...ITEM_BY_ID[e.id].params, ...e.params, level: (e.params?.level ?? 1) + 1 };
     else e.up = (e.up ?? 0) + 1;
@@ -1250,7 +1313,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (S.screen !== 'shop') fail('Not at the Gift Shop');
     const it = S.node.stock.items[i];
     if (!it || it.sold) fail('Sold out');
-    const price = shopPrice(itemPrice(it.id, S.run.act));
+    const price = shopPrice(itemPrice(it.id, S.run.act, stakes()));
     if (price > S.bankroll) fail(`You need ${formatMoney(price)}`);
     giveItem(it.id, it.params, { replace });
     S.bankroll -= price;
@@ -1262,7 +1325,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (S.screen !== 'shop') fail('Not at the Gift Shop');
     const d = S.node.stock.drinks[i];
     if (!d || d.sold) fail('Sold out');
-    buyDrink(d.id, shopPrice(drinkPrice(d.id, S.run.act)));
+    buyDrink(d.id, shopPrice(drinkPrice(d.id, S.run.act, stakes())));
     d.sold = true;
     save();
   }
@@ -1370,7 +1433,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   function clearHeat() {
     if (S.screen !== 'booth') fail('Not at the Booth');
     if (S.run.heat <= 0) fail('You have no Heat');
-    if (!owns('countess_ring')) spend(BOOTH.clearHeat(S.run.act));
+    if (!owns('countess_ring')) spend(BOOTH.clearHeat(S.run.act, stakes()));
     S.run.heat = 0;
     save();
   }
@@ -1673,7 +1736,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   // ---------- End of the act and the night ----------
 
   /** The Velvet Rope into the next act: bankroll plus the safe deposit box. */
-  const ropeNeeded = () => Math.round(house().price * (ROPES[actNo() + 1] ?? 0));
+  const ropeNeeded = () => ropeFor(S.house, actNo() + 1);
   const ropeHave = () => S.bankroll + S.safe.amount;
 
   /** After the act's boss: step past the rope. Short? Gaetano covers it with a marker if your credit allows. */
@@ -1709,7 +1772,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     const short = ropeNeeded() - ropeHave();
     const credit = Math.max(0, S.credit - S.markers);
     const waived = short - credit;
-    if (short <= 0 || waived <= 0 || waived > DEAL_REACH * (BOSS_MINIMUM[actNo()] ?? BOSS_MINIMUM[1])) return null;
+    if (short <= 0 || waived <= 0 || waived > DEAL_REACH * bossMinimum(actNo(), stakes())) return null;
     const charm = S.items.find((e) => ITEM_BY_ID[e.id]?.unlock === `boss:${boss().id}`)?.id;
     const heat = S.run.heat;
     const cost = {
@@ -1758,6 +1821,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     S.markers += vig;
     S.stats.vig += vig;
     S.map = generateMap(rng.stream('map'), mapOpts());
+    markOpenHand();
     S.run.actStart = S.bankroll;
     S.at = null;
     S.done = [];
@@ -1855,10 +1919,17 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     S.ending.respect = respectFor(S);
     if (keeps()) {
       const a = archetype();
-      recordNight(S.nightId, {
-        clout: S.ending.clout.total, respect: S.ending.respect, won, tier: house().tier ?? 1, tutorial: S.tutorial,
-        entry: { name: S.sucker.name, job: S.sucker.job, archetype: a.id, ending: id, won, netWorth: S.ending.netWorth, act: actNo() },
+      const before = loadProfile(storage);
+      const p = recordNight(S.nightId, {
+        clout: S.ending.clout.total, respect: S.ending.respect, won, tier: house().tier ?? 1, tutorial: S.tutorial, archetype: a.id,
+        entry: { name: S.sucker.name, job: S.sucker.job, archetype: a.id, ending: id, won, netWorth: S.ending.netWorth, act: actNo(), tier: house().tier ?? 1 },
       }, storage);
+      // What the win opened: a Deed for a tier's first win, the next house for this character.
+      if (p && won) {
+        if (p.deedTiers.length > before.deedTiers.length) S.ending.deed = house().tier;
+        const next = HOUSES.find((h) => !h.hidden && h.tier === (house().tier ?? 1) + 1);
+        if (next && tierWon(before, a.id) < house().tier) S.ending.opens = next.name;
+      }
     }
     S.session = null;
     S.screen = 'end';
@@ -1897,8 +1968,11 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     /** The slot bank as the player sees it: each cabinet's machine and meter in dollars, never its setting. */
     bank: () => {
       if (S.node?.game !== 'slots' || S.tutorial) return [];
+      // The Repairman (keystone) knows how every cabinet is set.
+      const knows = book('repairman');
       return bankOf(mapNode(S.node.id)).map((c, i) => ({
         machine: c.machine,
+        ...(knows ? { setting: c.setting } : {}),
         meter: i === S.node.cabinet && S.session?.meter != null ? S.session.meter : c.meter * S.node.minimum,
       }));
     },
@@ -1946,8 +2020,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     charmSlots,
     drinkSlots,
     /** Gift Shop prices after the Black Book's discount. */
-    shopItemPrice: (id) => shopPrice(itemPrice(id, S.run.act)),
-    shopDrinkPrice: (id) => shopPrice(drinkPrice(id, S.run.act)),
+    shopItemPrice: (id) => shopPrice(itemPrice(id, S.run.act, stakes())),
+    shopDrinkPrice: (id) => shopPrice(drinkPrice(id, S.run.act, stakes())),
     owns,
     name,
     slotClash,
@@ -1959,6 +2033,9 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     setHouse,
     archetype,
     archetypeChoices,
+    houseChoices,
+    stakes,
+    takeFriend,
     setArchetype,
     lightCandle,
     buildChoices,

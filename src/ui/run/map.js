@@ -2,7 +2,9 @@
 import { portraitImage } from '../portrait.js';
 import { venueArt, venueBadge } from '../icons.js';
 import { h } from '../dom.js';
-import { btn, money, modal } from '../widgets.js';
+import { btn, money, modal, RARITY_COLOR } from '../widgets.js';
+import { itemIcon } from '../icons.js';
+import { ITEM_BY_ID } from '../../content/items/index.js';
 import { asset } from '../../assets/assets.js';
 import { COLS, isTierUp } from '../../run/map.js';
 import { rowClock, clockLabel, ACT_NAMES, ACT_BG, BOSSES } from '../../run/economy.js';
@@ -132,6 +134,15 @@ export function floor(run, ui) {
       h('p', {}, talk(run, 'gaetano.lend')),
       h('p', { class: 'small' }, describe(`Borrow ${money(stuck.lend)} on a marker. Markers take 25% vig at the start of each new act.`))),
     [['Call it a night', ui.do(() => run.end('busted'))], [`Borrow ${money(stuck.lend)}`, ui.do(() => run.borrow(stuck.lend))]]);
+  } else if (S.friends) {
+    // Old Friends (Black Book keystone): one uncommon charm to start the night.
+    dialog = modal('Old Friends', h('div', { class: 'col', style: { gap: '6px' } },
+      h('p', { class: 'small' }, 'They heard you were in town. Take one.'),
+      S.friends.options.map((id) => h('div', { class: 'row', style: { gap: '8px' } },
+        itemIcon(id, RARITY_COLOR[ITEM_BY_ID[id].rarity], 28),
+        h('div', { class: 'grow small' }, h('b', {}, ITEM_BY_ID[id].name), h('br'), describe(ITEM_BY_ID[id].text)),
+        btn('Take', { class: 'tiny', onclick: ui.do(() => run.takeFriend(id)) })))),
+    [['None for me', ui.do(() => run.takeFriend(null))]]);
   } else if (stuck?.busted) {
     dialog = modal('Busted', h('p', {}, 'You can\'t cover a seat at any table ahead, and Gaetano has stopped taking your markers.'),
       [['Walk out into the night', ui.do(() => run.end('busted'))]]);

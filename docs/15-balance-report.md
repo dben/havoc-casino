@@ -46,6 +46,7 @@ It covers the games on their own, the Back Office, Sette e Mezzo, the Walk Out a
 | Three Card Poker on the floor (doc 17) | Poker was planned as a fourth floor game sharing the Shoe Cards | Poker tables at ×0.75 weight (at least one a map), five poker items, sixteen card items with poker versions. A poker Burn spends both uses (one use added 17 points per Ante), The Low Bar replaces the planned King-high Qualifier (which hurt the player), Triple Crown pays 100 to 1. Skilled loses 3.5% of the Ante with no items; items add 2–10 points. In whole nights poker returns 7% / 16% / 18% by act for Skilled, beside blackjack and roulette. Won: Casual 4.3% → 6.8%, Skilled 16.9% → 18.8%, Expert 26.3% → 24.2%. The Expert bot first paid 5 Heat to Peek on every weak poker hand, for about 9% of an Ante, which doubled its Back Office trips (13.7% → 28.4% of nights) and cost about 1.5 points; it now Peeks with free charges only, as at blackjack. The last 1–2 points fit fewer blackjack tables to count at (4.7 → 3.9 sessions a night); pooled over 3,000 nights it's 25.3% with poker against 26.6% without, near the noise |
 | Tiered tables (after M4) | Harsh quirks on Act 2–3 tables only cost the player, so careful bots never chose them | Harsh-quirk ordinary tables pay picks a tier up (one more pick at Gold), never cash; careful bots take one with 30 minimums behind them. Won: Skilled 18.8% → 17.5%, Expert 24.2% → 23.8%, inside the noise. A tier up plus an extra pick measured the same and fills slots faster, so it wasn't kept |
 | Slot banks (doc 18) | A machine pick carried no information. A first jackpot rule (Sevens on any line, about 1 in 250 pulls) would have made a 45-minimum meter worth about 18 points of return | Nine cabinets with hidden settings and meters; the jackpot needs the middle row (about 1 in 1,000 pulls). Pays ×1.00 / ×0.96 / ×0.90 left slots about 3 points looser once meters paid, so ×0.97 / ×0.93 / ×0.87. Settings return 89% / 88% / 83% with meters; the Expert's meter read adds about 2.5 points over a blind pick. Tight bank replaces Cold machine and Lemon-heavy on tiered slots tables. Won: Skilled 17.5% → 16.7%, Expert 23.8% → 22.2%, inside the noise |
+| House tiers 2–3 (M5) | With a $10,000 start and ropes at a share of the price, about 92% of Skilled nights at the Colonial ended at the first rope; Skilled won 2.8% there and 1.0% at the Lake House | Starting bankroll and credit line scale with stakes, and the rope into Act 2 is twice the start. The Lake House starts at $17,500 (not $20,000) so it sits below the Colonial. Skilled 17.3% / 8.8% / 7.5%, Expert 26.5% / 14.6% / 15.4% across the three houses (the Expert doesn't feel the Lake House yet). Unlocking every item didn't move the higher houses |
 
 ## P1: active cheats, session pacing and the table rail
 
@@ -469,6 +470,16 @@ Return on action is net over everything wagered, items included.
 | skilled | Skipped | 1.1 | 3.2% | 0.2% |
 
 Skipped: the bot passes on every reward and takes Introductions as its Offer, so it plays the bare casino plus its Offer.
+
+### Whole nights by house (first-boot item pool, 800 nights each)
+
+| House | Price | Start | Stakes | Rope 2 | Rope 3 | Casual | Skilled | Expert | Skilled mean act | Skilled refused at a rope |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1. The Starter Home | $250,000 | $10,000 | ×1 | $20,000 | $87,500 | 7.8% | 17.3% | 26.5% | 1.99 | 59% |
+| 2. The Colonial | $500,000 | $15,000 | ×1.5 | $30,000 | $175,000 | 2.5% | 8.8% | 14.6% | 1.90 | 68% |
+| 3. The Lake House | $750,000 | $17,500 | ×2 | $35,000 | $262,500 | 3.4% | 7.5% | 15.4% | 1.99 | 68% |
+
+A player who opens a higher house has won the one below and usually holds Black Book nodes; the bots buy none, so these are floors.
 
 ### Tutorial night (seed "FRANKIE-12")
 
