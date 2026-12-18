@@ -6,7 +6,7 @@ import { btn, plaque, money, RARITY_COLOR } from '../widgets.js';
 import { itemIcon } from '../icons.js';
 import { asset } from '../../assets/assets.js';
 import { OFFER_BY_ID } from '../../content/offers.js';
-import { HOUSES, VIG, ACT_NAMES, ACT_BG, clockLabel } from '../../run/economy.js';
+import { VIG, ACT_NAMES, ACT_BG, clockLabel } from '../../run/economy.js';
 import { statusBlock, tutorialTip, talk } from './common.js';
 import { describe } from '../terms.js';
 import { pickFrom } from '../../content/lines.js';
@@ -46,9 +46,14 @@ export function shrine(run, ui) {
         h('div', { class: 'small' }, describe(`${run.archetype().twist} Starts with ${money(S.bankroll)}.`)),
         h('div', { class: 'label' }, 'House'),
         h('div', { class: 'col', style: { gap: '2px' } },
-          HOUSES.filter((ho) => !ho.hidden).map((ho) => h('label', { class: 'row small', style: { gap: '6px' } },
-            h('input', { type: 'radio', name: 'house', checked: S.house === ho.id, onchange: ui.do(() => run.setHouse(ho.id)) }),
-            h('b', {}, ho.name), money(ho.price)))),
+          run.houseChoices().map((ho, i, all) => h('label', {
+            class: 'row small', style: { gap: '6px', opacity: ho.unlocked ? 1 : 0.55 },
+            title: ho.unlocked ? `Stakes ×${ho.stakes}` : `Win ${all[i - 1]?.name} with ${run.archetype().name} to open`,
+          },
+            h('input', { type: 'radio', name: 'house', checked: ho.chosen, disabled: !ho.unlocked, onchange: ui.do(() => run.setHouse(ho.id)) }),
+            h('b', {}, ho.name), money(ho.price),
+            h('span', { class: 'grow' }),
+            ho.unlocked ? (ho.stakes === 1 ? null : `Stakes ×${ho.stakes}`) : 'Locked'))),
         h('div', { class: 'row small' }, h('span', { class: 'tag' }, 'Seed'), S.seed, h('span', { class: 'grow' }), '7:45 PM'),
         S.buildTest ? h('div', { class: 'row small', title: testNote }, h('span', { class: 'tag' }, 'TEST MODE'), 'Every build and archetype is open tonight. Unlocks are not saved.') : null,
         btn('Light a Candle', { class: 'wide', onclick: ui.do(() => run.lightCandle()) })),
@@ -244,7 +249,7 @@ export function dawn(run, ui) {
   const lines = [];
   if (d.beaten) lines.push(`You beat Gaetano's table, ${money(d.net)} up. He smiles like he expected it.`);
   else lines.push(`Gaetano's table took ${money(Math.max(0, -d.net))}. He gathers the cards himself.`);
-  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.backroom')})` } },
+  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset(ACT_BG[S.run.act] ?? 'bg.backroom')})` } },
     h('div', { class: 'dim' }),
     h('div', { class: 'safe' },
       h('div', { class: 'abs col', style: { left: '16px', top: '16px', width: '220px', alignItems: 'center' } },
@@ -359,6 +364,8 @@ export function ending(run, ui, go) {
           (e.feats ?? []).map(featLine),
           e.featsOver?.length ? h('div', { class: 'small' },
             `Past tonight's limit of ${FEAT_CAP}, not kept: ${e.featsOver.map((id) => FEAT_BY_ID[id]?.name ?? id).join(', ')}`) : null,
+          e.opens ? stat('Opens', `${e.opens} for ${run.archetype().name}`) : null,
+          e.deed ? stat('Deed', 'First win here: +1 Deed for a Black Book keystone') : null,
           e.clout ? h('h3', {}, `Clout +${e.clout.total}`) : null,
           (e.clout?.lines ?? []).map((l) => stat(l.label, `+${l.amount}`)),
           e.respect ? stat('Gaetano\'s Respect', `${e.respect > 0 ? '+' : ''}${e.respect}`) : null,

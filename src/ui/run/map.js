@@ -2,10 +2,12 @@
 import { portraitImage } from '../portrait.js';
 import { venueArt, venueBadge } from '../icons.js';
 import { h } from '../dom.js';
-import { btn, money, modal } from '../widgets.js';
+import { btn, money, modal, RARITY_COLOR } from '../widgets.js';
+import { itemIcon } from '../icons.js';
+import { ITEM_BY_ID } from '../../content/items/index.js';
 import { asset } from '../../assets/assets.js';
-import { COLS } from '../../run/map.js';
-import { rowClock, clockLabel, ACT_NAMES, ACT_BG, BOSSES } from '../../run/economy.js';
+import { COLS, isTierUp } from '../../run/map.js';
+import { rowClock, clockLabel, ACT_NAMES, ACT_BG, BOSSES, BOSS_BY_ID } from '../../run/economy.js';
 import { NODE_COLOR, nodeName, nodeLines, statusBlock, drinkRow, ownedList, tutorialTip, talk } from './common.js';
 import { describe } from '../terms.js';
 
@@ -82,6 +84,10 @@ function mapSVG(run, ui, choices, cards, preview) {
       g.append(el('circle', { cx: -14, cy: -14, r: 7, fill: '#2f7d4a', stroke: '#0f2a18' }));
       g.append(el('text', { x: -14, y: -10.5, 'text-anchor': 'middle', class: 'map-cash' }, '$'));
     }
+    if (isTierUp(n)) {
+      g.append(el('circle', { cx: -14, cy: -14, r: 7, fill: '#7a3fb0', stroke: '#2a0f3d' }));
+      g.append(el('path', { d: 'M-14 -18.5l4 5h-2.5v3h-3v-3h-2.5Z', fill: '#fff' }));
+    }
     if (S.tutorial) {
       const side = n.row % 2 ? 1 : -1;
       g.append(el('text', { x: side * 31, y: 4, 'text-anchor': side > 0 ? 'start' : 'end', class: 'map-caption' }, nodeName(n)));
@@ -128,6 +134,15 @@ export function floor(run, ui) {
       h('p', {}, talk(run, 'gaetano.lend')),
       h('p', { class: 'small' }, describe(`Borrow ${money(stuck.lend)} on a marker. Markers take 25% vig at the start of each new act.`))),
     [['Call it a night', ui.do(() => run.end('busted'))], [`Borrow ${money(stuck.lend)}`, ui.do(() => run.borrow(stuck.lend))]]);
+  } else if (S.friends) {
+    // Old Friends (Black Book keystone): one uncommon charm to start the night.
+    dialog = modal('Old Friends', h('div', { class: 'col', style: { gap: '6px' } },
+      h('p', { class: 'small' }, 'They heard you were in town. Take one.'),
+      S.friends.options.map((id) => h('div', { class: 'row', style: { gap: '8px' } },
+        itemIcon(id, RARITY_COLOR[ITEM_BY_ID[id].rarity], 28),
+        h('div', { class: 'grow small' }, h('b', {}, ITEM_BY_ID[id].name), h('br'), describe(ITEM_BY_ID[id].text)),
+        btn('Take', { class: 'tiny', onclick: ui.do(() => run.takeFriend(id)) })))),
+    [['None for me', ui.do(() => run.takeFriend(null))]]);
   } else if (stuck?.busted) {
     dialog = modal('Busted', h('p', {}, 'You can\'t cover a seat at any table ahead, and Gaetano has stopped taking your markers.'),
       [['Walk out into the night', ui.do(() => run.end('busted'))]]);
@@ -137,7 +152,7 @@ export function floor(run, ui) {
   const details = h('div', { class: 'route-details row' });
   const destination = S.map.nodes[S.map.boss] ?? Object.values(S.map.nodes).find((n) => n.type === 'walkout');
   function preview(n = destination) {
-    const boss = n.type === 'boss' ? BOSSES[act] : null;
+    const boss = n.type === 'boss' ? BOSS_BY_ID[n.boss] ?? BOSSES[act] : null;
     const clock = clockLabel(rowClock(n.row, act));
     details.replaceChildren(
       boss ? portraitImage(boss.portrait, boss.name, { width: '62px', height: '62px', flexShrink: 0 }) : venueBadge(n),

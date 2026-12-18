@@ -83,6 +83,24 @@ export const scenes = [
     ],
   },
   {
+    id: 'carmine_table', title: "Carmine's Game", cast: 'carmine',
+    pages: [
+      { text: 'At the far end of the Back Room, past the private games, Carmine has a felt table and a fresh deck. The ledger sits closed by his elbow.' },
+      { by: 'carmine', text: '"Mr. Gaetano don\'t take just anybody upstairs. He asked me to see what you\'re made of first."' },
+      { by: 'carmine', text: '"Three Card Poker. Eight hands. My dealer don\'t need a Queen. My dealer always plays."' },
+      { by: 'carmine', text: '"Finish ahead and you can take something from my desk. Then the elevator."' },
+    ],
+  },
+  {
+    id: 'gaetano_penthouse', title: 'Gaetano\'s Table', cast: 'gaetano',
+    pages: [
+      { text: 'The Penthouse has windows on three sides, and the sky over the desert is already going grey. Gaetano has a small table by the glass, a deck of Italian cards and two espressos.' },
+      { by: 'gaetano', text: '"Not many people see this room. Fewer see it at this hour with money still in their pockets."' },
+      { by: 'gaetano', text: '"Sette e Mezzo, as always. Every hand, I hold on to one of your charms. Only for the hand."' },
+      { by: 'gaetano', text: ({ first }) => `"The sun comes up in a few minutes, ${first}. Let\'s see who it comes up on."` },
+    ],
+  },
+  {
     id: 'carmine', title: 'Carmine', cast: 'carmine',
     pages: [
       { text: ({ name }) => `Two large men walk ${name} through a door marked EMPLOYEES ONLY, down a hall, and into an office that smells like cigars and carpet glue.` },
@@ -165,7 +183,9 @@ export function sceneFor(S, seen, shown = []) {
       return once('sal');
     case 'table':
       if (node?.type !== 'boss') return null;
-      return once({ 1: 'sal', 2: 'valentina', 3: 'gaetano_dawn' }[S.run.act] ?? 'sal');
+      // By the node's boss; older saves' boss nodes go by act.
+      if (node.boss === 'gaetano' && S.run.act === 4) return once('gaetano_penthouse');
+      return once({ sal: 'sal', valentina: 'valentina', gaetano: 'gaetano_dawn', carmine: 'carmine_table' }[node.boss ?? { 1: 'sal', 2: 'valentina', 3: 'gaetano' }[S.run.act]] ?? 'sal');
     case 'office': {
       // Every visit: his first scene once, then a short one, picked by visit number.
       const visit = S.stats?.offices ?? 0;

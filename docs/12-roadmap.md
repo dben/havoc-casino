@@ -133,7 +133,9 @@ Sim results, Starter house, first-boot pool ([15](15-balance-report.md)): Skille
 - Corruption: only winners move it at the Starter Home.
 - Character scenes for first meetings, Carmine every visit, with a replay toggle.
 - Sound effects, synthesized, with an on/off toggle.
-- Planned, not built: Italian twins for Shoe Cards, legendary cards, shady dealers and tiered tables ([16](16-italian-cards.md)).
+- Tiered tables, first pass: harsh-quirk tables pay item picks a tier up and are never cash tables ([02](02-run-structure.md#tiered-tables)).
+- Slot banks: nine cabinets a slots table with hidden settings and a progressive meter on each, stepped through with ‹ › ([18](18-slot-banks.md)).
+- Planned, not built: shady dealers and harder game variants ([16](16-italian-cards.md)).
 
 Simplified or left out:
 
@@ -144,7 +146,7 @@ Simplified or left out:
 
 ## M5 — Content expansion
 
-- Tiers 2–4, Deeds, Act 4
+- Tiers 2–4, Deeds, Act 4. **Built:** all four tiers with per-character unlocks, Deeds and the four keystones ([02](02-run-structure.md#house-tiers-difficulty), [09](09-meta-progression.md)); Act 4 (the Penthouse) at the Estate, with Carmine as the Estate's Back Room boss. Left: Penthouse art, Terms
 - Corruption stages 2–5 and the secret ending
 - More archetypes, Repeat Offenders
 - Craps (see [07](07-more-games.md)). Three Card Poker came early, with doc 17

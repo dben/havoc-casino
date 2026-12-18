@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { createRng } from '../src/core/rng.js';
-import { generateMap, minTablesOnPaths, isTable, GAMES, GAME_MIN, ROWS } from '../src/run/map.js';
+import { generateMap, minTablesOnPaths, isTable, isTierUp, GAMES, GAME_MIN, ROWS } from '../src/run/map.js';
+import { quirks } from '../src/content/quirks.js';
 import { createRun } from '../src/run/run.js';
-import { ENGINES, nodeMinimum, compTier, rollRewards, HEAT, CAUGHT, clockLabel, rowClock } from '../src/run/economy.js';
+import { BANK, ENGINES, nodeMinimum, compTier, rollRewards, HEAT, CAUGHT, clockLabel, rowClock } from '../src/run/economy.js';
 import { ITEM_BY_ID } from '../src/content/items/index.js';
 import { playRun } from '../tools/sim/run-bot.js';
 import { BOUNTY_PAY } from '../src/content/bounties.js';
@@ -126,7 +127,7 @@ describe('act map', () => {
       for (const n of Object.values(m.nodes).filter(isTable)) {
         expect(n.quirk.id).toBeTruthy();
         if (n.type === 'table') expect(n.bounty).toBeTruthy();
-        if (n.game === 'slots') expect(n.machines.length).toBeGreaterThanOrEqual(2);
+        if (n.game === 'slots') expect(n.bank).toHaveLength(BANK.size);
       }
     }
   });
@@ -265,12 +266,13 @@ describe('run: tables', () => {
   it('lets slot banks switch machines only before the first pull', () => {
     const run = onFloor('TABLE-4');
     const node = enterType(run, 'table', { game: 'slots', minRow: 1 });
-    const other = node.machines[1];
+    const other = node.bank[1].machine;
     run.ctl.switchMachine(other);
     expect(run.state.session.machine).toBe(other);
+    expect(run.ctl.cabinet()).toBe(1);
     run.ctl.act('slots', { type: 'pull', lineBet: run.state.session.unit });
     if (run.state.session.phase === 'adjust') run.ctl.act('slots', { type: 'collect' });
-    expect(() => run.ctl.switchMachine(node.machines[0])).toThrow();
+    expect(() => run.ctl.switchMachine(node.bank[0].machine)).toThrow();
   });
 
   it('adds Heat for a bet jump at blackjack', () => {
@@ -1231,7 +1233,8 @@ describe('cash tables', () => {
             expect(n.type).toBe('table');
             expect(n.row).toBeGreaterThan(1);
           }
-          if (n.type === 'table' && n.row > 1) { tables++; if (n.prize === 'cash') cash++; }
+          // Harsh tables are tiered tables, never cash ones; the share is of the rest.
+          if (n.type === 'table' && n.row > 1 && !isTierUp(n) || n.prize === 'cash') { tables++; if (n.prize === 'cash') cash++; }
         }
       }
       return cash / tables;
@@ -1260,5 +1263,109 @@ describe('cash tables', () => {
     const before = S.bankroll;
     run.takeReward(0);
     expect(S.bankroll).toBe(before + o.amount);
+  });
+});
+
+describe('tiered tables', () => {
+  it('are the ordinary tables with a harsh quirk, never cash tables', () => {
+    let tiered = 0;
+    for (let i = 0; i < 40; i++) {
+      const rng = createRng(`TIER-${i}`);
+      const m = generateMap(rng.stream('map'), { act: 3, prize: rng.stream('prize') });
+      for (const n of Object.values(m.nodes)) {
+        if (!isTierUp(n)) continue;
+        tiered++;
+        expect(n.type).toBe('table');
+        expect(n.prize).toBeUndefined();
+      }
+      expect(Object.values(m.nodes).some((n) => n.type === 'highroller' && isTierUp(n))).toBe(false);
+    }
+    expect(tiered).toBeGreaterThan(40);
+  });
+
+  it('raise the reward tier, or add a pick at Gold', () => {
+    const rolls = (harsh, tier) => {
+      const run = onFloor('TIER-RUN');
+      const S = run.state;
+      const target = Object.values(S.map.nodes).find((n) => n.type === 'table' && n.row > 1 && ['blackjack', 'roulette'].includes(n.game));
+      delete target.prize;
+      target.quirk = { id: quirks.find((q) => q.game === target.game && !!q.harsh === harsh).id };
+      S.at = Object.values(S.map.nodes).find((n) => n.next.includes(target.id))?.id ?? null;
+      run.enter(target.id);
+      playOut(run);
+      S.node.result.tier = tier;
+      run.collect();
+      return S.node.rewards;
+    };
+    expect(rolls(true, 3)).toHaveLength(rolls(false, 3).length + 1);
+    expect(rolls(true, 0)).toHaveLength(rolls(false, 0).length);
+  });
+});
+
+describe('slot banks', () => {
+  const slotsNodes = (act) => {
+    const out = [];
+    for (let i = 0; i < 40; i++) {
+      const rng = createRng(`BANK-${act}-${i}`);
+      const m = generateMap(rng.stream('map'), { act, prize: rng.stream('prize') });
+      out.push(...Object.values(m.nodes).filter((n) => isTable(n) && n.game === 'slots'));
+    }
+    return out;
+  };
+
+  it('loop the three machines, with meters in each setting\'s range', () => {
+    for (const n of slotsNodes(2)) {
+      expect(n.bank).toHaveLength(BANK.size);
+      expect(new Set(n.bank.slice(0, 3).map((c) => c.machine)).size).toBe(3);
+      n.bank.forEach((c, i) => {
+        expect(c.machine).toBe(n.bank[i % 3].machine);
+        const [lo, hi] = BANK.settings[c.setting].meter;
+        expect(c.meter).toBeGreaterThanOrEqual(lo);
+        expect(c.meter).toBeLessThanOrEqual(hi);
+      });
+    }
+  });
+
+  it('give tiered slots tables the Tight bank, and High Rollers a flat penalty', () => {
+    const hard = (ns) => ns.flatMap((n) => n.bank).filter((c) => c.setting === 'hard').length / ns.flatMap((n) => n.bank).length;
+    const nodes = slotsNodes(3);
+    const tight = nodes.filter((n) => n.quirk.id === 'tight_bank');
+    for (const n of tight) expect(n.type).toBe('table');
+    for (const n of nodes.filter((x) => x.type === 'highroller')) expect(n.quirk.id).not.toBe('tight_bank');
+    const plain = nodes.filter((n) => n.type === 'table' && n.quirk.id !== 'tight_bank');
+    expect(tight.length).toBeGreaterThan(5);
+    expect(hard(tight)).toBeGreaterThan(0.5);
+    expect(hard(plain)).toBeLessThan(0.25);
+  });
+
+  it('seat you at the first cabinet with its setting and meter, and step either way', () => {
+    const run = onFloor('BANK-RUN');
+    const node = enterType(run, 'table', { game: 'slots', minRow: 1 });
+    const s = run.state.session;
+    const cab = node.bank[0];
+    expect(s.payScale).toBe(BANK.settings[cab.setting].pays);
+    expect(s.meter).toBe(cab.meter * run.state.node.minimum);
+    expect(run.ctl.bank()).toHaveLength(BANK.size);
+    expect(run.ctl.bank()[0]).not.toHaveProperty('setting');
+    // The machines either side are the other two, so stepping by machine id walks the loop.
+    const [here, left, right] = [0, BANK.size - 1, 1].map((i) => node.bank[i].machine);
+    expect(run.ctl.machines()).toEqual([here, left, right]);
+    run.ctl.switchMachine(left);
+    expect(run.ctl.cabinet()).toBe(BANK.size - 1);
+    run.ctl.switchMachine(4);
+    expect(run.state.session.meter).toBe(node.bank[4].meter * run.state.node.minimum);
+  });
+
+  it('turn an older save\'s machine list into Medium cabinets', () => {
+    const run = onFloor('BANK-OLD');
+    const S = run.state;
+    const target = Object.values(S.map.nodes).find((n) => n.type === 'table' && n.game === 'slots' && n.row > 1);
+    target.machines = ['fruitStand', 'standard'];
+    delete target.bank;
+    enterType(run, 'table', { game: 'slots' });
+    expect(S.session.machine).toBe('fruitStand');
+    expect(S.session.payScale).toBe(BANK.settings.medium.pays);
+    run.ctl.switchMachine('standard');
+    expect(S.session.machine).toBe('standard');
   });
 });

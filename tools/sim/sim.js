@@ -11,7 +11,7 @@ import * as sim from './lib.js';
 import { playRun, RUN_STYLES } from './run-bot.js';
 import { TUTORIAL_SEED } from '../../src/run/run.js';
 import { builds } from '../../src/content/builds.js';
-import { ROPES } from '../../src/run/economy.js';
+import { ROPES, BANK, HOUSES, startBankroll, ropeFor, actsOf } from '../../src/run/economy.js';
 import { FEAT_BY_ID, FEAT_CAP } from '../../src/content/feats.js';
 
 const args = process.argv.slice(2);
@@ -120,6 +120,15 @@ if (only === 'all' || only === 'slots') {
   }
   section(`Slots: played RTP on 3×3, 20-pull sessions (${S.toLocaleString()} sessions)`, table(['Controls', 'Bot', 'RTP'], rows)
     + '\n\nCharges are per session. Skilled takes any nudge that helps; Expert saves nudges for big gains and holds only when the exact expected value beats a fresh pull.');
+
+  const B = n(20_000);
+  const bank = sim.slotsBank(B, { bank: BANK, seed });
+  section(`Slot banks: return by setting, meter included (${B.toLocaleString()} 20-pull sessions each, 3×3, minimum bets)`, table(
+    ['Setting', 'Pays', 'Meter starts (minimums)', 'Return', 'From the meter'],
+    Object.entries(BANK.settings).map(([k, set]) => [k, `×${set.pays}`, `${set.meter[0]}–${set.meter[1]}`, pct(bank.bySetting[k].rtp, 1), pct(bank.bySetting[k].meterShare, 1)]),
+  ) + '\n\n' + table(['Bank', 'Mix (E/M/H)', 'Blind pick', 'Meter read', 'Read lands on Hard'],
+    Object.entries(BANK.mix).map(([k, mix]) => [k, `${mix.easy}/${mix.medium}/${mix.hard}`, pct(bank.byMix[k].blind, 1), pct(bank.byMix[k].read, 1), pct(bank.byMix[k].readHard, 0)]))
+    + '\n\nA meter pays on the jackpot symbol across the middle row (about 1 in 1,000 pulls). The read weighs each setting by how likely the meter is under it, plus the meter\'s own value; a blind pick sits at the first cabinet.');
 }
 
 if (only === 'all' || only === 'inbetween') {
@@ -324,6 +333,25 @@ if (only === 'all' || only === 'run') {
   section(`Whole nights: with and without rewards (${M.toLocaleString()} nights each)`, table(
     ['Bot', 'Rewards', 'Items at the end', 'Table net per $ wagered', 'Won'], edge,
   ) + '\n\nSkipped: the bot passes on every reward and takes Introductions as its Offer, so it plays the bare casino plus its Offer.');
+  const T = n(800);
+  const tierRows = [];
+  for (const h of HOUSES.filter((x) => !x.hidden)) {
+    const cells = ['casual', 'skilled', 'expert'].map((style) => {
+      let wins = 0; let acts = 0; let rope = 0;
+      for (let i = 0; i < T; i++) {
+        const r = playRun(`${seed}:house:${h.id}:${style}:${i}`, { style, house: h.id });
+        if (r.won) wins += 1;
+        if (r.ending === 'rope') rope += 1;
+        acts += r.act;
+      }
+      return { wins: wins / T, acts: acts / T, rope: rope / T };
+    });
+    tierRows.push([`${h.tier}. ${h.name}`, money(h.price), money(startBankroll(h.id)), `×${h.stakes}`, money(ropeFor(h.id, 2)), money(ropeFor(h.id, 3)), actsOf(h.id) > 3 ? money(ropeFor(h.id, 4)) : '—',
+      ...cells.map((c) => pct(c.wins, 1)), cells[1].acts.toFixed(2), pct(cells[1].rope, 0)]);
+  }
+  section(`Whole nights by house (first-boot item pool, ${T.toLocaleString()} nights each)`, table(
+    ['House', 'Price', 'Start', 'Stakes', 'Rope 2', 'Rope 3', 'Rope 4', 'Casual', 'Skilled', 'Expert', 'Skilled mean act', 'Skilled refused at a rope'], tierRows,
+  ) + '\n\nA player who opens a higher house has won the one below and usually holds Black Book nodes; the bots buy none, so these are floors. The Estate\'s night has a fourth act, the Penthouse.');
   const tut = ['random', 'casual', 'skilled'].map((style) => {
     const r = playRun(TUTORIAL_SEED, { style, tutorial: true });
     return [style, r.ending, money(r.netWorth), String(r.rounds)];

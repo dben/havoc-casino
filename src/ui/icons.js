@@ -100,6 +100,10 @@ export const itemArt = {
   diamond_cufflinks: gem(10,19,sky)+gem(22,9,cream),
   black_pearl: disc(16,16,12,'#473363',silver,2)+disc(12,11,4,cream,'none'),
   countess_ring: ring(silver,mint),
+  // Carmine's desk: the ledger, a set of knuckles, a cigar he never lights.
+  carmines_ledger: box(5,4,22,25,'#5b2a2a',2)+box(8,7,16,19,cream,1)+path('M11 12H21M11 16H21M11 20H18','none',ink,1.2)+path('M5 8H3M5 14H3M5 20H3','none',gold,2),
+  brass_knuckles: box(3,10,26,9,gold,4)+[7,13,19,25].map((x) => disc(x,14,2.6,ink,'none')).join('')+path('M6 19Q16 30 26 19','none',gold,3),
+  carmines_cigar: tilt(box(3,13,26,7,'#6b3d22',3)+box(20,13,4,7,red,0)+text('C',gold,6,22,18.5)+path('M3 16H1','none',silver,2),-12),
   stans_medal: path('M5 2H27L20 19H12Z',red)+disc(16,20,10,gold)+text('S',ink,14,16,25),
   house_key: tilt(path('M16 11V30M16 27H24M16 22H21','none',gold,4)+disc(16,9,6,'none',gold,4),-43),
 

@@ -124,7 +124,7 @@ export function bar(run, ui) {
         btn('Ask for advice', { class: 'wide', onclick: ui.do(() => run.advice()) })),
       h('div', { class: 'abs panel bevel-out col', style: { left: '192px', right: '206px', top: '12px', gap: '3px' } },
         h('h3', {}, 'On the Menu'),
-        n.drinks.map((id) => rowItem(id, DRINK_BY_ID[id].text, drinkPrice(id, S.run.act),
+        n.drinks.map((id) => rowItem(id, DRINK_BY_ID[id].text, drinkPrice(id, S.run.act, run.stakes()),
           btn('Buy', { class: 'tiny', disabled: full, title: full ? 'Your drink slots are full' : null, onclick: ui.do(() => run.barDrink(id)) }))),
         rowItem('Cool Off', `Heat −${BAR.coolOff.heat}. Stan keeps it quiet.`, BAR.coolOff.price,
           btn('Buy', { class: 'tiny', disabled: S.run.heat <= 0, onclick: ui.do(() => run.coolOff()) })),
@@ -190,7 +190,7 @@ export function shop(run, ui) {
 export function booth(run, ui) {
   const S = run.state;
   const room = S.credit - S.markers;
-  const clear = run.owns('countess_ring') ? 0 : BOOTH.clearHeat(S.run.act);
+  const clear = run.owns('countess_ring') ? 0 : BOOTH.clearHeat(S.run.act, run.stakes());
   return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.highlimit')})` } },
     h('div', { class: 'safe' },
       h('div', { class: 'abs col', style: { left: '12px', top: '12px', width: '200px', alignItems: 'center' } },

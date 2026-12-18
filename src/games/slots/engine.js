@@ -128,13 +128,26 @@ export function exactRtp(reels, rows, lines, paytable = PAYTABLE) {
 // ---------- Machines ----------
 
 // Strip counts tuned so every machine sits near 89% RTP on 3x3 (docs/15-balance-report.md).
+// `jackpot`: what pays a cabinet's meter (docs/18-slot-banks.md): the symbol across the whole
+// middle row, Wilds counting only where `wild` is set. Each hits about once in 1,000–1,500 pulls on 3x3.
 export const MACHINES = {
-  standard: { name: 'Standard', counts: BASE_STRIP_COUNTS },
+  standard: { name: 'Standard', counts: BASE_STRIP_COUNTS, jackpot: { symbol: 'seven', wild: true } },
   // Two Sevens per strip, fewer Cherries: same return, much higher variance.
-  luckySevens: { name: 'Lucky Sevens', counts: { ...BASE_STRIP_COUNTS, seven: 2, cherry: 4, lemon: 6, bell: 4 } },
+  luckySevens: { name: 'Lucky Sevens', counts: { ...BASE_STRIP_COUNTS, seven: 2, cherry: 4, lemon: 6, bell: 4 }, jackpot: { symbol: 'seven', wild: false } },
   // Fruit pays double; no Sevens or Wilds: the low-variance machine.
-  fruitStand: { name: 'Fruit Stand', counts: { ...BASE_STRIP_COUNTS, seven: 0, wild: 0, cherry: 7 }, fruitDouble: true },
+  fruitStand: { name: 'Fruit Stand', counts: { ...BASE_STRIP_COUNTS, seven: 0, wild: 0, cherry: 7 }, fruitDouble: true, jackpot: { symbol: 'doublebar', wild: false } },
 };
+
+/** Share of each losing pull's stake that feeds the cabinet's meter. */
+export const METER_FEED = 0.05;
+
+/** Does this grid pay the meter: the jackpot symbol across the whole middle row? */
+export function hitsJackpot(grid, machine) {
+  const jp = machine.jackpot;
+  if (!jp) return false;
+  const row = grid[Math.floor(grid.length / 2)];
+  return row.some((x) => x === jp.symbol) && row.every((x) => x === jp.symbol || (jp.wild && x === 'wild'));
+}
 
 export function machinePaytable(machine) {
   if (!machine.fruitDouble) return PAYTABLE;
@@ -146,8 +159,10 @@ export function machinePaytable(machine) {
 // ---------- Session ----------
 
 /**
- * @param {object} config { bankroll, minimum, machine?, reels?, rows?, extraLines?, stripAdds?, middleAdds?, nudges?, holds?, rounds? }
+ * @param {object} config { bankroll, minimum, machine?, reels?, rows?, extraLines?, stripAdds?, middleAdds?, nudges?, holds?, rounds?, payScale?, meter?, meterReset? }
  *   minimum is the slot node's minimum total bet.
+ *   payScale: the cabinet's setting, applied to line pays (docs/18-slot-banks.md). Default 1.
+ *   meter: the cabinet's progressive meter in dollars (none without it); meterReset is where it restarts after paying.
  *   stripAdds: symbols added to (or, if negative, removed from) every strip, e.g. { lemon: 2 }.
  *   middleAdds: symbols added to the middle reel only, e.g. { wild: 1 }. A Wild on every
  *   reel took a 3x3 machine from 89% to about 150%; on the middle reel it's about 106%.
@@ -233,7 +248,12 @@ export function createSession(config, env) {
     stops: new Array(reelCount).fill(0),
     grid: null,
     pending: null,
+    payScale: config.payScale ?? 1,
   };
+  if (config.meter != null) {
+    s.meter = config.meter;
+    s.meterReset = config.meterReset ?? 0;
+  }
   if (config.swaps) {
     s.charges.swap = config.swaps;
     s.bin = null;
@@ -376,13 +396,25 @@ function settle(s, env, events) {
   let won = 0;
   if (e.pays > 0) {
     // Like the tables, the payout pipeline works on winnings: only the part over the stake.
-    const gross = e.pays * s.lineBet;
+    const gross = Math.round(e.pays * s.lineBet * (s.payScale ?? 1));
     const stake = s.pending.bet;
     won = gross > stake ? stake + settleWin(env, gross - stake, ctx) : gross;
     s.bankroll += won;
     fireResult(env, 'bet:won', ctx);
   } else if (s.pending.bet) {
     s.bankroll += fireResult(env, 'bet:lost', ctx);
+  }
+  if (s.meter != null) {
+    if (hitsJackpot(s.grid, MACHINES[s.machine])) {
+      // The meter pays as it stands, outside the item pipeline, then restarts.
+      const jackpot = s.meter;
+      s.bankroll += jackpot;
+      won += jackpot;
+      s.meter = s.meterReset;
+      events.push({ type: 'jackpot', amount: jackpot });
+    } else if (s.pending.bet && won < s.pending.bet) {
+      s.meter += Math.round(s.pending.bet * METER_FEED);
+    }
   }
   if (e.scatters >= 3) {
     s.freeSpins += FREE_SPINS;
