@@ -56,9 +56,12 @@ Sim, first-boot pool, 800 nights each ([15](15-balance-report.md)):
 
 | House | Casual | Skilled | Expert |
 |-------|--------|---------|--------|
-| Starter Home | 7.8% | 17.3% | 26.5% |
-| Colonial | 2.5% | 8.8% | 14.6% |
-| Lake House | 3.4% | 7.5% | 15.4% |
+| Starter Home | 7.4% | 16.6% | 26.3% |
+| Colonial | 2.6% | 8.6% | 14.4% |
+| Lake House | 3.4% | 7.2% | 15.1% |
+| Estate | 2.9% | 8.9% | 16.5% |
+
+Tiers 2–4 measure within noise of each other (about ±1.5 points at 800 nights). Each tier's players hold more Black Book nodes than the bots, so the climb in real play comes from the prices; the bots can't show it.
 
 The bots buy no Black Book nodes, and a player at the Colonial has usually bought some, so these are floors.
 
