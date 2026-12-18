@@ -99,6 +99,7 @@ Registering a game adds it to the map's game weights and the collection. As buil
 
 - **File:** `machines.js`. A machine is a base strip plus a twist (a hook handler).
 - Cheap content, good for themed drops (a corruption-stage machine, a holiday machine).
+- A new machine needs a `jackpot` (symbol across the middle row, Wilds or not) for its cabinet meter, tuned to hit about once in 1,000 pulls, and an entry in `JACKPOT_ODDS` for the Expert's read ([18](18-slot-banks.md)).
 
 ### Archetypes
 

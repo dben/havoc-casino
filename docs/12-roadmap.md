@@ -134,6 +134,7 @@ Sim results, Starter house, first-boot pool ([15](15-balance-report.md)): Skille
 - Character scenes for first meetings, Carmine every visit, with a replay toggle.
 - Sound effects, synthesized, with an on/off toggle.
 - Tiered tables, first pass: harsh-quirk tables pay item picks a tier up and are never cash tables ([02](02-run-structure.md#tiered-tables)).
+- Slot banks: nine cabinets a slots table with hidden settings and a progressive meter on each; the screen for them waits on the slots UI cleanup ([18](18-slot-banks.md)).
 - Planned, not built: shady dealers and harder game variants ([16](16-italian-cards.md)).
 
 Simplified or left out:

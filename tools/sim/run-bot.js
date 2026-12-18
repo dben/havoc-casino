@@ -13,10 +13,10 @@ import { handValue } from '../../src/games/blackjack/cards.js';
 import { trueCount } from '../../src/games/blackjack/engine.js';
 import { createRng } from '../../src/core/rng.js';
 import { createRun } from '../../src/run/run.js';
-import { ENGINES, CROUPIER } from '../../src/run/economy.js';
+import { ENGINES, CROUPIER, BANK } from '../../src/run/economy.js';
 import { policies as bjBots } from '../../src/games/blackjack/policies.js';
 import { policies as rlBots, readCroupier } from '../../src/games/roulette/policies.js';
-import { policies as slBots } from '../../src/games/slots/policies.js';
+import { policies as slBots, readBank } from '../../src/games/slots/policies.js';
 import { policies as ibBots } from '../../src/games/inbetween/policies.js';
 import { policies as tcBots } from '../../src/games/threecard/policies.js';
 import { legalActions as tcLegal } from '../../src/games/threecard/engine.js';
@@ -223,6 +223,7 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
   // Decisions per game: settled rounds, plus table clicks that aren't rounds (cheats, keep, collect).
   const byGame = {};
   const decisions = {};
+  const read = { node: null };
   for (; steps < 20000 && S().screen !== 'end'; steps++) {
     const s = S();
     if (trace && log.at(-1) !== s.screen) log.push(s.screen);
@@ -262,6 +263,14 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
       case 'table': {
         const ses = s.session;
         if (!ses) { run.collect(); break; }
+        // The Expert walks the slot bank once and sits at the cabinet its meter read favors.
+        if (st.bot === 'expert' && st.reads !== false && ses.game === 'slots' && run.ctl.canSwitch() && read.node !== s.node.id) {
+          read.node = s.node.id;
+          const tight = QUIRK_BY_ID[s.map.nodes[s.node.id]?.quirk?.id]?.bank === 'tight';
+          const best = readBank(run.ctl.bank(), s.node.minimum, tight ? BANK.mix.tight : BANK.mix.table, BANK.settings);
+          if (best !== run.ctl.cabinet()) run.ctl.switchMachine(best);
+          break;
+        }
         const engine = ENGINES[ses.game];
         const legal = engine.legalActions(ses);
         const action = (build && st.careful && buildMove(ses, legal)) || tableAction(run, ses, legal, stream, st);

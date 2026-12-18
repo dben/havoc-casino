@@ -1,16 +1,17 @@
 # 18 — Slot Banks
 
-> **Status:** plan. Nothing built yet.
+> **Status:** engine, run and sim built. The carousel screen and the meter on each cabinet wait for Codex's slots screen cleanup; until then, meters and settings work but don't show.
 > **Why:** picking a machine at a slots table is a one-click choice with no information behind it. A bank of cabinets with hidden settings, and a meter on each that hints at the setting, turns it into a read, the slots version of the croupier bias at roulette. It also gives tiered slots tables ([02](02-run-structure.md#tiered-tables)) a harder bank instead of a flat penalty.
 
 ## The bank
 
-- A slots table is a row of **9 cabinets**: the three machines (Standard, Lucky Sevens, Fruit Stand) three times over, in a loop.
+- A slots table is a row of **9 cabinets**: the three machines (Standard, Lucky Sevens, Fruit Stand) in a shuffled order, looped three times.
 - Left and right step through the row and wrap at the ends.
 - Each cabinet has a hidden **setting**: Easy, Medium or Hard.
-- Switch freely before your first pull, as now. After that you're seated.
+- Switch freely before your first pull, as before. After that you're seated.
+- You sit down at the first cabinet.
 
-The layout repeats the machines; the settings don't. Example rows:
+Example rows (1, 2, 3 are the machines):
 
 | Table | Cabinets 1–9 |
 |-------|--------------|
@@ -19,59 +20,80 @@ The layout repeats the machines; the settings don't. Example rows:
 
 ## Settings
 
-A setting scales the pays, the way the Cold machine quirk does now. Starting values, to tune in the sim:
+A setting scales line pays. Returns are measured with the meter included (3×3, minimum bets):
 
-| Setting | Pays | 3×3 return (machine at 89%) |
-|---------|------|------------------------------|
-| Easy | ×1.04 | about 92% |
-| Medium | ×1.00 | about 89% |
-| Hard | ×0.94 | about 84% |
+| Setting | Pays | Meter starts (minimums) | Return | From the meter |
+|---------|------|-------------------------|--------|----------------|
+| Easy | ×0.97 | 10–60 | 89% | 3% |
+| Medium | ×0.93 | 20–70 | 88% | 4% |
+| Hard | ×0.87 | 30–80 | 83% | 5% |
 
-The mix by table:
+The mix, by weight:
 
 | Table | Easy | Medium | Hard |
 |-------|------|--------|------|
-| Ordinary | 5 | 3 | 1 |
-| Tiered | 1 | 2 | 6 |
+| Ordinary (and High Roller) | 5 | 3 | 1 |
+| Tiered (Tight bank quirk) | 1 | 2 | 6 |
 
-On tiered slots tables the bank is the harsh part, so they roll no Cold machine or Lemon-heavy quirk. Those two stay on High Roller slots tables.
+**Tight bank** is a harsh slots quirk ("Most machines here are set to pay less."). An ordinary slots table that rolls harsh always gets it, which makes it a tiered table. High Roller slots tables never get it; they keep Cold machine and Lemon-heavy reels.
 
 ## The meter (the read)
 
-Every cabinet shows a **progressive meter**.
+Every cabinet has a **progressive meter**.
 
-- **Start:** random, in slot minimums. Easy 10–60, Medium 20–70, Hard 30–80. The ranges overlap: a Hard cabinet can show a low meter and an Easy one a high meter.
+- **Start:** random in its setting's range, in slot minimums. The ranges overlap, so a Hard cabinet can show a low meter and an Easy one a high meter.
 - **While you play:** each losing pull adds 5% of its stake.
-- **Pays:** the whole meter on the machine's top line (three Sevens; three Bells at Fruit Stand), then it resets to its setting's low end.
-- **Shown:** the amount only, never the setting.
+- **Pays:** the whole meter when the machine's jackpot symbol fills the middle row, then restarts at its setting's low end. Paid as it stands, outside the item pipeline.
 
-A high meter means "probably tight" and "a bigger prize if it hits", which makes the choice more interesting than "avoid Hard". The meter adds return, so the settings get tuned with it switched on.
+| Machine | Jackpot | About once in |
+|---------|---------|---------------|
+| Standard | Sevens across the middle row, Wilds count | 1,000 pulls |
+| Lucky Sevens | Sevens across the middle row, no Wilds | 1,500 pulls |
+| Fruit Stand | Double Bars across the middle row | 1,000 pulls |
+
+The jackpot is the middle row only. "Sevens on any line" hits about once in 250 pulls, which made a 45-minimum meter worth about 18 points of return.
+
+A high meter means "probably tight" and "a bigger prize if it hits". The read below still lands on a Hard cabinet when its meter is high enough.
 
 The planned **Havoc Jackpot** in [06](06-slots.md#progressive-jackpot-per-run) is separate: one run-wide meter, not built yet. These cabinet meters are local and small.
 
 ## Bots and sim
 
-- Skilled and Casual pick a cabinet at random, as now.
-- Expert reads the meter: it takes the lowest meter among the cabinets it can see, unless one is high enough that the prize outweighs the setting.
-- Targets: an Easy cabinet is worth a few points of return over Hard. The Expert's read lifts it about a point of nights won, as croupier bias does, and Skilled stays within noise.
+- Casual and Skilled sit at the first cabinet.
+- Expert walks the bank and weighs each setting by how likely the cabinet's meter is under it (each range is uniform, weighted by the table's mix), plus the meter's own value (`readBank` in `src/games/slots/policies.js`).
+
+Sim, 20,000 twenty-pull sessions:
+
+| Bank | Blind pick | Meter read | Read lands on Hard |
+|------|------------|------------|--------------------|
+| Ordinary | 87.4% | 89.9% | 12% |
+| Tight | 84.4% | 86.6% | 36% |
+
+Whole nights (1,000 a line): Skilled 17.5% → 16.7%, Expert 23.8% → 22.2%, both inside the noise. Skilled slots return by act went from 9% / 27% / 46% to 9% / 29% / 39%. The read is worth about 2.5 points of slot return, too small to show up in whole nights. Slots are a small share of a night.
+
+The first tune (pays ×1.00 / ×0.96 / ×0.90) left slots about 3 points looser than before once meters paid, so every setting came down 3 points.
 
 ## Saves and Free Play
 
-- Old saves: a node's `machines` list of 2–3 names becomes a 9-cabinet bank of Medium cabinets with meters rolled on load.
-- Free Play: one Medium cabinet of each machine, meters shown, so the screen looks the same.
+- Old saves: a node's `machines` list becomes Medium cabinets with a meter of 45 minimums (`bankOf` in `src/run/map.js`). A session saved mid-play before this change keeps its old rules.
+- The tutorial and boss tables have no settings or meters.
+- Free Play is unchanged: no settings, no meters.
 
-## Work split
+## API
 
-| Part | Where | When |
-|------|-------|------|
-| Bank data, settings, meter, quirk change | `src/run/map.js`, `src/run/run.js`, `src/games/slots/engine.js`, `src/content/quirks.js` | Now; no screen changes |
-| Sim: settings mix, meter, Expert read | `tools/sim/` | With the engine work |
-| Carousel with left and right, meter on each cabinet | `src/ui/screens/slots.js` | After Codex's slots cleanup lands, as one small change |
+- `run.ctl.bank()`: each cabinet's machine and meter in dollars, never its setting.
+- `run.ctl.cabinet()`: the seated cabinet's index.
+- `run.ctl.switchMachine(to)`: a cabinet index, or a machine id (the next cabinet of that machine to the right, else to the left).
+- `run.ctl.machines()`: the seated machine, then the machines either side. The current screen shows those two as neighbors, so clicking one already steps through the loop.
 
-Until the carousel lands, the current screen shows the seated cabinet and its neighbors, which already steps through the row.
+## Still to do
+
+| Part | Where |
+|------|-------|
+| Carousel with left and right, meter on each cabinet, a jackpot message | `src/ui/screens/slots.js`, after Codex's slots cleanup lands |
 
 ## Open
 
 - Should a tell beyond the meter exist (a Black Book node, or a charm that names one cabinet's setting)?
 - Does a bounty or feat fit the meter, such as hitting a meter over 100 minimums?
-- Should Hard cabinets hit the top line more often, so the meter is the tempting part?
+- Should Jackpot Fever ([08](08-run-items.md)) feed these meters faster?

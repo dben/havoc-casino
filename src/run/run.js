@@ -28,7 +28,7 @@ import { SCENE_BY_ID } from '../content/scenes.js';
 import { cloutFor, respectFor } from '../meta/clout.js';
 import { FAVORS, FAVOR_BY_ID, FRIENDLY_LIMIT, LUCKY_CUT } from '../content/favors.js';
 import { timesMult } from '../core/payout.js';
-import { generateMap, tutorialMap, isTable, isTierUp } from './map.js';
+import { generateMap, tutorialMap, isTable, isTierUp, bankOf } from './map.js';
 import * as inbetween from '../games/inbetween/engine.js';
 import * as threecard from '../games/threecard/engine.js';
 import { bestMove as pokerMove } from '../games/threecard/policies.js';
@@ -36,7 +36,7 @@ import { createWheel } from '../games/roulette/wheel.js';
 import { MOODS, moodFor, takeHomeOptions, createWalkOut, record, walkRules, walkChance, walkChoice, pairOdds } from './walkout.js';
 import {
   ENGINES, HOUSES, START_BANKROLL, CREDIT_LINE, ACTS, ROPES, VIG, BOSSES, BOSS_MINIMUM, rowMinimum, nodeMinimum, nodeMaximum, seatFee,
-  SESSION, BOSS_SESSION, BOSS_RULES, PIT_RULES, CROUPIER, EXTRA_HAND_HEAT, CHEAT_HEAT, CAUGHT, RATING_AT, RATINGS, PICKS, compTier, rollRewards, bossCharms, pickItem, randomPocket,
+  SESSION, BOSS_SESSION, BANK, BOSS_RULES, PIT_RULES, CROUPIER, EXTRA_HAND_HEAT, CHEAT_HEAT, CAUGHT, RATING_AT, RATINGS, PICKS, compTier, rollRewards, bossCharms, pickItem, randomPocket,
   shopStock, itemPrice, drinkPrice, isOpen, REMOVE_PRICE, REROLL_PRICE, BAR, TRIM_SYMBOLS, CHARGED, upgradable,
   BOOTH, CAGE, CASH_TABLE, CHARM_SLOTS, ACTIVE_SLOTS, LIMITED, HEAT, HEAT_DECAY, BIG_WIN, COUNTING_JUMP, heatState, rowClock, ACT_MINUTES, OFFICE_MARKER, milestoneList,
 } from './economy.js';
@@ -579,7 +579,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     S.stats.fees += c.fee;
     S.node = {
       id: node.id, type: node.type, game: node.game, minimum, maximum, fee: c.fee,
-      machine: node.machines?.[0] ?? null,
+      ...(node.game === 'slots' ? { cabinet: 0, machine: bankOf(node)[0].machine } : { machine: null }),
       bounty: node.bounty ? { id: node.bounty, met: false, track: {} } : null,
       result: null, rewards: null, stage: null,
       ...(node.prize ? { prize: node.prize } : {}),
@@ -680,6 +680,12 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (game === 'poker') Object.assign(base, { rules: {}, shoeCards: [], charges: {} });
     if (game === 'poker' && S.node?.lucky) base.rules.qualify = 11;
     if (game === 'slots') Object.assign(base, { machine: S.node?.machine ?? 'standard', extraLines: [], stripAdds: { ...S.trims }, middleAdds: {}, nudges: 0, holds: 0 });
+    if (game === 'slots' && S.node?.cabinet != null && !S.tutorial && S.node.type !== 'boss') {
+      // The cabinet's hidden setting and its meter (docs/18-slot-banks.md).
+      const cab = bankOf(mapNode(S.node.id))[S.node.cabinet];
+      const set = BANK.settings[cab.setting] ?? BANK.settings.medium;
+      Object.assign(base, { payScale: set.pays, meter: cab.meter * t.minimum, meterReset: set.meter[0] * t.minimum });
+    }
     if (game === 'slots') {
       if (book('v_line')) base.extraLines.push('v');
       if (book('hold_button')) base.holds += 1;
@@ -995,12 +1001,24 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     return summary;
   }
 
-  /** Slot banks offer 2–3 machines: switch freely before the first pull. */
-  function switchMachine(id) {
+  /**
+   * Move along the slot bank before the first pull. `to` is a cabinet index, or a machine
+   * id: the next cabinet of that machine to the right, else to the left (the screen shows
+   * the cabinets either side by machine).
+   */
+  function switchMachine(to) {
     const s = S.session;
     if (!s || s.game !== 'slots' || s.phase !== 'bet' || s.roundsPlayed > 0 || s.freeSpins > 0) fail('Switch machines before your first pull');
-    if (!mapNode(S.node.id).machines.includes(id)) fail('That machine isn\'t in this bank');
-    S.node.machine = id;
+    const bank = bankOf(mapNode(S.node.id));
+    const at = S.node.cabinet ?? 0;
+    let i = to;
+    if (typeof to !== 'number') {
+      const step = [1, -1].map((d) => (at + d + bank.length) % bank.length).find((k) => bank[k].machine === to);
+      i = step ?? bank.findIndex((c) => c.machine === to);
+    }
+    if (!(i >= 0 && i < bank.length)) fail('That machine isn\'t in this bank');
+    S.node.cabinet = i;
+    S.node.machine = bank[i].machine;
     S.session = ENGINES.slots.createSession(configFor('slots'), envFor('slots'));
     S.session.cheats = !S.tutorial;
     save();
@@ -1869,7 +1887,22 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     /** A past sucker at the next machine, if one turned up here. */
     neighbor: () => S.node?.former ?? null,
     canLeave: (s) => s.roundsPlayed >= s.minRounds,
-    machines: () => (S.node ? mapNode(S.node.id)?.machines ?? [] : []),
+    /** The seated cabinet's machine, then the machines either side of it. */
+    machines: () => {
+      if (S.node?.game !== 'slots') return [];
+      const bank = bankOf(mapNode(S.node.id));
+      const at = S.node.cabinet ?? 0;
+      return [...new Set([at, at - 1, at + 1].map((k) => bank[(k + bank.length) % bank.length].machine))];
+    },
+    /** The slot bank as the player sees it: each cabinet's machine and meter in dollars, never its setting. */
+    bank: () => {
+      if (S.node?.game !== 'slots' || S.tutorial) return [];
+      return bankOf(mapNode(S.node.id)).map((c, i) => ({
+        machine: c.machine,
+        meter: i === S.node.cabinet && S.session?.meter != null ? S.session.meter : c.meter * S.node.minimum,
+      }));
+    },
+    cabinet: () => S.node?.cabinet ?? null,
     canSwitch: () => !!S.session && S.session.game === 'slots' && S.session.phase === 'bet' && S.session.roundsPlayed === 0 && !S.session.freeSpins,
     switchMachine,
     dealer: () => {

@@ -11,7 +11,7 @@ import * as sim from './lib.js';
 import { playRun, RUN_STYLES } from './run-bot.js';
 import { TUTORIAL_SEED } from '../../src/run/run.js';
 import { builds } from '../../src/content/builds.js';
-import { ROPES } from '../../src/run/economy.js';
+import { ROPES, BANK } from '../../src/run/economy.js';
 import { FEAT_BY_ID, FEAT_CAP } from '../../src/content/feats.js';
 
 const args = process.argv.slice(2);
@@ -120,6 +120,15 @@ if (only === 'all' || only === 'slots') {
   }
   section(`Slots: played RTP on 3×3, 20-pull sessions (${S.toLocaleString()} sessions)`, table(['Controls', 'Bot', 'RTP'], rows)
     + '\n\nCharges are per session. Skilled takes any nudge that helps; Expert saves nudges for big gains and holds only when the exact expected value beats a fresh pull.');
+
+  const B = n(20_000);
+  const bank = sim.slotsBank(B, { bank: BANK, seed });
+  section(`Slot banks: return by setting, meter included (${B.toLocaleString()} 20-pull sessions each, 3×3, minimum bets)`, table(
+    ['Setting', 'Pays', 'Meter starts (minimums)', 'Return', 'From the meter'],
+    Object.entries(BANK.settings).map(([k, set]) => [k, `×${set.pays}`, `${set.meter[0]}–${set.meter[1]}`, pct(bank.bySetting[k].rtp, 1), pct(bank.bySetting[k].meterShare, 1)]),
+  ) + '\n\n' + table(['Bank', 'Mix (E/M/H)', 'Blind pick', 'Meter read', 'Read lands on Hard'],
+    Object.entries(BANK.mix).map(([k, mix]) => [k, `${mix.easy}/${mix.medium}/${mix.hard}`, pct(bank.byMix[k].blind, 1), pct(bank.byMix[k].read, 1), pct(bank.byMix[k].readHard, 0)]))
+    + '\n\nA meter pays on the jackpot symbol across the middle row (about 1 in 1,000 pulls). The read weighs each setting by how likely the meter is under it, plus the meter\'s own value; a blind pick sits at the first cabinet.');
 }
 
 if (only === 'all' || only === 'inbetween') {

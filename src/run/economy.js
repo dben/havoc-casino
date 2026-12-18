@@ -91,6 +91,24 @@ export const EXTRA_HAND_HEAT = 2;
  */
 export const CROUPIER = { sector: 5, weight: 10, board: 36 };
 export const BOSS_RULES = { hitSoft17: true, penetration: 0 }; // penetration 0: reshuffles every hand
+/**
+ * Slot banks (docs/18-slot-banks.md). A slots table is `size` cabinets, its machines in a
+ * repeating loop. Each cabinet has a hidden setting: `pays` scales line pays, `meter` is the
+ * range its progressive meter starts in, in slot minimums (it restarts at the low end).
+ * `mix` weighs the settings: ordinary tables, and tables with the Tight bank quirk.
+ */
+export const BANK = {
+  size: 9,
+  settings: {
+    easy: { pays: 0.97, meter: [10, 60] },
+    medium: { pays: 0.93, meter: [20, 70] },
+    hard: { pays: 0.87, meter: [30, 80] },
+  },
+  mix: { table: { easy: 5, medium: 3, hard: 1 }, tight: { easy: 1, medium: 2, hard: 6 } },
+  /** Old saves' cabinets: Medium, with a meter in the middle of its range. */
+  legacyMeter: 45,
+};
+
 /** Chance a regular table rolls a harsh quirk, by act. High Rollers always do. */
 export const HARSH_CHANCE = { 1: 0, 2: 0.4, 3: 0.6 };
 

@@ -106,6 +106,11 @@ export const quirks = [
     hooks: { 'payout:xmult': ({ payout }) => timesMult(payout, 0.85, 'Cold machine') },
   },
   {
+    // Ordinary harsh slots tables (tiered tables) roll this one; High Rollers never do.
+    // The bank itself is the harsh part: most cabinets are set tight (docs/18-slot-banks.md).
+    id: 'tight_bank', name: 'Tight bank', text: 'Most machines here are set to pay less.', game: 'slots', harsh: true, bank: 'tight',
+  },
+  {
     id: 'lemon_heavy', name: 'Lemon-heavy reels', text: '+2 Lemons on every reel.', game: 'slots', harsh: true,
     setup: (cfg) => { cfg.stripAdds.lemon = (cfg.stripAdds.lemon ?? 0) + 2; },
   },

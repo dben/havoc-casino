@@ -6,12 +6,14 @@
 // row 10 is Stan's Bar; the boss sits above row 10. Other rows are weighted.
 // The tutorial night has its own fixed six-row map (tutorialMap).
 //
-// A node: { id, row, col, type, next: [ids], game?, quirk?, bounty?, machines?, minimum? }
+// A node: { id, row, col, type, next: [ids], game?, quirk?, bounty?, bank?, machines?, minimum? }
+// bank: a slots table's cabinets, [{ machine, setting, meter }] (meter in slot minimums).
+// machines: the bank of older saves and the tutorial, machine ids only.
 
 import { quirks, QUIRK_BY_ID } from '../content/quirks.js';
 import { bounties } from '../content/bounties.js';
 import { ITEM_BY_ID, layerOf, forGame } from '../content/items/index.js';
-import { BOSSES, HARSH_CHANCE, CASH_TABLE } from './economy.js';
+import { BOSSES, HARSH_CHANCE, CASH_TABLE, BANK } from './economy.js';
 
 export const COLS = 7;
 export const ROWS = 10;
@@ -137,13 +139,35 @@ function decorate(map, stream) {
   for (const n of Object.values(map.nodes)) {
     if (!isTable(n)) continue;
     const harsh = n.type === 'highroller' || (harshChance > 0 && stream.next() < harshChance);
-    const pool = quirks.filter((q) => q.game === n.game && (harsh ? q.harsh : !q.harsh));
+    // At slots, an ordinary harsh table gets the Tight bank; High Rollers keep the flat penalties.
+    const tight = n.game === 'slots' && n.type === 'table';
+    const fits = (q) => (harsh ? q.harsh && !!q.bank === tight : !q.harsh);
+    const pool = quirks.filter((q) => q.game === n.game && fits(q));
     const q = stream.pick(pool);
     n.quirk = { id: q.id };
     if (q.id === 'worn_wheel') n.quirk.params = { pocket: stream.pick([0, '00', ...Array.from({ length: 36 }, (_, i) => i + 1)]) };
     if (n.type === 'table') n.bounty = stream.pick(bounties.filter((b) => b.game === n.game)).id;
-    if (n.game === 'slots') n.machines = stream.shuffle(['luckySevens', 'fruitStand', 'standard']).slice(0, 2 + stream.int(2));
+    if (n.game === 'slots') n.bank = rollBank(stream, q.bank === 'tight' ? BANK.mix.tight : BANK.mix.table);
   }
+}
+
+const SLOT_MACHINES = ['luckySevens', 'fruitStand', 'standard'];
+const SETTINGS = Object.keys(BANK.settings);
+
+/** A slot bank: the machines in a shuffled order, looped; settings by `mix`; meters in their ranges. */
+function rollBank(stream, mix) {
+  const order = stream.shuffle(SLOT_MACHINES);
+  return Array.from({ length: BANK.size }, (_, i) => {
+    const setting = SETTINGS[stream.weighted(SETTINGS.map((k) => mix[k]))];
+    const [lo, hi] = BANK.settings[setting].meter;
+    return { machine: order[i % order.length], setting, meter: lo + stream.int(hi - lo + 1) };
+  });
+}
+
+/** A slots node's cabinets; an older save's machine list becomes Medium cabinets. */
+export function bankOf(node) {
+  if (node?.bank) return node.bank;
+  return (node?.machines ?? ['standard']).map((machine) => ({ machine, setting: 'medium', meter: BANK.legacyMeter }));
 }
 
 /**

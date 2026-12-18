@@ -151,6 +151,7 @@ An ordinary table with a harsh quirk (Acts 2 and 3: 40% and 60% of tables) pays 
 - Stacks with Champagne and a tip; past Gold, the tier-up becomes one more pick.
 - Never a cash table. Saves from before this rule keep their cash tables.
 - High Roller tables are unchanged: they already pay a charm and rare items.
+- At slots, the harsh quirk is always Tight bank: most of the bank's cabinets are set Hard ([18](18-slot-banks.md)).
 
 Sim ([15](15-balance-report.md)): Skilled wins 14.1% of nights (12.4% before), Expert 26.0% (26.9%), and bots end the night with 9.8 items instead of 11.3. Comps of 2–9 minimums had lifted Skilled to about 30%, because cash in Act 3 is worth more than another item.
 
