@@ -96,10 +96,12 @@
 .bj-table .hand-box:has(~ .hand-box) .hand:has(.card:nth-child(6)) .card + .card,
 .bj-table .hand-box + .hand-box .hand:has(.card:nth-child(6)) .card + .card { margin-left: -45px; }
 
-/* Sette e Mezzo: Gaetano's table reuses the blackjack felt. */
+/* Live rules on the Sette e Mezzo and Three Card Poker table backgrounds. */
+.sm-dealer-row { inset: 64px 0 auto; justify-content: center; }
+.sm-table .bj-light { top: 162px; }
 .sm-print {
   position: absolute;
-  left: 0; right: 0; top: 150px;
+  left: 0; right: 0; top: 190px;
   pointer-events: none;
   text-align: center;
   color: var(--plaque-gold);

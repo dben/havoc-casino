@@ -47,6 +47,19 @@ function mapSVG(run, ui, choices, cards, preview) {
     return e;
   };
   const svg = el('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}` });
+  const defs = el('defs');
+  defs.innerHTML = `<linearGradient id="map-brass" x1="0" y1="0" x2="0.7" y2="1">
+    <stop stop-color="#fff0b5"/><stop offset=".36" stop-color="#b88736"/>
+    <stop offset=".68" stop-color="#674116"/><stop offset="1" stop-color="#e4b957"/>
+    </linearGradient>
+    <linearGradient id="map-bounty" x2="0.7" y2="1">
+      <stop stop-color="#fff2ad"/><stop offset="1" stop-color="#d89b26"/>
+    </linearGradient>
+    <radialGradient id="map-medallion" cx=".32" cy=".2" r=".86">
+      <stop stop-color="#fff" stop-opacity=".26"/><stop offset=".45" stop-color="#000" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".65"/>
+    </radialGradient>`;
+  svg.append(defs);
   // Keep distant branches visible but dim paths that can no longer be taken.
   const reachable = new Set(nextAll);
   for (const id of reachable) for (const child of map.nodes[id].next) reachable.add(child);
@@ -76,10 +89,11 @@ function mapSVG(run, ui, choices, cards, preview) {
     if (!reachable.has(n.id) && !done.has(n.id)) g.classList.add('past');
     g.append(el('circle', { r: r + 2, class: 'map-rim' }));
     g.append(el('circle', { r, fill: NODE_COLOR[n.type], class: 'map-face' }));
+    g.append(el('circle', { r, fill: 'url(#map-medallion)', class: 'map-shine' }));
     const icon = el('g', { transform: `scale(${r / 17}) translate(-16 -16)` });
     icon.innerHTML = venueArt(n);
     g.append(icon);
-    if (n.bounty) g.append(el('path', { d: 'M12 -22l6 7-6 7-6-7Z', fill: '#ffce55', stroke: '#492109' }));
+    if (n.bounty) g.append(el('path', { d: 'M12 -22l6 7-6 7-6-7Z', fill: 'url(#map-bounty)', stroke: '#492109' }));
     if (n.prize === 'cash') {
       g.append(el('circle', { cx: -14, cy: -14, r: 7, fill: '#2f7d4a', stroke: '#0f2a18' }));
       g.append(el('text', { x: -14, y: -10.5, 'text-anchor': 'middle', class: 'map-cash' }, '$'));

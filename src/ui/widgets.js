@@ -5,6 +5,8 @@ import { portraitImage } from './portrait.js';
 import { SUIT_GLYPH, isRed } from '../games/blackjack/cards.js';
 import { formatMoney } from '../core/money.js';
 import { ITEM_BY_ID, FAMILY_LABEL, pokerLine } from '../content/items/index.js';
+import { cardSurface, courtPortrait, devilsAceEmblem } from './cardArt.js';
+import { asset } from '../assets/assets.js';
 
 export const btn = (label, props = {}) => h('button', { ...props, class: `btn bevel-out ${props.class ?? ''}` }, label);
 
@@ -16,39 +18,45 @@ export function plaque({ portrait, name, sub }) {
   );
 }
 
-/** A playing card. Shoe Cards (card.sc) get a gold frame and a star; legendary cards a black-and-gold face and a glow. */
+/** A French playing card shared by blackjack, poker and the Walk Out. */
 export function cardSVG(card, props = {}) {
   const special = card.sc ? ITEM_BY_ID[card.sc] : null;
-  const legend = special?.rarity === 'legendary';
-  const color = legend ? '#ffd45a' : isRed(card) ? '#c8102e' : '#111';
+  const { frame, ink, accent, finish } = cardSurface(special, { ink: isRed(card) ? '#a71c31' : '#17202a' });
   const g = SUIT_GLYPH[card.suit];
   const rank = card.wild ? '★' : card.rank;
-  const frame = legend
-    ? `<rect x="1.5" y="1.5" width="61" height="87" rx="5" fill="#1d1420" stroke="#e8b43a" stroke-width="3"/>
-       <rect x="5" y="5" width="54" height="80" rx="3" fill="none" stroke="#8a6a1e" stroke-width=".8"/>`
-    : special
-    ? `<rect x="1.5" y="1.5" width="61" height="87" rx="5" fill="#fffbe6" stroke="#c89a1a" stroke-width="3"/>
-       <text x="32" y="84" text-anchor="middle" font-size="11" fill="#c89a1a">✦</text>`
-    : '<rect x="0.5" y="0.5" width="63" height="89" rx="5" fill="#fff" stroke="#333"/>';
+  const portrait = courtPortrait(card.rank, finish, finish === 'marked' ? { y: 20, height: 53 } : {});
+  const foil = finish === 'gold' || finish === 'silver';
+  const emblem = finish === 'devil' ? devilsAceEmblem('spade') : portrait || `<g>
+    ${foil || finish === 'stan' ? `<ellipse cx="32" cy="46" rx="18" ry="21" fill="none" stroke="${accent}" stroke-width="2"/>
+      <ellipse cx="32" cy="46" rx="15.5" ry="18.5" fill="none" stroke="${accent}" stroke-width=".55"/>` : ''}
+    <text x="32" y="57" text-anchor="middle" font-family="Arial" font-size="34"
+      fill="${foil ? accent : ink}" stroke="${foil ? '#291d20' : 'none'}" stroke-width="1.4" paint-order="stroke">${card.wild ? '★' : g}</text>
+  </g>`;
   const svg = `<svg viewBox="0 0 64 90" width="64" height="90" xmlns="http://www.w3.org/2000/svg">
     ${frame}
-    <text x="5" y="17" font-family="Georgia, serif" font-weight="bold" font-size="15" fill="${color}">${rank}</text>
-    <text x="5" y="31" font-family="Arial" font-size="13" fill="${color}">${g}</text>
-    <text x="32" y="58" text-anchor="middle" font-family="Arial" font-size="34" fill="${color}">${card.wild ? '★' : g}</text>
-    <g transform="rotate(180 32 45)">
-      <text x="5" y="17" font-family="Georgia, serif" font-weight="bold" font-size="15" fill="${color}">${rank}</text>
-      <text x="5" y="31" font-family="Arial" font-size="13" fill="${color}">${g}</text>
+    ${emblem}
+    <g fill="${ink}" font-weight="bold">
+      <text x="6" y="18" font-family="Georgia, serif" font-size="14">${rank}</text>
+      <text x="6" y="31" font-family="Arial" font-size="12">${g}</text>
+      <g transform="rotate(180 32 45)">
+        <text x="6" y="18" font-family="Georgia, serif" font-size="14">${rank}</text>
+        <text x="6" y="31" font-family="Arial" font-size="12">${g}</text>
+      </g>
     </g></svg>`;
-  return h('div', { class: `card ${legend ? 'card-legend ' : ''}${props.class ?? ''}`, html: svg, title: special ? `${special.name}: ${special.text}` : null });
+  return h('div', {
+    class: `card ${finish ? 'card-' + finish : ''} ${props.class ?? ''}`, html: svg,
+    title: special ? `${special.name}: ${special.text}` : null,
+  });
 }
 
-export function cardBack() {
+export function cardBack(deck = 'havoc') {
+  const italian = deck === 'gaetano';
+  const image = asset(italian ? 'card.backGaetano' : 'card.backHavoc');
   const svg = `<svg viewBox="0 0 64 90" width="64" height="90" xmlns="http://www.w3.org/2000/svg">
-    <defs><pattern id="cb" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <rect width="8" height="8" style="fill:var(--title-a)"/><rect width="4" height="4" style="fill:var(--accent-2)"/></pattern></defs>
-    <rect x="0.5" y="0.5" width="63" height="89" rx="5" fill="#fff" stroke="#333"/>
-    <rect x="5" y="5" width="54" height="80" rx="3" fill="url(#cb)"/></svg>`;
-  return h('div', { class: 'card', html: svg });
+    <rect x=".5" y=".5" width="63" height="89" rx="5" fill="${italian ? '#fbf3df' : '#fff'}" stroke="#333"/>
+    <rect x="5" y="5" width="54" height="80" fill="${italian ? '#7a1a22' : 'var(--title-a)'}"/>
+    <image x="5" y="5" width="54" height="80" href="${image}"/></svg>`;
+  return h('div', { class: `card card-back ${italian ? 'card-back-gaetano' : 'card-back-havoc'}`, html: svg });
 }
 
 export const CHIP_COLORS = { 25: '#1f8a3a', 100: '#1b1b1b', 500: '#7a2bb5', 1000: '#d9a400', 5000: '#c4302b' };

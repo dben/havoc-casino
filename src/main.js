@@ -3,6 +3,9 @@
 // lives on the 'run' screen and saves after every action.
 import './themes/stage-0.css';
 import './themes/stage-1.css';
+import './themes/stage-2.css';
+import './themes/stage-3.css';
+import './themes/stage-4.css';
 import './themes/stage-5.css';
 import './ui/styles/base.css';
 import './ui/styles/blackjack.css';
@@ -17,7 +20,7 @@ import { formatMoney } from './core/money.js';
 import { createFreePlay } from './play/freeplay.js';
 import { createRun } from './run/run.js';
 import { clockLabel, heatState } from './run/economy.js';
-import { loadProfile, shownStage } from './meta/profile.js';
+import { loadProfile, corruptionStage, CORRUPTION_STAGES } from './meta/profile.js';
 import { loadSettings } from './ui/settings.js';
 import { installTermTips } from './ui/terms.js';
 import { configureSound } from './ui/sound.js';
@@ -93,7 +96,6 @@ function applyStage(stage) {
 
 function setCorruption(stage) {
   previewStage = stage;
-  applyStage(stage);
   render();
 }
 
@@ -145,9 +147,11 @@ function consoleBar(screen, stage) {
       { label: 'Replay character scenes', checked: settings.replayScenes, run: () => { settings.replayScenes = !settings.replayScenes; settings.save(); refreshConsole(); } },
       '-',
       { label: 'Corruption: follow your nights', checked: previewStage === null, run: () => setCorruption(null) },
-      { label: 'Corruption: Opening Night (0)', checked: previewStage === 0, run: () => setCorruption(0) },
-      { label: 'Corruption: Renovations (1)', checked: previewStage === 1, run: () => setCorruption(1) },
-      { label: 'Corruption: Hell Itself (5, preview)', checked: previewStage === 5, run: () => setCorruption(5) }]),
+      ...CORRUPTION_STAGES.map(({ stage, name }) => ({
+        label: `Corruption: ${name} (${stage})`,
+        checked: previewStage === stage,
+        run: () => setCorruption(stage),
+      }))]),
     menu('Help', [{ label: 'About Havoc Casino', run: () => alert('Havoc Casino — full night build. See docs/ for the design.') }]),
     plate(screen),
     h('div', { class: 'grow' }),
@@ -170,7 +174,7 @@ function refreshConsole() {
 function render() {
   const screen = SCREENS[currentId()];
   current = screen;
-  applyStage(previewStage ?? shownStage(loadProfile().corruption));
+  applyStage(previewStage ?? corruptionStage(loadProfile().corruption).stage);
   const stage = getStage();
 
   consoleEl = consoleBar(screen, stage);
@@ -195,4 +199,5 @@ window.addEventListener('resize', fit);
 window.addEventListener('hashchange', render);
 
 const params = new URLSearchParams(location.search);
-setCorruption(params.has('stage') ? Number(params.get('stage')) : null);
+const queryStage = params.has('stage') && params.get('stage').trim() !== '' ? Number(params.get('stage')) : null;
+setCorruption(CORRUPTION_STAGES.some(({ stage }) => stage === queryStage) ? queryStage : null);

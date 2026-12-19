@@ -26,8 +26,8 @@ export function talk(run, path, extra = '', ...args) {
 }
 
 export const NODE_COLOR = {
-  table: '#13703a', highroller: '#7a2bb5', encounter: '#2a6fd6', bar: '#b5651d', shop: '#c4302b', booth: '#25222f', cage: '#2f7d4a',
-  boss: '#d9a400', offer: '#25222f', walkout: '#a01010',
+  table: '#13703a', highroller: '#7a2bb5', encounter: '#2a6fd6', bar: '#b5651d', shop: '#c4302b', booth: '#554364', cage: '#2f7d4a',
+  boss: '#d9a400', offer: '#554364', walkout: '#a01010',
 };
 
 export function nodeName(n) {

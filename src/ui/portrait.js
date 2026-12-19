@@ -48,7 +48,7 @@ const sparks = {
   sal: ['#ff351e', [49, 62], [103, 96, 151, 85]],
   stan: ['#9dff00', [81, 207], [115, 73, 152, 60]],
   valentina: ['#ff183d', [147, 42], [175, 102, 214, 115]],
-  whale: ['#ffc129', [204, 249], [165, 44]],
+  whale: ['#ffc129', [204, 249], [137, 49, 181, 47]],
 };
 
 // Anchors on the artwork for particles that rise from the character's props.
@@ -97,7 +97,7 @@ function accents(name, max) {
   }
   if (name === 'whale' || name === 'valentina' || name === 'gaetano') {
     const point = {
-      whale: max ? [204, 291] : [238, 259],
+      whale: max ? [169, 289] : [238, 259],
       valentina: max ? [153, 30] : [150, 35],
       gaetano: max ? [142, 244] : [144, 240],
     }[name];
@@ -152,7 +152,10 @@ export function portraitImage(id, name, style) {
       </svg>` }));
   }
   // The middle dealer only gains ears. Keep the ordinary card glint.
-  const light = reflection(id, id === 'portrait.dealer' && stage === 1 ? 0 : stage);
+  // The hand-positioned effects are anchored to these specific original images.
+  const light = [0, 1, 5].includes(stage)
+    ? reflection(id, id === 'portrait.dealer' && stage === 1 ? 0 : stage)
+    : null;
   if (light) frame.append(light);
   return frame;
 }

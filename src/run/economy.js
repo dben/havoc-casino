@@ -53,8 +53,7 @@ export function ropeFor(houseId, act) {
 export const VIG = 0.25; // added to markers at the start of each new act
 
 export const ACT_NAMES = { 1: 'The Main Floor', 2: 'The High Limit Salon', 3: 'The Back Room', 4: 'The Penthouse' };
-// The Penthouse borrows the Salon's background until it has its own art.
-export const ACT_BG = { 1: 'bg.lobby', 2: 'bg.highlimit', 3: 'bg.backroom', 4: 'bg.highlimit' };
+export const ACT_BG = { 1: 'bg.lobby', 2: 'bg.highlimit', 3: 'bg.backroom', 4: 'bg.penthouse' };
 
 /** Each act's boss in a three-act night. Sal also runs the Walk Out; Gaetano's table is dawn. */
 export const BOSSES = {

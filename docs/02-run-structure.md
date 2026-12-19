@@ -103,7 +103,7 @@ The first run on a new profile is a short, scripted night. It's replayable from 
 
 Each act map has **10 rows plus a boss**. Each row advances the clock about 18 minutes. The clock is shown at all times and drives music, lighting and table minimums.
 
-**As built (Act 4).** The Penthouse is a 5-row map, 12 minutes a row: row 1 tables, row 5 the Bar, High Rollers from row 2, no fixed Booth. Each path needs 2 tables; blackjack, roulette and slots appear at least once and poker may not. 75% of regular tables roll a harsh quirk and half of the rest are cash tables. Gaetano's table is the last boss at 6 AM, and dawn follows it. The Penthouse uses the Salon's background until it has art of its own.
+**As built (Act 4).** The Penthouse is a 5-row map, 12 minutes a row: row 1 tables, row 5 the Bar, High Rollers from row 2, no fixed Booth. Each path needs 2 tables; blackjack, roulette and slots appear at least once and poker may not. 75% of regular tables roll a harsh quirk and half of the rest are cash tables. Gaetano's table is the last boss at 6 AM, and dawn follows it. The Penthouse has panoramic windows over the desert, with its own floor and Sette e Mezzo artwork at every corruption stage.
 
 ## Velvet Rope
 

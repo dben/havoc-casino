@@ -149,6 +149,14 @@ export function hitsJackpot(grid, machine) {
   return row.some((x) => x === jp.symbol) && row.every((x) => x === jp.symbol || (jp.wild && x === 'wild'));
 }
 
+/** The grid's return before item effects, including the cabinet's progressive jackpot. */
+export function slotPayout(s, evaluation = evaluateGrid(s.grid, s.lines, s.paytable)) {
+  return {
+    linePay: Math.round(evaluation.pays * s.lineBet * (s.payScale ?? 1)),
+    jackpot: s.meter != null && hitsJackpot(s.grid, MACHINES[s.machine]) ? s.meter : null,
+  };
+}
+
 export function machinePaytable(machine) {
   if (!machine.fruitDouble) return PAYTABLE;
   const t = { ...PAYTABLE };
@@ -248,6 +256,7 @@ export function createSession(config, env) {
     stops: new Array(reelCount).fill(0),
     grid: null,
     pending: null,
+    lastPaid: 0,
     payScale: config.payScale ?? 1,
   };
   if (config.meter != null) {
@@ -392,11 +401,12 @@ function pull(s, action, env, events) {
 function settle(s, env, events) {
   const e = evaluateGrid(s.grid, s.lines, s.paytable);
   fire(env, 'slots:lines', { session: s, evaluation: e });
+  const { linePay, jackpot } = slotPayout(s, e);
   const ctx = { session: s, evaluation: e, bet: { amount: s.pending.bet, game: 'slots' }, free: s.pending.free, label: 'Pull' };
   let won = 0;
   if (e.pays > 0) {
     // Like the tables, the payout pipeline works on winnings: only the part over the stake.
-    const gross = Math.round(e.pays * s.lineBet * (s.payScale ?? 1));
+    const gross = linePay;
     const stake = s.pending.bet;
     won = gross > stake ? stake + settleWin(env, gross - stake, ctx) : gross;
     s.bankroll += won;
@@ -405,9 +415,8 @@ function settle(s, env, events) {
     s.bankroll += fireResult(env, 'bet:lost', ctx);
   }
   if (s.meter != null) {
-    if (hitsJackpot(s.grid, MACHINES[s.machine])) {
+    if (jackpot !== null) {
       // The meter pays as it stands, outside the item pipeline, then restarts.
-      const jackpot = s.meter;
       s.bankroll += jackpot;
       won += jackpot;
       s.meter = s.meterReset;
@@ -423,6 +432,7 @@ function settle(s, env, events) {
   const net = s.bankroll - s.roundStart;
   s.net += net;
   if (!s.pending.free) s.roundsPlayed++;
+  s.lastPaid = won;
   events.push({ type: 'settle', wins: e.wins, paid: won, net });
   fire(env, 'round:end', { session: s, net });
   s.pending = null;

@@ -108,8 +108,7 @@ function takeHome(run, ui) {
   const ats = new Map(milestoneList(house).map((m) => [m.id, m.at]));
   const lost = (amount) => S.milestones.filter((m) => (ats.get(m.id) ?? 0) > amount).map((m) => m.label);
   const cell = (text, width, extra = {}) => h('span', { style: { width, ...extra } }, text);
-  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.lobby')})` } },
-    h('div', { class: 'dim' }),
+  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.walkout')})` } },
     h('div', { class: 'safe' },
       h('div', { class: 'abs col', style: { left: '16px', top: '16px', width: '200px', alignItems: 'center' } },
         plaque({ portrait: 'portrait.sal', name: 'Sal', sub: 'Pit boss' }),
@@ -159,8 +158,7 @@ export function walkout(run, ui) {
   const felt = s.peeked
     ? [cardSVG(s.pair[0]), cardSVG(s.peeked, { class: 'peeked' }), cardSVG(s.pair[1])]
     : [cardSVG(s.pair[0]), h('div', { class: 'card-slot' }), cardSVG(s.pair[1])];
-  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.lobby')})` } },
-    h('div', { class: 'dim' }),
+  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.walkout')})` } },
     h('div', { class: 'safe' },
       h('div', { class: 'abs col', style: { left: '16px', top: '16px', width: '200px', alignItems: 'center' } },
         mood.extra === 'gaetanoDeals' ? plaque({ portrait: 'portrait.gaetano', name: 'Gaetano', sub: 'Deals for Sal' })

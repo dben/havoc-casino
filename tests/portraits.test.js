@@ -14,9 +14,12 @@ describe('portrait corruption stages', () => {
   });
 
   it.each(portraits)('%s uses the expected square portrait variants', (id) => {
-    const paths = [0, 1, 5].map((stage) => resolveAsset(id, stage));
-    expect(new Set(paths).size).toBe(normal.includes(id) ? 1 : 3);
-    for (const stage of [2, 3, 4]) expect(resolveAsset(id, stage)).toBe(paths[1]);
+    const stages = [0, 1, 2, 3, 4, 5];
+    const paths = stages.map((stage) => resolveAsset(id, stage));
+    expect(new Set(paths).size).toBe(normal.includes(id) ? 1 : stages.length);
+    if (!normal.includes(id)) {
+      for (const stage of stages) expect(assetStage(id, stage)).toBe(stage);
+    }
     for (const path of paths) {
       const png = readFileSync(new URL('../public/' + path, import.meta.url));
       expect(png.toString('ascii', 1, 4)).toBe('PNG');

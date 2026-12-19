@@ -1,0 +1,26 @@
+/* Corruption stage 3 — Hot Streak: heavy gold plating and amber light. */
+:root[data-stage="3"] {
+  --chrome-face: #b59a77;
+  --chrome-light: #fce4b5;
+  --chrome-dark: #694525;
+  --chrome-darker: #332019;
+  --title-a: #7b2425;
+  --title-b: #c07523;
+  --title-text: #fff3d1;
+  --accent: #d53d21;
+  --accent-2: #daa12f;
+  --neon: #ff6532;
+  --neon-2: #ffcb57;
+  --felt: #4b602c;
+  --felt-dark: #273819;
+  --felt-line: #f4d19a;
+  --plaque-wood: #53251b;
+  --plaque-gold: #e2a849;
+  --panel-text: #241309;
+  --screen-bg: #1e0c08;
+  --metal-hi: #ffe8ac;
+  --metal-mid: #c8a058;
+  --metal-lo: #86602b;
+  --metal-deep: #362213;
+  --page-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Crect width='160' height='160' fill='%232c1118'/%3E%3Cpath d='M10 30 q15 -20 30 0 t30 0 t30 0' stroke='%23995a32' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M86 104 l12 -14 l12 14 l12 -14 l12 14' stroke='%23b43340' stroke-width='5' fill='none' stroke-linejoin='round'/%3E%3Cpath d='M18 118 q10 20 30 10 q20 -10 25 15' stroke='%23e5ae3c' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='124' cy='36' r='6' fill='%23e04429'/%3E%3Ccircle cx='70' cy='150' r='4' fill='%23995a32'/%3E%3Cpath d='M56 72 q20 -25 40 0' stroke='%23e04429' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+}
