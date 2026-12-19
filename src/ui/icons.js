@@ -60,6 +60,12 @@ const clover = path('M14 16Q15 26 23 29','none',mint,3) +
   [[10,10],[21,10],[10,21],[21,21]].map(([x,y]) => disc(x,y,6,mint)).join('') + disc(16,16,3,gold);
 const starPin = '<g transform="translate(15 15) scale(.53)">' + stars + '</g>';
 const arrow = path('M3 16H26M18 6L28 16 18 26','none',gold,5);
+// Craps: a die face, by pips (x, y within a 20-unit face at x0, y0).
+const PIPS = { 1: [[10,10]], 2: [[5,5],[15,15]], 3: [[5,5],[10,10],[15,15]], 4: [[5,5],[15,5],[5,15],[15,15]],
+  5: [[5,5],[15,5],[10,10],[5,15],[15,15]], 6: [[5,4],[15,4],[5,10],[15,10],[5,16],[15,16]] };
+const die = (n, x0 = 6, y0 = 6, fill = cream, pip = ink, size = 20) => box(x0, y0, size, size, fill, 4) +
+  PIPS[n].map(([x, y]) => disc(x0 + x * size / 20, y0 + y * size / 20, size / 11, pip, 'none')).join('');
+const smallDie = (n, x0, y0, fill = cream, pip = ink) => die(n, x0, y0, fill, pip, 13);
 
 export const itemArt = {
   rabbits_foot: tilt(disc(16,6,4,'none',gold,2)+path('M10 10H22L25 22Q24 30 16 29Q6 29 7 20Z',cream)+box(9,8,14,5,gold)+path('M13 24V29M18 23V29'),24),
@@ -208,6 +214,22 @@ export const itemArt = {
   all_in: [[24,red],[19,gold],[14,violet],[9,mint],[4,red]].map(([y,c])=>box(2,y,20,5,c,2.5)+
     path(`M5 ${y+2.5}H7M11 ${y+2.5}H13M17 ${y+2.5}H19`,'none',cream,1.6)).join('')+
     path('M23 16H30M26 12L30 16 26 20','none',gold,3),
+  // Craps: dice with a twist each.
+  shaved_die: tilt(die(6, 6, 6, cream, red), -10) + path('M24 4L29 9','none',silver,3) + path('M22 6L27 11','none',silver,1.2),
+  matched_pair: smallDie(3, 2, 10, cream, red) + smallDie(3, 17, 5, cream, red) + path('M9 26Q16 31 23 20','none',gold,2),
+  dice_control: smallDie(4, 9, 3) + path('M6 22Q10 15 16 18L26 19Q29 22 25 24L14 27Q7 28 6 22','#e8b48a') + path('M16 18V14','none',ink,1.5),
+  sticky_die: tilt(die(5, 7, 5, sky), 8) + path('M8 26Q10 31 13 26Q16 31 19 26Q22 31 25 26','none',mint,2.5),
+  golden_pip: die(6, 6, 6, ink, gold) + disc(26,6,4,gold) + path('M26 1V11M21 6H31','none',cream,1),
+  boxcars: smallDie(6, 2, 9, red, cream) + smallDie(6, 17, 9, red, cream) + path('M2 26H30','none',silver,2.5) + disc(8,28,2.5,ink) + disc(24,28,2.5,ink),
+  snake_charmer: smallDie(1, 3, 3, cream, red) + smallDie(1, 16, 3, cream, red) + path('M3 25Q8 19 13 25T23 25T29 21','none',mint,3.5) + disc(29,21,2,mint,ink,1),
+  yo_eleven: smallDie(5, 2, 8) + smallDie(6, 17, 8) + text('11',gold,10,16,30),
+  big_six_eight: box(2,5,13,22,mint) + text('6',ink,15,8.5,22) + box(17,5,13,22,mint) + text('8',ink,15,23.5,22),
+  hard_times: smallDie(3, 2, 4, cream, red) + smallDie(3, 17, 4, cream, red) + path('M4 24H28','none',copper,5) + path('M7 29L25 19','none',ink,1.5),
+  full_odds: [[24,gold],[19,gold],[14,gold],[9,gold],[4,gold]].map(([y,c])=>box(4,y,15,5,c,2.5)).join('') + text('×5',cream,10,25,20),
+  hot_shooter: fire + smallDie(4, 10, 14, cream, red),
+  shooters_cut: smallDie(2, 3, 3) + tilt(box(12,13,18,11,mint)+text('$',ink,9,21,22),-12),
+  wrong_way: smallDie(1, 3, 13, ink, cream) + path('M28 10H12M18 4L11 10 18 16','none',red,3.5),
+  cold_dice: die(1, 6, 6, sky, ink) + path('M5 4L9 8M27 4L23 8M5 28L9 24M27 28L23 24','none',cream,2),
 };
 
 export function itemIcon(id, color, size = 20) {

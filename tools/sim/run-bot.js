@@ -22,6 +22,7 @@ import { policies as tcBots } from '../../src/games/threecard/policies.js';
 import { legalActions as tcLegal } from '../../src/games/threecard/engine.js';
 import { policies as smBots } from '../../src/games/settemezzo/policies.js';
 import { policies as pkBots } from '../../src/games/poker/policies.js';
+import { policies as crBots, bestLoad } from '../../src/games/craps/policies.js';
 import { ENCOUNTER_BY_ID } from '../../src/content/encounters.js';
 import { ITEM_BY_ID } from '../../src/content/items/index.js';
 import { walkChoice } from '../../src/run/walkout.js';
@@ -138,7 +139,13 @@ function tableAction(run, s, legal, stream, st) {
   const choices = legal.filter(allowed);
   // While a bump can rescue a losing even-money spin, the expert raises the stake.
   const protectedSpin = expert && risk && s.game === 'roulette' && !s.bumped && can('bump');
-  const action = sized(s.game, s, BOTS[s.game][st.bot](s, choices, stream), protectedSpin ? 0.20 : st.share, st);
+  // Craps bots bet in units: a line bet sized so line plus full Odds is the style's share.
+  const opts = s.game === 'craps' ? { unit: crapsUnit(s, st.share) } : undefined;
+  if (s.game === 'craps' && st.bot !== 'random' && choices.some((a) => a.type === 'load')) {
+    const face = bestLoad(s);
+    if (face && face !== s.rules.load[0].face) return { type: 'load', face };
+  }
+  const action = sized(s.game, s, BOTS[s.game][st.bot](s, choices, stream, opts), protectedSpin ? 0.20 : st.share, st);
   if (risk && action.type === 'spin' && !s.bumped && can('bump')) action.review = true;
   if (risk && expert && run.state.run.heat < (st.heatBudget ?? 32)) {
     if (s.game === 'blackjack' && choices.some((a) => a.type === 'sleight')) {
@@ -154,7 +161,7 @@ function tableAction(run, s, legal, stream, st) {
   return action;
 }
 
-const BOTS = { blackjack: bjBots, roulette: rlBots, slots: slBots, poker: pkBots, settemezzo: smBots };
+const BOTS = { blackjack: bjBots, roulette: rlBots, slots: slBots, poker: pkBots, craps: crBots, settemezzo: smBots };
 export const RUN_STYLES = {
   random: { bot: 'random', share: 0, scram: 0.5, randomPicks: true },
   casual: { bot: 'casual', share: 0, scram: 0 },
@@ -167,6 +174,14 @@ export const RUN_STYLES = {
   // measures what heavy cheating buys and how often it ends in the Back Office.
   cheater: { bot: 'expert', share: 0.05, scram: 1, careful: true, heatBudget: 99, maxCatch: 1, spreadUnit: 0.02, maxUnits: 8 },
 };
+
+/** A craps bot's base bet: line plus full Odds near `share` of the bankroll, in table minimums. */
+function crapsUnit(s, share) {
+  if (!share) return s.minimum;
+  const worth = s.bankroll + ENGINES.craps.felt(s);
+  const per = Math.floor((worth * share) / (1 + s.rules.odds) / s.minimum) * s.minimum;
+  return Math.max(s.minimum, Math.min(s.maximum, per));
+}
 
 /** Resize a bot's chosen bet toward a share of the bankroll. */
 function sized(game, s, action, share, st = {}) {

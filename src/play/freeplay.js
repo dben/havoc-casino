@@ -8,9 +8,10 @@ import * as blackjack from '../games/blackjack/engine.js';
 import * as roulette from '../games/roulette/engine.js';
 import * as slots from '../games/slots/engine.js';
 import * as poker from '../games/poker/engine.js';
+import * as craps from '../games/craps/engine.js';
 
-export const ENGINES = { blackjack, roulette, slots, poker };
-export const GAME_NAMES = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots', poker: 'Three Card Poker', settemezzo: 'Sette e Mezzo' };
+export const ENGINES = { blackjack, roulette, slots, poker, craps };
+export const GAME_NAMES = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots', poker: 'Three Card Poker', craps: 'Craps', settemezzo: 'Sette e Mezzo' };
 export const TABLE_MINIMUMS = [25, 100, 500];
 export const BANKROLLS = [1000, 10000, 50000, 250000];
 export const SLOT_MACHINES = ['luckySevens', 'fruitStand', 'standard'];
@@ -30,8 +31,8 @@ export function defaultState(seed = `FP-${Date.now().toString(36).toUpperCase()}
     run: { act: 1, heat: 0 },
     rng: null,
     pit: null,
-    sessions: { blackjack: null, roulette: null, slots: null, poker: null },
-    last: { blackjack: null, roulette: null, slots: null, poker: null },
+    sessions: { blackjack: null, roulette: null, slots: null, poker: null, craps: null },
+    last: { blackjack: null, roulette: null, slots: null, poker: null, craps: null },
     spins: [],
   };
 }
@@ -80,6 +81,7 @@ export function createFreePlay(storage = globalThis.localStorage ?? null) {
     if (game === 'slots') Object.assign(base, { machine: state.machine, extraLines: [], stripAdds: {}, middleAdds: {}, nudges: 0, holds: 0 });
     if (game === 'settemezzo') base.mazzoCards = [];
     if (game === 'poker') Object.assign(base, { rules: {}, shoeCards: [], charges: {} });
+    if (game === 'craps') Object.assign(base, { rules: {}, charges: {} });
     for (const it of itemsFor(state.items, game)) {
       if (game === 'settemezzo' && it.twin) base.mazzoCards.push(mazzoCard(it));
       else it.setup?.(base, it);
@@ -124,6 +126,7 @@ export function createFreePlay(storage = globalThis.localStorage ?? null) {
     const e = env(game);
     e.hooks.fire('session:end', { session: s, run: state.run, table: e.table, rng, note: () => {} });
     if (game === 'blackjack' && s.pit) state.pit = blackjack.takeShoe(s);
+    ENGINES[game].clearTable?.(s); // craps: chips on the felt come back
     state.bankroll = s.bankroll;
     const summary = { game, net: s.net, rounds: s.roundsPlayed, action: s.action, broke: s.bankroll < tableFor(state, game).minimum };
     state.last[game] = summary;

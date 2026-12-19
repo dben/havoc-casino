@@ -29,7 +29,7 @@ export default {
       const toggle = () => { fp.setItem(def.id, !owned, def.params ? { ...def.params } : undefined); draw(); };
       const paramControls = def.params ? [
         'pocket' in def.params ? select(params.pocket, POCKETS.map((p) => [p, `#${p}`]), (v) => { fp.setItem(def.id, true, { pocket: parsePocket(v) }); draw(); }, { title: 'Pocket' }) : null,
-        'level' in def.params ? select(params.level, [1, 2, 3, 4, 5].map((l) => [l, `L${l}`]), (v) => { fp.setItem(def.id, true, { level: Number(v) }); draw(); }, { title: 'Magnet level' }) : null,
+        'level' in def.params ? select(params.level, [1, 2, 3, 4, 5].map((l) => [l, `L${l}`]), (v) => { fp.setItem(def.id, true, { level: Number(v) }); draw(); }, { title: 'Level' }) : null,
       ] : [];
       return h('div', { class: 'fp-item', onclick: toggle },
         h('input', { type: 'checkbox', checked: !!owned, onclick: (e) => { e.stopPropagation(); toggle(); } }),
@@ -77,7 +77,7 @@ export default {
             h('span', {}, `Limits: ${money(tableFor(st, 'blackjack').minimum)}–${money(tableFor(st, 'blackjack').maximum)} · slots from ${money(tableFor(st, 'slots').minimum)} a pull`)),
           h('div', { class: 'fp-shared fp-col bevel-in' },
             ITEMS.filter((it) => it.game === 'any' && !it.tags.includes('run') && !it.tags.includes('stan')).map(itemRow)),
-          h('div', { class: 'row grow', style: { alignItems: 'stretch', minHeight: 0 } }, ['blackjack', 'roulette', 'slots', 'poker'].map(column)),
+          h('div', { class: 'row grow', style: { alignItems: 'stretch', minHeight: 0 } }, ['blackjack', 'roulette', 'slots', 'poker', 'craps'].map(column)),
           h('div', { class: 'small' }, 'Items that change rules, charges, strips or lines apply from your next session. Free play keeps no score and adds no Heat penalties.'),
         ),
       );

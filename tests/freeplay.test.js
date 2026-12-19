@@ -267,10 +267,10 @@ describe('roulette in M1', () => {
     });
 
     it('a lone winning bet pays exactly the single combined pipeline', () => {
-      // Gold Leaf +1 and Troll Doll +1 add (×3), they don't compound (×4).
+      // Gold Leaf +1 and Troll Doll +0.5 add (×2.5), they don't compound (×3).
       const env = tableEnv(['gold_leaf', 'troll_doll', 'lucky_penny', 'sals_pen'], { gold_leaf: { pocket: 17 } });
       const e = spinNet(env, 17, [{ id: 'straight:17', amount: 1000 }]);
-      expect(e.net).toBe(Math.round((35000 + 125) * (1 + 1 + 1 + 0.1)));
+      expect(e.net).toBe(Math.round((35000 + 125) * (1 + 1 + 0.5 + 0.1)));
       // Pinky Ring reads the bet's base winnings, not winnings after Red Dress.
       const red = spinNet(tableEnv(['red_dress', 'pinky_ring']), 1, [{ id: 'red', amount: 4500 }]);
       expect(red.net).toBe(Math.round(4500 * 1.15));
@@ -401,8 +401,8 @@ describe('roulette in M1', () => {
           const p = plain(pocket, bets);
           const first = bets[p.results.findIndex((r) => r.result === 'lose')];
           expect(p.net).toBeLessThan(0); // the layout loses on every pocket
-          // The foot pays the first losing bet, but never past the spin's loss.
-          expect(e.net).toBe(p.net + Math.min(first.amount, -p.net));
+          // The foot pays half the first losing bet, but never past the spin's loss.
+          expect(e.net).toBe(p.net + Math.min(Math.ceil(first.amount / 2), -p.net));
           expect(e.net).toBeLessThanOrEqual(0);
           expect(stateOf(owned, 'rabbits_foot').used).toBe(true);
         }
@@ -419,10 +419,10 @@ describe('roulette in M1', () => {
       expect(spin(s, env, 17, [{ id: 'red', amount: 5000 }, { id: 'straight:17', amount: 1000 }]).net).toBe(30000);
       expect(foot.used).toBe(false);
       expect(refundsIn(env)).toEqual([]);
-      // A real loss: the first losing bet (red, $5,000) comes back.
-      expect(spin(s, env, 17, [{ id: 'red', amount: 5000 }, { id: 'straight:5', amount: 1000 }]).net).toBe(-1000);
+      // A real loss: half the first losing bet (red, $5,000) comes back.
+      expect(spin(s, env, 17, [{ id: 'red', amount: 5000 }, { id: 'straight:5', amount: 1000 }]).net).toBe(-3500);
       expect(foot.used).toBe(true);
-      expect(refundsIn(env)).toEqual([["Rabbit's Foot", 5000]]);
+      expect(refundsIn(env)).toEqual([["Rabbit's Foot", 2500]]);
       // Spent for the session.
       expect(spin(s, env, 17, [{ id: 'red', amount: 5000 }]).net).toBe(-5000);
     });
@@ -430,8 +430,8 @@ describe('roulette in M1', () => {
     it("pays only the first losing bet on a wide loss, not the whole wheel", () => {
       const { env } = withItems(['rabbits_foot']);
       const bets = POCKETS.filter((n) => n !== 17).map((n) => ({ id: `straight:${n}`, amount: 1000 }));
-      expect(spin(session(), env, 17, bets).net).toBe(-37000 + 1000);
-      expect(refundsIn(env)).toEqual([["Rabbit's Foot", 1000]]);
+      expect(spin(session(), env, 17, bets).net).toBe(-37000 + 500);
+      expect(refundsIn(env)).toEqual([["Rabbit's Foot", 500]]);
     });
 
     it('stacks refunds up to the loss: every-loss refunds first, then one-use ones, which stay unspent if not needed', () => {
@@ -462,18 +462,18 @@ describe('roulette in M1', () => {
         const p = plain(pocket, bets);
         expect(e.net).toBeGreaterThanOrEqual(p.net);
         expect(e.net).toBeLessThanOrEqual(Math.max(0, p.net)); // a winning spin (0) gets no refunds
-        // 00: lose 11,000; Copper Pocket 2,500 + 2,500 + 500, then the foot's 5,000. Else even.
-        expect(e.net).toBe(pocket === '00' ? -500 : pocket === 0 ? 25000 : 0);
+        // 00: lose 11,000; Copper Pocket 2,500 + 2,500 + 500, then the foot's 2,500. Else even.
+        expect(e.net).toBe(pocket === '00' ? -3000 : pocket === 0 ? 25000 : 0);
       }
     });
 
-    it("other games still refund Rabbit's Foot's first losing bet in full", () => {
+    it("other games refund half of Rabbit's Foot's first losing bet, uncapped", () => {
       const env = envWith('slots', ['rabbits_foot']);
       const loser = sl.createSession({ bankroll: 1000, minimum: 50, strips: [['lemon'], ['cherry'], ['bell']] }, env);
       sl.apply(loser, { type: 'pull', lineBet: 10 }, env);
-      expect(loser.net).toBe(0);
+      expect(loser.net).toBe(-25);
       sl.apply(loser, { type: 'pull', lineBet: 10 }, env);
-      expect(loser.net).toBe(-50);
+      expect(loser.net).toBe(-75);
     });
   });
 

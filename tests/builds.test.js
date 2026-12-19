@@ -121,7 +121,7 @@ describe('Gaetano’s build offers', () => {
     s.node = { type: 'shop' };
     r.reroll();
     const stock = s.node.stock.items;
-    expect(stock).toHaveLength(7);
+    expect(stock).toHaveLength(8);
     expect(['marked_deck', 'cold_read']).toContain(stock[2].id);
     r.buyItem(2);
     r.reroll();

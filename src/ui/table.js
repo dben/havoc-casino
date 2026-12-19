@@ -20,7 +20,7 @@ export function seat(fp, game, go) {
   return { session: fp.sit(game) };
 }
 
-const UNIT = { blackjack: 'hands', roulette: 'spins', slots: 'pulls', poker: 'hands', settemezzo: 'hands' };
+const UNIT = { blackjack: 'hands', roulette: 'spins', slots: 'pulls', poker: 'hands', craps: 'rolls', settemezzo: 'hands' };
 
 /**
  * The dialog when a session ends. Free play offers another session; in a run

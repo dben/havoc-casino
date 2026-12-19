@@ -1,14 +1,15 @@
 import { expect, it } from 'vitest';
 import { apply, compAction, createSession } from '../src/games/roulette/engine.js';
 import { busFor } from '../src/content/items/index.js';
+import { DRINK_BY_ID } from '../src/content/drinks.js';
 
 const bet = (id, amount = 100) => ({ id, amount });
 const session = () => createSession({ bankroll: 10000, minimum: 100 });
-const env = (index, items = []) => ({
-  rng: { stream: () => ({ weighted: () => index }) },
-  hooks: busFor([{ id: 'cheap_cigar' }, ...items], 'roulette'),
-  run: { heat: 72 }, table: { minimum: 100 },
-});
+const env = (index, items = [], drink) => {
+  const hooks = busFor([{ id: 'cheap_cigar' }, ...items], 'roulette');
+  if (drink) hooks.register({ ...DRINK_BY_ID[drink], state: {} }, 'consumable');
+  return { rng: { stream: () => ({ weighted: () => index }) }, hooks, run: { heat: 72 }, table: { minimum: 100 } };
+};
 
 it('full coverage cools once per losing round and never earns comps on any pocket', () => {
   for (let i = 0; i < 38; i++) {
@@ -22,12 +23,12 @@ it('full coverage cools once per losing round and never earns comps on any pocke
 });
 
 it('pushes, refunds to zero and wins with losing bets never cool', () => {
-  for (const [index, bets, items] of [
+  for (const [index, bets, items, drink] of [
     [1, [bet('red'), bet('black')]],
-    [0, [bet('red')], [{ id: 'rabbits_foot' }]],
+    [0, [bet('red')], [], 'whiskey_sour'],
     [1, [bet('black', 200), bet('red')]],
   ]) {
-    const s = session(), e = env(index, items);
+    const s = session(), e = env(index, items, drink);
     apply(s, { type: 'spin', bets }, e);
     expect(s.net).toBeGreaterThanOrEqual(0);
     expect(e.run.heat).toBe(72);

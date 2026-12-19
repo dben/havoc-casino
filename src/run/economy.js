@@ -8,9 +8,10 @@ import * as roulette from '../games/roulette/engine.js';
 import * as slots from '../games/slots/engine.js';
 import * as settemezzo from '../games/settemezzo/engine.js';
 import * as poker from '../games/poker/engine.js';
+import * as craps from '../games/craps/engine.js';
 
-export const ENGINES = { blackjack, roulette, slots, poker, settemezzo };
-export const GAME_NAMES = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots', poker: 'Three Card Poker', settemezzo: 'Sette e Mezzo' };
+export const ENGINES = { blackjack, roulette, slots, poker, craps, settemezzo };
+export const GAME_NAMES = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots', poker: 'Three Card Poker', craps: 'Craps', settemezzo: 'Sette e Mezzo' };
 
 /**
  * House tiers (docs/02-run-structure.md). `stakes` multiplies table minimums, boss floors,
@@ -113,6 +114,8 @@ export const SESSION = {
   roulette: { minRounds: 3, rounds: 5, maxRounds: 12 },
   slots: { minRounds: 5, rounds: 10, maxRounds: 30 },
   poker: { minRounds: 5, rounds: 10, maxRounds: 15 },
+  // Rolls: one shooter's turn, at least 6 rolls, 20 at most (docs/07-more-games.md).
+  craps: { minRounds: 6, rounds: 20, maxRounds: 20 },
 };
 /** Bosses play all eight rounds. */
 export const BOSS_SESSION = { minRounds: 8, rounds: 8, maxRounds: 10 };
@@ -291,7 +294,7 @@ export function shopStock(stream, owned, { rarityOdds = ODDS[1], extra = 0, open
     const id = pickItem(stream, { rarity: rarity(), family: 'charm', game: 'any', exclude, open });
     if (id) { exclude.add(id); items.push(id); }
   }
-  for (const game of ['blackjack', 'roulette', 'slots', 'poker']) {
+  for (const game of ['blackjack', 'roulette', 'slots', 'poker', 'craps']) {
     const id = pickItem(stream, { rarity: rarity(), game, exclude, open });
     if (id) { exclude.add(id); items.push(id); }
   }

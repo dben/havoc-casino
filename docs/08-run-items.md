@@ -52,10 +52,10 @@ The full target is 150+ charms (see [09](09-meta-progression.md)). The tables li
 
 | Charm | Rarity | Effect |
 |-------|--------|--------|
-| Rabbit's Foot | Common | First losing bet each session is refunded. Roulette: on the first spin that loses money, its first losing bet, up to that spin's loss |
+| Rabbit's Foot | Common | Half the first losing bet each session is refunded. Roulette: on the first spin that loses money, half its first losing bet, up to that spin's loss |
 | Lucky Penny | Common | Each winning round gets +$ equal to an eighth of the table minimum |
 | Pinky Ring | Common | +0.25 Mult on wins of 5× table minimum or more. Roulette: the spin's base winnings, once per spin that made money |
-| Troll Doll | Common | +1 Mult on the first winning round of each session |
+| Troll Doll | Common | +0.5 Mult on the first winning round of each session |
 | Gold Cufflinks | Common | +0.1 Mult on every win |
 | Players Club Card | Common | Seat fees halved |
 | Cheap Cigar | Common | −3 Heat once per losing round after refunds |
@@ -142,12 +142,36 @@ Carmine's three come from his Back Room table on Estate nights. Diamond Cufflink
 |-------|--------|--------|
 | Coin Cup | Common | Each losing pull refunds 10% |
 | Loose Machine | Common | Slot wins pay ×1.05 |
-| Lever Arm | Rare | +2 Nudge charges per session |
+| Lever Arm | Rare | +1 Nudge charge per session |
 | Wild Card | Rare | +1 Wild on the middle reel |
 | Fruit Salad † | Uncommon | Cherries, Lemons and Clovers all count as the same symbol |
 | Jackpot Fever † | Rare | Jackpot meter grows 3× faster |
 
 Slots Mult items (Cherry Picker, Tenth Pull, One-Armed Bandit and others) are in [06](06-slots.md).
+
+### Craps
+
+Built in M5 with the game ([07](07-more-games.md#craps--back-alley-dice)). `src/content/items/craps.js`. The Dice are a new family; Dice Control and Sticky Die are Moves and share the active slots.
+
+| Item | Family | Rarity | Effect |
+|------|--------|--------|--------|
+| Shaved Die | Dice | Common | One die favors a face you choose at the table (between points); each level makes it about 20% likelier. Cheat: +1 Heat when both dice show it. Levels at Stan's Tune-Up |
+| Matched Pair | Dice | Rare | The second die is shaved like the first |
+| Dice Control | Move | Uncommon | 1 use per session: set one die before you throw |
+| Sticky Die | Move | Rare | 1 use per session: the first seven-out is thrown again |
+| Golden Pip | Charm | Common | +0.25 Mult on a roll's winnings when a 6 shows |
+| Boxcars | Charm | Common | The Field pays 3 to 1 on a 12 |
+| Yo-Leven | Charm | Common | A come-out 11 pays 2 to 1 on the Pass Line (and a new Come bet) |
+| Shooter's Cut | Charm | Common | At a seven-out, half a table minimum back per point made, up to the roll's loss |
+| The Wrong Way | Charm | Common | Don't Pass wins on a come-out 12 |
+| Snake Charmer | Charm | Uncommon | The Field pays 5 to 1 on a 2 (feat: Snake Eyes) |
+| Big Six, Big Eight | Charm | Uncommon | Place 6 and 8 pay 7 to 5 |
+| Full Odds | Charm | Uncommon | Odds up to 5× the Pass Line |
+| Cold Dice | Charm | Uncommon | +0.25 Mult on a seven-out roll's winnings |
+| Hot Shooter | Charm | Uncommon | +0.25 Mult per point made since the last seven-out, up to +1 (feat: Hot Roll) |
+| Hard Times | Charm | Rare | Hardways pay 11 to 1 and 9 to 1 (feat: The Hard Way) |
+
+The builds they make: a Shaved Die on 6s with Golden Pip and Boxcars; on 1s with Matched Pair and Snake Charmer (the Field); on 2–5 with Hard Times and Dice Control (hardways); Hot Shooter with Full Odds and Sticky Die (a long roll); The Wrong Way with Cold Dice (against the shooter).
 
 ## Drinks (consumables)
 

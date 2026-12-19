@@ -10,6 +10,7 @@ import roulette from './roulette.js';
 import slots from './slots.js';
 import settemezzo from './settemezzo.js';
 import poker from './poker.js';
+import craps from './craps.js';
 import { shrine, offer, actEnd, dawn, door, ending } from '../run/start.js';
 import { floor } from '../run/map.js';
 import { reward, encounter, bar, shop, booth, cage } from '../run/nodes.js';
@@ -20,7 +21,7 @@ import { markTutorialDone, loadProfile } from '../../meta/profile.js';
 import { SCENE_BY_ID, sceneFor, sceneContext } from '../../content/scenes.js';
 import { sceneOverlay } from '../scene.js';
 
-const TABLES = { blackjack, roulette, slots, poker, settemezzo };
+const TABLES = { blackjack, roulette, slots, poker, craps, settemezzo };
 const VIEWS = { shrine, offer, map: floor, reward, encounter, bar, shop, booth, cage, office, walkout, actEnd, dawn, door };
 const SCENE_BG = { shrine: 'bg.shrine', offer: 'bg.shrine', booth: 'bg.highlimit', bar: 'bg.bar', office: 'bg.office', walkout: 'bg.walkout' };
 

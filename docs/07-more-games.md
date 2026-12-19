@@ -7,7 +7,8 @@ Two special games exist only for specific moments: **Sette e Mezzo** (Gaetano's 
 > **Scope**
 > - **MVP:** In-Between (the Back Office; Sal's Walk Out since doc 17). Sette e Mezzo if time allows; otherwise Gaetano's dawn table uses blackjack with his house rules.
 > - **Built:** Three Card Poker on the floor (doc 17, step 3).
-> - **Later:** Craps, then the rest in the order at the bottom of this doc.
+> - **Built (M5):** Craps.
+> - **Later:** the rest in the order at the bottom of this doc.
 > - **Expands via:** the game module contract in [14](14-expansion-points.md).
 
 ## The Back Office: Three Card Poker with Carmine
@@ -65,7 +66,7 @@ A traditional Italian card game, used for Gaetano's Act 3 boss table and later u
 
 Standing on 5 returns about +0.9% with no items, and finishes 8 hands ahead about 42% of the time (boss blackjack: 45%). The traditional rules (ties to the banker, naturals 2 to 1) cost about 13% a hand. Numbers in [15](15-balance-report.md).
 
-## Craps — "Back Alley Dice" (first post-MVP game)
+## Craps — Back Alley Dice
 
 - Simplified table: Pass, Don't Pass, Come, Field, Place 6/8, Hardways, Any 7.
 - The player is the shooter.
@@ -74,6 +75,16 @@ Standing on 5 returns about +0.9% with no items, and finishes 8 hands ahead abou
   - Golden Pip: rolls containing a 6 get +1 Mult
   - Snake Charmer: rolling 2 pays your Field bet ×5
 - Session: one shooter turn, must play 6 rolls, hard cap 20.
+
+**As built (M5).** `src/games/craps/`. Craps tables join the map at ×0.75 weight, at least one a map, like poker.
+
+- **Bets.** Pass Line, Don't Pass (bar 12), Odds behind the Pass Line (2×, true odds), Come, Field (2 and 12 pay 2 to 1), Place 6 and 8 (7 to 6), the four Hardways (9 to 1 and 7 to 1) and Any 7 (4 to 1). Place bets and Hardways ride after a win and are off on the come-out. Come bets carry their own points; there are no Odds on them.
+- **A roll is a round.** You set a layout (what each spot should hold), then throw. Every winning bet of a roll goes through the payout pipeline once, as one payout, so an item fires once per roll; lost stakes fire `bet:lost` once, and refunds are capped by the roll's loss, as at roulette. A bet that stays on the felt isn't a loss: a round's net is what it won or lost.
+- **Session.** One shooter's turn: it ends at the seven-out once 6 rolls are thrown (before that the dice come back to you), at 20 rolls, or when you Color Up. You can't leave while a Pass or Come bet rides a point. Chips on the felt come back when the session ends.
+- **The Dice rig.** A Shaved Die favors a face you choose at the table, between points; Matched Pair shaves the second die the same way. Dice Control sets one die before a throw; Sticky Die throws a seven-out again. Paytable charms change the Field, the hardways, Place 6 and 8, the come-out 11 and the Odds limit. Items in [08](08-run-items.md#craps).
+- **Hooks.** `craps:weights` before a throw, `craps:roll` after it, `craps:resolve` after it settles.
+- **Bots.** `betValues(rules)` gives every bet's exact value for the rules and dice; Skilled bets the Pass Line with full Odds plus any spot items make positive (Don't Pass when it's clearly better), Expert also throws Dice Control. Plain craps loses about 0.6% of action for Skilled.
+- **Art.** `bg.craps` with its five corruption stages, the venue icon and the printed layout decal (`table.craps`) came from Codex ImageGen (prompts in `tools/art/prompts/`). The decal is ink only, made against a geometry guide (`art/source/guides/craps-layout-guide.png`) so its borders sit on the live spots; labels, payouts, dice and chips are drawn live.
 
 ## Three Card Poker on the floor (built)
 
@@ -125,7 +136,7 @@ Later option: a **Hold'em-flavored variant** against the house (such as Ultimate
 |-------|------|--------|
 | MVP | In-Between | Needed for Heat 100. Small engine |
 | M4 (built) | Sette e Mezzo | Gaetano's table at dawn |
-| 1 | Craps | Fresh mechanic (dice), big fan appeal |
+| M5 (built) | Craps | Fresh mechanic (dice), big fan appeal |
 | Built | Three Card Poker | On the floor since doc 17; also Carmine's Back Office game |
 | 3 | Baccarat | Easy engine, novel rig |
 | 4 | Big Six | Small scope, Act 1 variety |

@@ -167,10 +167,10 @@ One spin settles several bets at once, so "a win" can mean a winning bet or a wi
 
 | Item | Today | Proposed |
 |------|-------|----------|
-| Rabbit's Foot | ~~First losing bet each session is refunded~~ | **Built (narrower than first proposed):** the first spin each session that loses money gets its first losing bet back, up to that spin's loss. Not the whole loss |
+| Rabbit's Foot | ~~First losing bet each session is refunded~~ | **Built (narrower than first proposed):** the first spin each session that loses money gets half its first losing bet back, up to that spin's loss. Not the whole loss |
 | Cheap Cigar | −1 Heat per losing bet | **Built.** −3 Heat once per losing round after refunds |
 | Lucky Penny, Velvet Glove | Any winning bet makes it a winning round | **Built:** winning round = spin's net > $0 (after roulette's own items) |
-| Troll Doll | +1 Mult on every winning bet of the first spin with a win | **Built:** first spin with net > $0, on that net |
+| Troll Doll | +0.5 Mult on every winning bet of the first spin with a win | **Built:** first spin with net > $0, on that net |
 | Four-Leaf Clover | ×1.5 on every winning bet of every third spin with a win | **Built:** every third spin with net > $0, on that net |
 | Grandma's Rosary | ×1.5 on each winning bet of the next spin with a win | ×1.5 on the next winning round's net |
 | Lucky Charm Pocket | +1 table minimum per winning bet when the ball lands here | +2 table minimums, once, when the ball lands here and the round wins |

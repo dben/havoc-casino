@@ -10,6 +10,7 @@ import './themes/stage-5.css';
 import './ui/styles/base.css';
 import './ui/styles/blackjack.css';
 import './ui/styles/slots.css';
+import './ui/styles/craps.css';
 import './ui/styles/run.css';
 import './ui/styles/terms.css';
 
@@ -28,6 +29,7 @@ import { configureSound } from './ui/sound.js';
 import title from './ui/screens/title.js';
 import blackjack from './ui/screens/blackjack.js';
 import poker from './ui/screens/poker.js';
+import craps from './ui/screens/craps.js';
 import roulette from './ui/screens/roulette.js';
 import slots from './ui/screens/slots.js';
 import freeplay from './ui/screens/freeplay.js';
@@ -35,9 +37,9 @@ import runScreen, { runTitle, drinkMenu } from './ui/screens/run.js';
 import book from './ui/screens/book.js';
 import collection from './ui/screens/collection.js';
 
-const SCREENS = Object.fromEntries([title, blackjack, roulette, slots, poker, freeplay, runScreen, book, collection].map((s) => [s.id, s]));
+const SCREENS = Object.fromEntries([title, blackjack, roulette, slots, poker, craps, freeplay, runScreen, book, collection].map((s) => [s.id, s]));
 // Screens that use the free play bankroll in the console bar.
-const FREE_PLAY = new Set(['freeplay', 'blackjack', 'roulette', 'slots', 'poker']);
+const FREE_PLAY = new Set(['freeplay', 'blackjack', 'roulette', 'slots', 'poker', 'craps']);
 
 // Logical frame: an 800×600 safe area that widens up to MAX_W on wide windows,
 // plus the console bar. The whole frame scales to fit the browser.
@@ -140,7 +142,8 @@ function consoleBar(screen, stage) {
       { label: 'Blackjack', run: () => go('blackjack') },
       { label: 'Roulette', run: () => go('roulette') },
       { label: 'Slots', run: () => go('slots') },
-      { label: 'Three Card Poker', run: () => go('poker') }]),
+      { label: 'Three Card Poker', run: () => go('poker') },
+      { label: 'Craps', run: () => go('craps') }]),
     menu('Options', [
       { label: 'Blunder warnings', checked: settings.blunders, run: () => { settings.blunders = !settings.blunders; settings.save(); refreshConsole(); } },
       { label: 'Sound effects', checked: settings.sound, run: () => { settings.sound = !settings.sound; settings.save(); configureSound(settings); refreshConsole(); } },
