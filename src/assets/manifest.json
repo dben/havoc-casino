@@ -87,6 +87,14 @@
     "stage-4": "img/bg/office-stage4.jpg",
     "stage-5": "img/bg/office-stage5.jpg"
   },
+  "bg.craps": {
+    "default": "img/bg/craps.jpg",
+    "stage-1": "img/bg/craps-stage1.jpg",
+    "stage-2": "img/bg/craps-stage2.jpg",
+    "stage-3": "img/bg/craps-stage3.jpg",
+    "stage-4": "img/bg/craps-stage4.jpg",
+    "stage-5": "img/bg/craps-stage5.jpg"
+  },
   "bg.poker": {
     "default": "img/bg/poker.jpg",
     "stage-1": "img/bg/poker-stage1.jpg",
@@ -139,6 +147,7 @@
   "venue.roulette": { "default": "img/venues/roulette.webp" },
   "venue.slots": { "default": "img/venues/slots.webp" },
   "venue.poker": { "default": "img/venues/poker.webp" },
+  "venue.craps": { "default": "img/venues/craps.webp" },
   "venue.encounter": { "default": "img/venues/encounter.webp" },
   "venue.bar": { "default": "img/venues/bar.webp" },
   "venue.booth": { "default": "img/venues/booth.webp" },
@@ -265,5 +274,6 @@
   "portrait.frankie": { "default": "img/portraits/frankie.png" },
   "portrait.regular": { "default": "img/portraits/regular.png" },
   "portrait.exdealer": { "default": "img/portraits/exdealer.png" },
-  "portrait.nonna": { "default": "img/portraits/nonna.png" }
+  "portrait.nonna": { "default": "img/portraits/nonna.png" },
+  "table.craps": { "default": "img/table/craps-layout.png" }
 }

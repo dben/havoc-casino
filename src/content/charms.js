@@ -7,7 +7,7 @@ export const charms = [
   {
     id: 'rabbits_foot',
     name: "Rabbit's Foot",
-    text: 'Refunds your first losing bet each session. At roulette, it waits for a spin that loses money and refunds up to that loss.',
+    text: 'Refunds half your first losing bet each session. At roulette, it waits for a spin that loses money and refunds up to that loss.',
     game: 'any',
     family: 'charm',
     rarity: 'common',
@@ -25,7 +25,7 @@ export const charms = [
       'bet:lost': ({ self, bet, refund }) => {
         if (self.state.used || self.state.offered || !(bet.amount > 0)) return;
         self.state.offered = true;
-        refund(bet.amount, "Rabbit's Foot", () => { self.state.used = true; });
+        refund(Math.ceil(bet.amount / 2), "Rabbit's Foot", () => { self.state.used = true; });
       },
     },
   },
@@ -67,7 +67,7 @@ export const charms = [
   {
     id: 'troll_doll',
     name: 'Troll Doll',
-    text: '+1 Mult on the first winning round of each session.',
+    text: '+0.5 Mult on the first winning round of each session.',
     game: 'any',
     family: 'charm',
     rarity: 'common',
@@ -80,7 +80,7 @@ export const charms = [
         if (self.state.used && !self.state.this) return;
         self.state.used = true;
         self.state.this = true;
-        addMult(payout, 1, 'Troll Doll');
+        addMult(payout, 0.5, 'Troll Doll');
       },
     },
   },

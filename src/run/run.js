@@ -739,6 +739,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (game === 'settemezzo') base.mazzoCards = [];
     if (game === 'poker') Object.assign(base, { rules: {}, shoeCards: [], charges: {} });
     if (game === 'poker' && S.node?.lucky) base.rules.qualify = 11;
+    if (game === 'craps') Object.assign(base, { rules: {}, charges: {} });
+    if (game === 'craps' && S.node?.lucky) base.rules.field = { 2: 3, 12: 3 };
     if (game === 'slots') Object.assign(base, { machine: S.node?.machine ?? 'standard', extraLines: [], stripAdds: { ...S.trims }, middleAdds: {}, nudges: 0, holds: 0 });
     if (game === 'slots' && S.node?.cabinet != null && !S.tutorial && S.node.type !== 'boss') {
       // The cabinet's hidden setting and its meter (docs/18-slot-banks.md).
@@ -887,7 +889,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   function tableProgress() {
     const { session: s, node: n } = S;
     const b = n.bounty;
-    const count = b?.id === 'rl_dozen' ? (b.track.n ?? 0) + '/2' :
+    const count = b?.id === 'rl_dozen' || b?.id === 'cr_points' ? (b.track.n ?? 0) + '/2' :
       b?.id.endsWith('_streak') ? (b.track.run ?? 0) + '/3' : '';
     const bounty = b ? BOUNTY_PAY * n.minimum : 0;
     const due = b?.met ? bounty : 0;
@@ -999,6 +1001,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     const e = envFor(s.game);
     e.hooks.fire('session:end', { session: s, run: S.run, table: e.table, rng, note: () => {} });
     if (s.game === 'blackjack' && s.pit) S.pit = ENGINES.blackjack.takeShoe(s);
+    ENGINES[s.game].clearTable?.(s); // craps: chips on the felt come back
     S.bankroll = s.bankroll;
     const n = S.node;
     let errand = 0;
@@ -1476,6 +1479,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (s.game === 'blackjack' || s.game === 'poker') s.charges = { peek: 0, burn: 0, ...cfg.charges };
     if (s.game === 'roulette') s.charges = { ...cfg.chips };
     if (s.game === 'slots') s.charges = { nudge: cfg.nudges, hold: cfg.holds };
+    if (s.game === 'craps') s.charges = { set: 0, sticky: 0, ...cfg.charges };
   }
 
   // ---------- The Back Office ----------

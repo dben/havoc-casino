@@ -63,6 +63,21 @@ export const bounties = [
     id: 'pk_pairplus', game: 'poker', text: 'Win Pair Plus with a flush or better',
     check: (t, events) => events.some((e) => e.type === 'settle' && e.pairPlusWon > 0 && e.category !== 'pair'),
   },
+  {
+    id: 'cr_points', game: 'craps', text: 'Make 2 points',
+    check: (t, events) => {
+      for (const e of events) if (e.type === 'settle' && e.pointMade) t.n = (t.n ?? 0) + 1;
+      return (t.n ?? 0) >= 2;
+    },
+  },
+  {
+    id: 'cr_hard', game: 'craps', text: 'Win a hardway bet',
+    check: (t, events) => events.some((e) => e.type === 'settle' && e.results.some((r) => r.spot.startsWith('hard') && r.result === 'win')),
+  },
+  {
+    id: 'cr_long', game: 'craps', text: 'Throw 8 rolls without sevening out',
+    check: (t, events) => events.some((e) => e.type === 'settle' && e.rolls >= 8),
+  },
 ];
 
 export const BOUNTY_BY_ID = Object.fromEntries(bounties.map((b) => [b.id, b]));

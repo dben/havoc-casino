@@ -20,17 +20,17 @@ import { bossFor, rowsOf, HARSH_CHANCE, CASH_TABLE, BANK } from './economy.js';
 export const COLS = 7;
 export const ROWS = 10;
 export const PATHS = 6;
-export const GAMES = ['blackjack', 'roulette', 'slots', 'poker'];
-/** Base weight of each game at a table node; poker is the newest and a little rarer. */
-export const GAME_BASE = { blackjack: 1, roulette: 1, slots: 1, poker: 0.75 };
+export const GAMES = ['blackjack', 'roulette', 'slots', 'poker', 'craps'];
+/** Base weight of each game at a table node; poker and craps are newer and a little rarer. */
+export const GAME_BASE = { blackjack: 1, roulette: 1, slots: 1, poker: 0.75, craps: 0.75 };
 /** Tables of each game a map must have. */
-export const GAME_MIN = { blackjack: 2, roulette: 2, slots: 2, poker: 1 };
+export const GAME_MIN = { blackjack: 2, roulette: 2, slots: 2, poker: 1, craps: 1 };
 
 /** Type weights for unfixed rows. */
 export const WEIGHTS = { table: 45, encounter: 20, highroller: 10, bar: 9, shop: 8, cage: 5, booth: 3 };
 const FIXED = { 1: 'table', 5: 'booth', 10: 'bar' };
 /** A short map's fixed rows, High Roller row, fewest tables on a path and tables per game. */
-const SHORT = { fixed: (rows) => ({ 1: 'table', [rows]: 'bar' }), highRollerFrom: 2, minTables: 2, gameMin: { blackjack: 1, roulette: 1, slots: 1, poker: 0 } };
+const SHORT = { fixed: (rows) => ({ 1: 'table', [rows]: 'bar' }), highRollerFrom: 2, minTables: 2, gameMin: { blackjack: 1, roulette: 1, slots: 1, poker: 0, craps: 0 } };
 const REST = new Set(['bar', 'shop', 'booth', 'cage']);
 const TABLES = new Set(['table', 'highroller']);
 const HIGH_ROLLER_FROM = 4;

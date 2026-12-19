@@ -8,6 +8,7 @@
 
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 import * as sim from './lib.js';
+import { auditGame, AUDIT_GAMES } from './audit.js';
 import { playRun, RUN_STYLES } from './run-bot.js';
 import { TUTORIAL_SEED } from '../../src/run/run.js';
 import { builds } from '../../src/content/builds.js';
@@ -190,6 +191,34 @@ if (only === 'all' || only === 'poker') {
   )) + '\n\nCasual plays Queen-high or better with Pair Plus on every hand. Skilled plays Queen-6-4, bets Pair Plus only when its paytable pays, and spends free Peeks and Burns (on hands below the line). Textbook edges: Ante and Play −3.37% of the Ante, Pair Plus −7.3%.');
 }
 
+if (only === 'all' || only === 'craps') {
+  const S = n(20_000);
+  const rows = [];
+  for (const b of ['random', 'casual', 'skilled', 'expert']) {
+    const r = sim.crapsEdge(b, S, { seed });
+    rows.push([b[0].toUpperCase() + b.slice(1), 'none', pct(r.perWagered, 2), r.perSession.toFixed(2), r.rolls.toFixed(1), pct(r.ahead, 0), r.heat.toFixed(2)]);
+  }
+  const kits = [
+    ['Shaved Die', ['shaved_die']], ['Shaved Die level 3', [{ id: 'shaved_die', params: { level: 3 } }]], ['Shaved Die + Matched Pair', ['shaved_die', 'matched_pair']],
+    ['Golden Pip', ['golden_pip']], ['Shaved Die + Golden Pip', ['shaved_die', 'golden_pip']],
+    ['Boxcars', ['boxcars']], ['Snake Charmer', ['snake_charmer']], ['Shaved + Matched + Snake Charmer', ['shaved_die', 'matched_pair', 'snake_charmer']],
+    ['Yo-Leven', ['yo_eleven']], ['Big Six, Big Eight', ['big_six_eight']], ['Hard Times', ['hard_times']], ['Shaved Die + Hard Times', ['shaved_die', 'hard_times']],
+    ['Full Odds', ['full_odds']], ['Hot Shooter', ['hot_shooter']], ['Hot Shooter + Full Odds', ['hot_shooter', 'full_odds']],
+    ["Shooter's Cut", ['shooters_cut']], ['The Wrong Way', ['wrong_way']], ['Cold Dice', ['cold_dice']], ['Wrong Way + Cold Dice', ['wrong_way', 'cold_dice']],
+    ['Dice Control', ['dice_control']], ['Sticky Die', ['sticky_die']],
+  ];
+  for (const [label, ids] of kits) {
+    const items = ids.map((x) => (typeof x === 'string' ? { id: x } : x));
+    for (const b of ['skilled', 'expert']) {
+      const r = sim.crapsEdge(b, S, { seed, items });
+      rows.push([b[0].toUpperCase() + b.slice(1), label, pct(r.perWagered, 2), r.perSession.toFixed(2), r.rolls.toFixed(1), pct(r.ahead, 0), r.heat.toFixed(2)]);
+    }
+  }
+  section(`Craps (${S.toLocaleString()} shooter turns, $100 minimum)`, timed(() => table(
+    ['Bot', 'Items', 'Return per $ wagered', 'Net per session (minimums)', 'Rolls', 'Ahead', 'Heat'], rows,
+  )) + "\n\nCasual bets the Pass Line and the Field. Skilled bets the Pass Line with full Odds plus any spot items make positive; Expert also throws Dice Control. Textbook edges: Pass 1.41%, Don't Pass 1.36%, Field 5.56%, Place 6/8 1.52%, Hard 6/8 9.09%, Hard 4/10 11.1%, Any 7 16.7%; Odds 0.");
+}
+
 if (only === 'all' || only === 'settemezzo') {
   const G = n(50_000);
   const formats = [
@@ -231,6 +260,21 @@ if (only === 'all' || only === 'items') {
   section(`Items: return added per $ wagered (${R.toLocaleString()} rounds each, same cards with and without)`, timed(() => table(
     ['Item', 'Game', 'Bet', 'Return without', 'Added'], rows,
   )) + '\n\nTables at $100, slots at $25 a pull. Skilled play at blackjack, Red at roulette, plain pulls at slots.');
+}
+
+// Opt-in: the item audit (tools/sim/audit.js). Slow at full scale.
+if (only === 'audit') {
+  const f = (x) => (x >= 0 ? '+' : '') + x.toFixed(2);
+  for (const game of AUDIT_GAMES) {
+    const r = auditGame(game, { singleSessions: n(3000), loadouts: n(200), loadoutSessions: n(1200), seed });
+    const rows = r.singles.map((x) => [x.name, x.mine ? 'game' : 'any', x.rarity, f(x.added), pct(x.perDollar, 1)]);
+    const L = r.loadouts;
+    section(`Item audit: ${game} (net per session in $100 minimums; plain play ${f(r.base)})`, table(['Item', 'Kind', 'Rarity', 'Added per session', 'Per $ wagered'], rows) +
+      `\n\nRandom loadouts (${L.n}): 10th / 50th / 90th / 99th percentile ${L.quantiles.map(f).join(' / ')}; ` +
+      `at least +1: ${pct(L.over[1], 0)}, +2: ${pct(L.over[2], 0)}, +4: ${pct(L.over[4], 0)}.\n\n` +
+      'Best loadouts:\n\n' + L.top.map((x) => `- ${f(x.added)}: ${x.ids.join(', ')}`).join('\n') +
+      (r.lift.length ? '\n\nOver-represented in the top 5%: ' + r.lift.map((x) => `${x.id} (${pct(x.share, 0)} vs ${pct(x.base, 0)})`).join(', ') : ''));
+  }
 }
 
 // Opt-in so the default suite and generated report remain comparable.
@@ -309,7 +353,7 @@ if (only === 'all' || only === 'run') {
   section('Whole nights: where the money comes from (mean per night)', table(
     ['Bot', 'Table play', 'Cash rewards', 'Bounties', 'Seat fees', 'Vig'], money2,
   ));
-  const GAME = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots', poker: 'Three Card Poker', settemezzo: 'Sette e Mezzo' };
+  const GAME = { blackjack: 'Blackjack', roulette: 'Roulette', slots: 'Slots', poker: 'Three Card Poker', craps: 'Craps', settemezzo: 'Sette e Mezzo' };
   const gameRows = Object.entries(games).sort(([x], [y]) => x.localeCompare(y)).map(([k, g]) => {
     const [name, act] = k.split(/:(?=\d$)/);
     const [game, boss] = name.split(':');

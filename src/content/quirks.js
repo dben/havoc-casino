@@ -147,6 +147,39 @@ export const quirks = [
       },
     },
   },
+
+  // ---------- Craps ----------
+  {
+    id: 'cr_field', name: 'Generous Field', text: 'The Field pays 3 to 1 on a 12.', game: 'craps',
+    setup: (cfg) => { cfg.rules.field = { ...cfg.rules.field, 12: Math.max(3, cfg.rules.field?.[12] ?? 0) }; },
+  },
+  {
+    id: 'cr_odds', name: 'Triple Odds', text: 'Odds up to 3× the Pass Line.', game: 'craps',
+    setup: (cfg) => { cfg.rules.odds = Math.max(3, cfg.rules.odds ?? 2); },
+  },
+  {
+    id: 'cr_hard', name: 'Easy hardways', text: 'Hard 4 and Hard 10 pay 8 to 1.', game: 'craps',
+    setup: (cfg) => { cfg.rules.hard = { ...cfg.rules.hard, 4: Math.max(8, cfg.rules.hard?.[4] ?? 0), 10: Math.max(8, cfg.rules.hard?.[10] ?? 0) }; },
+  },
+  {
+    id: 'cr_single', name: 'Single Odds', text: 'Odds only up to 1× the Pass Line.', game: 'craps', harsh: true,
+    setup: (cfg) => { cfg.rules.odds = 1; },
+  },
+  {
+    id: 'cr_short', name: 'Short Field', text: 'The Field pays only 1 to 1 on 2 and 12.', game: 'craps', harsh: true,
+    setup: (cfg) => { cfg.rules.field = { ...cfg.rules.field, 2: 1, 12: 1 }; },
+  },
+  {
+    id: 'eye_cr', name: 'Eye in the sky', text: '+1 Heat on every roll that wins 10× the minimum or more.', game: 'craps', harsh: true,
+    hooks: {
+      'craps:resolve': ({ net, table, run, note }) => {
+        if (net >= table.minimum * 10) {
+          run.heat += 1;
+          note('+1 Heat', 'Eye in the sky');
+        }
+      },
+    },
+  },
 ];
 
 export const QUIRK_BY_ID = Object.fromEntries(quirks.map((q) => [q.id, q]));

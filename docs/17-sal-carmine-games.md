@@ -182,7 +182,7 @@ Changed from the plan:
 - **Burn** at poker spends both uses for one swap. At one use a swap, a Burn added 17 points of return per Ante: a redraw turns folds into playable hands. At two it adds about 8, in line with the other items.
 - **The Qualifier** became **The Low Bar**: dealers qualify with Jack-high. King-high, as planned, costs the player: when the dealer fails to qualify, Play only pushes, so a stricter dealer turns Play wins into pushes (9.8% edge against you). Jack-high gives the player about 3.4% of the Ante.
 - **Suit stripper** became **Stripped Deck**: the 2s come out. Taking out one suit's 2–5 makes that suit's flushes rarer, so it does little. Without the 2s there are more pairs and straights; the edge drops from 3.2% to 0.5%.
-- **Triple Crown** pays 100 to 1 on Pair Plus and 10 to 1 on the Ante Bonus. At 50 or 60 to 1 Pair Plus still loses money, so the item did nothing alone.
+- **Triple Crown** pays 75 to 1 on Pair Plus and 8 to 1 on the Ante Bonus (100 and 10 until the M5 item audit). At 50 or 60 to 1 Pair Plus still loses money, so the item did nothing alone; at 75 it returns about +3%.
 - **Pairs pay 2:1** is **Fat Pairs**, uncommon (it makes Pair Plus pay about +10%).
 
 | Item | Rarity | Pool | Effect |
@@ -191,7 +191,7 @@ Changed from the plan:
 | Stripped Deck | Common | Start | The 2s come out of the deck (Deck edit, a rig item) |
 | Flush Pin | Uncommon | Feat: Flush Hour (play three flushes or better in a night) | ×2 Mult on rounds won holding a flush |
 | The Low Bar | Uncommon | Feat: Nothing Doing (dealer fails to qualify three hands in a row) | Dealers qualify with Jack-high |
-| Triple Crown | Rare | Feat: Trips (three of a kind) | Trips pay 100 to 1 on Pair Plus, 10 to 1 on the Ante Bonus |
+| Triple Crown | Rare | Feat: Trips (three of a kind) | Trips pay 75 to 1 on Pair Plus, 8 to 1 on the Ante Bonus |
 
 **Map and run.** `GAMES` has four entries. Poker tables weigh ×0.75 against the others and a map needs at least one (two of each other game). Shoe Cards count toward poker's weight, as rig items do for their own games. Poker tables have their own quirks (three friendly, two harsh) and bounties (three in a row, play a straight or better, win Pair Plus with a flush or better). Rewards at a poker table draw from poker items and the shared deck; the Gift Shop stocks a fourth game item. Lucky Table gives a Jack-high qualifier at poker. Free Play has a poker table and a fourth item column.
 

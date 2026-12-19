@@ -171,7 +171,7 @@ describe('Three Card Poker on the floor: the shared deck', () => {
 describe('Three Card Poker on the floor: new items', () => {
   it('changes the paytable, the deck and the qualifier', () => {
     expect(session({}, [{ id: 'fat_pairs' }]).s.rules.pairPlus.pair).toBe(2);
-    expect(session({}, [{ id: 'triple_crown' }]).s.rules).toMatchObject({ pairPlus: { trips: 100 }, anteBonus: { trips: 10 } });
+    expect(session({}, [{ id: 'triple_crown' }]).s.rules).toMatchObject({ pairPlus: { trips: 75 }, anteBonus: { trips: 8 } });
     expect(session({}, [{ id: 'low_bar' }]).s.rules.qualify).toBe(11);
     const { s, env } = session({}, [{ id: 'stripped_deck' }]);
     pk.apply(s, { type: 'bet', amount: 100 }, env);

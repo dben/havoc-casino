@@ -9,6 +9,7 @@ import * as ib from '../../src/games/inbetween/engine.js';
 import * as sm from '../../src/games/settemezzo/engine.js';
 import * as tc from '../../src/games/threecard/engine.js';
 import * as pk from '../../src/games/poker/engine.js';
+import * as cr from '../../src/games/craps/engine.js';
 import { policies as bjBots, wantsToSit } from '../../src/games/blackjack/policies.js';
 import { policies as rlBots } from '../../src/games/roulette/policies.js';
 import { policies as slBots, readBank } from '../../src/games/slots/policies.js';
@@ -16,6 +17,7 @@ import { policies as ibBots, solve as solveInBetween } from '../../src/games/inb
 import { policies as smBots } from '../../src/games/settemezzo/policies.js';
 import { policies as tcBots, startChance as tcStart } from '../../src/games/threecard/policies.js';
 import { policies as pkBots } from '../../src/games/poker/policies.js';
+import { policies as crBots, bestLoad } from '../../src/games/craps/policies.js';
 import { createWheel, MAGNET_WEIGHT } from '../../src/games/roulette/wheel.js';
 import { buildStrip, createReels } from '../../src/games/slots/reels.js';
 import { busFor, itemsFor } from '../../src/content/items/index.js';
@@ -366,4 +368,35 @@ export function pokerEdge(bot, sessions, { items = [], seed = 'sim' } = {}) {
     action += s.action;
   }
   return { perAnte: net / hands / MIN, perWagered: net / action, pairPlus: pp / hands, folds: folds / hands };
+}
+
+// ---------- Craps ----------
+
+/**
+ * Craps: `sessions` shooter turns at a $100 minimum, minimum line bets (Odds on top for
+ * Skilled and Expert). `items`: owned entries ({ id, params? }), set up and hooked as at a run
+ * table. Bots pick a Shaved Die's face with bestLoad.
+ * Returns { perSession, perRoll (net in minimums), perWagered, rolls (per session), heat (per session), ahead }.
+ */
+export function crapsEdge(bot, sessions, { items = [], seed = 'sim' } = {}) {
+  const rng = createRng(`${seed}:craps:${bot}:${items.map((e) => e.id).join(',')}`);
+  const stream = rng.stream('bot');
+  const hooks = busFor(items, 'craps');
+  const table = { game: 'craps', minimum: MIN, maximum: MIN * 50, markers: 0 };
+  const run = { act: 1, heat: 0 };
+  const env = { rng, hooks, run, table };
+  let net = 0; let action = 0; let rolls = 0; let ahead = 0;
+  for (let i = 0; i < sessions; i++) {
+    const cfg = { bankroll: BIG, minimum: MIN, maximum: MIN * 50, rules: {}, charges: {} };
+    for (const it of itemsFor(items, 'craps')) it.setup?.(cfg, it);
+    const s = cr.createSession(cfg);
+    hooks.fire('session:start', { session: s, run, table, rng, note: () => {} });
+    if (bot !== 'random' && s.rules.load.length) cr.apply(s, { type: 'load', face: bestLoad(s) }, env);
+    while (!cr.isOver(s)) cr.apply(s, crBots[bot](s, cr.legalActions(s), stream), env);
+    net += s.net;
+    action += s.action;
+    rolls += s.roundsPlayed;
+    if (s.net > 0) ahead++;
+  }
+  return { perSession: net / sessions / MIN, perRoll: net / rolls / MIN, perWagered: net / action, rolls: rolls / sessions, heat: run.heat / sessions, ahead: ahead / sessions };
 }

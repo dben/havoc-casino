@@ -149,7 +149,7 @@ Simplified or left out:
 - Tiers 2–4, Deeds, Act 4. **Built:** all four tiers with per-character unlocks, Deeds and the four keystones ([02](02-run-structure.md#house-tiers-difficulty), [09](09-meta-progression.md)); Act 4 (the Penthouse) at the Estate, with Carmine as the Estate's Back Room boss. Left: Penthouse art, Terms
 - Corruption stages 2–5 and the secret ending
 - More archetypes, Repeat Offenders
-- Craps (see [07](07-more-games.md)). Three Card Poker came early, with doc 17
+- Craps (see [07](07-more-games.md#craps--back-alley-dice)). **Built:** the engine, 15 items (the Dice rig, two Moves, paytable charms), three feats, quirks and bounties, the table screen and Codex art for every corruption stage. Three Card Poker came early, with doc 17
 - Slots up to 8×5
 - Push toward content targets in [09](09-meta-progression.md)
 

@@ -1,0 +1,17 @@
+Task for Codex: make the printed craps layout decal for Back Alley Dice (Havoc Casino).
+
+Output: public/img/table/craps-layout.png, exactly 1280x592, RGBA PNG with a transparent background. Keep the full-size ImageGen master as art/source/decal-craps.webp.
+
+Geometry: art/source/guides/craps-layout-guide.png is the exact template at the same 1280x592 size. Each magenta rectangle is a live, clickable betting spot the game draws in HTML on top of the decal (the magenta names are only labels for you). The decal must line up with these rectangles to within 3 pixels: every printed border sits on a magenta rectangle's outline. Don't add, move or resize boxes.
+
+Look: the ink printed on a real casino craps felt, as a late-1990s CD-ROM casino game would show it. Warm cream/pale-gold ink (about #efe3b8), slightly worn and soaked into felt fibers, not glossy or metallic. Box outlines as a crisp double rule (a heavier outer line and a hairline inside it) with small rounded corners. Tasteful printed ornaments only in the gaps between boxes and in box corners: little filigree corner flourishes, dice-pip rows along the top and bottom edges of the Field box, a thin scrolled divider between the point-number row and the Come box. In each hardway box, a small pair of die faces printed in the lower right corner (hard6: 3+3, hard8: 4+4, hard4: 2+2, hard10: 5+5), with the dice in red ink with cream pips. A small pair of dice showing 6+1 in red ink at the right end of the Any 7 box. The Pass Line box gets a faint printed arrow chevron pattern along its bottom edge. Any 7's outline uses red ink instead of cream.
+
+Hard rules:
+- No letters, words, or numbers anywhere. The game prints every label and payout live.
+- Box interiors stay mostly empty and transparent (chips and live text sit there). Ornaments inside a box keep to its corners and edges, at most 18% of its area.
+- Everything outside the ink is fully transparent (alpha 0). No felt, no green, no background color, no shadows, no vignette.
+- No magenta in the output.
+
+Suggested process: generate the ornamented layout with ImageGen using the guide as the reference/edit source (ask for cream ink on flat green so the green is easy to key), then in Python (Pillow is installed) key out the green to transparency with soft edges, remove any magenta, and composite crisp double-rule outlines exactly on the guide rectangles so the alignment is pixel-exact even if the generated lines drifted. Verify by overlaying the result on the guide and saving that check image as art/source/guides/craps-layout-check.png. Report the final file paths and anything you couldn't satisfy.
+
+Don't edit any other files.

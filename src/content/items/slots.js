@@ -158,13 +158,13 @@ export const slotsItems = [
   {
     id: 'lever_arm',
     name: 'Lever Arm',
-    text: '+2 Nudges per session.',
+    text: '+1 Nudge per session.',
     game: 'slots',
     family: 'charm',
     rarity: 'rare',
     tags: ['slots'],
     unlock: 'start',
-    setup: (cfg) => { cfg.nudges += 2; },
+    setup: (cfg) => { cfg.nudges += 1; },
   },
   {
     id: 'loose_machine',

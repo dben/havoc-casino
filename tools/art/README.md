@@ -26,6 +26,8 @@ Set `OPENROUTER_API_KEY` in the environment.
 
 Prompts for every current image are in `prompts/`.
 
+**Layout decals.** `table.craps` is a transparent ink-only print of the craps layout, drawn under the live betting spots. Codex made it against an exact geometry guide (`art/source/guides/craps-layout-guide.png`, 2× the screen's spot boxes), keyed out the felt and redrew the outlines on the guide rectangles. Labels and payouts stay live because items change them. Prompt: `prompts/decal-craps.txt`.
+
 ## Lobby and slot glass refresh
 
 The lobby is a vacant, pre-rendered 3D casino floor with continuous machine banks and mirrored ceilings. Preserve the layout across stage variants, including reflections of the room's fixtures. Use the wide master directly for each stage edit. Center-crop to 1366×768 at JPEG quality 87. For the shrine, reference the corresponding exterior master to keep the distant casino recognizable across all six stages.

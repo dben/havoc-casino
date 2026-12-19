@@ -56,15 +56,15 @@ export const pokerItems = [
   {
     id: 'triple_crown',
     name: 'Triple Crown',
-    text: 'Three of a kind pays 100 to 1 on Pair Plus and 10 to 1 on the Ante Bonus.',
+    text: 'Three of a kind pays 75 to 1 on Pair Plus and 8 to 1 on the Ante Bonus.',
     game: 'poker',
     family: 'charm',
     rarity: 'rare',
     tags: ['poker'],
     unlock: 'feat:trips',
     setup: (cfg) => {
-      cfg.rules.pairPlus = { ...cfg.rules.pairPlus, trips: 100 };
-      cfg.rules.anteBonus = { ...cfg.rules.anteBonus, trips: 10 };
+      cfg.rules.pairPlus = { ...cfg.rules.pairPlus, trips: 75 };
+      cfg.rules.anteBonus = { ...cfg.rules.anteBonus, trips: 8 };
     },
   },
 ];

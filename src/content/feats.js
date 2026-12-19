@@ -143,6 +143,27 @@ export const feats = [
     check: ({ game, events }) => game === 'poker' && settles(events).some((e) => e.category === 'trips'),
   },
 
+  // ---------- Craps ----------
+  {
+    id: 'snake_eyes', name: 'Snake Eyes', hint: 'Win a Field bet on a 2 at craps.',
+    unlocks: ['snake_charmer'], trigger: 'round',
+    check: ({ game, events }) => game === 'craps' && settles(events).some((e) => e.total === 2 && e.results.some((r) => r.spot === 'field' && r.result === 'win')),
+  },
+  {
+    id: 'hard_way', name: 'The Hard Way', hint: 'Win three hardway bets at craps in one night.',
+    unlocks: ['hard_times'], trigger: 'round',
+    check: ({ game, events, track }) => {
+      if (game !== 'craps') return false;
+      for (const e of settles(events)) track.hardways = (track.hardways ?? 0) + e.results.filter((r) => r.spot.startsWith('hard') && r.result === 'win').length;
+      return (track.hardways ?? 0) >= 3;
+    },
+  },
+  {
+    id: 'hot_roll', name: 'Hot Roll', hint: 'Make four points at craps without sevening out.',
+    unlocks: ['hot_shooter'], trigger: 'round',
+    check: ({ game, events }) => game === 'craps' && settles(events).some((e) => e.points >= 4),
+  },
+
   // ---------- Any game ----------
   {
     id: 'big_round', name: 'The Big One', hint: `Win ${BIG_WIN}× the table minimum in one round.`,

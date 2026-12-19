@@ -1,0 +1,50 @@
+/* Craps, "Back Alley Dice": the layout is drawn over the empty felt of bg.craps. */
+.cr-print {
+  position: absolute; left: 12px; right: 12px; top: 6px;
+  pointer-events: none; text-align: center;
+  color: var(--plaque-gold); text-shadow: 0 1px 1px #001b11; font-family: Georgia, serif;
+}
+.cr-print .sm-rules { margin-top: 2px; font-size: 12px; }
+.cr-decal { left: 0; top: 96px; width: 640px; height: 296px; background: center / 100% 100% no-repeat; pointer-events: none; }
+/* The decal prints the borders; the spots are clear and only tint on hover. */
+.cr-spot {
+  border: 2px solid transparent; border-radius: 6px;
+  background: transparent; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: var(--felt-line); font-family: Georgia, serif; text-shadow: 0 1px 1px #001b11;
+  transition: background .12s;
+}
+.cr-spot:hover { background: #ffffff1c; }
+.cr-spot.shut { opacity: .5; cursor: default; }
+.cr-spot.shut:hover { background: transparent; }
+.cr-label { font-weight: bold; font-size: 15px; letter-spacing: 2px; }
+.cr-sub { font-size: 10px; letter-spacing: 1px; opacity: .9; }
+.cr-spot.prop .cr-label { font-size: 12px; letter-spacing: 1px; }
+.cr-spot.prop.red { color: #ffd0d0; }
+.cr-point { cursor: default; justify-content: flex-start; padding-top: 4px; }
+.cr-point.place { cursor: pointer; }
+.cr-point.lit { box-shadow: 0 0 0 2px #fff6a0, 0 0 10px #fff6a0aa; }
+.cr-num { font-size: 22px; font-weight: bold; color: #f3e6b0; }
+.cr-puck {
+  position: absolute; top: -10px; right: -8px; width: 30px; height: 30px; border-radius: 50%;
+  background: #f8f8f0; color: #111; border: 2px solid #111; font: bold 11px Tahoma, sans-serif;
+  display: flex; align-items: center; justify-content: center; box-shadow: 1px 2px 3px #0008;
+}
+.cr-come-chip {
+  position: absolute; bottom: 2px; left: 2px; padding: 0 4px; border-radius: 8px;
+  background: #1b1b1b; color: #fff; font: 10px Tahoma, sans-serif; border: 1px dashed #fff;
+}
+.cr-chips { position: absolute; right: 6px; top: 50%; transform: translateY(-50%) scale(.8); pointer-events: none; }
+.cr-point .cr-chips { right: auto; left: 50%; top: auto; bottom: -12px; transform: translateX(-50%) scale(.7); }
+.cr-spot.prop .cr-chips { top: auto; bottom: -14px; right: -10px; transform: scale(.55); }
+.cr-chips.new { filter: drop-shadow(0 0 4px #fff6a0); }
+.cr-tray { gap: 10px; align-items: center; pointer-events: none; }
+.cr-die { flex: none; filter: drop-shadow(2px 3px 2px #0009); }
+.cr-die svg { display: block; width: 100%; height: 100%; }
+.cr-die.loaded { filter: drop-shadow(0 0 5px #ffd76a) drop-shadow(2px 3px 2px #0009); }
+.cr-status { color: var(--plaque-gold); text-shadow: 0 1px 1px #001b11; font-family: Georgia, serif; }
+.cr-status b { font-size: 18px; letter-spacing: 2px; }
+.cr-help { color: var(--felt-line); opacity: .85; text-shadow: 0 1px 1px #001b11; }
+.cr-faces { gap: 2px; }
+.cr-faces .btn { flex: 1; min-width: 0; padding: 1px 0; }
+.btn.pressed { box-shadow: inset 1px 1px 2px #0007; background: #d8cfa8; }

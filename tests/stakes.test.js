@@ -10,6 +10,7 @@ import { resolvePayout } from '../src/core/payout.js';
 import * as roulette from '../src/games/roulette/engine.js';
 import { RARITIES } from '../src/run/economy.js';
 import { FAMILY_LABEL } from '../src/content/items/index.js';
+import { DRINK_BY_ID } from '../src/content/drinks.js';
 
 const DEFS = Object.fromEntries([...stakes, ...charms].map((d) => [d.id, d]));
 const make = (id) => ({ ...DEFS[id], state: {} });
@@ -123,8 +124,9 @@ describe('The Martyr', () => {
     expect(by.grudge.state.bank).toBe(0);
   });
 
-  it('Grudge banks nothing on a roulette loss Rabbit\'s Foot refunded', () => {
-    const { env, by } = envWith(['rabbits_foot', 'grudge']);
+  it('Grudge banks nothing on a roulette loss a Whiskey Sour refunded', () => {
+    const { env, by } = envWith(['grudge']);
+    env.hooks.register({ ...DRINK_BY_ID.whiskey_sour, state: {} }, 'consumable');
     const s = wheel(env);
     const e = spin(s, env, 2, [{ id: 'red', amount: 60 }]);
     expect(e.net).toBe(0);
