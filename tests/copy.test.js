@@ -43,11 +43,12 @@ group('game terms in descriptions', () => {
 
 group('dialogue pools', () => {
   it('gives every situation more than one line', () => {
-    for (const [who, situations] of Object.entries(LINES)) {
-      for (const [name, list] of Object.entries(situations)) {
-        expect(list.length, `${who}.${name}`).toBeGreaterThan(1);
-      }
-    }
+    // Staged pools nest a speaker inside a stage (stage2.stan.greeting).
+    const walk = (node, path) => {
+      if (Array.isArray(node)) return expect(node.length, path).toBeGreaterThan(1);
+      for (const [k, v] of Object.entries(node)) walk(v, path ? `${path}.${k}` : k);
+    };
+    walk(LINES, '');
     for (const o of offers) expect(o.lines.length, o.id).toBeGreaterThan(1);
   });
 

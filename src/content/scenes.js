@@ -46,7 +46,7 @@ export const scenes = [
   {
     id: 'stan', title: 'Stan', cast: 'stan',
     pages: [
-      { text: 'Stan\'s Bar sits in the middle of the floor like a lifeboat. The bartender is older than the carpet, and his name tag is folded over so it reads S.TAN.' },
+      { text: ({ stage }) => `Stan's Bar sits in the middle of the floor like a lifeboat. The bartender is older than the carpet, and his name tag ${stage >= 5 ? 'is unfolded. It reads S. GAETANO' : stage >= 3 ? 'is folded over, though the fold has slipped. It reads S.TANO' : 'is folded over so it reads S.TAN'}.` },
       { by: 'stan', text: ({ first }) => `"Sit down, ${first}. No, I don't know you. I just know the look."` },
       { by: 'stan', text: '"Water\'s free, coffee\'s cheap, and nobody can take your money while you\'re on that stool. I\'ve poured here longer than anybody\'s been counting."' },
       { by: 'stan', text: '"Ask me about any table on the floor and I\'ll tell you the truth. Mostly the truth is that the house wins. If you get ahead tonight, walk out the door."' },
@@ -140,6 +140,14 @@ export const scenes = [
       { text: 'The office is warmer than you remember. Carmine has his jacket off and his sleeves rolled up, and the ledger is open to a page with your name on it.' },
       { by: 'carmine', text: '"Air conditioning\'s broke. Been broke since the renovations. Mr. Gaetano says he likes it this way."' },
       { by: 'carmine', text: '"Sit. Let\'s get you back out there before you cook."' },
+    ],
+  },
+  {
+    id: 'carmine_devil', title: 'Carmine', cast: 'carmine', repeat: true, stage: 4,
+    pages: [
+      { text: 'The Back Office is three floors lower than it used to be. The desk is on fire, and Carmine sits behind it with his feet up, horns and all.' },
+      { by: 'carmine', text: '"Don\'t stare. It\'s rude. I been like this the whole time, you just never looked."' },
+      { by: 'carmine', text: '"Three Card Brimstone. Same rules as poker. My dealer still always plays. Sit."' },
     ],
   },
 ];

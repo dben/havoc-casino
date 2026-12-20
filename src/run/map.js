@@ -103,8 +103,10 @@ export function minTablesOnPaths(map) {
   return Math.min(...map.start.map(walk));
 }
 
-function assignTypes(nodes, stream, items, noHighRoller = [], rows = ROWS) {
-  const fixed = rows === ROWS ? FIXED : SHORT.fixed(rows);
+function assignTypes(nodes, stream, items, noHighRoller = [], rows = ROWS, noLastBar = false) {
+  const fixed = { ...(rows === ROWS ? FIXED : SHORT.fixed(rows)) };
+  // Gaetano's Terms 14 (Last Call): the last row is rolled like any other.
+  if (noLastBar) delete fixed[rows];
   const highRollerFrom = rows === ROWS ? HIGH_ROLLER_FROM : SHORT.highRollerFrom;
   const parents = parentsOf(nodes);
   const weightsByGame = gameWeights(items);
@@ -140,7 +142,7 @@ function assignTypes(nodes, stream, items, noHighRoller = [], rows = ROWS) {
 }
 
 /** Quirks, bounties and slot machines for table nodes. Later acts roll more harsh quirks. */
-function decorate(map, stream) {
+function decorate(map, stream, { doubleQuirk = false } = {}) {
   const harshChance = HARSH_CHANCE[map.act] ?? 0;
   for (const n of Object.values(map.nodes)) {
     if (!isTable(n)) continue;
@@ -152,6 +154,13 @@ function decorate(map, stream) {
     const q = stream.pick(pool);
     n.quirk = { id: q.id };
     if (q.id === 'worn_wheel') n.quirk.params = { pocket: stream.pick([0, '00', ...Array.from({ length: 36 }, (_, i) => i + 1)]) };
+    // Gaetano's Terms 7 (Double Trouble): High Rollers roll a second harsh quirk.
+    const more = doubleQuirk && n.type === 'highroller' ? pool.filter((x) => x.id !== q.id) : [];
+    if (more.length) {
+      const q2 = stream.pick(more);
+      n.quirk2 = { id: q2.id };
+      if (q2.id === 'worn_wheel') n.quirk2.params = { pocket: stream.pick([0, '00', ...Array.from({ length: 36 }, (_, i) => i + 1)]) };
+    }
     if (n.type === 'table') n.bounty = stream.pick(bounties.filter((b) => b.game === n.game)).id;
     if (n.game === 'slots') n.bank = rollBank(stream, q.bank === 'tight' ? BANK.mix.tight : BANK.mix.table);
   }
@@ -197,18 +206,19 @@ function cashTables(map, stream) {
  * @param {object} opts    { act, acts, items, noHighRoller, prize } acts: the night's acts (picks the boss);
  *                         items: owned entries, for game weights;
  *                         noHighRoller: games never made High Roller tables (an archetype rule);
- *                         prize: rng.stream('prize') to mark cash tables (none without it)
+ *                         prize: rng.stream('prize') to mark cash tables (none without it);
+ *                         noLastBar, doubleQuirk: Gaetano's Terms 14 and 7
  */
-export function generateMap(stream, { act = 1, acts = 3, items = [], noHighRoller = [], prize = null } = {}) {
+export function generateMap(stream, { act = 1, acts = 3, items = [], noHighRoller = [], prize = null, noLastBar = false, doubleQuirk = false } = {}) {
   const rows = rowsOf(act);
   for (let attempt = 0; attempt < 200; attempt++) {
     const nodes = layout(stream, rows);
     // A few tries at the types on this layout before laying out again.
     for (let t = 0; t < 5; t++) {
-      assignTypes(nodes, stream, items, noHighRoller, rows);
+      assignTypes(nodes, stream, items, noHighRoller, rows, noLastBar);
       const map = toMap(nodes, act, rows, bossFor(act, acts));
       if (valid(map)) {
-        decorate(map, stream);
+        decorate(map, stream, { doubleQuirk });
         if (prize) cashTables(map, prize);
         return map;
       }

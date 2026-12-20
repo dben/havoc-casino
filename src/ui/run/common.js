@@ -20,9 +20,22 @@ import { GAME_NAMES, BOSSES, BOSS_BY_ID, CASH_TABLE, nodeMinimum, heatState, clo
  */
 export function talk(run, path, extra = '', ...args) {
   const S = run.state;
-  // From corruption stage 1, Gaetano's lines show his first tells where a staged pool exists.
-  const staged = path.startsWith('gaetano.') && (S.stage ?? 0) >= 1 ? `stage1.${path.slice(8)}` : null;
-  return say(staged && pool(staged) ? staged : path, `${S.seed}|${S.screen}|${S.node?.id ?? ''}|${S.run?.act ?? ''}|${extra}`, ...args);
+  return say(stagedPath(path, S.stage ?? 0), `${S.seed}|${S.screen}|${S.node?.id ?? ''}|${S.run?.act ?? ''}|${extra}`, ...args);
+}
+
+/**
+ * The line pool for tonight's corruption stage: the highest `stageN` pool at or below it that
+ * has this line, else the plain one. Gaetano's staged pools sit at `stageN.<line>`, Stan's and
+ * Carmine's at `stageN.stan.<line>` and `stageN.carmine.<line>`.
+ */
+export function stagedPath(path, stage) {
+  const [who, ...rest] = path.split('.');
+  if (!['gaetano', 'stan', 'carmine'].includes(who)) return path;
+  for (let n = stage; n >= 1; n--) {
+    const p = who === 'gaetano' ? `stage${n}.${rest.join('.')}` : `stage${n}.${path}`;
+    if (pool(p)) return p;
+  }
+  return path;
 }
 
 export const NODE_COLOR = {
@@ -51,12 +64,13 @@ export function nodeLines(n, run) {
   const bankroll = run.state.bankroll;
   const act = run.state.run.act;
   if (n.type === 'table' || n.type === 'highroller') {
-    const min = nodeMinimum(n, bankroll, act, run.stakes());
+    const min = nodeMinimum(n, bankroll, act, run.tableStakes(), run.bossShare());
     const c = run.choices().find((x) => x.id === n.id);
     const q = QUIRK_BY_ID[n.quirk.id];
+    const q2 = n.quirk2 ? QUIRK_BY_ID[n.quirk2.id] : null;
     return [
       `Min ${money(min)} · Seat fee ${money(c?.fee ?? min)}`,
-      `${q.name}${n.quirk.params?.pocket !== undefined ? ` (around ${n.quirk.params.pocket})` : ''}`,
+      `${q.name}${n.quirk.params?.pocket !== undefined ? ` (around ${n.quirk.params.pocket})` : ''}${q2 ? ` + ${q2.name}` : ''}`,
       n.bounty ? `Bounty: ${BOUNTY_BY_ID[n.bounty].text} (+${money(BOUNTY_PAY * min)})` : n.type === 'highroller' ? 'Reward: a charm and rare items' : 'No bounty',
       isTierUp(n) ? 'Tiered table: picks one rarity up (Gold: +1 pick)' : null,
       n.openHand ? 'Open Hand: both dealer cards face up' : null,
@@ -65,8 +79,8 @@ export function nodeLines(n, run) {
     ].filter(Boolean);
   }
   if (n.type === 'boss') {
-    const floor = nodeMinimum({ type: 'boss' }, 0, act, run.stakes());
-    return [`Min ${money(nodeMinimum(n, bankroll, act, run.stakes()))} (10% of your bankroll, at least ${money(floor)}).`, ...(BOSS_LINES[n.boss] ?? BOSS_LINES.sal)];
+    const floor = nodeMinimum({ type: 'boss' }, 0, act, run.tableStakes());
+    return [`Min ${money(nodeMinimum(n, bankroll, act, run.tableStakes(), run.bossShare()))} (${run.bossShare() * 100}% of your bankroll, at least ${money(floor)}).`, ...(BOSS_LINES[n.boss] ?? BOSS_LINES.sal)];
   }
   return {
     encounter: ['Someone wants a word.', 'Choices can win or cost cash, items or Heat.'],

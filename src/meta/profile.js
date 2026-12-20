@@ -15,6 +15,10 @@ const DEFAULTS = {
   book: [], // Black Book nodes bought
   respect: 0,
   corruption: 0,
+  // Restorations (the secret ending): who won the Havoc back, for the shrine's plaque.
+  restorations: [],
+  // Highest Gaetano's Terms won, per archetype.
+  termsWon: {},
   nights: 0,
   wins: 0,
   history: [], // newest first: { name, job, archetype, ending, won, netWorth, act }
@@ -41,7 +45,7 @@ export function loadProfile(storage = store()) {
     const p = { ...DEFAULTS, ...raw };
     // Profiles from before house tiers: every win was at the Starter Home.
     if (!raw.tierWins) p.tierWins = Object.fromEntries(p.history.filter((e) => e.won).map((e) => [e.archetype, 1]));
-    return { ...p, feats: { ...p.feats }, seen: [...p.seen], book: [...p.book], history: [...p.history], scenes: [...p.scenes], tierWins: { ...p.tierWins }, deedTiers: [...p.deedTiers] };
+    return { ...p, feats: { ...p.feats }, seen: [...p.seen], book: [...p.book], history: [...p.history], scenes: [...p.scenes], tierWins: { ...p.tierWins }, deedTiers: [...p.deedTiers], restorations: [...(p.restorations ?? [])], termsWon: { ...p.termsWon } };
   } catch {
     return structuredClone(DEFAULTS);
   }
@@ -127,7 +131,11 @@ export const CORRUPTION_STAGES = [
   { stage: 5, at: 110, name: 'Hell Itself' },
 ];
 /** Highest stage with implemented narrative and encounter rules. Artwork follows the full counter. */
-export const MAX_BUILT_STAGE = 1;
+export const MAX_BUILT_STAGE = 5;
+/** Stan's folded name tag (docs/10-gaetano-and-story.md): the fold slips at stage 3, he unfolds it at 5. */
+export const stanTag = (stage = 0) => (stage >= 5 ? 'S. GAETANO' : stage >= 3 ? 'S.TANO' : 'S.TAN');
+/** What Carmine calls his game: at stages 4–5 he's a devil, and the desk is on fire. */
+export const officeGame = (stage = 0) => (stage >= 4 ? 'Three Card Brimstone' : 'Three Card Poker');
 /** Corruption per night. Losing nights at the Starter Home (tier 1) add nothing, so the first change waits for a winner. */
 export const CORRUPTION = { win: 6, loss: 1, lossFromTier: 2 };
 export const corruptionFor = (won, tier = 1) => (won ? CORRUPTION.win : tier >= CORRUPTION.lossFromTier ? CORRUPTION.loss : 0);
@@ -143,7 +151,7 @@ export const shownStage = (corruption) => Math.min(MAX_BUILT_STAGE, corruptionSt
  * history line former players come from. `nightId` guards against counting it twice.
  * Returns the profile, or null if this night was already recorded.
  */
-export function recordNight(nightId, { clout = 0, respect = 0, won = false, tier = 1, tutorial = false, archetype = null, entry }, storage = store()) {
+export function recordNight(nightId, { clout = 0, respect = 0, won = false, tier = 1, tutorial = false, archetype = null, restoration = false, terms = 0, entry }, storage = store()) {
   const p = loadProfile(storage);
   if (nightId && p.endedNight === nightId) return null;
   p.endedNight = nightId ?? null;
@@ -154,11 +162,18 @@ export function recordNight(nightId, { clout = 0, respect = 0, won = false, tier
     p.nights++;
     if (won) p.wins++;
     if (won && archetype) p.tierWins[archetype] = Math.max(tierWon(p, archetype), tier);
+    // Gaetano's Terms stamp: the highest Terms this character has won at.
+    if (won && archetype && terms) p.termsWon = { ...p.termsWon, [archetype]: Math.max(p.termsWon?.[archetype] ?? 0, terms) };
     if (won && tier >= DEED_FROM_TIER && !p.deedTiers.includes(tier)) {
       p.deedTiers.push(tier);
       p.deeds++;
     }
     p.corruption += corruptionFor(won, tier);
+    // Restoration (the secret act): the Havoc is Opening Night again, and a plaque remembers who did it.
+    if (restoration) {
+      p.corruption = 0;
+      p.restorations = [...(p.restorations ?? []), { name: entry?.name ?? 'A sucker', job: entry?.job ?? null, night: p.nights }];
+    }
     if (entry) p.history = [entry, ...p.history].slice(0, HISTORY);
   }
   saveProfile(p, storage);

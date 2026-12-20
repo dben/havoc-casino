@@ -513,6 +513,87 @@ export const encounters = [
       { label: 'Keep walking', run: () => 'When you look back, the gap in the sheeting is gone.' },
     ],
   },
+  {
+    id: 'new_management',
+    stage: 2,
+    character: { portrait: 'portrait.dealer', name: 'Floor Manager' },
+    title: 'Under New Management',
+    text: 'A new floor manager in a red-and-gold vest is handing out welcome envelopes. "Compliments of the new owner. He asked for you by name."',
+    choices: [
+      {
+        label: 'Open the envelope',
+        run(api) {
+          const cash = api.minimum * 6;
+          api.cash(cash);
+          api.marker(Math.round(cash / 2));
+          return `Inside: ${api.money(cash)} in chips and a marker for half of it, already signed in your handwriting. Markers +${api.money(Math.round(cash / 2))}.`;
+        },
+      },
+      {
+        label: 'Hand it back',
+        run(api) {
+          api.heat(-6);
+          return 'The manager looks at you like you\'ve spoken in tongues, then smiles. "He\'ll be so interested to hear that." Nobody on the floor watches you for a while. Heat −6.';
+        },
+      },
+    ],
+  },
+  {
+    id: 'horns',
+    stage: 3,
+    character: { portrait: 'portrait.dealer', name: 'Blackjack Dealer' },
+    title: 'Did She Have Horns?',
+    text: 'The dealer at an empty blackjack table waves you over. Under the lights there\'s something on her forehead, two small bumps, or the shadow of her visor. "One hand. On the house. If you win, you tell nobody what you saw."',
+    choices: [
+      {
+        label: 'Play the hand',
+        run(api) {
+          if (api.roll() < 0.6) {
+            const win = api.minimum * 8;
+            api.cash(win);
+            api.heat(8);
+            return `Twenty-one, face up. She slides you ${api.money(win)} and taps the side of her nose. The pit noticed. Heat +8.`;
+          }
+          const loss = Math.min(api.bankroll, api.minimum * 4);
+          api.cash(-loss);
+          return `She turns a card you didn't see her deal. "House." −${api.money(loss)}.`;
+        },
+      },
+      {
+        label: 'Look closer',
+        run(api) {
+          api.heat(4);
+          return 'She takes off the visor. It\'s just a visor. When she puts it back on, you\'re less sure. "Move along, honey." Heat +4.';
+        },
+      },
+      { label: 'Walk to the Bar', run: () => 'Stan sees you coming and pours a water before you sit. "Don\'t look at her again," he says. You don\'t.' },
+    ],
+  },
+  {
+    id: 'behind_the_glass',
+    stage: 4,
+    character: { portrait: 'portrait.gaetano', name: 'Gaetano' },
+    title: 'Behind the Glass',
+    text: 'The mirrored wall behind the slots has gone clear. On the other side, a long way down, there are flames, and a whole other casino full of people who never left. Gaetano is beside you. "My lower floors. Would you like the tour?"',
+    choices: [
+      {
+        label: 'Take the tour',
+        run(api) {
+          const item = api.pick({ tag: 'infernal' }) ?? api.pick({ rarity: 'rare' });
+          if (item) api.give(item);
+          api.heat(10);
+          return `He walks you past rows of players who don't look up. At the end, he gives you a souvenir: ${item ? api.name(item) : 'a matchbook'}. You smell like smoke for the rest of the night. Heat +10.`;
+        },
+      },
+      {
+        label: 'Look away',
+        run(api) {
+          api.heat(-5);
+          return '"Another time, then." When you look back, it\'s a mirror again, and your reflection is a little late. Heat −5.';
+        },
+      },
+    ],
+  },
 ];
 
 /** Forced at every Encounter node while Heat is 75 or more (Marked). */

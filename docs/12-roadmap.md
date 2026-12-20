@@ -146,8 +146,8 @@ Simplified or left out:
 
 ## M5 — Content expansion
 
-- Tiers 2–4, Deeds, Act 4. **Built:** all four tiers with per-character unlocks, Deeds and the four keystones ([02](02-run-structure.md#house-tiers-difficulty), [09](09-meta-progression.md)); Act 4 (the Penthouse) at the Estate, with Carmine as the Estate's Back Room boss. Left: Penthouse art, Terms
-- Corruption stages 2–5 and the secret ending
+- Tiers 2–4, Deeds, Act 4. **Built:** all four tiers with per-character unlocks, Deeds and the four keystones ([02](02-run-structure.md#house-tiers-difficulty), [09](09-meta-progression.md)); Act 4 (the Penthouse) at the Estate, with Carmine as the Estate's Back Room boss. Penthouse art (stages 0–5) is in. Gaetano's Terms (15 levels) are built ([09](09-meta-progression.md#6-gaetanos-terms-post-game-difficulty)).
+- Corruption stages 2–5 and the secret ending. **Built** ([10](10-gaetano-and-story.md#corruption)): per-stage lines, Made and infernal items, three encounters, Stan's tag, Brimstone, Gaetano's true form, and the Restoration ending. Left: the stage-3 alternate bosses (Big Lou, The Twins, Mama Gaetano); their portraits are in, their games are not.
 - More archetypes, Repeat Offenders
 - Craps (see [07](07-more-games.md#craps--back-alley-dice)). **Built:** the engine, 15 items (the Dice rig, two Moves, paytable charms), three feats, quirks and bounties, the table screen and Codex art for every corruption stage. Three Card Poker came early, with doc 17
 - Slots up to 8×5
@@ -157,6 +157,6 @@ Simplified or left out:
 
 - Real art for each corruption stage, audio, music by stage and time of night
 - Juice on big wins
-- Terms, challenges, daily run
+- Challenges, daily run (Terms were built in M5)
 - Settings, accessibility, save export
 - Release on itch.io / GitHub Pages

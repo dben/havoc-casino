@@ -4,7 +4,7 @@ Everything you collect during a single night. All of it is lost at dawn; the met
 
 > **Scope**
 > - **MVP:** about 40 charms (common to rare, few legendaries), about 15 rig items per game, 8 drinks, 3 favors, Stan's Bar with its 3 items, the Gift Shop, reward picks.
-> - **Later:** Made items (Respect 40), the full 150 charms, infernal items from corruption stage 3, more favors.
+> - **Later:** the full 150 charms, more favors. (Made and infernal items are built; see below.)
 > - **Expands via:** every item is a data entry plus hook handlers. See [14](14-expansion-points.md).
 >
 > **Built in M3:** 45 charms (26 any-game, 8 blackjack, 7 roulette, 4 slots; 6 of them boss charms), 15 items per game, 8 drinks. Charm slots (6) and active slots (3 per game) are enforced: a reward or purchase into a full slot asks which owned item to swap out, and an encounter gift that doesn't fit is skipped with a note. Most items were rescaled so one item adds about 3–10 points of return at minimum bets; the per-item numbers are in [15](15-balance-report.md). Favors weren't built until M4.
@@ -172,6 +172,29 @@ Built in M5 with the game ([07](07-more-games.md#craps--back-alley-dice)). `src/
 | Hard Times | Charm | Rare | Hardways pay 11 to 1 and 9 to 1 (feat: The Hard Way) |
 
 The builds they make: a Shaved Die on 6s with Golden Pip and Boxcars; on 1s with Matched Pair and Snake Charmer (the Field); on 2–5 with Hard Times and Dice Control (hardways); Hot Shooter with Full Odds and Sticky Die (a long roll); The Wrong Way with Cold Dice (against the shooter).
+
+### Made and infernal items (as built, M5)
+
+Both arrive with corruption ([10](10-gaetano-and-story.md#corruption)), not Respect.
+
+**Made** charms (corruption stage 2). They never roll in rewards or the Gift Shop. The Booth offers one, one a visit, at $8,000 × the act and stakes price.
+
+| Item | Upside | Cost |
+|------|--------|------|
+| Family Ring | ×1.5 Mult on every win | Heat gains are doubled |
+| Blood Marker | Markers take no vig | Seat fees are doubled |
+| The Handshake | +0.5 Mult | Comps one tier lower |
+| Signed Contract | +2 reward picks | +10 Heat at the start of each act |
+
+**Infernal** rig items (corruption stage 3): rare, one per game, tagged `infernal` and `cheat`. Each adds +1 Heat whenever it triggers.
+
+| Item | Game | Effect |
+|------|------|--------|
+| Sulfur Match | Blackjack | ×1.5 Mult on a 21 |
+| Number of the Beast | Roulette | The ball leans toward 6 (two Magnets' worth); pays only if you bet on 6 |
+| Brimstone Reel | Slots | +1 Wild on the middle reel; winning pulls get +0.25 Mult |
+| Devil's Third | Poker | ×2 Mult on trips or a straight |
+| Hellfire Dice | Craps | Each pair rolled adds +1 Mult to the next winning roll (stacking); +1 Heat per pair spent |
 
 ## Drinks (consumables)
 

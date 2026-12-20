@@ -11,7 +11,7 @@ import slots from './slots.js';
 import settemezzo from './settemezzo.js';
 import poker from './poker.js';
 import craps from './craps.js';
-import { shrine, offer, actEnd, dawn, door, ending } from '../run/start.js';
+import { shrine, offer, actEnd, dawn, door, ending, secret } from '../run/start.js';
 import { floor } from '../run/map.js';
 import { reward, encounter, bar, shop, booth, cage } from '../run/nodes.js';
 import { office, walkout } from '../run/office.js';
@@ -22,14 +22,14 @@ import { SCENE_BY_ID, sceneFor, sceneContext } from '../../content/scenes.js';
 import { sceneOverlay } from '../scene.js';
 
 const TABLES = { blackjack, roulette, slots, poker, craps, settemezzo };
-const VIEWS = { shrine, offer, map: floor, reward, encounter, bar, shop, booth, cage, office, walkout, actEnd, dawn, door };
+const VIEWS = { shrine, offer, map: floor, reward, encounter, bar, shop, booth, cage, office, walkout, actEnd, dawn, door, secret };
 const SCENE_BG = { shrine: 'bg.shrine', offer: 'bg.shrine', booth: 'bg.highlimit', bar: 'bg.bar', office: 'bg.office', walkout: 'bg.walkout' };
 
 const TITLES = {
   shrine: 'The Shrine of San Gaetano', offer: "Gaetano's Offer", reward: 'Comps',
   encounter: 'Encounter', bar: "Stan's Bar", shop: 'The Gift Shop', booth: "Gaetano's Booth", cage: 'The Cage',
   office: 'The Back Office', walkout: "Sal's Walk Out", actEnd: 'The Velvet Rope', dawn: 'Dawn', door: 'The Door',
-  end: 'The End of the Night',
+  end: 'The End of the Night', secret: 'One More Game',
 };
 
 // A message to show over the next render (a drink's effect, or why an action failed).
@@ -38,6 +38,7 @@ let flash = null;
 export function runTitle(run) {
   const S = run.state;
   if (!S) return 'The Havoc';
+  if (S.screen === 'table' && S.node?.type === 'secret') return "Gaetano's Table";
   if (S.screen === 'table' && S.node) return nodeName(S.map.nodes[S.node.id]);
   if (S.screen === 'map') return S.tutorial ? "Frankie's Night" : `Act ${S.run.act} — ${ACT_NAMES[S.run.act]}`;
   return TITLES[S.screen] ?? 'The Havoc';

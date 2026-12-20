@@ -149,3 +149,11 @@
 .coll-entry .item-icon { flex-shrink: 0; }
 .coll-entry.locked .item-icon svg { filter: brightness(0) opacity(0.35); }
 .coll-list { gap: 3px; overflow-y: auto; min-height: 0; }
+
+/* The Restoration plaque on the shrine (docs/10-gaetano-and-story.md, secret ending). */
+.memorial {
+  padding: 6px 10px; text-align: center; font: 13px Georgia, serif; color: #2b1a05;
+  background: linear-gradient(160deg, #f3d77a, #b58a2c 55%, #e8c766); border: 2px solid #6b4a12; border-radius: 4px;
+  box-shadow: inset 0 0 0 1px #fff3, 2px 3px 6px #0008;
+}
+.memorial-title { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 2px; }

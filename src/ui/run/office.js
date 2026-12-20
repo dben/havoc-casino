@@ -10,6 +10,7 @@ import { milestoneList } from '../../run/economy.js';
 import { talk } from './common.js';
 import { describe } from '../terms.js';
 import { sfx } from '../sound.js';
+import { officeGame } from '../../meta/profile.js';
 
 /** A click that deals a card: the sound, then the action. */
 const dealt = (fn) => () => { sfx('card'); fn(); };
@@ -67,7 +68,7 @@ export function office(run, ui) {
         plaque({ portrait: 'portrait.carmine', name: 'Carmine', sub: 'The Back Office' }),
         h('div', { class: 'speech', style: { marginTop: '10px' } }, describe(line))),
       h('div', { class: 'abs panel bevel-out col', style: { left: '256px', width: '500px', top: '16px' } },
-        h('h3', {}, 'Three Card Poker'),
+        h('h3', {}, officeGame(S.stage)),
         h('div', { class: 'small' }, describe(`Play your three cards against Carmine's, or Fold them. He needs a Queen high to qualify; if he doesn't, the hand is yours. A straight beats a flush. Win ${s.rules.wins} hands before you lose ${s.rules.losses}. Each lost hand costs ${s.rules.lossShare * 100}% of your bankroll. Lose, and Carmine keeps one of your Cheat items, or you owe Gaetano a quarter of what you walked in with.`)),
         h('div', { class: 'col walk-felt', style: { gap: '8px', padding: '12px', border: '2px solid #000' } },
           row('Carmine', theirs ? theirs.map((c) => cardSVG(c)) : [cardBack(), cardBack(), cardBack()]),

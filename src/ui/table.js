@@ -95,9 +95,10 @@ export function tableRail(fp, game, controls) {
         h('span', { class: 'grow' }, 'Profit'), h('b', {}, money(p.profit))),
       p.partner ? h('div', { class: 'row', title: `The Partnership: Gaetano takes ${p.partner.share * 100}% of each winning table's net, rounded up, until Act ${p.partner.until} ends. Bounties don't count; none if you're caught.` },
         h('span', { class: 'grow' }, `Gaetano ${p.partner.share * 100}% · Act ${p.partner.until}`), h('b', {}, '−' + money(p.partner.cut))) : null,
-      h('div', { class: 'row' }, h('span', { class: 'grow' }, p.goal), h('b', {}, p.gap ? money(p.gap) + ' left' : 'Ready')),
-      h('div', { class: 'goal-line', title: game === 'roulette' ? COMP_HELP.roulette : COMP_HELP.any }, h('b', {}, 'Comps · ' + p.rating),
-        p.next ? h('div', {}, money(p.left) + ' to ' + p.next) : null),
+      p.secret ? h('div', { class: 'goal-line' }, h('b', {}, 'Stan\'s stake'), h('div', {}, 'Finish the 8 hands ahead to win back the Havoc. Your own winnings are safe.')) : [
+        h('div', { class: 'row' }, h('span', { class: 'grow' }, p.goal), h('b', {}, p.gap ? money(p.gap) + ' left' : 'Ready')),
+        h('div', { class: 'goal-line', title: game === 'roulette' ? COMP_HELP.roulette : COMP_HELP.any }, h('b', {}, 'Comps · ' + p.rating),
+          p.next ? h('div', {}, money(p.left) + ' to ' + p.next) : null)],
       p.bounty ? h('div', { class: 'goal-line' },
         h('b', {}, (p.met ? 'Earned ' : 'Bounty ') + money(p.bounty)),
         p.met ? ' ✓' : h('div', {}, p.objective, p.count ? ' · ' + p.count : '')) : null) : null,

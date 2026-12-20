@@ -90,9 +90,9 @@ export function rowMinimum(row, act = 1, stakes = 1) {
 export const bossMinimum = (act = 1, stakes = 1) => atStakes(BOSS_MINIMUM[act] ?? BOSS_MINIMUM[1], stakes);
 
 /** Minimum bet at a node: slots 25% of the row's table minimum, High Roller ×3, boss tied to bankroll. */
-export function nodeMinimum(node, bankroll = 0, act = 1, stakes = 1) {
+export function nodeMinimum(node, bankroll = 0, act = 1, stakes = 1, bossShare = 0.1) {
   if (node.minimum) return node.minimum; // tutorial nodes set their own
-  if (node.type === 'boss') return Math.max(bossMinimum(act, stakes), Math.round((bankroll * 0.1) / 100) * 100);
+  if (node.type === 'boss') return Math.max(bossMinimum(act, stakes), Math.round((bankroll * bossShare) / 100) * 100);
   const base = rowMinimum(node.row, act, stakes) * (node.type === 'highroller' ? 3 : 1);
   return node.game === 'slots' ? Math.round(base * 0.25) : base;
 }
@@ -119,6 +119,8 @@ export const SESSION = {
 };
 /** Bosses play all eight rounds. */
 export const BOSS_SESSION = { minRounds: 8, rounds: 8, maxRounds: 10 };
+/** Stan's stake for the secret act, in table minimums (the table minimum is the house price / 250). */
+export const SECRET_STAKE = 20;
 /**
  * The pit shoe at regular blackjack tables: 4 decks cut at 85%, so the count swings
  * further and lasts longer than in a 6-deck shoe. Free Play keeps the 6-deck default.
@@ -183,11 +185,13 @@ export function compTier(action, minimum) {
 }
 
 /**
- * Is an item or drink in this player's pool? Open from the start, or opened by a feat in
- * `feats` (a Set of feat ids, or 'all'). Boss and build items have their own ways in.
+ * Is an item or drink in this player's pool? Open from the start, opened by a feat in
+ * `feats` (a Set of feat ids, or 'all'), or by the casino's corruption `stage` ('stage:N').
+ * Boss, build and Made items have their own ways in (Made items: only Gaetano's Booth).
  */
-export const isOpen = (def, feats = new Set()) => (def.unlock ?? 'start') === 'start'
-  || (def.unlock.startsWith('feat:') && (feats === 'all' || feats.has(def.unlock.slice(5))));
+export const isOpen = (def, feats = new Set(), stage = 0) => (def.unlock ?? 'start') === 'start'
+  || (def.unlock.startsWith('feat:') && (feats === 'all' || feats.has(def.unlock.slice(5))))
+  || (def.unlock.startsWith('stage:') && def.rarity !== 'made' && (feats === 'all' || stage >= Number(def.unlock.slice(6))));
 /** The first-boot pool: what a new profile can find. */
 export const FIRST_BOOT = (def) => isOpen(def);
 
@@ -272,7 +276,7 @@ export const bossCharms = (boss = 'sal') => ITEMS.filter((it) => it.unlock === `
 
 // ---------- Shops ----------
 
-const CHARM_PRICE = { common: 600, uncommon: 1200, rare: 2500, legendary: 6000 };
+const CHARM_PRICE = { common: 600, uncommon: 1200, rare: 2500, legendary: 6000, made: 8000 };
 const RIG_PRICE = { common: 400, uncommon: 900, rare: 2000, legendary: 5000 };
 export const ACT_PRICE_SCALE = 1.6;
 

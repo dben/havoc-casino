@@ -230,6 +230,17 @@ export const itemArt = {
   shooters_cut: smallDie(2, 3, 3) + tilt(box(12,13,18,11,mint)+text('$',ink,9,21,22),-12),
   wrong_way: smallDie(1, 3, 13, ink, cream) + path('M28 10H12M18 4L11 10 18 16','none',red,3.5),
   cold_dice: die(1, 6, 6, sky, ink) + path('M5 4L9 8M27 4L23 8M5 28L9 24M27 28L23 24','none',cream,2),
+  // Infernal items (stage 3): each has a flame on it.
+  sulfur_match: path('M8 28L22 10','none','#d9b26a',3) + disc(23,9,4,red) + path('M23 1Q29 6 25 9Q21 6 23 1',gold),
+  number_of_the_beast: wheel + disc(16,16,6,red) + text('6',cream,9,16,19.5),
+  brimstone_reel: slot + path('M4 30Q8 24 12 30Q16 24 20 30Q24 24 28 30',red),
+  devils_third: card('3') + path('M7 4L10 9M25 4L22 9','none',red,3),
+  hellfire_dice: smallDie(2, 3, 14, red, cream) + smallDie(2, 16, 14, red, cream) + path('M8 12Q10 2 16 8Q22 2 24 12',gold),
+  // Made items (stage 2): Gaetano's own collection, black and red.
+  family_ring: ring(gold, red) + path('M9 29H23','none',red,2),
+  blood_marker: box(5,4,22,24,cream) + path('M8 10H24M8 15H24M8 20H18','none',ink,1.3) + disc(22,23,4,red) + path('M22 27Q22 31 20 31','none',red,2),
+  handshake: path('M2 18L9 12L16 15L23 12L30 18L23 24H9Z','#e8b48a') + path('M16 15V22M9 12V20M23 12V20','none',ink,1.2) + gem(16,6,red),
+  signed_contract: box(6,2,20,28,cream) + path('M9 8H23M9 12H23M9 16H20','none',ink,1.2) + path('M9 25Q13 19 16 25T23 23','none',red,2),
 };
 
 export function itemIcon(id, color, size = 20) {

@@ -28,7 +28,7 @@ const TABS = [
 
 const ENDING_NAME = {
   scrammed: 'Scrammed', dawnWin: 'Home Again', dawnShort: 'Short at dawn', collected: 'Collected',
-  cutOff: 'Cut Off', busted: 'Busted', rope: 'Rope refused', short: 'Home short',
+  cutOff: 'Cut Off', busted: 'Busted', rope: 'Rope refused', short: 'Home short', restoration: 'Restoration',
 };
 
 let tab = 'charms';
@@ -43,6 +43,8 @@ function source(def) {
   if (u === 'boss:sal:clean') return 'Beat Sal without a Move to choose it.';
   if (u === 'introductions') return 'Gaetano\'s Introductions: the first High Roller table\'s legendary pick.';
   if (u.startsWith('build:')) return 'One of Gaetano\'s builds.';
+  if (u === 'stage:2' && def.rarity === 'made') return 'From Gaetano\'s own collection, at his Booth once the Havoc is Under New Management.';
+  if (u.startsWith('stage:')) return `Joins the pool once the Havoc reaches corruption stage ${u.slice(6)}.`;
   return 'In the pool. Not seen yet.';
 }
 

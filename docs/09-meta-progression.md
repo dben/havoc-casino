@@ -336,6 +336,12 @@ After winning tier 4, Terms layer on top of any tier. Each level adds a rule and
 | 14 | No Bar on row 10 (random node instead) |
 | 15 | Gaetano wants 10% of your winnings at dawn |
 
+**As built (M5).** The levels and their wording live in `src/content/terms.js`; each rule is read where it applies in `src/run/run.js` and `src/run/map.js`.
+- The shrine shows a Terms picker once the chosen character has won the Estate. You can pick any level up to one past the highest that character has won; the profile saves that as `termsWon` (the Terms stamp), per archetype.
+- Each level adds +10% Clout, shown as its own line on the ending card.
+- Level 3 never cuts the reward pick below one. Level 7 rolls a second, different harsh quirk at each High Roller. Level 10 leaves items that set their own blackjack pay (Natural Talent) alone. Level 11 scales the cabinet's pays by 0.97. Level 13 is a 1 in 4 roll on a separate RNG stream. Level 14 rolls the last row like any other row. Level 15 takes 10% of the night's gain over the starting bankroll, after markers are paid and before the house price is checked.
+- With Terms at 0 nothing in the seeded draws changes, so old seeds and the sims play the same.
+
 ## 7. Challenges
 
 Fixed-rule runs, Balatro-style. Each has a unique reward (usually a cosmetic or a special charm).
