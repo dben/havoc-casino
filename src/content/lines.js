@@ -191,6 +191,10 @@ export const LINES = {
       '"No house, but you\'re walking out on your own feet. That counts for something."',
       '"Sun\'s up. Go home, sleep, and stay away for a while."',
     ],
+    restoration: [
+      '"Thank you. I mean it. Now go home, and don\'t come back for a long, long time."',
+      '"He\'ll start again. He always does. But tonight the candles are mine."',
+    ],
     short: [
       '"I\'m glad you\'re going. Is there somebody you can call for a ride?"',
       '"Going home is the hardest bet in the building. You just won it."',
@@ -257,6 +261,99 @@ export const LINES = {
       '"These are on me. Mostly." The dealers behind him are all wearing his pinky ring.',
     ],
   },
+  // Stage 2, Under New Management: red and gold, candles in the sconces. Stan gets more direct.
+  stage2: {
+    shrine: [
+      '"Under new management," he says, tapping the brass plate by the door. It has his name on it now. "Come in, come in."',
+      'Every candle on the rack is already lit. "I lit one for you. I hope you don\'t mind. I had a feeling."',
+      '"They put candles in the sconces upstairs. My idea." He looks pleased. "It\'s warmer."',
+    ],
+    offer: [
+      '"Something from my own collection, if you like. Not for sale anywhere else."',
+      'He writes your name on the marker pad before you\'ve told him which one you want. "Choose. Take your time."',
+      '"Every dealer on this floor works for me now. Did I tell you? They\'ll take good care of you."',
+    ],
+    stan: {
+      greeting: [
+        '"Listen to me. Whatever he offered you, it isn\'t a gift. Sit down and drink some water."',
+        '"They changed the sign out front. New management. You know whose name is on it."',
+        '"The house always wins, and the house has a new owner. Go home while you can still walk out."',
+        '"I\'ll say it plain: if you\'re ahead, leave. If you\'re behind, leave anyway."',
+      ],
+    },
+    carmine: {
+      open: [
+        '"Hot in here, huh? Sit. Don\'t touch the desk."',
+        '"Mr. Gaetano owns the whole building now. Including this chair. Sit in it."',
+        'The room is too warm, and Carmine\'s shadow on the wall is a beat behind him. "Three cards. You know how it goes."',
+      ],
+    },
+  },
+  // Stage 3, Hot Streak: gold leaf and heat shimmer. Stan's tag slips to S.TANO.
+  stage3: {
+    shrine: [
+      'The plaster saint on the shrine has been painted over in gold leaf. Gaetano admires it. "Doesn\'t he look prosperous?"',
+      '"You look warm. Everyone looks warm lately." The air around him shimmers like a parking lot in July.',
+      'He\'s lighting the candles with his thumb now, and doesn\'t bother to hide it. "Come in. I saved you a seat."',
+    ],
+    offer: [
+      '"I found some things downstairs I think you\'ll like. Older stock."',
+      'His pinky ring is warm when he shakes your hand. Too warm. "Choose."',
+      '"Don\'t worry about the price. You never worry about the price. That\'s why I like you."',
+    ],
+    stan: {
+      greeting: [
+        '"Did you see the blackjack dealer\'s forehead? Don\'t look again. Sit down."',
+        'His tag has slipped. It reads S.TANO now, and he doesn\'t fix it. "Water. Drink it."',
+        '"He gets stronger every time somebody wins his way. I\'m asking you not to help him."',
+      ],
+    },
+  },
+  // Stage 4, The Lower Floors: flames behind the glass, red felt, smoking chips.
+  stage4: {
+    shrine: [
+      'The shrine\'s candles burn upside down. Gaetano doesn\'t seem to notice. "Lovely night. Hot, but lovely."',
+      '"Most of the old staff left. I brought in family." Something behind the glass doors moves like a flame.',
+      'For a moment his shadow has horns. Then it\'s just a man in a good suit. "Shall we?"',
+    ],
+    offer: [
+      '"These came up from the lower floors. Mind your fingers."',
+      'The marker pad smokes a little where he signs it. "Choose. Quickly, before it catches."',
+      '"You keep coming back. I keep the light on."',
+    ],
+    stan: {
+      greeting: [
+        '"It\'s nearly his now. Every win you take out that door is another brick for him."',
+        '"I keep this bar cool. It\'s the last cool place in the building. Sit as long as you need."',
+        '"Don\'t let him walk you to the door. Ever."',
+      ],
+    },
+    carmine: {
+      open: [
+        'The desk is on fire. Carmine rests his elbows on it anyway. "Three Card Brimstone. Same game. Hotter."',
+        'Carmine\'s eyes reflect a light that isn\'t in the room. "Sit, sit. The chair don\'t bite. I do."',
+        '"Mr. Gaetano says I can be myself down here now." He grins with too many teeth. "Deal."',
+      ],
+    },
+  },
+  // Stage 5, Hell Itself. Stan unfolds his tag.
+  stage5: {
+    shrine: [
+      'The shrine is a furnace. Gaetano stands in it, perfectly comfortable. "It\'s all mine now. Nearly. Come in."',
+      '"Every winner signed for me. Every one." He smiles. "Let\'s see what you sign tonight."',
+    ],
+    offer: [
+      '"Take anything you like. It all comes back to me in the end."',
+      '"I\'ve stopped pretending. It\'s more comfortable for both of us. Choose."',
+    ],
+    stan: {
+      greeting: [
+        'Stan has unfolded his name tag. It reads S. GAETANO. "I should have done this a long time ago. Sit down. We need to talk about dawn."',
+        '"The real one. Yes. Win your house tonight, and I\'ll stake you for the one game that matters."',
+        '"He took the casino one winner at a time. We can take it back the same way."',
+      ],
+    },
+  },
   luckyLady: {
     slots: [
       '"This little guy is my secret charm!"',
@@ -305,6 +402,10 @@ export const LINES = {
     dawnWin: [
       '"Beat him at his own table. Don\'t know why I came back."',
       '"Gaetano shook my hand at sunrise. My hand\'s been cold ever since."',
+    ],
+    restoration: [
+      '"I beat the devil at cards once. Nobody believes me. I don\'t blame them."',
+      '"There\'s a plaque at the shrine with my name on it. Go look. I\'ll wait."',
     ],
   },
 };

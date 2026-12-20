@@ -8,9 +8,11 @@ import { rouletteItems } from './roulette.js';
 import { slotsItems } from './slots.js';
 import { pokerItems } from './poker.js';
 import { crapsItems } from './craps.js';
+import { infernalItems } from './infernal.js';
+import { madeItems } from './made.js';
 import { createHookBus } from '../../core/hooks.js';
 
-export const ITEMS = [...charms, ...blackjackItems, ...rouletteItems, ...slotsItems, ...pokerItems, ...crapsItems, ...techniques, ...stakes];
+export const ITEMS = [...charms, ...blackjackItems, ...rouletteItems, ...slotsItems, ...pokerItems, ...crapsItems, ...infernalItems, ...madeItems, ...techniques, ...stakes];
 export const ITEM_BY_ID = Object.fromEntries(ITEMS.map((it) => [it.id, it]));
 
 export const FAMILY_LABEL = {

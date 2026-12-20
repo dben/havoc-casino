@@ -271,6 +271,24 @@
     "stage-4": "img/portraits/valentina-stage4.png",
     "stage-5": "img/portraits/valentina-stage5.png"
   },
+  "portrait.biglou": {
+    "default": "img/portraits/biglou-stage3.png",
+    "stage-3": "img/portraits/biglou-stage3.png",
+    "stage-4": "img/portraits/biglou-stage4.png",
+    "stage-5": "img/portraits/biglou-stage5.png"
+  },
+  "portrait.twins": {
+    "default": "img/portraits/twins-stage3.png",
+    "stage-3": "img/portraits/twins-stage3.png",
+    "stage-4": "img/portraits/twins-stage4.png",
+    "stage-5": "img/portraits/twins-stage5.png"
+  },
+  "portrait.mama": {
+    "default": "img/portraits/mama-stage3.png",
+    "stage-3": "img/portraits/mama-stage3.png",
+    "stage-4": "img/portraits/mama-stage4.png",
+    "stage-5": "img/portraits/mama-stage5.png"
+  },
   "portrait.frankie": { "default": "img/portraits/frankie.png" },
   "portrait.regular": { "default": "img/portraits/regular.png" },
   "portrait.exdealer": { "default": "img/portraits/exdealer.png" },

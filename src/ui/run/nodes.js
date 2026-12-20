@@ -12,6 +12,7 @@ import { RATINGS, drinkPrice, BAR, BOOTH, CAGE, VIG, TRIM_SYMBOLS, upgradable, G
 import { itemCard, ownedList, statusBlock, drinkRow, tutorialTip, talk } from './common.js';
 import { describe } from '../terms.js';
 import { sfx } from '../sound.js';
+import { stanTag } from '../../meta/profile.js';
 
 const actBg = (run) => asset(ACT_BG[run.state.run.act] ?? 'bg.lobby');
 
@@ -118,7 +119,7 @@ export function bar(run, ui) {
   return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.bar')})` } },
     h('div', { class: 'safe' },
       h('div', { class: 'abs col', style: { left: '12px', top: '12px', width: '170px', alignItems: 'center' } },
-        plaque({ portrait: 'portrait.stan', name: 'S.TAN', sub: 'Bartender' }),
+        plaque({ portrait: 'portrait.stan', name: stanTag(S.stage), sub: 'Bartender' }),
         h('div', { class: 'speech', style: { marginTop: '10px' } },
           describe(n.advice ?? talk(run, n.gift ? 'stan.gift' : 'stan.greeting'))),
         btn('Ask for advice', { class: 'wide', onclick: ui.do(() => run.advice()) })),
@@ -207,12 +208,28 @@ export function booth(run, ui) {
         h('div', { class: 'row', style: { flexWrap: 'wrap' } }, h('span', { class: 'label' }, 'Repay'),
           btn(money(1000), { disabled: S.markers <= 0 || S.bankroll <= 0, onclick: ui.do(() => run.repay(1000)) }),
           btn('All of it', { disabled: S.markers <= 0 || S.bankroll <= 0, onclick: ui.do(() => run.repay(S.markers)) })),
+        madeSection(run, ui),
         favorSection(run, ui),
         h('h3', {}, 'A word with security'),
         h('div', { class: 'small' }, describe(`Gaetano makes a call and your Heat goes to 0. ${money(clear)}.`)),
         h('div', { class: 'row' }, btn(`Clear Heat (${money(clear)})`, { disabled: S.run.heat <= 0 || clear > S.bankroll, onclick: ui.do(() => run.clearHeat()) })),
         h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Back to the floor', { onclick: ui.do(() => run.leaveNode()) }))),
       sidePanel(run, ui)));
+}
+
+/** From stage 2: one piece of Gaetano's own collection, free. The drawback is the price. */
+function madeSection(run, ui) {
+  const n = run.state.node;
+  if (!n.made) return null;
+  const def = ITEM_BY_ID[n.made];
+  return [
+    h('h3', {}, 'From his own collection'),
+    h('div', { class: 'row bevel-in paper', style: { padding: '3px 6px', gap: '6px' } },
+      itemIcon(def.id, RARITY_COLOR.made, 28),
+      h('div', { class: 'grow col' }, h('b', {}, def.name), h('span', { class: 'small' }, describe(def.text))),
+      n.madeTaken ? h('b', { class: 'small' }, 'Taken') : h('div', { style: { width: '120px' } },
+        takeItem(run, ui, def.id, 'Take it', (replace) => run.takeMade({ replace })))),
+  ];
 }
 
 /** Gaetano's Favors at the Booth: two on offer, one held at a time. */

@@ -66,9 +66,19 @@ The Havoc changes across runs. **Corruption** is a meta counter. Winners are wha
 
 **As built (M4).** The profile counts corruption (+6 a win; +1 a loss at house tier 2 and up, nothing for a Starter Home loss; the tutorial adds nothing). So the first change waits for the first winner. The look follows the stage, capped at Stage 1 until later stages are built; Options can preview stages 0, 1 and 5. Stage 1 adds the Renovations encounter and Gaetano's first tells in his shrine and Offer lines.
 
+**As built (M5): stages 2–5.** Every stage is now built; the look follows the profile's stage up to 5.
+- **Lines:** Gaetano's shrine and Offer lines, Stan's greeting and Carmine's opener have per-stage pools (`stage2`…`stage5` in `lines.js`). `talk()` reads the current stage's pool, falling back stage by stage to the plain one.
+- **Stage 2:** Made items (four Family-only charms with a real cost each) sell at the Booth, one a visit, $8,000 at the base price. New encounter *Under New Management*.
+- **Stage 3:** five infernal rig items (one per game, rare, +1 Heat whenever they trigger) join the pool. Stan's plaque reads S.TANO. New encounter *Horns*.
+- **Stage 4:** the Back Office game is Three Card Brimstone. Gaetano's true form flickers over his portrait at Sette e Mezzo. New encounter *Behind the Glass* (an infernal item for +10 Heat) and Carmine's scene *The Devil's Accountant*.
+- **Stage 5:** Stan's plaque reads S. GAETANO, and the secret ending is live.
+- **Left:** boss alt forms at stage 3: the alternate bosses in [Bosses](#bosses) (Big Lou, The Twins, Mama Gaetano) taking an act's boss seat some nights. Their portraits for stages 3–5 are in (`portrait.biglou`, `portrait.twins`, `portrait.mama`); their games are not built.
+
 ### Secret ending
 
 At stage 5, Stan unfolds his name tag. He stakes the sucker for one game against the impostor at his own table, for the Havoc itself. Winning restores the casino to Opening Night (with a small memorial plaque that stays), and corruption starts again from 0. Gaetano, being what he is, starts over.
+
+**As built (M5).** At stage 5, any night that ends with the house won (a Turn Back past Sal or a win at dawn) goes to *One More Game* first. Stan offers a stake of 20× the table minimum (the minimum is the house price ÷ 250, at least $100), not your money, for 8 hands of Sette e Mezzo against Gaetano, with no cheats. Finish ahead and the night ends as **Restoration**: corruption goes back to 0, and the sucker's name joins a plaque on the shrine (saved in the profile as `restorations`). Finish behind, or turn him down, and the night ends as it would have; your own winnings are safe either way. The tutorial never offers it.
 
 **For now** the loop is the payoff. **Later** the ending should get something unique (an epilogue, a permanent change to the shrine, a new mode) while still letting the devil corrupt everything again.
 

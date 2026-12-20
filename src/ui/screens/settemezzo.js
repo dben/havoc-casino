@@ -4,7 +4,7 @@ import { sfx } from '../sound.js';
 import { ITEM_BY_ID } from '../../content/items/index.js';
 import { playTableMotion } from '../tableMotion.js';
 import { h } from '../dom.js';
-import { asset } from '../../assets/assets.js';
+import { asset, getStage } from '../../assets/assets.js';
 import { cardSurface, courtPortrait, devilsAceEmblem } from '../cardArt.js';
 import { btn, plaque, cardBack, chipRack, chipStack, chipValues, statusPanel, heatBar, money, receiptLines, tableMessage } from '../widgets.js';
 import { legalActions, validBet, handValue, totalText, cardName, isWild, bustChance } from '../../games/settemezzo/engine.js';
@@ -90,6 +90,17 @@ function describe(s, events) {
   if (s.phase === 'play') parts.push(`You have ${tot(s.hand)}. ${Math.round(bustChance(s) * 100)}% to bust on a hit.`);
   if (s.phase === 'bet' && !events.some((e) => e.type === 'settle')) parts.push('Place your bet.');
   return { text: parts.join(' '), tone };
+}
+
+/**
+ * Stage 4, The Lower Floors (docs/10-gaetano-and-story.md): Gaetano's true form flickers at his
+ * table. His stage-5 portrait shows through for a moment every few seconds.
+ */
+function trueForm(plate) {
+  const img = plate.querySelector('.portrait img');
+  if (getStage() !== 4 || !img?.src.includes('gaetano')) return plate;
+  img.parentElement.append(h('img', { class: 'true-form', src: asset('portrait.gaetano', 5), alt: '' }));
+  return plate;
 }
 
 export default {
@@ -178,7 +189,7 @@ export default {
 
       return h('div', { class: 'abs bj-table sm-table', style: { left: '160px', top: 0, right: 0, bottom: 0 } },
         h('div', { class: 'abs', style: { right: '14px', top: '14px', transform: 'scale(0.75)', transformOrigin: 'top right' } },
-          plaque(fp.dealer() ?? { portrait: 'portrait.gaetano', name: 'Gaetano', sub: 'Banker' })),
+          trueForm(plaque(fp.dealer() ?? { portrait: 'portrait.gaetano', name: 'Gaetano', sub: 'Banker' }))),
         h('div', { class: 'abs', style: { left: '50%', width: '640px', marginLeft: '-320px', top: 0, bottom: 0 } },
           h('div', { class: 'sm-print' },
             h('div', { class: 'sm-title' }, 'SETTE E MEZZO'),

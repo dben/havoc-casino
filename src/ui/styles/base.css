@@ -430,6 +430,10 @@ button.hint { outline: 2px solid #f2c14e; outline-offset: -2px; background: #fff
 .cheat-label small.cheat-risk { display: block; font-size: 10px; line-height: 1; color: #a01010; }
 
 .portrait { display: block; position: relative; }
+/* Gaetano at stage 4: his true form shows through for a few frames. */
+.portrait .true-form { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; animation: true-form 7s steps(1) infinite; }
+@keyframes true-form { 0%, 61%, 63.5%, 64.5%, 100% { opacity: 0; } 62%, 64% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .portrait .true-form { animation: none; } }
 .portrait img, .expression svg { display: block; width: 100%; height: 100%; }
 .expression { position: absolute; inset: 0; pointer-events: none; }
 .eyelids, .radio-call { opacity: 0; }

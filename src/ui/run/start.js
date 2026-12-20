@@ -13,7 +13,8 @@ import { pickFrom } from '../../content/lines.js';
 import { FEAT_BY_ID, FEAT_CAP } from '../../content/feats.js';
 import { ITEM_BY_ID } from '../../content/items/index.js';
 import { DRINK_BY_ID } from '../../content/drinks.js';
-import { corruptionFor } from '../../meta/profile.js';
+import { corruptionFor, loadProfile, stanTag } from '../../meta/profile.js';
+import { TERMS } from '../../content/terms.js';
 
 const POCKETS = [0, '00', ...Array.from({ length: 36 }, (_, i) => i + 1)];
 const cap = (s) => `${s[0].toUpperCase()}${s.slice(1)}`;
@@ -54,12 +55,55 @@ export function shrine(run, ui) {
             h('b', {}, ho.name), money(ho.price),
             h('span', { class: 'grow' }),
             ho.unlocked ? (ho.stakes === 1 ? null : `Stakes ×${ho.stakes}`) : 'Locked'))),
+        termsRow(run, ui),
         h('div', { class: 'row small' }, h('span', { class: 'tag' }, 'Seed'), S.seed, h('span', { class: 'grow' }), '7:45 PM'),
         S.buildTest ? h('div', { class: 'row small', title: testNote }, h('span', { class: 'tag' }, 'TEST MODE'), 'Every build and archetype is open tonight. Unlocks are not saved.') : null,
         btn('Light a Candle', { class: 'wide', onclick: ui.do(() => run.lightCandle()) })),
+      memorial(),
       h('div', { class: 'abs col', style: { right: '16px', bottom: '16px', width: '250px', alignItems: 'flex-end' } },
         h('div', { class: 'speech' }, talk(run, 'gaetano.shrine')),
         plaque({ portrait: 'portrait.gaetano', name: 'Gaetano', sub: 'Already waiting' }))));
+}
+
+/** Gaetano's Terms picker: shown once this character has won the Estate. */
+function termsRow(run, ui) {
+  const c = run.termsChoice();
+  if (!c.open) return null;
+  const level = c.level;
+  const list = TERMS.filter((t) => t.level <= level);
+  return h('div', { class: 'col', style: { gap: '2px' } },
+    h('div', { class: 'row small' }, h('span', { class: 'label grow' }, describe(`Gaetano's Terms${c.won ? ` (won up to ${c.won})` : ''}`)),
+      h('select', { onchange: (e) => ui.do(() => run.setTerms(Number(e.target.value)))() },
+        Array.from({ length: c.max + 1 }, (_, i) => h('option', { value: String(i), selected: i === level }, i ? `Terms ${i}` : 'None')))),
+    level ? h('div', { class: 'small', title: list.map((t) => `${t.level}. ${t.name}: ${t.text}`).join('\n') },
+      describe(`${TERMS[level - 1].name}: ${TERMS[level - 1].text}${level > 1 ? ` Plus Terms ${level === 2 ? '1' : `1–${level - 1}`} (hover for the list).` : ''} Clout +${level * 10}%.`)) : null);
+}
+
+/** The memorial plaque the Restoration ending leaves on the shrine. It stays through every corruption. */
+function memorial() {
+  const names = loadProfile().restorations ?? [];
+  if (!names.length) return null;
+  return h('div', { class: 'abs memorial', style: { left: '410px', top: '12px', width: '210px' } },
+    h('div', { class: 'memorial-title' }, 'The Havoc was won back by'),
+    names.slice(-4).map((r) => h('div', {}, r.name)),
+    names.length > 4 ? h('div', { class: 'small' }, `and ${names.length - 4} more`) : null);
+}
+
+/** Stage 5: Stan, tag unfolded, offers to stake one game against Gaetano for the Havoc. */
+export function secret(run, ui) {
+  const S = run.state;
+  const won = S.secret?.ending === 'dawnWin' ? 'beat him at dawn' : 'walked past Sal';
+  return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.bar')})` } },
+    h('div', { class: 'safe' },
+      h('div', { class: 'abs col', style: { left: '16px', top: '16px', width: '200px', alignItems: 'center' } },
+        plaque({ portrait: 'portrait.stan', name: stanTag(S.stage), sub: 'San Gaetano' })),
+      h('div', { class: 'abs panel bevel-out col', style: { left: '236px', width: '420px', top: '30px' } },
+        h('h3', {}, 'One More Game'),
+        h('p', {}, `You ${won}. The house is yours. On your way out, Stan is waiting by the door with his apron off and his name tag unfolded.`),
+        h('p', { class: 'speech' }, '"I\'m the one they light the candles for. The real one. He\'s been wearing my name for a long time." He holds out a stack of chips. "My money, not yours. One game at his table, for the Havoc. Win, and it goes back to the way it was."'),
+        h('p', { class: 'small' }, describe(`Sette e Mezzo against Gaetano: 8 hands on Stan's stake, no cheating. Finish ahead to restore the Havoc to Opening Night: corruption goes back to 0, and a plaque on the shrine keeps your name. Win or lose, your night's winnings are safe.`)),
+        btn('Sit down at his table', { class: 'wide', onclick: ui.do(() => run.secretSit()) }),
+        btn('Go home with the house', { class: 'wide', onclick: ui.do(() => run.secretDecline()) }))));
 }
 
 // Which half of Gaetano's Offer is showing, and which build is highlighted. Kept per night (per state
@@ -316,6 +360,9 @@ const ENDINGS = {
   rope: { title: 'Rope Refused', bg: 'bg.highlimit', who: 'Gaetano', portrait: 'portrait.gaetano',
     story: (S, e) => `The bouncer at the rope into ${ACT_NAMES[e.act + 1] ?? 'the next room'} doesn't look at ${S.sucker.name} twice. ${money(e.bankroll)} doesn't get you past.`,
     line: 'gaetano.rope' },
+  restoration: { title: 'Restoration', bg: 'bg.exterior', who: 'San Gaetano', portrait: 'portrait.stan',
+    story: (S, e) => `${S.sucker.name} beat the impostor at his own table on Stan's money. By sunrise the red is gone from the carpet, the candles are just candles, and the Havoc is Opening Night again. There's a new brass plaque at the shrine with ${S.sucker.name}'s name on it. Gaetano will start over. He always does.`,
+    line: 'stan.restoration' },
   short: { title: 'Home Short', bg: 'bg.exterior', who: 'Stan', portrait: 'portrait.stan',
     story: (S, e) => `${S.sucker.name} goes home with ${money(e.bankroll)} and no trailer. At least there's no marker.`,
     line: 'stan.short' },
@@ -351,6 +398,10 @@ export function ending(run, ui, go) {
           e.markers ? stat('Markers', `−${money(e.markers)}`) : null,
           stat('Net worth', `${money(e.netWorth)} of ${money(e.house)}`),
           e.leftBehind ? stat('Left with the casino', money(e.leftBehind)) : null,
+          e.secret?.phase === 'done' && !e.secret.won ? stat('Stan\'s game', `Short against Gaetano (${money(e.secret.net)}). The Havoc stays his.`) : null,
+          e.id === 'restoration' ? stat('Corruption', 'Back to 0: Opening Night') : null,
+          e.terms ? stat('Gaetano\'s Terms', String(e.terms)) : null,
+          S.dawn?.cut ? stat('Gaetano\'s cut at dawn (Terms 15)', `−${money(S.dawn.cut)}`) : null,
           stat('Got as far as', S.tutorial ? (['scrammed', 'short', 'cutOff'].includes(e.id) ? 'The door' : `Row ${e.rows} of ${S.map?.rows ?? 6}`) : where),
           stat('Rounds played', String(S.stats.rounds)),
           stat('Total wagered', money(S.stats.wagered)),
@@ -369,7 +420,7 @@ export function ending(run, ui, go) {
           e.clout ? h('h3', {}, `Clout +${e.clout.total}`) : null,
           (e.clout?.lines ?? []).map((l) => stat(l.label, `+${l.amount}`)),
           e.respect ? stat('Gaetano\'s Respect', `${e.respect > 0 ? '+' : ''}${e.respect}`) : null,
-          S.tutorial || !corruptionFor(won, run.house().tier) ? null : stat('Corruption', `+${corruptionFor(won, run.house().tier)}`),
+          S.tutorial || e.id === 'restoration' || !corruptionFor(won, run.house().tier) ? null : stat('Corruption', `+${corruptionFor(won, run.house().tier)}`),
           stat('Seed', S.seed)),
         h('div', { class: 'row' }, h('span', { class: 'grow' }),
           btn('Title Screen', { onclick: () => go('title') }),

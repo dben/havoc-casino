@@ -37,3 +37,5 @@ The slot glass master is a 1254×1254 square. Export the three full-width strips
 ## Corruption artwork
 
 All environment backgrounds, slot glass designs, both deck backs and the eleven corrupting portraits have artwork for all six stages in the manifest. Edit the original or adjacent stage masters, preserving the room geometry and leaving live table rules, cards, wheels and betting zones to the game. The five human portraits (Stan, Frankie, the Regular, Ex-Dealer and Nonna) retain their original artwork and animation anchors. Portrait atlases use an alphabetical 4×4 grid, cropped to 256×256 indexed PNGs for the game. Individual portrait masters take precedence when present, including the tourist at stages 4 and 5. The intermediate stage artwork uses its own baked lighting.
+
+**Alternate bosses.** Big Lou, The Twins and Mama Gaetano (docs/10) only appear from stage 3, so they have stage 3–5 portraits only (`portrait.biglou`, `portrait.twins`, `portrait.mama`); below stage 3 the manifest's default is the stage-3 image. Codex made each stage-3 master, then edited it for stages 4 and 5. Prompts: `prompts/portrait-<id>-stage3.txt` to `-stage5.txt`.

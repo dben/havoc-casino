@@ -148,15 +148,15 @@ Registering a game adds it to the map's game weights and the collection. As buil
 | Feats | `feats.js` | A condition over run stats plus what it unlocks |
 | Black Book nodes | `black-book.js` | Branch, prerequisites, cost, effect (usually a flag other systems read) |
 | Challenges | `challenges.js` | A run setup override plus a reward |
-| Terms | `terms.js` | Ordered list; each is a rule hook |
+| Terms | `content/terms.js` | Ordered list with wording; each rule is read where it applies through `terms(n)` in `run.js` (and map options for 7 and 14) |
 | House tiers | `tiers.js` | Target, acts, stake multiplier |
 
 ### Corruption stages
 
 - **Art:** an asset manifest variant per stage. Missing variants fall back to the earlier stage, so a stage can ship with only a few new images.
 - **Theme:** one CSS theme file per stage.
-- **Content:** entries with `unlock: { corruption: N }` join the pool at that stage.
-- **Text:** per-stage text variants on any entry.
+- **Content:** items with `unlock: 'stage:N'` and encounters with `stage: N` join the pool at that stage.
+- **Text:** per-stage line pools (`stageN` in `lines.js`); `talk()` falls back stage by stage to the plain pool.
 
 ## Expansion backlog
 
