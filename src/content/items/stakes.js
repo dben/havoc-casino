@@ -14,6 +14,7 @@
 // Once-per-round money is paid on the first winning hand, so a split can't double it.
 
 import { addFlat, addMult, timesMult } from '../../core/payout.js';
+import { formatMoney } from '../../core/money.js';
 import { compAction } from '../../games/roulette/engine.js';
 
 const sum = (xs, f) => xs.reduce((a, x) => a + f(x), 0);
@@ -85,6 +86,7 @@ export const stakes = [
     rarity: 'common',
     tags: ['any'],
     unlock: 'build:martyr',
+    status: ({ state }) => (state?.bank ? `+${formatMoney(state.bank)} · bet over ${formatMoney(state.bar ?? 0)}` : null),
     // The bank is a share of real losses, so losing small on purpose banks little,
     // and it can never pay back more than was lost. It clears when you sit down.
     // Drawback: you have to chase it. `bar` is the stake of the last losing round that
@@ -125,6 +127,7 @@ export const stakes = [
     rarity: 'uncommon',
     tags: ['any', 'streak'],
     unlock: 'build:martyr',
+    status: ({ state }) => (state?.down ? `≤${formatMoney(Math.floor(state.down / 2))}` : null),
     // `down` is net money lost since the last winning round. It must cover twice what
     // this round stakes (hedges counted in full), so a small loss can't arm a big bet.
     // Grudge's +$ lands before Mult, so Last Laugh multiplies it too.

@@ -4,7 +4,6 @@
 //
 //   when:  what it does and when it fires
 //   cost:  what Gaetano wants, and when
-//   pocket: true if you choose a number when you take it
 
 export const FAVORS = [
   {
@@ -23,9 +22,9 @@ export const FAVORS = [
     cost: 'Gaetano takes 10% of that table\'s winnings, rounded up.',
   },
   {
-    id: 'the_fix', name: 'The Fix', pocket: true,
-    when: 'Your next roulette spin lands on the number you choose.',
-    cost: 'At the next Velvet Rope or dawn, Carmine takes a random charm.',
+    id: 'the_fix', name: 'The Fix',
+    when: 'One use. Name a number at any roulette table except a boss\'s, and that spin lands on it. The spin wins up to 5× the table minimum. Expires at the next Velvet Rope.',
+    cost: 'If you use it, Carmine takes a random charm at the next Velvet Rope or dawn.',
   },
 ];
 
@@ -33,3 +32,5 @@ export const FAVOR_BY_ID = Object.fromEntries(FAVORS.map((f) => [f.id, f]));
 /** Friendly Dealer's line: ahead by more than this many minimums costs Respect. */
 export const FRIENDLY_LIMIT = 10;
 export const LUCKY_CUT = 0.1;
+/** The most a fixed spin can win, in table minimums, after every item and bet. */
+export const FIX_CAP = 5;

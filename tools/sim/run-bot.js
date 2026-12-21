@@ -175,6 +175,24 @@ export const RUN_STYLES = {
   cheater: { bot: 'expert', share: 0.05, scram: 1, careful: true, heatBudget: 99, maxCatch: 1, spreadUnit: 0.02, maxUnits: 8 },
 };
 
+/**
+ * Favors the careful bots take at a Booth, best first. `opts.favors` overrides the list,
+ * so a run with [] measures what they're worth.
+ */
+export const FAVOR_PICKS = ['the_fix', 'pit_boss', 'friendly_dealer', 'lucky_table'];
+
+/** The Favor to take here, or null. The Pit Boss is only worth his errand with Heat to clear. */
+function favorPick(s, wanted) {
+  if (s.favor || s.node.favorTaken) return null;
+  return wanted.find((id) => s.node.favors?.includes(id) && (id !== 'pit_boss' || s.run.heat >= 30)) ?? null;
+}
+
+/** With The Fix in hand: enough on one number to reach the limit. A straight-up pays 35 to 1, so the minimum does it. */
+function fixSpin(s) {
+  if (s.bankroll < s.minimum) return null;
+  return { type: 'spin', fix: 17, bets: [{ id: 'straight:17', amount: s.minimum }] };
+}
+
 /** A craps bot's base bet: line plus full Odds near `share` of the bankroll, in table minimums. */
 function crapsUnit(s, share) {
   if (!share) return s.minimum;
@@ -214,7 +232,7 @@ function sized(game, s, action, share, st = {}) {
  * @param {string} seed
  * @param {object} opts { style, house, trace }
  */
-export function playRun(seed, { style = 'skilled', house = 'starter', trace = false, build = null, skipRewards = false, tutorial = false, unlockAll = false } = {}) {
+export function playRun(seed, { style = 'skilled', house = 'starter', trace = false, build = null, skipRewards = false, tutorial = false, unlockAll = false, favors = FAVOR_PICKS, give = [] } = {}) {
   const st = RUN_STYLES[style];
   // No storage: a first-boot profile, so only 'start' content is in the pools unless unlockAll.
   const run = createRun(null, { buildTest: !!build, unlockAll });
@@ -234,6 +252,7 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
     opening();
   }
 
+  for (const id of give) if (!run.slotClash(id)) S().items.push({ id, state: {}, up: 0 });
   let steps = 0;
   // Decisions per game: settled rounds, plus table clicks that aren't rounds (cheats, keep, collect).
   const byGame = {};
@@ -265,7 +284,9 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
               const shoe = pit == null ? 0 : pit >= 1 ? 1 : pit <= -1 ? -2 : 0;
               // A tiered table (harsh quirk, picks a tier up) is worth it with a deep bankroll.
               const tiered = isTierUp(n) && deep;
-              return (harsh && !tiered ? 1 : 4) + shoe + (n.type === 'highroller' ? (deep ? 1 : -3) : 0);
+              // The Fix needs a roulette table, and pays by its minimum.
+              const fixed = s.favor?.id === 'the_fix' && s.favor.stage === 'held' && n.game === 'roulette' ? 3 : 0;
+              return (harsh && !tiered ? 1 : 4) + shoe + fixed + (n.type === 'highroller' ? (deep ? 1 : -3) : 0);
             }
             return 2;
           };
@@ -288,7 +309,7 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
         }
         const engine = ENGINES[ses.game];
         const legal = engine.legalActions(ses);
-        const action = (build && st.careful && buildMove(ses, legal)) || tableAction(run, ses, legal, stream, st);
+        const action = (run.ctl.fixReady() && fixSpin(ses)) || (build && st.careful && buildMove(ses, legal)) || tableAction(run, ses, legal, stream, st);
         const r = run.ctl.act(ses.game, action);
         decisions[ses.game] = (decisions[ses.game] ?? 0) + 1;
         for (const e of r.events) if (e.type === 'settle' || e.type === 'spin') byGame[ses.game] = (byGame[ses.game] ?? 0) + 1;
@@ -359,6 +380,8 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
       case 'booth': {
         if (s.markers && s.bankroll > s.markers * 3) run.repay(s.markers);
         if (s.run.heat >= 60 && s.bankroll > 5000) run.clearHeat();
+        const favor = st.careful && favorPick(s, favors);
+        if (favor) run.takeFavor(favor);
         run.leaveNode();
         break;
       }

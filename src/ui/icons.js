@@ -214,6 +214,17 @@ export const itemArt = {
   all_in: [[24,red],[19,gold],[14,violet],[9,mint],[4,red]].map(([y,c])=>box(2,y,20,5,c,2.5)+
     path(`M5 ${y+2.5}H7M11 ${y+2.5}H13M17 ${y+2.5}H19`,'none',cream,1.6)).join('')+
     path('M23 16H30M26 12L30 16 26 20','none',gold,3),
+  // Over the night: a folded map with a pin, a growing snowball, a stuffed suitcase, a mask, an ice swan.
+  souvenir_map: path('M3 7L12 4 21 8 29 5V25L21 28 12 24 3 27Z',cream)+path('M12 4V24M21 8V28','none',ink,1.2)+
+    path('M6 20Q11 12 17 18','none',red,2)+path('M24 21Q18 14 20 11A4.5 4.5 0 0 1 28 11Q30 14 24 21Z',red)+disc(24,12.5,1.6,cream,'none'),
+  snowball: disc(7,8,3.5,cream)+disc(19,19,11,cream)+path('M12 12Q17 9 23 12M11 22Q13 27 18 27','none',sky,2.2)+
+    path('M1 14Q5 17 7 23','none',silver,2)+path('M9 11L11 13','none',silver,2),
+  carry_on: path('M12 8V3H20V8','none',ink,2.5)+box(3,8,26,20,copper,3)+box(8,8,3,20,gold,0)+box(21,8,3,20,gold,0)+
+    smallDie(3,10,13,cream,red),
+  understudy: path('M3 6Q10 9 17 6Q18 20 10 23Q2 20 3 6Z',cream)+path('M6 12H8M12 12H14M7 17Q10 19 13 17','none',ink,1.5)+
+    path('M15 11Q22 14 29 11Q30 25 22 28Q14 25 15 11Z',violet)+path('M18 17H20M24 17H26M19 23Q22 20 25 23','none',ink,1.5),
+  ice_swan: path('M7 24Q3 14 11 15Q15 16 13 10Q11 4 17 4Q23 5 20 12Q18 17 27 13Q30 24 20 25Z',sky)+path('M11 6L7 8 12 9Z',gold)+
+    path('M17 20Q22 21 25 17','none',cream,2)+path('M2 29Q9 26 16 29T30 29','none',silver,2.5)+disc(16,7,1,ink,'none'),
   // Craps: dice with a twist each.
   shaved_die: tilt(die(6, 6, 6, cream, red), -10) + path('M24 4L29 9','none',silver,3) + path('M22 6L27 11','none',silver,1.2),
   matched_pair: smallDie(3, 2, 10, cream, red) + smallDie(3, 17, 5, cream, red) + path('M9 26Q16 31 23 20','none',gold,2),

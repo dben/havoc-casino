@@ -238,8 +238,6 @@ function favorSection(run, ui) {
   const n = S.node;
   if (!n.favors?.length) return null;
   const held = S.favor ? FAVOR_BY_ID[S.favor.id] : null;
-  let pocket = 17;
-  const pockets = [0, '00', ...Array.from({ length: 36 }, (_, i) => i + 1)];
   return [
     h('h3', {}, 'A favor'),
     held ? h('div', { class: 'small' }, `You hold ${held.name}. One at a time.`) : null,
@@ -247,9 +245,7 @@ function favorSection(run, ui) {
       const f = FAVOR_BY_ID[id];
       return h('div', { class: 'bevel-in paper col', style: { padding: '3px 6px', gap: '2px' } },
         h('div', { class: 'row' }, h('b', { class: 'grow' }, f.name),
-          f.pocket ? h('select', { onchange: (e) => { pocket = e.target.value; } },
-            pockets.map((p) => h('option', { value: String(p), selected: String(p) === String(pocket) }, String(p)))) : null,
-          btn('Take it', { class: 'tiny', disabled: !!S.favor || n.favorTaken, onclick: ui.do(() => run.takeFavor(id, pocket), true) })),
+          btn('Take it', { class: 'tiny', disabled: !!S.favor || n.favorTaken, onclick: ui.do(() => run.takeFavor(id), true) })),
         h('div', { class: 'small' }, describe(f.when)),
         h('div', { class: 'small', style: { color: '#a01010' } }, describe(`He'll want: ${f.cost}`)));
     }),

@@ -2,7 +2,7 @@
 import { itemIcon } from '../icons.js';
 import { h } from '../dom.js';
 import { btn, heatBar, money, RARITY_COLOR } from '../widgets.js';
-import { ITEM_BY_ID, FAMILY_LABEL, pokerLine } from '../../content/items/index.js';
+import { ITEM_BY_ID, FAMILY_LABEL, pokerLine, itemStatus } from '../../content/items/index.js';
 import { DRINK_BY_ID } from '../../content/drinks.js';
 import { QUIRK_BY_ID } from '../../content/quirks.js';
 import { BOUNTY_BY_ID, BOUNTY_PAY } from '../../content/bounties.js';
@@ -119,11 +119,12 @@ export function itemCard(id, { params, extra, width = '170px' } = {}) {
 export function ownedList(run, { onpick, pickLabel, filter } = {}) {
   const items = run.state.items.map((e, i) => ({ e, i, def: ITEM_BY_ID[e.id] })).filter((x) => x.def && (!filter || filter(x.e)));
   if (!items.length) return h('div', { class: 'small' }, 'None yet.');
+  const status = (e) => itemStatus(e, run.state.items);
   return h('div', { class: 'col', style: { gap: '2px' } },
     items.map(({ e, i, def }) => h('div', { class: 'item-row row', title: `${FAMILY_LABEL[def.family] ?? ''}: ${def.text}` },
       itemIcon(def.id, RARITY_COLOR[def.rarity]),
       h('span', { class: 'grow' }, def.name, e.up ? ` +${e.up}` : '', e.params?.level > 1 ? ` (level ${e.params.level})` : '',
-        e.params?.pocket !== undefined ? ` · ${e.params.pocket}` : ''),
+        e.params?.pocket !== undefined ? ` · ${e.params.pocket}` : '', status(e) ? ` · ${status(e)}` : ''),
       onpick ? btn(pickLabel, { class: 'tiny', onclick: () => onpick(i) }) : null)));
 }
 
@@ -158,7 +159,7 @@ export function statusBlock(run) {
     h('div', { class: 'row' }, h('span', { class: 'label grow' }, `Heat ${S.run.heat}`), h('span', { class: 'small' }, hs.name)),
     heatBar(S.run.heat),
     S.favor ? h('div', { class: 'small', title: FAVOR_BY_ID[S.favor.id].cost },
-      h('b', {}, 'Favor: '), FAVOR_BY_ID[S.favor.id].name, S.favor.pocket !== undefined ? ` (${S.favor.pocket})` : '', S.favor.stage === 'owed' ? ' · owed' : '') : null);
+      h('b', {}, 'Favor: '), FAVOR_BY_ID[S.favor.id].name, S.favor.stage === 'owed' ? ' · owed' : S.favor.id === 'the_fix' ? ' · until the rope' : '') : null);
 }
 
 /** The drinks you hold, with Use buttons. */

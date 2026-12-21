@@ -69,7 +69,8 @@ export default {
     let s = null;
     let placed = []; // [{ id, amount, chip? }] in the order placed, for Undo
     let value = 0; // selected chip value
-    let armed = null; // special chip waiting for a bet
+    let armed = null; // special chip waiting for a bet, or 'fix' waiting for a number
+    let fix = null; // the number The Fix will land on
     let msg = null;
     let dialog = null;
     let landed = null;
@@ -124,6 +125,15 @@ export default {
       const current = bets().find((b) => b.id === id);
       const limit = betLimit(s, BET_BY_ID[id]);
       const room = Math.min(limit - (current?.amount ?? 0), s.bankroll - total());
+      if (armed === 'fix') {
+        const bet = BET_BY_ID[id];
+        if (bet.kind !== 'straight') { msg = { text: 'Click a single number for The Fix.' }; draw(); return; }
+        fix = bet.numbers[0];
+        armed = null;
+        msg = { text: `The Fix is on ${pocketLabel(fix)}. This spin wins up to ${money(fp.fixReady().cap)}. Place your bets.` };
+        draw();
+        return;
+      }
       if (armed) {
         if (current?.chip) { msg = { text: 'That bet already has a special chip.' }; draw(); return; }
         if (chipsUsed(armed) >= (s.charges[armed] ?? 0)) { msg = { text: `No ${CHIP_NAMES[armed]} Chips left this session.` }; armed = null; draw(); return; }
@@ -173,8 +183,14 @@ export default {
         draw();
         return;
       }
+      if (fix !== null && !layout.some((b) => BET_BY_ID[b.id].numbers.includes(fix))) {
+        msg = { text: `Put a bet on ${fix} first, or call off The Fix.` };
+        draw();
+        return;
+      }
       const bankroll = s.bankroll;
-      const r = fp.act(GAME, { type: 'spin', bets: layout, review: fp.canCheat?.('bump') && !s.bumped });
+      const r = fp.act(GAME, { type: 'spin', bets: layout, review: fp.canCheat?.('bump') && !s.bumped, ...(fix !== null ? { fix } : {}) });
+      fix = null;
       // With a Bump available the ball stops first and waits for Keep or Bump.
       const pocket = s.phase === 'review' ? s.pendingSpin.pocket : r.events.find((x) => x.type === 'spin').pocket;
       await playTableMotion(root, () => spinWheel(root, s.wheel, pocket));
@@ -271,6 +287,7 @@ export default {
       }
       const hers = fp.dealer()?.state?.pocket;
       if (hers !== undefined) mark(hers, 'VAL');
+      if (fix !== null) mark(fix, 'FIX');
       for (const b of bets()) if (BET_BY_ID[b.id].kind === 'sector') for (const p of BET_BY_ID[b.id].numbers) mark(p, 'S');
       const nb = neighborsPick(owned);
       if (nb) {
@@ -336,6 +353,7 @@ export default {
         if (changed.length > 3) lines.push(`+${changed.length - 3} more pockets`);
         if (!changed.length) lines.push(`Every pocket ${(base * 100).toFixed(2)}%`);
         else lines.push(`Others ${((Math.min(...w) / tot) * 100).toFixed(2)}%`);
+        if (fix !== null) lines.splice(0, lines.length, `The Fix: ${fix} · wins up to ${money(fp.fixReady().cap)}`);
         if (s.rules.laPartage) lines.push('La Partage');
         const hers = fp.dealer()?.state?.pocket;
         if (hers !== undefined) lines.push(`Valentina's number: ${hers}. It pays nothing.`);
@@ -413,9 +431,19 @@ export default {
               disabled: n - chipsUsed(c) <= 0,
               title: `Click, then click a bet to put a ${CHIP_NAMES[c]} Chip on it`,
               onclick: () => { armed = armed === c ? null : c; draw(); },
-            }))) : null,
+            })),
+            fp.fixReady?.() ? btn(fix === null ? 'The Fix' : `Call off ${fix}`, {
+              class: armed === 'fix' || fix !== null ? 'armed' : '',
+              title: `Click, then click a number: this spin lands on it. One use, wins up to ${money(fp.fixReady().cap)}. Carmine takes a charm later.`,
+              onclick: () => {
+                armed = armed === 'fix' || fix !== null ? null : 'fix';
+                fix = null;
+                msg = armed ? { text: 'The Fix: click the number this spin should land on.' } : null;
+                draw();
+              },
+            }) : null) : null,
           s ? h('div', { class: 'abs small', style: { left: 0, right: 0, top: '558px', textAlign: 'center', color: '#fff', textShadow: '1px 1px 0 #000' } },
-            `Straight-up limit ${money(betLimit(s, BET_BY_ID['straight:1']))} · sector ${money(betLimit(s, BET_BY_ID['sector:0']))} · outside bets ${money(s.minimum)}–${money(s.maximum)}${armed ? ` · placing a ${CHIP_NAMES[armed]} Chip` : ''}`) : null));
+            `Straight-up limit ${money(betLimit(s, BET_BY_ID['straight:1']))} · sector ${money(betLimit(s, BET_BY_ID['sector:0']))} · outside bets ${money(s.minimum)}–${money(s.maximum)}${CHIP_NAMES[armed] ? ` · placing a ${CHIP_NAMES[armed]} Chip` : ''}`) : null));
     }
 
     function panel() {

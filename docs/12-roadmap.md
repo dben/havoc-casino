@@ -142,7 +142,7 @@ Simplified or left out:
 - Free Play still offers every item.
 - The archetypes are the M3 three; their unlocks are unchanged.
 - Respect, stamps and keystones are counted or shown but don't spend yet.
-- Bots don't take Favors or buy Black Book nodes.
+- Bots don't buy Black Book nodes.
 
 ## M5 — Content expansion
 

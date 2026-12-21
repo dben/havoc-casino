@@ -72,11 +72,18 @@ The full target is 150+ charms (see [09](09-meta-progression.md)). The tables li
 | Silver Dollar | Rare | +1 reward option after every table |
 | Velvet Glove | Rare | Each winning round gets +$ equal to a third of the table minimum (Cheat, +1 Heat each time) |
 | The Big Score | Rare | ×1.5 Mult on bets of 20%+ of your bankroll |
+| Snowball | Uncommon | +0.05 Mult for the night on each round won with at least twice your last bet at that table, up to +1 |
+| Ice Swan | Uncommon | +1 Mult on every win. Loses 0.1 at each stop, then leaves its slot |
+| Souvenir Map | Rare | +0.1 Mult for each different game you finish a table ahead at tonight |
+| Carry-On | Rare | +0.1 Mult for each owned item that only works at other games, up to +0.5 |
+| Understudy | Rare | A second copy of your newest charm that works through hooks. Skips Cheat and Made charms and ones that change table rules |
 | The Rolex † | Rare | Once per act, move to a neighboring node on the same row instead of moving up |
 | Counterfeit Chips † | Rare | 10% of each bet is fake: if lost, you keep it (Cheat, +1 Heat per loss) |
 | Double or Nothing † | Rare | Every 5th win is doubled, every 5th loss is doubled |
 | Comp Card † | Common | Comp thresholds 20% lower |
 | Gaetano's Business Card † | Made | Markers have no vig. Gaetano expects a Favor later |
+
+**Charms that change over the night** live in `src/content/items/nightlong.js`. Their size is kept on the owned item, so it carries between tables, and the item lists show it (Souvenir Map · +0.2 Mult).
 
 ### Boss charms
 
@@ -221,16 +228,18 @@ Granted by Gaetano at the Booth or in Encounters. One held at a time. Each one s
 | Friendly Dealer | Next blackjack session: Peek is unlimited | −10 Respect if you win over $X |
 | Lucky Table | Choose the game and quirk of your next table node | 10% of that session's winnings |
 | Extension | Skip the next Velvet Rope check | +50% vig at dawn |
-| The Fix | One roulette spin lands on your chosen number | Lose a random charm at dawn |
+| The Fix | One roulette spin lands on your chosen number, for a limited win | Lose a random charm at the next rope or dawn |
 
-**As built (M4).** Each Booth visit offers two of four Favors (`src/content/favors.js`), free to take, one held at a time. The held Favor shows in the status block. Extension isn't built; bots don't take Favors.
+**As built (M4).** Each Booth visit offers two of four Favors (`src/content/favors.js`), free to take, one held at a time. The held Favor shows in the status block. Extension isn't built. The careful sim bots (Skilled, Bold, Expert) take Favors; Casual and Random don't.
 
 | Favor | Now | Later |
 |-------|-----|-------|
 | A Word with the Pit Boss | Heat to 0 | Next Encounter is his errand, and the bag can't go back. Never reach one: Respect −5 |
 | Friendly Dealer | Next blackjack table: Peek costs no Heat, can't get you caught | Finish that table over 10× the minimum ahead: Respect −10 |
 | Lucky Table | Next table: surrender and DAS at blackjack, La Partage at roulette, wins ×1.1 at slots, Jack-high qualifier at poker | Gaetano takes 10% of that table's winnings |
-| The Fix | Pick a number; your next spin lands on it | Next rope or dawn: Carmine takes a random charm |
+| The Fix | One use at a regular or High Roller roulette table: name a number and that spin lands on it. The spin wins up to 5× the table minimum | Next rope or dawn: Carmine takes a random charm. Unused, it expires at the rope and costs nothing |
+
+**The Fix's limit** (`FIX_CAP`) covers the whole spin after every bet and item. It pays by the table minimum, so a High Roller table is worth waiting for, and the rope is the deadline.
 
 ## Shops
 

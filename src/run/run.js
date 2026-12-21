@@ -27,7 +27,7 @@ import { saveProfile, loadProfile, tierWon, chooseArchetype, recordPaidPulls, re
 import { feats as FEATS, FEAT_BY_ID, FEAT_CAP } from '../content/feats.js';
 import { SCENE_BY_ID } from '../content/scenes.js';
 import { cloutFor, respectFor } from '../meta/clout.js';
-import { FAVORS, FAVOR_BY_ID, FRIENDLY_LIMIT, LUCKY_CUT } from '../content/favors.js';
+import { FAVORS, FAVOR_BY_ID, FRIENDLY_LIMIT, LUCKY_CUT, FIX_CAP } from '../content/favors.js';
 import { timesMult } from '../core/payout.js';
 import { generateMap, tutorialMap, isTable, isTierUp, bankOf } from './map.js';
 import * as inbetween from '../games/inbetween/engine.js';
@@ -605,6 +605,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     const node = c.node;
     const move = { decay: (terms(6) ? 1 : HEAT_DECAY) + (book('off_the_books') ? 1 : 0) };
     runBus().fire('run:move', { move, run: S.run });
+    S.items = S.items.filter((e) => !e.state?.gone); // the Ice Swan has melted
     S.run.heat = Math.max(0, S.run.heat - move.decay);
     S.clock = rowClock(node.row, actNo());
     S.run.row = node.row;
@@ -771,10 +772,10 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (game === 'blackjack' && S.node?.lucky) Object.assign(base.rules, { surrender: true, doubleAfterSplit: true });
     // Gaetano's Terms 10: 6 to 5 blackjacks (items like Natural Talent still set their own pay).
     if (game === 'blackjack' && terms(10)) base.rules.blackjackPays = 1.2;
-    if (game === 'roulette' && S.node?.lucky) base.rules.laPartage = true;
     // Regular blackjack tables let you stay on past the session's hands, one at a time.
     if (game === 'blackjack' && !isBoss && !S.tutorial) base.stayTo = caps.maxRounds;
     if (game === 'roulette') Object.assign(base, { rules: {}, chips: {} });
+    if (game === 'roulette' && S.node?.lucky) base.rules.laPartage = true;
     if (game === 'roulette' && regular && book('la_partage')) base.rules.laPartage = true;
     if (game === 'roulette' && regular && book('big_board')) base.rules.straightMaxShare = 0.03;
     if (game === 'roulette' && S.node?.croupier) Object.assign(base, { bias: S.node.croupier.bias, board: S.node.croupier.board });
@@ -839,11 +840,18 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (game === 'slots' && S.node?.lucky && !S.walkout) {
       hooks.register({ id: 'favor:lucky', name: 'Lucky Table', state: {}, hooks: { 'payout:xmult': ({ payout }) => timesMult(payout, 1.1, 'Lucky Table') } }, 'quirk');
     }
-    // The Fix: the next spin lands on Gaetano's number.
-    if (game === 'roulette' && S.favor?.id === 'the_fix' && S.favor.stage === 'held' && !S.walkout) {
-      const target = String(S.favor.pocket);
+    // The Fix: this spin lands on the number you named, and wins only so much.
+    const fix = game === 'roulette' && !S.walkout ? S.session?.fix : null;
+    if (fix) {
+      const target = String(fix.pocket);
       hooks.register({ id: 'favor:fix', name: 'The Fix', state: {}, hooks: {
         'roulette:weights': ({ weights, pockets }) => { pockets.forEach((p, i) => { weights[i] = String(p) === target ? 1e9 : 0; }); },
+        'roulette:net': ({ spin }) => {
+          if (spin.net <= fix.cap) return;
+          spin.net = fix.cap;
+          fix.capped = true;
+          log.push({ type: 'note', text: `held to ${formatMoney(fix.cap)}`, source: 'The Fix' });
+        },
       } }, 'quirk');
     }
     const loose = book('loose_2') ? 1.04 : book('loose_1') ? 1.02 : 0;
@@ -950,6 +958,27 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     };
   }
 
+  /** The Fix, if you can use it on the next spin here: { cap } is the most that spin can win. */
+  function fixReady() {
+    const s = S.session;
+    if (S.favor?.id !== 'the_fix' || S.favor.stage !== 'held') return null;
+    if (s?.game !== 'roulette' || s.phase !== 'bet' || !['table', 'highroller'].includes(S.node?.type)) return null;
+    return { cap: FIX_CAP * S.node.minimum };
+  }
+
+  /** Name the number a spin will land on. Checked before any money moves. */
+  function setFix(s, action) {
+    const ready = fixReady();
+    if (!ready) fail('You have no Fix to use here');
+    const { BET_BY_ID, validateBets } = ENGINES.roulette;
+    const pocket = BET_BY_ID[`straight:${action.fix}`]?.numbers[0];
+    if (pocket === undefined) fail('Pick a number');
+    const err = validateBets(s, action.bets);
+    if (err) fail(err);
+    if (!action.bets.some((b) => BET_BY_ID[b.id].numbers.includes(pocket))) fail(`Put a bet on ${pocket} first`);
+    s.fix = { pocket, cap: ready.cap };
+  }
+
   /** One table action. Returns { events, log, over, summary } like free play. */
   function act(game, action) {
     const s = S.session;
@@ -962,6 +991,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     const cost = cheatCost(action.type);
     const shownCost = cost && heatCost(action.type);
     if (cost && !canCheat(action.type)) fail('Too much Heat to cheat again');
+    if (action.type === 'spin' && action.fix != null) setFix(s, action);
     const caughtOdds = catchChance(action.type);
     // A Move or a cheat used here (Clean Hands at Sal's table).
     if (['peek', 'burn', 'sleight', 'kick', 'bump'].includes(action.type)) S.node.moved = true;
@@ -981,7 +1011,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
         log.push({ type: 'note', text: 'Someone saw that. Carmine wants a word after this round', source: 'Caught' });
       }
     }
-    recordCredits(S.node, log);
+    // A spin held to The Fix's limit pays the limit, so its items get no credit.
+    if (!s.fix?.capped) recordCredits(S.node, log);
     S.run.heat = heatBefore;
     for (const e of events) {
       if ((e.type === 'settle' || e.type === 'spin') && e.net >= BIG_WIN * S.node.minimum) {
@@ -1021,10 +1052,11 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     }
 
     if (events.some((e) => ['settle', 'spin', 'freeSpins'].includes(e.type))) featCheck('round', { game, events, action });
-    if (game === 'roulette' && S.favor?.id === 'the_fix' && S.favor.stage === 'held' && events.some((e) => e.type === 'spin' || e.type === 'land')) {
+    if (s.fix && S.favor?.stage === 'held') {
       S.favor.stage = 'owed';
-      log.push({ type: 'note', text: `${S.favor.pocket}, as promised. Carmine will want a charm`, source: 'The Fix' });
+      log.push({ type: 'note', text: `${s.fix.pocket}, as promised. Carmine will want a charm`, source: 'The Fix' });
     }
+    if (s.phase !== 'review') delete s.fix; // a ball waiting on Keep or Bump is still the fixed one
     if (S.node.bossState && events.some((e) => e.type === 'settle' || e.type === 'spin')) S.node.bossState = bossPick(S.node.bossState);
 
     const b = S.node.bounty;
@@ -1445,14 +1477,13 @@ export function createRun(storage = globalThis.localStorage ?? null, {
 
   // ---------- Favors ----------
 
-  /** Take one of the two Favors on offer at this Booth. `pocket` for The Fix. */
-  function takeFavor(id, pocket) {
+  /** Take one of the two Favors on offer at this Booth. */
+  function takeFavor(id) {
     if (S.screen !== 'booth' || !S.node.favors?.includes(id)) fail('Gaetano isn\'t offering that');
     if (S.favor) fail(`You still owe him for ${FAVOR_BY_ID[S.favor.id].name}`);
     if (S.node.favorTaken) fail('One favor a visit');
     const f = FAVOR_BY_ID[id];
-    if (f.pocket && ![0, '00', ...Array.from({ length: 36 }, (_, i) => i + 1)].some((p) => String(p) === String(pocket))) fail('Pick a number');
-    S.favor = { id, stage: 'held', ...(f.pocket ? { pocket: String(pocket) === '00' ? '00' : Number(pocket) } : {}) };
+    S.favor = { id, stage: 'held' };
     if (id === 'pit_boss') {
       S.run.heat = 0;
       S.favor.stage = 'owed';
@@ -1475,9 +1506,14 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     return ITEM_BY_ID[id].name;
   }
 
-  /** The Fix comes due at the next rope or dawn: Carmine takes a random charm. */
+  /** The Fix at the next rope or dawn: if you used it, Carmine takes a random charm. If not, it expires. */
   function collectFix() {
-    if (S.favor?.id !== 'the_fix' || S.favor.stage !== 'owed') return;
+    if (S.favor?.id !== 'the_fix') return;
+    if (S.favor.stage === 'held') {
+      S.favor = null;
+      S.notice = 'The Fix expired. You didn\'t use it, so Carmine takes nothing.';
+      return;
+    }
     const charms = S.items.filter((e) => ITEM_BY_ID[e.id]?.family === 'charm').map((e) => e.id);
     const taken = charms.length ? rng.stream('favor').pick(charms) : null;
     if (taken) removeItem(taken);
@@ -2091,7 +2127,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     table: (game) => tableLimits(game),
     owns,
     item: (id) => S.items.find((e) => e.id === id),
-    canCheat, heatCost, catchChance, tableProgress,
+    canCheat, heatCost, catchChance, tableProgress, fixReady,
     croupierTell: () => (book('croupiers_tell') && S.node?.croupier ? S.node.croupier.bias.pockets : null),
     /** A past sucker at the next machine, if one turned up here. */
     neighbor: () => S.node?.former ?? null,

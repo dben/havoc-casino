@@ -138,10 +138,8 @@ export function itemList(items, title = 'Items') {
   return h('div', { class: 'panel bevel-out col item-list' },
     h('h3', {}, title),
     items.length
-      ? items.map((it) => h('div', { class: 'item-row', title: `${FAMILY_LABEL[it.family] ?? ''}: ${it.text}${pokerLine(it) ? ' ' + pokerLine(it) : ''}` },
-        itemIcon(it.id, RARITY_COLOR[it.rarity], 18), h('span', {}, it.name,
-          it.id === 'grudge' && it.state?.bank ? ` +${formatMoney(it.state.bank)} · bet over ${formatMoney(it.state.bar ?? 0)}` :
-          it.id === 'last_laugh' && it.state?.down ? ' ≤' + formatMoney(Math.floor(it.state.down / 2)) : '')))
+      ? items.map((it) => h('div', { class: 'item-row', title: `${FAMILY_LABEL[it.family] ?? ''}: ${it.copies ? `Playing ${it.copies}. ${it.copiesText}` : it.text}${pokerLine(it) ? ' ' + pokerLine(it) : ''}` },
+        itemIcon(it.id, RARITY_COLOR[it.rarity], 18), h('span', {}, it.name, it.status?.(it) ? ` ${it.status(it)}` : '')))
       : h('div', { class: 'small' }, 'None.'));
 }
 

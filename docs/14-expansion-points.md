@@ -66,6 +66,14 @@ New games bring their own rig item file (Three Card Poker: `poker.js`; craps: `c
 - Each ability declares `charges`, `when` (before deal, mid-round, after result) and an `apply` handler.
 - The UI builds buttons from this data, so new abilities need no UI work beyond an icon.
 
+### Charms that change over the night
+
+- **File:** `items/nightlong.js`
+- Keep the count in `self.state`. It stays on the owned item all night, so only reset it in `session:start` if it should restart at each table.
+- `status(it)` returns a short label for the item lists, or null.
+- Set `self.state.gone = true` in `run:move` to remove the item (Ice Swan).
+- `self.elsewhere` is how many owned items don't work at this table's game.
+
 ### Drinks and Favors
 
 - **Files:** `drinks.js`, `favors.js`

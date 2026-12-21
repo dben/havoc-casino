@@ -363,6 +363,13 @@ function settleSpin(s, env, start, pocket) {
     s.bankroll += bonus;
     net += bonus;
   }
+  // A ceiling on the whole spin, after every bet and bonus (The Fix).
+  const spin = { net };
+  fire(env, 'roulette:net', { session: s, pocket, spin });
+  if (spin.net < net) {
+    s.bankroll -= net - spin.net;
+    net = spin.net;
+  }
   s.net += net;
   s.roundsPlayed++;
   s.history.push(pocket);

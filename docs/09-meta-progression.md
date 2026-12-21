@@ -143,7 +143,7 @@ Rules for feats:
 | Small Change | Get Collected | Nothing yet (Clout only) |
 
 - "Own 3 Cheat items" became "use three different cheats": only two items carry the Cheat tag so far.
-- The first-boot pool holds everything tagged `start`: 54 of 93 items, 5 of 8 drinks. Feat items, boss charms, build items and the legendary cards start locked.
+- The first-boot pool holds everything tagged `start`: 73 of 130 items, 5 of 8 drinks. Feat items, boss charms, build items and the legendary cards start locked.
 - From a fresh profile, bots now do 1.5–2.7 feats a night and keep 1.4–2.1 (no single feat above 35% of nights). Before the cap and the harder six it was 3–5, with the easy six firing on most first nights ([15](15-balance-report.md)).
 - Free Play still offers every item.
 
