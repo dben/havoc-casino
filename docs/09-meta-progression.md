@@ -247,6 +247,7 @@ Six branches, about 20–25 nodes each, 130 nodes total. Within a branch, nodes 
 - Nudge control from the start
 - Jackpot seed +50%
 - Remove a symbol at the start of each run
+- Three contacts here open slots every night ([02](02-run-structure.md#tonights-games)). The branch header counts them
 - Keystone: **The Repairman** — shows each cabinet's setting (Easy, Medium or Hard) at every slot bank ([18](18-slot-banks.md)). Was: choose your machine's twist
 
 #### The Hustle (general)

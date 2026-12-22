@@ -250,7 +250,7 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
   else {
     // `games` fixes the open games; a build's own game is always open, as a player would only take it then.
     const buildGame = build && ITEM_BY_ID[buildById(build).starter].game;
-    const open = games ?? (buildGame && buildGame !== 'any' ? rollGames(createRng(seed).stream('floor'), buildGame) : null);
+    const open = games ?? (buildGame && buildGame !== 'any' ? rollGames(createRng(seed).stream('floor'), [buildGame]) : null);
     run.start(seed, { house, games: open });
     run.lightCandle();
     opening();

@@ -26,10 +26,10 @@ export const GAME_BASE = { blackjack: 1, roulette: 1, slots: 1, poker: 0.75, cra
 /** Games open on one night (docs/02-run-structure.md, "Tonight's games"). */
 export const GAMES_PER_NIGHT = 3;
 
-/** Roll the night's open games, in GAMES order. `home` (an archetype's own game) is always one of them. */
-export function rollGames(stream, home = null) {
+/** Roll the night's open games, in GAMES order. `always` lists games that must be open: an archetype's own, or slots from the Black Book. */
+export function rollGames(stream, always = []) {
   const rolled = stream.shuffle(GAMES);
-  const open = [...new Set([...(home ? [home] : []), ...rolled])].slice(0, GAMES_PER_NIGHT);
+  const open = [...new Set([...always, ...rolled])].slice(0, GAMES_PER_NIGHT);
   return GAMES.filter((g) => open.includes(g));
 }
 

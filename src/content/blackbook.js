@@ -57,6 +57,11 @@ export const BOOK = [
   { id: 'old_friends', branch: 'hustle', tier: 'key', cost: 450, deed: 1, who: 'Old Friends', text: 'Start each night with a choice of 1 of 3 uncommon charms.' },
 ];
 
+/** Contacts from the Reels branch that keep slots open every night (docs/02-run-structure.md, "Tonight's games"). */
+export const REELS_FOR_SLOTS = 3;
+export const reelsContacts = (bought = []) => BOOK.filter((n) => n.branch === 'reels' && bought.includes(n.id)).length;
+export const slotsAlwaysOpen = (bought) => reelsContacts(bought) >= REELS_FOR_SLOTS;
+
 export const NODE_BY_ID = Object.fromEntries(BOOK.map((n) => [n.id, n]));
 
 /** Nodes any one of which must be bought before this one. Empty for tier 1. */

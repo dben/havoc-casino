@@ -231,12 +231,12 @@ Modeled on Slay the Spire's approach, with rules tuned for a casino.
 
 Three of the five table games are open each night. They're rolled when the candle is lit, stay the same for every act, and show on Gaetano's Offer screen before you choose.
 
-- All ten combinations are equally likely. The Ex-Dealer always has blackjack and Nonna Rosa always has slots.
+- All ten combinations are equally likely by default. The Ex-Dealer always has blackjack and Nonna Rosa always has slots.
 - Maps only hold tables for the open games. Bosses keep their own games, and the Offer screen names the ones playing a closed game.
 - Rewards, encounters, Favors and Gaetano's offers only give items that work at an open game, plus any-game charms. A build is unavailable when its game is closed.
 - Gift Shops stock one item per open game, plus one for the act's boss if his game is closed.
 - A boss playing a closed game pays in items for the open ones.
-- Black Book contacts for a closed game still help at that game's boss. Slot contacts wait for another night.
+- Black Book contacts for a closed game still help at that game's boss. No boss plays slots, so owning three contacts from the Reels branch opens slots every night, for any character.
 - The tutorial, and nights saved before this rule, have all five.
 
 Rolled from its own RNG stream (`floor`), in `rollGames()` (`src/run/map.js`).

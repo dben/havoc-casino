@@ -61,6 +61,24 @@ describe("rolling tonight's games", () => {
     }
   });
 
+  it('opens slots every night once the Black Book has three Reels contacts', () => {
+    const nights = (book, archetype = 'regular') => Array.from({ length: 60 }, (_, i) => {
+      const run = createRun(null);
+      run.start(`REELS-${i}`);
+      Object.assign(run.state, { book, archetype });
+      run.lightCandle();
+      return run.state.games;
+    });
+    const three = ['v_line', 'hold_button', 'lemon_squeezer'];
+    expect(nights(three.slice(0, 2)).every((g) => g.includes('slots'))).toBe(false);
+    expect(nights([...three.slice(0, 2), 'seed_1', 'la_partage']).every((g) => g.includes('slots'))).toBe(false);
+    const open = nights(three);
+    expect(open.every((g) => g.includes('slots') && g.length === GAMES_PER_NIGHT)).toBe(true);
+    for (const g of GAMES) expect(open.some((x) => x.includes(g))).toBe(true);
+    expect(nights(three, 'exdealer').every((g) => g.includes('slots') && g.includes('blackjack') && g.length === GAMES_PER_NIGHT)).toBe(true);
+    expect(nights(three, 'nonna').every((g) => g.length === GAMES_PER_NIGHT)).toBe(true);
+  });
+
   it('is the same for the same seed, and the tutorial and older saves keep every game', () => {
     expect(atOffer('SAME').state.games).toEqual(atOffer('SAME').state.games);
     const run = createRun(null);

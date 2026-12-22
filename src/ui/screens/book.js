@@ -3,7 +3,7 @@
 import { h } from '../dom.js';
 import { btn, modal } from '../widgets.js';
 import { asset } from '../../assets/assets.js';
-import { BOOK, BRANCHES, canBuy, needsFor, NODE_BY_ID } from '../../content/blackbook.js';
+import { BOOK, BRANCHES, canBuy, needsFor, NODE_BY_ID, REELS_FOR_SLOTS, reelsContacts, slotsAlwaysOpen } from '../../content/blackbook.js';
 import { loadProfile, buyNode } from '../../meta/profile.js';
 
 const TIER_LABEL = { 1: 'I', 2: 'II', 3: 'III', key: 'Keystone' };
@@ -52,7 +52,10 @@ export default {
         midNight ? h('div', { class: 'small' }, 'Contacts you add now help from your next night.') : null,
         h('div', { class: 'row book-branches grow' },
           BRANCHES.map((b) => h('div', { class: 'col book-branch' },
-            h('div', { class: 'label' }, b.name),
+            h('div', { class: 'row' },
+              h('span', { class: 'label grow' }, b.name),
+              b.id === 'reels' ? h('span', { class: 'small', title: `Own ${REELS_FOR_SLOTS} contacts here to open slots every night` },
+                slotsAlwaysOpen(p.book) ? 'Slots every night' : `Slots every night: ${reelsContacts(p.book)}/${REELS_FOR_SLOTS}`) : null),
             h('div', { class: 'col book-list' }, BOOK.filter((n) => n.branch === b.id).map(card))))),
         h('div', { class: 'row' },
           h('span', { class: 'small grow' }, 'Clout comes from every night: stops cleared, bosses beaten, peak bankroll, new feats, a win, and skipped rewards.'),

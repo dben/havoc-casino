@@ -29,6 +29,7 @@ import { SCENE_BY_ID } from '../content/scenes.js';
 import { cloutFor, respectFor } from '../meta/clout.js';
 import { FAVORS, FAVOR_BY_ID, FRIENDLY_LIMIT, LUCKY_CUT, FIX_CAP } from '../content/favors.js';
 import { timesMult } from '../core/payout.js';
+import { slotsAlwaysOpen } from '../content/blackbook.js';
 import { generateMap, tutorialMap, isTable, isTierUp, bankOf, rollGames, GAMES } from './map.js';
 import * as inbetween from '../games/inbetween/engine.js';
 import * as threecard from '../games/threecard/engine.js';
@@ -447,7 +448,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (S.screen !== 'shrine') fail('Not at the shrine');
     const a = archetype();
     if (!S.archetypeGranted) {
-      S.games ??= rollGames(rng.stream('floor'), a.home);
+      S.games ??= rollGames(rng.stream('floor'), [...(a.home ? [a.home] : []), ...(slotsAlwaysOpen(S.book) ? ['slots'] : [])]);
       // An offer for a closed game gives way to one that works tonight.
       const works = (id) => !OFFER_BY_ID[id].games || OFFER_BY_ID[id].games.some(plays);
       const spare = rng.stream('offer').shuffle(offers.map((o) => o.id)).filter((id) => works(id) && !S.offers.includes(id));
