@@ -4,6 +4,7 @@
 //
 //   when:  what it does and when it fires
 //   cost:  what Gaetano wants, and when
+//   game:  only offered on nights when this game is open
 
 export const FAVORS = [
   {
@@ -12,7 +13,7 @@ export const FAVORS = [
     cost: 'Your next encounter is his errand, and you can\'t hand the bag back. Skip it all night and Respect −5.',
   },
   {
-    id: 'friendly_dealer', name: 'Friendly Dealer',
+    id: 'friendly_dealer', game: 'blackjack', name: 'Friendly Dealer',
     when: 'At your next blackjack table, Peek costs no Heat and can\'t get you caught.',
     cost: 'Finish that table more than 10× the minimum ahead and Respect −10.',
   },
@@ -22,7 +23,7 @@ export const FAVORS = [
     cost: 'Gaetano takes 10% of that table\'s winnings, rounded up.',
   },
   {
-    id: 'the_fix', name: 'The Fix',
+    id: 'the_fix', game: 'roulette', name: 'The Fix',
     when: 'One use. Name a number at any roulette table except a boss\'s, and that spin lands on it. The spin wins up to 5× the table minimum. Expires at the next Velvet Rope.',
     cost: 'If you use it, Carmine takes a random charm at the next Velvet Rope or dawn.',
   },

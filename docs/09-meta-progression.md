@@ -165,8 +165,8 @@ The generated identity is flavor only. Gaetano and the encounters refer to the s
 | Character | Start | Rule twist | How to get |
 |-----------|-------|------------|------------|
 | The Regular | $10k, nothing else | — | Default |
-| The Ex-Dealer | Peek Move, Count Book | Starts with 15 Heat | Beat Sal at his Act 1 table |
-| Nonna Rosa | Nudge, V Line | No High Roller blackjack on her maps | 30 paid slot pulls total |
+| The Ex-Dealer | Peek Move, Count Book | Blackjack is always open. Starts with 15 Heat | Beat Sal at his Act 1 table |
+| Nonna Rosa | Nudge, V Line | Slots are always open. No High Roller blackjack on her maps | 30 paid slot pulls total |
 | The Physicist | 1 Magnet, wheel view | Roulette sessions 6 spins | Reach Magnet level 3 |
 | The Accountant | Odds Calculator, cheaper shops | Can't take markers | Scram feat (above) |
 | The Magician | Swap and Stack Moves, Velvet Gloves | Heat decays 1 per node (not 2) | Own 3 Cheat items at once |

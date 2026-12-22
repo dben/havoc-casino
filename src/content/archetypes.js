@@ -1,6 +1,6 @@
 // Sucker archetypes (docs/09-meta-progression.md). MVP ships these three.
 // `start` lists item ids granted once when the candle is lit; `startingHeat` sets
-// Heat then. `noHighRoller` lists games the map never makes High Roller tables for.
+// Heat then. `home` is the game that's always open on their nights. `noHighRoller` lists games the map never makes High Roller tables for.
 // Unlocks are read from the profile (src/meta/profile.js): see unlockProgress.
 
 export const SLOT_PULLS_FOR_NONNA = 30;
@@ -21,7 +21,8 @@ export const archetypes = [
     portrait: 'portrait.exdealer',
     bankroll: 10000,
     start: ['peek', 'count_book'],
-    twist: 'Starts with Peek and the Count Book. Starts at 15 Heat.',
+    home: 'blackjack',
+    twist: 'Starts with Peek and the Count Book. Blackjack is always open. Starts at 15 Heat.',
     startingHeat: 15,
     unlock: 'beat_sal',
     unlockText: 'Beat Sal at the Act 1 blackjack table',
@@ -32,7 +33,8 @@ export const archetypes = [
     portrait: 'portrait.nonna',
     bankroll: 10000,
     start: ['nudge', 'v_line'],
-    twist: 'Starts with Nudge and the V Line. No High Roller blackjack.',
+    home: 'slots',
+    twist: 'Starts with Nudge and the V Line. Slots are always open. No High Roller blackjack.',
     noHighRoller: ['blackjack'],
     unlock: 'slot_pulls',
     unlockText: `Make ${SLOT_PULLS_FOR_NONNA} paid slot pulls on your nights`,

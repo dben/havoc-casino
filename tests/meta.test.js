@@ -8,6 +8,7 @@ import { cloutFor } from '../src/meta/clout.js';
 import { createRun } from '../src/run/run.js';
 import { rollRewards, shopStock, isOpen } from '../src/run/economy.js';
 import { createRng } from '../src/core/rng.js';
+import { GAMES } from '../src/run/map.js';
 
 function storage() {
   const data = new Map();
@@ -16,7 +17,7 @@ function storage() {
 
 function onFloor(store, seed = 'META-1') {
   const run = createRun(store);
-  run.start(seed);
+  run.start(seed, { games: GAMES });
   run.lightCandle();
   run.takeOffer(run.state.offers.find((o) => o !== 'wheel_remembers') ?? run.state.offers[0]);
   run.toFloor();

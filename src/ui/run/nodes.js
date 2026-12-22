@@ -134,7 +134,7 @@ export function bar(run, ui) {
             tunable.map(({ e, i }) => h('option', { value: String(i), selected: i === tune }, ITEM_BY_ID[e.id].name)))
           : '+1 use on an item with limited uses, or +1 level on a Magnet.', BAR.tuneUp,
         btn('Buy', { class: 'tiny', disabled: n.tuned || !tunable.length, onclick: ui.do(() => run.tuneUp(tune)) })),
-        rowItem('Trim the reels', h('span', {}, 'Remove one ',
+        !run.plays('slots') ? null : rowItem('Trim the reels', h('span', {}, 'Remove one ',
           h('select', { onchange: (e) => { symbol = e.target.value; } }, TRIM_SYMBOLS.map((t) => h('option', { value: t, selected: t === symbol }, SYMBOL_NAME[t]))),
           ' from every reel tonight.'), BAR.trim,
         btn('Buy', { class: 'tiny', disabled: n.trimmed, onclick: ui.do(() => run.trim(symbol)) })),

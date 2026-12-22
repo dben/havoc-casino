@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { createRun } from '../src/run/run.js';
 import { loadProfile, saveProfile, recordNight } from '../src/meta/profile.js';
 import { TERMS, TERMS_MAX } from '../src/content/terms.js';
-import { generateMap } from '../src/run/map.js';
+import { generateMap, GAMES } from '../src/run/map.js';
 import { createRng } from '../src/core/rng.js';
 import { ropeFor, nodeMinimum } from '../src/run/economy.js';
 
@@ -22,7 +22,7 @@ function veteran(won = 0) {
 /** At the shrine with Terms `level`, then on the floor. */
 function night(level, seed = 'TERMS-1', store = veteran(TERMS_MAX - 1)) {
   const run = createRun(store);
-  run.start(seed);
+  run.start(seed, { games: GAMES });
   if (level) run.setTerms(level);
   run.lightCandle();
   run.takeOffer(run.state.offers.find((o) => o !== 'wheel_remembers') ?? run.state.offers[0]);

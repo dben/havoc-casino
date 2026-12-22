@@ -226,7 +226,7 @@ export const randomPocket = (stream) => stream.pick([0, '00', ...Array.from({ le
 /**
  * Roll a reward pick.
  * @param stream   rng.stream('rewards')
- * @param opts     { game, tier, minimum, owned: Set of ids, count?, tierBonus?, highRoller?, legendary?, open? }
+ * @param opts     { game (none: any game), tier, minimum, owned: Set of ids, count?, tierBonus?, highRoller?, legendary?, open?, usable? }  usable: limits the legendary to items that work tonight
  * @returns        options: { kind: 'item', id, params? } | { kind: 'cash', amount }, plus Skip in the UI
  */
 export function rollRewards(stream, opts) {
@@ -246,7 +246,7 @@ export function rollRewards(stream, opts) {
   const rarity = (min = 0) => RARITIES[Math.max(min, stream.weighted(odds))];
 
   // Introductions: a legendary from outside the pool (a boss charm, or the Devil's Ace).
-  if (opts.legendary) addItem(pickItem(stream, { rarity: 'legendary', exclude, open: INTRODUCTIONS }));
+  if (opts.legendary) addItem(pickItem(stream, { rarity: 'legendary', exclude, open: (d) => INTRODUCTIONS(d) && (opts.usable?.(d) ?? true) }));
   if (opts.highRoller) {
     addItem(pickItem(stream, { rarity: rarity(), family: 'charm', exclude, open }));
     while (out.length < count) {
@@ -290,7 +290,7 @@ export const REMOVE_PRICE = { base: 500, step: 250 };
 export const REROLL_PRICE = { base: 200, step: 100 };
 
 /** Gift Shop stock: 3 charms (+extra), one item per floor game, 2 drinks. `open`: the pool predicate. */
-export function shopStock(stream, owned, { rarityOdds = ODDS[1], extra = 0, open = FIRST_BOOT } = {}) {
+export function shopStock(stream, owned, { rarityOdds = ODDS[1], extra = 0, open = FIRST_BOOT, games = ['blackjack', 'roulette', 'slots', 'poker', 'craps'] } = {}) {
   const exclude = new Set(owned);
   const rarity = () => RARITIES[stream.weighted(rarityOdds)];
   const items = [];
@@ -298,7 +298,7 @@ export function shopStock(stream, owned, { rarityOdds = ODDS[1], extra = 0, open
     const id = pickItem(stream, { rarity: rarity(), family: 'charm', game: 'any', exclude, open });
     if (id) { exclude.add(id); items.push(id); }
   }
-  for (const game of ['blackjack', 'roulette', 'slots', 'poker', 'craps']) {
+  for (const game of games) {
     const id = pickItem(stream, { rarity: rarity(), game, exclude, open });
     if (id) { exclude.add(id); items.push(id); }
   }

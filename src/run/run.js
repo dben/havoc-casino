@@ -12,7 +12,7 @@
 import { createRng, restoreRng, makeSeedCode } from '../core/rng.js';
 import { createHookBus } from '../core/hooks.js';
 import { formatMoney } from '../core/money.js';
-import { ITEMS, ITEM_BY_ID, itemsFor, layerOf, busFor, mazzoCard } from '../content/items/index.js';
+import { ITEMS, ITEM_BY_ID, itemsFor, forGame, layerOf, busFor, mazzoCard } from '../content/items/index.js';
 import { quirkInstance } from '../content/quirks.js';
 import { BOUNTY_BY_ID, BOUNTY_PAY } from '../content/bounties.js';
 import { encounters, securitySweep, collection, ENCOUNTER_BY_ID } from '../content/encounters.js';
@@ -29,7 +29,7 @@ import { SCENE_BY_ID } from '../content/scenes.js';
 import { cloutFor, respectFor } from '../meta/clout.js';
 import { FAVORS, FAVOR_BY_ID, FRIENDLY_LIMIT, LUCKY_CUT, FIX_CAP } from '../content/favors.js';
 import { timesMult } from '../core/payout.js';
-import { generateMap, tutorialMap, isTable, isTierUp, bankOf } from './map.js';
+import { generateMap, tutorialMap, isTable, isTierUp, bankOf, rollGames, GAMES } from './map.js';
 import * as inbetween from '../games/inbetween/engine.js';
 import * as threecard from '../games/threecard/engine.js';
 import { bestMove as pokerMove } from '../games/threecard/policies.js';
@@ -52,7 +52,7 @@ export const DEAL_REACH = 2; // most he'll waive past your credit, in the act's 
 export const DEAL_HEAT = 40; // The Favor
 export const DEAL_CUT = 0.25; // The Partnership
 
-export function newRunState(seed, { house = 'starter', tutorial = false } = {}) {
+export function newRunState(seed, { house = 'starter', tutorial = false, games = null } = {}) {
   const rng = createRng(seed);
   const sucker = generateSucker(rng.stream('sucker'));
   return {
@@ -73,6 +73,8 @@ export function newRunState(seed, { house = 'starter', tutorial = false } = {}) 
     trims: {},
     offers: rng.stream('offer').shuffle(offers.map((o) => o.id)).slice(0, 3),
     offerResult: null,
+    // Games open tonight, rolled when the candle is lit (src/run/map.js). Null in the tutorial and older saves: all five.
+    games,
     map: null,
     at: null,
     done: [],
@@ -176,6 +178,16 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   };
   /** Is an item or drink in tonight's pool: open from the start, or opened by a feat on an earlier night. */
   const openPool = (def) => isOpen(def, unlockAll ? 'all' : new Set(S.known ?? []), S.stage ?? 0);
+  /** The games open tonight. */
+  const games = () => S.games ?? GAMES;
+  const plays = (game) => games().includes(game);
+  /** Can this item do anything at tonight's regular tables? */
+  const playsItem = (def) => def.game === 'any' || games().some((g) => forGame(def, g));
+  /** What rewards, encounters and offers draw from: tonight's pool, for the open games. */
+  const inPlay = (def) => openPool(def) && playsItem(def);
+  /** Can it help from act `from` on, counting the bosses? They play their own game even when it's closed. */
+  const helpsFrom = (def, from) => playsItem(def)
+    || Array.from({ length: Math.max(0, acts() - from + 1) }, (_, i) => bossFor(from + i, acts()).game).some((g) => forGame(def, g));
   const openDrinks = () => drinks.filter(openPool);
   /** Profile writes are off for build tests (and for the sim, which has no storage). */
   const keeps = () => !!storage && !S.buildTest;
@@ -304,7 +316,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       heat: addHeat,
       give: giveIfRoom,
       drink: giveDrink,
-      pick: ({ allowOwned, ...filter }) => pickItem(stream, { ...filter, open: openPool, exclude: allowOwned ? new Set() : owned() }),
+      pick: ({ allowOwned, ...filter }) => pickItem(stream, { ...filter, open: inPlay, exclude: allowOwned ? new Set() : owned() }),
+      plays,
       marker(n) { S.markers += n; },
       roll: () => stream.next(),
       cheats,
@@ -434,6 +447,11 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (S.screen !== 'shrine') fail('Not at the shrine');
     const a = archetype();
     if (!S.archetypeGranted) {
+      S.games ??= rollGames(rng.stream('floor'), a.home);
+      // An offer for a closed game gives way to one that works tonight.
+      const works = (id) => !OFFER_BY_ID[id].games || OFFER_BY_ID[id].games.some(plays);
+      const spare = rng.stream('offer').shuffle(offers.map((o) => o.id)).filter((id) => works(id) && !S.offers.includes(id));
+      S.offers = S.offers.map((id) => (works(id) ? id : spare.shift()));
       for (const id of a.start) giveItem(id);
       if (a.startingHeat) S.run.heat = a.startingHeat;
       if (terms(4)) S.run.heat += 10;
@@ -463,7 +481,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (book('old_friends')) {
       const options = [];
       for (let i = 0; i < 3; i++) {
-        const id = pickItem(stream, { family: 'charm', rarity: 'uncommon', open: openPool, exclude: new Set([...owned(), ...options]) });
+        const id = pickItem(stream, { family: 'charm', rarity: 'uncommon', open: inPlay, exclude: new Set([...owned(), ...options]) });
         if (id) options.push(id);
       }
       if (options.length) S.friends = { options };
@@ -471,7 +489,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   }
 
   const mapOpts = () => ({
-    act: actNo(), acts: acts(), items: S.items, prize: rng.stream('prize'), ...(archetype().noHighRoller ? { noHighRoller: archetype().noHighRoller } : {}),
+    act: actNo(), acts: acts(), games: games(), items: S.items, prize: rng.stream('prize'), ...(archetype().noHighRoller ? { noHighRoller: archetype().noHighRoller } : {}),
     ...(terms(14) ? { noLastBar: true } : {}), ...(terms(7) ? { doubleQuirk: true } : {}),
   });
 
@@ -480,6 +498,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     return builds.map(b => ({
       ...b, unlocked: S.buildPool.includes(b.id), terms: b.terms ?? '',
       starter: ITEM_BY_ID[b.starter], partner: ITEM_BY_ID[b.partner],
+      // Its items need a game that's closed tonight.
+      closed: !playsItem(ITEM_BY_ID[b.starter]),
     }));
   }
 
@@ -487,6 +507,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (S.screen !== 'offer' || S.offerResult) fail('No offer on the table');
     const b = buildChoices().find(b => b.id === id && b.unlocked);
     if (!b) fail('Build unavailable');
+    if (b.closed) fail(`${b.name} needs a game that's closed tonight`);
     giveItem(b.starter.id);
     if (b.heat) addHeat(b.heat);
     if (b.loan) {
@@ -637,7 +658,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       S.screen = 'encounter';
     } else if (node.type === 'bar') {
       const stream = rng.stream('shop');
-      const stan = ['strategy_card', 'stans_medal'];
+      const stan = ['strategy_card', 'stans_medal'].filter((x) => helpsFrom(ITEM_BY_ID[x], actNo()));
       if (stream.next() < BAR.houseKeyChance) stan.push('house_key');
       S.node = {
         id, type: 'bar',
@@ -659,7 +680,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       discover([...S.node.stock.items.map((x) => x.id), ...S.node.stock.drinks.map((x) => x.id)]);
       S.screen = 'shop';
     } else if (node.type === 'booth') {
-      S.node = { id, type: 'booth', favors: S.tutorial ? [] : rng.stream('favor').shuffle(FAVORS.map((f) => f.id)).slice(0, 2), favorTaken: false };
+      S.node = { id, type: 'booth', favors: S.tutorial ? [] : rng.stream('favor').shuffle(FAVORS.filter((f) => !f.game || plays(f.game)).map((f) => f.id)).slice(0, 2), favorTaken: false };
       // From stage 2 (Under New Management), one piece of his own collection, free to take.
       const made = S.tutorial || (S.stage ?? 0) < 2 ? [] : ITEMS.filter((it) => it.rarity === 'made' && !owns(it.id));
       if (made.length) S.node.made = rng.stream('favor').pick(made).id;
@@ -1229,8 +1250,9 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (legendary) delete S.effects.introductions;
     const minimum = n.game === 'slots' ? n.minimum * 4 : n.minimum;
     n.rewards = rollRewards(rng.stream('rewards'), {
-      game: n.game, tier: n.result.tier, minimum, owned: owned(),
-      count: reward.count, tierBonus: reward.tierBonus, highRoller: n.type === 'highroller', legendary, open: openPool,
+      // A boss whose game is closed tonight pays in items for the games that are open.
+      game: plays(n.game) ? n.game : undefined, tier: n.result.tier, minimum, owned: owned(),
+      count: reward.count, tierBonus: reward.tierBonus, highRoller: n.type === 'highroller', legendary, open: inPlay, usable: playsItem,
     });
     // Replace one ordinary pick, preserving the first guaranteed Legendary
     // and the RNG stream. Declining the partner spends the invitation too.
@@ -1243,7 +1265,9 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (n.result.beaten) {
       n.bossCharms = bossCharms(boss().id).filter((id) => !owns(id));
       // A legendary card takes one of the three places: Valentina's always, Sal's for a clean win.
-      const card = { sal: n.moved ? null : 'marked_queen', valentina: 'black_queen' }[boss().id];
+      // Neither gives a card with no table left to play it at.
+      const theirs = { sal: n.moved ? null : 'marked_queen', valentina: 'black_queen' }[boss().id];
+      const card = theirs && helpsFrom(ITEM_BY_ID[theirs], actNo() + 1) ? theirs : null;
       if (card && !owns(card) && n.bossCharms.length) n.bossCharms[rng.stream('boss').int(n.bossCharms.length)] = card;
       else if (card && !owns(card)) n.bossCharms.push(card);
     }
@@ -1402,12 +1426,17 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   // ---------- Gift Shop ----------
 
   function giftStock(options) {
-    const stock = shopStock(rng.stream('shop'), owned(), { ...options, open: openPool });
+    const stock = shopStock(rng.stream('shop'), owned(), {
+      ...options,
+      // One shelf per open game, plus the next boss's if his is closed.
+      games: GAMES.filter((g) => plays(g) || g === boss().game),
+      open: (def) => openPool(def) && (playsItem(def) || forGame(def, boss().game)),
+    });
     if (!S.build) return stock;
-    // Keep the three game slots and the regular shop stream. One general
+    // Keep the game slots and the regular shop stream. One general
     // slot lets players branch out without duplicating their pair.
     const pool = builds.filter(b => b.id !== S.build && S.buildPool.includes(b.id))
-      .flatMap(b => [b.starter, b.partner]).filter(id => !owns(id));
+      .flatMap(b => [b.starter, b.partner]).filter(id => !owns(id) && playsItem(ITEM_BY_ID[id]));
     // The last any-game charm is a general slot, even if the charm pool ran short.
     const slot = stock.items.findLastIndex((it) => ITEM_BY_ID[it.id]?.game === 'any');
     if (pool.length && slot >= 0) stock.items[slot] = { id: rng.stream('buildShop').pick(pool), sold: false };
@@ -2184,6 +2213,10 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     cash,
     featCheck,
     openPool,
+    games,
+    plays,
+    /** Tonight's bosses, one per act. */
+    nightBosses: () => Array.from({ length: acts() }, (_, i) => bossFor(i + 1, acts())),
     /** A character scene played: remember it tonight (by key) and in the profile (by id). */
     markScene(key, id) {
       (S.scenesShown ??= []).push(key);

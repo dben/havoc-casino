@@ -227,6 +227,20 @@ Modeled on Slay the Spire's approach, with rules tuned for a casino.
 - Every node, including its game, quirk and bounty, is set at generation. No rerolls.
 - From each node you choose the next stop among the 1–3 nodes it connects to on the row above. That choice is the main route decision.
 
+### Tonight's games
+
+Three of the five table games are open each night. They're rolled when the candle is lit, stay the same for every act, and show on Gaetano's Offer screen before you choose.
+
+- All ten combinations are equally likely. The Ex-Dealer always has blackjack and Nonna Rosa always has slots.
+- Maps only hold tables for the open games. Bosses keep their own games, and the Offer screen names the ones playing a closed game.
+- Rewards, encounters, Favors and Gaetano's offers only give items that work at an open game, plus any-game charms. A build is unavailable when its game is closed.
+- Gift Shops stock one item per open game, plus one for the act's boss if his game is closed.
+- A boss playing a closed game pays in items for the open ones.
+- Black Book contacts for a closed game still help at that game's boss. Slot contacts wait for another night.
+- The tutorial, and nights saved before this rule, have all five.
+
+Rolled from its own RNG stream (`floor`), in `rollGames()` (`src/run/map.js`).
+
 ### Grid
 
 - 7 columns × 10 rows per act, boss above row 10.
@@ -259,7 +273,7 @@ Modeled on Slay the Spire's approach, with rules tuned for a casino.
 
 - No two Bars, Shops or Booths in a row on the same path.
 - Each path has at least 4 table nodes.
-- Blackjack, roulette and slots appear at least twice per act, Three Card Poker at least once. Poker tables are drawn at ×0.75 the weight of the others (doc 17), plus the usual boost for owned rig items, which for poker includes Shoe Cards.
+- Each open game has a minimum per act: two tables of blackjack, roulette or slots, one of Three Card Poker or craps. Poker tables are drawn at ×0.75 the weight of the others (doc 17), plus the usual boost for owned rig items, which for poker includes Shoe Cards.
 - Two nodes branching from the same parent must differ in type (or in game, if both are tables).
 - Row 1 counts as one family, so the first choice mixes games.
 - M2 also keeps Bars, Shops and Booths off the row just below a fixed row of the same type (row 4 has no Booth, row 9 no Bar).
@@ -268,7 +282,7 @@ Modeled on Slay the Spire's approach, with rules tuned for a casino.
 
 Table nodes pick a game with these weights:
 
-- Base weight 1 per unlocked game.
+- Base weight 1 for blackjack, roulette and slots, 0.75 for poker and craps. Closed games are left out.
 - +0.15 per rig item you own for that game, capped at +0.6.
 
 The light bias means a heavy blackjack build will see a few more blackjack tables, but every map still offers variety and a reason to diversify.

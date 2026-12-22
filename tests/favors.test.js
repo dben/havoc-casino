@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { createRun } from '../src/run/run.js';
 import { FAVORS, FIX_CAP } from '../src/content/favors.js';
 import { ENGINES } from '../src/run/economy.js';
+import { GAMES } from '../src/run/map.js';
 
 function onFloor(seed) {
   const run = createRun(null);
-  run.start(seed);
+  run.start(seed, { games: GAMES });
   run.lightCandle();
   run.takeOffer(run.state.offers.find((o) => o !== 'wheel_remembers') ?? run.state.offers[0]);
   run.toFloor();

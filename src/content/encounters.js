@@ -6,6 +6,7 @@
 //   api.heat(n)            add Heat (negative cools it)
 //   api.give(id, params?)  add an item
 //   api.drink(id?)         add a drink (random if no id); false if your slots are full
+//   api.plays(game)        is this game open tonight
 //   api.pick(filter)       a random item id not owned yet: { rarity?, family?, game?, tag? }
 //   api.marker(n)          add n to your markers
 //   api.roll()             a number in [0, 1) from the events stream
@@ -56,6 +57,8 @@ export const encounters = [
   },
   {
     id: 'mechanic',
+    // Shoe Cards only play at blackjack and poker.
+    available: (api) => api.plays('blackjack') || api.plays('poker'),
     character: { portrait: 'portrait.mechanic', name: 'Card Mechanic' },
     title: 'Bathroom Card Mechanic',
     text: 'A man in the far stall talks through the door. "Marked cards. They go in the shoe, they come out where you want them. Four hundred, cash."',
@@ -393,8 +396,10 @@ export const encounters = [
         label: 'Learn a trick (4× min)',
         costFn: (api) => api.minimum * 4,
         run(api) {
-          const fam = ['move', 'chip', 'control'][Math.floor(api.roll() * 3)];
-          const id = api.pick({ family: fam });
+          // Start from a random family and take the first with something you can use tonight.
+          const at = Math.floor(api.roll() * 3);
+          let id = null;
+          for (let i = 0; i < 3 && !id; i++) id = api.pick({ family: ['move', 'chip', 'control'][(at + i) % 3] });
           api.cash(-api.minimum * 4);
           if (id) api.give(id);
           return id ? `She shows you twice, slowly. You get ${api.name(id)}.` : 'She has nothing new to show you. She keeps the money for the lesson anyway.';

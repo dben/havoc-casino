@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { createRun, DEAL_HEAT } from '../src/run/run.js';
 import { BOSS_MINIMUM, ropeFor } from '../src/run/economy.js';
 import { BOUNTY_BY_ID, BOUNTY_PAY } from '../src/content/bounties.js';
+import { GAMES } from '../src/run/map.js';
 
 function memoryStorage() {
   const data = new Map();
@@ -12,7 +13,7 @@ function memoryStorage() {
 /** A regular night at the Act 1 rope: $20k needed, `bankroll` in hand, no markers, no Heat. */
 function atRope(seed = 'DEAL-1', { bankroll = 8000, storage = null } = {}) {
   const run = createRun(storage);
-  run.start(seed);
+  run.start(seed, { games: GAMES });
   run.lightCandle();
   run.takeOffer(run.state.offers.find((o) => o !== 'wheel_remembers') ?? run.state.offers[0]);
   run.toFloor();

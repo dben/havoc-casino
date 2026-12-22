@@ -3,6 +3,7 @@ import { loadProfile, saveProfile, recordNight, buyNode, tierWon } from '../src/
 import { createRun } from '../src/run/run.js';
 import { ITEM_BY_ID } from '../src/content/items/index.js';
 import { HOUSES, nodeMinimum, itemPrice, BOOTH, CREDIT_LINE } from '../src/run/economy.js';
+import { GAMES } from '../src/run/map.js';
 
 function storage() {
   const data = new Map();
@@ -78,7 +79,7 @@ describe('keystones', () => {
     const store = storage();
     saveProfile({ ...loadProfile(store), book: ids, tutorialDone: true }, store);
     const run = createRun(store);
-    run.start(seed);
+    run.start(seed, { games: GAMES });
     run.lightCandle();
     run.takeOffer(run.state.offers.find((o) => o !== 'wheel_remembers') ?? run.state.offers[0]);
     run.toFloor();

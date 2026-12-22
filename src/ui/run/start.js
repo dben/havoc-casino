@@ -3,10 +3,10 @@ import { portraitImage } from '../portrait.js';
 // dawn after Gaetano's table, the tutorial's door, and the ending card.
 import { h } from '../dom.js';
 import { btn, plaque, money, RARITY_COLOR } from '../widgets.js';
-import { itemIcon } from '../icons.js';
+import { itemIcon, venueBadge } from '../icons.js';
 import { asset } from '../../assets/assets.js';
 import { OFFER_BY_ID } from '../../content/offers.js';
-import { VIG, ACT_NAMES, ACT_BG, clockLabel } from '../../run/economy.js';
+import { VIG, ACT_NAMES, ACT_BG, GAME_NAMES, BOSS_BY_ID, clockLabel } from '../../run/economy.js';
 import { statusBlock, tutorialTip, talk } from './common.js';
 import { describe } from '../terms.js';
 import { pickFrom } from '../../content/lines.js';
@@ -139,15 +139,15 @@ function buildDetail(run, ui, c) {
           h('div', { style: { fontSize: '12px', lineHeight: '1.3' } }, h('b', {}, pa.name), ': ', describe(pa.text))),
         h('div', { class: 'small', style: { fontStyle: 'italic' } }, 'Offered there instead of one of the regular rewards.')) : null,
       c.unlocked ? null : h('div', { style: { fontSize: '12px', color: '#a01818', fontWeight: 'bold' } }, `Locked. ${c.hint ?? ''}`)),
-    btn(c.unlocked ? `Take ${c.name}` : 'Locked', {
-      class: 'wide', disabled: !c.unlocked,
-      onclick: c.unlocked ? ui.do(() => run.takeBuild(c.id)) : null,
+    btn(!c.unlocked ? 'Locked' : c.closed ? 'Game closed tonight' : `Take ${c.name}`, {
+      class: 'wide', disabled: !c.unlocked || c.closed,
+      onclick: c.unlocked && !c.closed ? ui.do(() => run.takeBuild(c.id)) : null,
     }),
   ];
 }
 
 function buildsPanel(run, ui, choices, view, S) {
-  if (!choices.some((c) => c.id === view.pick)) view.pick = (choices.find((c) => c.unlocked) ?? choices[0]).id;
+  if (!choices.some((c) => c.id === view.pick)) view.pick = (choices.find((c) => c.unlocked && !c.closed) ?? choices[0]).id;
   const detail = h('div', { class: 'abs panel bevel-out col', style: { left: '336px', right: '16px', top: '272px', bottom: '14px', gap: '6px' },
     'aria-live': 'polite' });
   const show = (id) => {
@@ -160,15 +160,26 @@ function buildsPanel(run, ui, choices, view, S) {
     S.buildTest ? h('div', { class: 'row small', style: { gap: '4px' } }, h('span', { class: 'tag' }, 'TEST MODE'), 'All open. Unlocks not saved.') : null,
     choices.map((c) => h('label', {
       class: 'row', title: c.unlocked ? c.starter.text : `Locked: ${c.hint ?? ''}`,
-      style: { gap: '6px', padding: '3px 4px', cursor: 'pointer', alignItems: 'center', opacity: c.unlocked ? 1 : 0.7 },
+      style: { gap: '6px', padding: '3px 4px', cursor: 'pointer', alignItems: 'center', opacity: c.unlocked && !c.closed ? 1 : 0.7 },
     },
     h('input', { type: 'radio', name: 'gaetano-build', value: c.id, checked: c.id === view.pick, onchange: () => show(c.id) }),
     itemIcon(c.starter.id, RARITY_COLOR[c.starter.rarity], 26),
     h('div', { class: 'col grow', style: { gap: '0', minWidth: 0 } },
       h('div', { class: 'row', style: { fontWeight: 'bold', fontSize: '13px', gap: '4px' } }, c.name,
-        c.unlocked ? null : h('span', { class: 'tag' }, 'Locked')),
+        c.unlocked ? (c.closed ? h('span', { class: 'tag' }, 'Closed') : null) : h('span', { class: 'tag' }, 'Locked')),
       h('div', { class: 'small', style: { lineHeight: '1.2' } }, c.unlocked ? `${c.starter.name} · then ${c.partner?.name ?? '?'}` : c.hint)))));
   return [list, detail];
+}
+
+/** The games open tonight, and bosses who play a closed one. */
+function tonightsGames(run) {
+  const guests = run.nightBosses().filter((b) => b.id !== 'gaetano' && !run.plays(b.game));
+  return h('div', { class: 'abs panel bevel-out col', style: { left: '264px', right: '16px', top: '136px', gap: '4px' } },
+    h('div', { class: 'row', style: { gap: '14px' } },
+      h('span', { class: 'label' }, 'Open tonight'),
+      run.games().map((g) => h('span', { class: 'row', style: { gap: '5px' } }, venueBadge({ type: 'table', game: g }), h('b', {}, GAME_NAMES[g])))),
+    guests.length ? h('div', { class: 'small' },
+      `Bosses keep their own games: ${guests.map((b) => `${b.name.replace('Countess ', '')} plays ${GAME_NAMES[b.game]}`).join(', ')}.`) : null);
 }
 
 export function offer(run, ui) {
@@ -241,7 +252,7 @@ export function offer(run, ui) {
   return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.shrine')})` } },
     h('div', { class: 'dim' }),
     h('div', { class: 'safe' },
-      gaetano, switcher, body,
+      gaetano, switcher, body, S.tutorial ? null : tonightsGames(run),
       tutorialTip(run, 'offer', { left: 'auto', right: '8px', top: '8px', bottom: 'auto' })));
 }
 

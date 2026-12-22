@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createRng } from '../src/core/rng.js';
-import { generateMap } from '../src/run/map.js';
+import { generateMap, GAMES } from '../src/run/map.js';
 import { createRun } from '../src/run/run.js';
 import { ENGINES } from '../src/run/economy.js';
 import { loadProfile, saveProfile, recordPaidPulls } from '../src/meta/profile.js';
@@ -174,7 +174,7 @@ describe('Nonna Rosa', () => {
   it('unlocks on cumulative paid pulls: free spins excluded, kept across nights and reloads', () => {
     const storage = memoryStorage();
     const run = createRun(storage);
-    run.start('ARCH-PULLS');
+    run.start('ARCH-PULLS', { games: GAMES });
     toFloor(run);
     sitAtSlots(run);
     let paid = pull(run) + pull(run);

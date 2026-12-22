@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { recordNight } from '../src/meta/profile.js';
 import { createRun } from '../src/run/run.js';
-import { generateMap } from '../src/run/map.js';
+import { generateMap, GAMES } from '../src/run/map.js';
 import { createRng } from '../src/core/rng.js';
 import { actsOf, bossFor, ropeFor, startBankroll, rowClock, clockLabel, dawnClock, nodeMinimum, stakesOf } from '../src/run/economy.js';
 
@@ -17,7 +17,7 @@ function estate(seed) {
   const store = storage();
   recordNight('lake-win', { won: true, tier: 3, archetype: 'regular' }, store);
   const run = createRun(store);
-  run.start(seed);
+  run.start(seed, { games: GAMES });
   run.setHouse('estate');
   run.lightCandle();
   run.takeOffer(run.state.offers.find((o) => o !== 'wheel_remembers') ?? run.state.offers[0]);

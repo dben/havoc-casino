@@ -27,7 +27,8 @@ import { ENCOUNTER_BY_ID } from '../../src/content/encounters.js';
 import { ITEM_BY_ID } from '../../src/content/items/index.js';
 import { walkChoice } from '../../src/run/walkout.js';
 import { QUIRK_BY_ID } from '../../src/content/quirks.js';
-import { isTierUp } from '../../src/run/map.js';
+import { isTierUp, rollGames } from '../../src/run/map.js';
+import { buildById } from '../../src/content/builds.js';
 
 const RARITY_SCORE = { common: 2, uncommon: 4, rare: 6, legendary: 8 };
 
@@ -232,7 +233,7 @@ function sized(game, s, action, share, st = {}) {
  * @param {string} seed
  * @param {object} opts { style, house, trace }
  */
-export function playRun(seed, { style = 'skilled', house = 'starter', trace = false, build = null, skipRewards = false, tutorial = false, unlockAll = false, favors = FAVOR_PICKS, give = [] } = {}) {
+export function playRun(seed, { style = 'skilled', house = 'starter', trace = false, build = null, skipRewards = false, tutorial = false, unlockAll = false, favors = FAVOR_PICKS, give = [], games = null } = {}) {
   const st = RUN_STYLES[style];
   // No storage: a first-boot profile, so only 'start' content is in the pools unless unlockAll.
   const run = createRun(null, { buildTest: !!build, unlockAll });
@@ -247,7 +248,10 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
   };
   if (tutorial) run.startTutorial(seed);
   else {
-    run.start(seed, { house });
+    // `games` fixes the open games; a build's own game is always open, as a player would only take it then.
+    const buildGame = build && ITEM_BY_ID[buildById(build).starter].game;
+    const open = games ?? (buildGame && buildGame !== 'any' ? rollGames(createRng(seed).stream('floor'), buildGame) : null);
+    run.start(seed, { house, games: open });
     run.lightCandle();
     opening();
   }
@@ -446,6 +450,7 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
     stats: s.stats,
     offices: s.stats.offices,
     heat: s.run.heat,
+    games: s.games,
     items: s.items.length,
     steps,
     byGame,

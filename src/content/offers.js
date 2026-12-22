@@ -1,6 +1,7 @@
 // Gaetano's Offer at 8 PM (docs/10-gaetano-and-story.md): three drawn each run, pick one.
 // apply(api, choice) uses the same api as encounters. `choose` asks for a value first
 // (e.g. a roulette number) and passes it as `choice`. `lines` are Gaetano's pitch; one shows per night.
+// `games`: only offered on nights when one of these is open.
 
 export const offers = [
   {
@@ -50,6 +51,7 @@ export const offers = [
   },
   {
     id: 'old_friends_shoe',
+    games: ['blackjack', 'poker'],
     name: "Old Friend's Shoe",
     text: '3 random Shoe Cards.',
     lines: [
@@ -71,6 +73,7 @@ export const offers = [
   },
   {
     id: 'wheel_remembers',
+    games: ['roulette'],
     name: 'The Wheel Remembers',
     text: 'A level 2 Magnet on a number you pick.',
     lines: [

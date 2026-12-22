@@ -3,6 +3,7 @@ import { builds } from '../src/content/builds.js';
 import { ITEM_BY_ID } from '../src/content/items/index.js';
 import { loadProfile, saveProfile } from '../src/meta/profile.js';
 import { createRun } from '../src/run/run.js';
+import { GAMES } from '../src/run/map.js';
 
 function storage() {
   const data = new Map();
@@ -11,7 +12,7 @@ function storage() {
 
 function start(store, buildTest = false) {
   const run = createRun(store, { buildTest });
-  run.start('BUILD-6');
+  run.start('BUILD-6', { games: GAMES });
   run.lightCandle();
   return run;
 }
@@ -101,7 +102,7 @@ describe('Gaetano’s build offers', () => {
   it('opens every archetype on test nights without saving the pick', () => {
     const store = storage();
     const run = createRun(store, { buildTest: true });
-    run.start('BUILD-6');
+    run.start('BUILD-6', { games: GAMES });
     expect(run.archetypeChoices().every(a => a.unlocked)).toBe(true);
     run.setArchetype('nonna');
     expect(run.archetype().id).toBe('nonna');

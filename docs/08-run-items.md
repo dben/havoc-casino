@@ -246,7 +246,7 @@ Granted by Gaetano at the Booth or in Encounters. One held at a time. Each one s
 See [03](03-economy.md) for pricing. Stock per Gift Shop:
 
 - 3 charms (one guaranteed to match a game you've built into)
-- 4 game items (one each for blackjack, roulette, slots and poker)
+- 1 item for each game open tonight, plus 1 for the act's boss if his game is closed ([02](02-run-structure.md#tonights-games))
 - 2 drinks
 - Remove service, reroll button
 

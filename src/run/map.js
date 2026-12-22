@@ -23,6 +23,16 @@ export const PATHS = 6;
 export const GAMES = ['blackjack', 'roulette', 'slots', 'poker', 'craps'];
 /** Base weight of each game at a table node; poker and craps are newer and a little rarer. */
 export const GAME_BASE = { blackjack: 1, roulette: 1, slots: 1, poker: 0.75, craps: 0.75 };
+/** Games open on one night (docs/02-run-structure.md, "Tonight's games"). */
+export const GAMES_PER_NIGHT = 3;
+
+/** Roll the night's open games, in GAMES order. `home` (an archetype's own game) is always one of them. */
+export function rollGames(stream, home = null) {
+  const rolled = stream.shuffle(GAMES);
+  const open = [...new Set([...(home ? [home] : []), ...rolled])].slice(0, GAMES_PER_NIGHT);
+  return GAMES.filter((g) => open.includes(g));
+}
+
 /** Tables of each game a map must have. */
 export const GAME_MIN = { blackjack: 2, roulette: 2, slots: 2, poker: 1, craps: 1 };
 
@@ -103,7 +113,7 @@ export function minTablesOnPaths(map) {
   return Math.min(...map.start.map(walk));
 }
 
-function assignTypes(nodes, stream, items, noHighRoller = [], rows = ROWS, noLastBar = false) {
+function assignTypes(nodes, stream, items, open, noHighRoller = [], rows = ROWS, noLastBar = false) {
   const fixed = { ...(rows === ROWS ? FIXED : SHORT.fixed(rows)) };
   // Gaetano's Terms 14 (Last Call): the last row is rolled like any other.
   if (noLastBar) delete fixed[rows];
@@ -133,7 +143,7 @@ function assignTypes(nodes, stream, items, noHighRoller = [], rows = ROWS, noLas
     if (TABLES.has(type)) {
       const taken = new Set(sibs.filter((s) => s.type === type).map((s) => s.game));
       // An archetype's banned High Roller games leave the pool; with no ban the draw is unchanged.
-      const allowed = type === 'highroller' && noHighRoller.length ? GAMES.filter((g) => !noHighRoller.includes(g)) : GAMES;
+      const allowed = type === 'highroller' && noHighRoller.length ? open.filter((g) => !noHighRoller.includes(g)) : open;
       const games = allowed.filter((g) => !taken.has(g));
       const pool = games.length ? games : allowed;
       n.game = pool[stream.weighted(pool.map((g) => weightsByGame[GAMES.indexOf(g)]))];
@@ -203,21 +213,22 @@ function cashTables(map, stream) {
 /**
  * Generate an act map from the 'map' RNG stream.
  * @param {object} stream  rng.stream('map')
- * @param {object} opts    { act, acts, items, noHighRoller, prize } acts: the night's acts (picks the boss);
+ * @param {object} opts    { act, acts, games, items, noHighRoller, prize } acts: the night's acts (picks the boss);
+ *                         games: the games open tonight (all by default);
  *                         items: owned entries, for game weights;
  *                         noHighRoller: games never made High Roller tables (an archetype rule);
  *                         prize: rng.stream('prize') to mark cash tables (none without it);
  *                         noLastBar, doubleQuirk: Gaetano's Terms 14 and 7
  */
-export function generateMap(stream, { act = 1, acts = 3, items = [], noHighRoller = [], prize = null, noLastBar = false, doubleQuirk = false } = {}) {
+export function generateMap(stream, { act = 1, acts = 3, games = GAMES, items = [], noHighRoller = [], prize = null, noLastBar = false, doubleQuirk = false } = {}) {
   const rows = rowsOf(act);
   for (let attempt = 0; attempt < 200; attempt++) {
     const nodes = layout(stream, rows);
     // A few tries at the types on this layout before laying out again.
     for (let t = 0; t < 5; t++) {
-      assignTypes(nodes, stream, items, noHighRoller, rows, noLastBar);
+      assignTypes(nodes, stream, items, games, noHighRoller, rows, noLastBar);
       const map = toMap(nodes, act, rows, bossFor(act, acts));
-      if (valid(map)) {
+      if (valid(map, games)) {
         decorate(map, stream, { doubleQuirk });
         if (prize) cashTables(map, prize);
         return map;
@@ -237,13 +248,13 @@ function toMap(nodes, act, rows, who) {
   return { act, nodes: out, start, boss, ...(rows !== ROWS ? { rows } : {}) };
 }
 
-/** Constraints: at least 4 tables on every path (2 on a short map), each game at least GAME_MIN times. */
-export function valid(map) {
+/** Constraints: at least 4 tables on every path (2 on a short map), each open game at least GAME_MIN times. */
+export function valid(map, games = GAMES) {
   const short = (map.rows ?? ROWS) !== ROWS;
   if (minTablesOnPaths(map) < (short ? SHORT.minTables : 4)) return false;
   const tables = Object.values(map.nodes).filter((n) => isTable(n));
   const need = short ? SHORT.gameMin : GAME_MIN;
-  return GAMES.every((g) => tables.filter((n) => n.game === g).length >= need[g]);
+  return games.every((g) => tables.filter((n) => n.game === g).length >= need[g]);
 }
 
 /** Every node reachable from `id` (or from the start row). */
