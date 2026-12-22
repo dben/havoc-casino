@@ -13,7 +13,7 @@ import { handValue } from '../../src/games/blackjack/cards.js';
 import { trueCount } from '../../src/games/blackjack/engine.js';
 import { createRng } from '../../src/core/rng.js';
 import { createRun } from '../../src/run/run.js';
-import { ENGINES, CROUPIER, BANK } from '../../src/run/economy.js';
+import { ENGINES, CROUPIER, BANK, BOOTH } from '../../src/run/economy.js';
 import { policies as bjBots } from '../../src/games/blackjack/policies.js';
 import { policies as rlBots, readCroupier } from '../../src/games/roulette/policies.js';
 import { policies as slBots, readBank } from '../../src/games/slots/policies.js';
@@ -379,7 +379,7 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
       }
       case 'booth': {
         if (s.markers && s.bankroll > s.markers * 3) run.repay(s.markers);
-        if (s.run.heat >= 60 && s.bankroll > 5000) run.clearHeat();
+        if (s.run.heat >= 60 && s.bankroll > Math.max(5000, BOOTH.clearHeat(s.run.act, run.stakes()))) run.clearHeat();
         const favor = st.careful && favorPick(s, favors);
         if (favor) run.takeFavor(favor);
         run.leaveNode();

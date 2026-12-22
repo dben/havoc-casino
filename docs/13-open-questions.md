@@ -59,7 +59,7 @@
 
 - **Favors.** Four built (Extension isn't). The careful bots now take them: The Fix is worth about 4 points of Skilled win rate, Lucky Table nothing measurable. Skilled bots never use a free Peek and rarely carry enough Heat for the Pit Boss, so Friendly Dealer and A Word with the Pit Boss still need playtests. Lucky Table may need a smaller cut than 10%.
 - **Growing charms.** Five built as a first batch, all in the first-boot pool so playtests see them. Decide later which ones move behind feats.
-- **Act 3 rope.** With growing charms and Favors, Skilled wins about 20% against a 15% target. A 40% rope brings it to about 18% and 45% to about 16% (Casual 4.7% and Expert 25.7% at 40%). Left at 35% for now.
+- **Act 3 rope.** With growing charms and Favors, Skilled wins about 22% against a 15% target (3,800 nights; Casual about 5% and Expert about 27% are on theirs). A 40% rope brings Skilled to about 18% and 45% to about 16%. Left at 35% for now.
 - **Archetypes.** All three are selectable ([09](09-meta-progression.md)). Nonna Rosa starts with Nudge and the V Line until Clover symbols exist. The unlock lines (beat Sal; 30 paid pulls) need playtesting.
 - ~~**Walk Out slots.**~~ Gone: Sal deals In-Between at the door ([17](17-sal-carmine-games.md)). A Peek at the door is worth about one win, so it needs Peek and Card Mechanic together.
 - ~~**Sette e Mezzo** rig items going quiet at dawn.~~ Resolved: Shoe Cards have Italian twins in the mazzo, plus five legendary cards ([16](16-italian-cards.md)). Gaetano's table now returns about 21% of the stake (was 13%).

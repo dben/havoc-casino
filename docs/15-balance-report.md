@@ -340,12 +340,65 @@ Target: about 30% careless, 50%+ careful. Skilled folds by a solver over (wins n
 | Skilled | Fat Pairs | 6.0% | 2.2% | 100% | 33% |
 | Skilled | Stripped Deck | -0.5% | -0.3% | 0% | 28% |
 | Skilled | The Low Bar | 2.7% | 1.6% | 0% | 33% |
-| Skilled | Triple Crown | 7.0% | 2.6% | 100% | 32% |
+| Skilled | Triple Crown | 0.8% | 0.3% | 100% | 32% |
 | Skilled | Flush Pin | 5.5% | 3.3% | 0% | 33% |
 | Skilled | Gilded Ace + Golden King | 4.7% | 2.8% | 0% | 29% |
 | Skilled | La Matta Nera | 2.1% | 1.2% | 0% | 31% |
 
 Casual plays Queen-high or better with Pair Plus on every hand. Skilled plays Queen-6-4, bets Pair Plus only when its paytable pays, and spends free Peeks and Burns (on hands below the line). Textbook edges: Ante and Play −3.37% of the Ante, Pair Plus −7.3%.
+
+### Craps (20,000 shooter turns, $100 minimum)
+
+| Bot | Items | Return per $ wagered | Net per session (minimums) | Rolls | Ahead | Heat |
+|---|---|---|---|---|---|---|
+| Random | none | -5.00% | -0.88 | 11.6 | 37% | 0.00 |
+| Casual | none | -4.39% | -0.67 | 11.6 | 35% | 0.00 |
+| Skilled | none | -0.91% | -0.03 | 11.6 | 33% | 0.00 |
+| Expert | none | -1.16% | -0.04 | 11.7 | 32% | 0.00 |
+| Skilled | Shaved Die | 2.03% | 0.20 | 11.6 | 40% | 0.39 |
+| Expert | Shaved Die | 2.41% | 0.24 | 11.6 | 40% | 0.39 |
+| Skilled | Shaved Die level 3 | 11.03% | 1.11 | 11.6 | 45% | 0.51 |
+| Expert | Shaved Die level 3 | 11.09% | 1.11 | 11.6 | 45% | 0.51 |
+| Skilled | Shaved Die + Matched Pair | 8.57% | 0.86 | 11.7 | 44% | 0.47 |
+| Expert | Shaved Die + Matched Pair | 8.07% | 0.81 | 11.7 | 43% | 0.46 |
+| Skilled | Golden Pip | 3.68% | 0.13 | 11.7 | 43% | 0.00 |
+| Expert | Golden Pip | 3.22% | 0.11 | 11.6 | 42% | 0.00 |
+| Skilled | Shaved Die + Golden Pip | 5.46% | 0.55 | 11.7 | 43% | 0.39 |
+| Expert | Shaved Die + Golden Pip | 4.90% | 0.49 | 11.6 | 43% | 0.39 |
+| Skilled | Boxcars | -1.57% | -0.06 | 11.6 | 32% | 0.00 |
+| Expert | Boxcars | -1.39% | -0.05 | 11.6 | 32% | 0.00 |
+| Skilled | Snake Charmer | 1.86% | 0.28 | 11.6 | 42% | 0.00 |
+| Expert | Snake Charmer | 1.82% | 0.28 | 11.7 | 42% | 0.00 |
+| Skilled | Shaved + Matched + Snake Charmer | 8.40% | 0.84 | 11.6 | 43% | 0.47 |
+| Expert | Shaved + Matched + Snake Charmer | 9.57% | 0.96 | 11.7 | 44% | 0.47 |
+| Skilled | Yo-Leven | 4.78% | 0.56 | 11.7 | 42% | 0.00 |
+| Expert | Yo-Leven | 4.97% | 0.58 | 11.7 | 42% | 0.00 |
+| Skilled | Big Six, Big Eight | 5.84% | 0.38 | 11.6 | 47% | 0.00 |
+| Expert | Big Six, Big Eight | 5.89% | 0.39 | 11.6 | 48% | 0.00 |
+| Skilled | Hard Times | 7.38% | 0.89 | 11.7 | 44% | 0.00 |
+| Expert | Hard Times | 7.67% | 0.93 | 11.7 | 45% | 0.00 |
+| Skilled | Shaved Die + Hard Times | 7.83% | 1.21 | 11.7 | 46% | 0.39 |
+| Expert | Shaved Die + Hard Times | 6.76% | 1.04 | 11.6 | 45% | 0.39 |
+| Skilled | Full Odds | -0.90% | -0.03 | 11.7 | 33% | 0.00 |
+| Expert | Full Odds | -0.67% | -0.02 | 11.6 | 33% | 0.00 |
+| Skilled | Hot Shooter | 5.11% | 0.18 | 11.6 | 37% | 0.00 |
+| Expert | Hot Shooter | 5.31% | 0.19 | 11.6 | 37% | 0.00 |
+| Skilled | Hot Shooter + Full Odds | 5.47% | 0.19 | 11.6 | 37% | 0.00 |
+| Expert | Hot Shooter + Full Odds | 5.74% | 0.20 | 11.7 | 37% | 0.00 |
+| Skilled | Shooter's Cut | 8.75% | 0.31 | 11.7 | 48% | 0.00 |
+| Expert | Shooter's Cut | 7.83% | 0.28 | 11.6 | 48% | 0.00 |
+| Skilled | The Wrong Way | 0.61% | 0.02 | 11.7 | 45% | 0.00 |
+| Expert | The Wrong Way | 0.57% | 0.02 | 11.7 | 45% | 0.00 |
+| Skilled | Cold Dice | -0.99% | -0.04 | 11.7 | 33% | 0.00 |
+| Expert | Cold Dice | -0.70% | -0.02 | 11.6 | 33% | 0.00 |
+| Skilled | Wrong Way + Cold Dice | 9.91% | 0.35 | 11.7 | 67% | 0.00 |
+| Expert | Wrong Way + Cold Dice | 10.65% | 0.38 | 11.6 | 67% | 0.00 |
+| Skilled | Dice Control | -1.69% | -0.06 | 11.6 | 32% | 0.00 |
+| Expert | Dice Control | 1.13% | 0.04 | 11.7 | 34% | 0.00 |
+| Skilled | Sticky Die | 20.60% | 0.73 | 13.7 | 47% | 0.00 |
+| Expert | Sticky Die | 21.36% | 0.76 | 13.7 | 48% | 0.00 |
+
+Casual bets the Pass Line and the Field. Skilled bets the Pass Line with full Odds plus any spot items make positive; Expert also throws Dice Control. Textbook edges: Pass 1.41%, Don't Pass 1.36%, Field 5.56%, Place 6/8 1.52%, Hard 6/8 9.09%, Hard 4/10 11.1%, Any 7 16.7%; Odds 0.
 
 ### Sette e Mezzo at Gaetano's table (50,000 eight-hand sessions, no items)
 
@@ -389,16 +442,16 @@ Tables at $100, slots at $25 a pull. Skilled play at blackjack, Red at roulette,
 
 | Bot | Won | Scrammed | Dawn win | Dawn short | Collected | Rope refused | Busted | Cut Off | Net worth p10 | Median | p90 | Rounds |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| random | 0.0% | 0% | 0% | 0% | 0% | 97% | 3% | 0% | −$5,700 | −$1,668 | $961 | 30 |
-| casual | 6.4% | 1% | 6% | 7% | 0% | 69% | 17% | 1% | −$4,764 | $6,900 | $159,920 | 80 |
-| skilled | 16.7% | 13% | 4% | 9% | 0% | 58% | 12% | 4% | −$1,028 | $18,586 | $286,927 | 102 |
-| bold | 17.1% | 15% | 2% | 7% | 1% | 59% | 10% | 6% | −$984 | $9,972 | $324,278 | 92 |
-| expert | 22.1% | 21% | 1% | 7% | 0% | 52% | 12% | 8% | −$1,504 | $31,144 | $346,471 | 97 |
-| cheater | 17.7% | 17% | 1% | 10% | 1% | 53% | 14% | 5% | −$1,813 | $12,599 | $307,381 | 91 |
-| skilled (all unlocked) | 15.4% | 11% | 5% | 11% | 0% | 58% | 13% | 3% | −$2,091 | $14,862 | $282,349 | 101 |
-| expert (all unlocked) | 22.5% | 21% | 1% | 8% | 0% | 52% | 11% | 7% | −$998 | $33,449 | $326,538 | 98 |
+| random | 0.1% | 0% | 0% | 0% | 0% | 97% | 3% | 0% | −$5,536 | −$1,400 | $2,050 | 37 |
+| casual | 4.9% | 0% | 5% | 5% | 0% | 72% | 18% | 1% | −$4,625 | $6,208 | $72,089 | 82 |
+| skilled | 23.2% | 19% | 4% | 9% | 0% | 54% | 9% | 5% | −$591 | $41,580 | $305,219 | 112 |
+| bold | 20.4% | 18% | 2% | 7% | 0% | 56% | 9% | 7% | −$143 | $20,403 | $347,550 | 101 |
+| expert | 27.0% | 24% | 3% | 6% | 0% | 49% | 11% | 7% | −$995 | $46,518 | $368,724 | 106 |
+| cheater | 20.2% | 18% | 2% | 9% | 0% | 49% | 13% | 8% | −$1,173 | $32,975 | $334,055 | 102 |
+| skilled (all unlocked) | 19.6% | 14% | 6% | 10% | 0% | 55% | 11% | 4% | −$886 | $40,356 | $297,681 | 112 |
+| expert (all unlocked) | 24.4% | 23% | 2% | 8% | 0% | 48% | 13% | 7% | −$885 | $40,641 | $350,052 | 107 |
 
-Won is Scrammed plus Dawn win. Random never won.
+Won is Scrammed plus Dawn win. Skilled wins 232× as often as Random.
 
 Styles (tools/sim/run-bot.js): random picks everything at random and scrams half the times it can; casual plays Casual bots at flat minimums, wanders the map and never scrams; skilled plays Skilled bots at about 5% of bankroll, prefers friendly tables, scores rewards and Walk Out games, and scrams whenever it can; bold is skilled at about 15%; expert counts cards at blackjack (spreading 1–8 units of 2% of bankroll, staying on a hot shoe, routing by the pit count with the Count Book) and reads croupiers' habits from the roulette board. The ropes are 8% (Act 2) and 35% (Act 3) of the house price.
 
@@ -408,12 +461,12 @@ Every line but the last two draws rewards, shop stock and drinks from the first-
 
 | Bot | Clout per night | Per win | Per loss | Feats done | Feats kept | Nights that unlock an item | Respect per night |
 |---|---|---|---|---|---|---|---|
-| random | 52 | – | 52 | 2.27 | 2.09 | 97% | -0.1 |
-| casual | 97 | 455 | 73 | 1.85 | 1.50 | 75% | 2.1 |
-| skilled | 133 | 345 | 90 | 2.36 | 1.82 | 81% | 3.1 |
-| bold | 127 | 320 | 87 | 3.15 | 2.23 | 90% | 2.4 |
-| expert | 144 | 327 | 92 | 2.94 | 2.13 | 88% | 2.6 |
-| cheater | 137 | 327 | 96 | 3.24 | 2.27 | 91% | 1.6 |
+| random | 52 | 282 | 52 | 2.17 | 2.02 | 95% | -0.1 |
+| casual | 88 | 450 | 69 | 1.81 | 1.48 | 77% | 1.9 |
+| skilled | 149 | 337 | 92 | 2.27 | 1.79 | 81% | 3.0 |
+| bold | 138 | 328 | 89 | 2.86 | 2.10 | 87% | 1.8 |
+| expert | 157 | 335 | 91 | 2.71 | 2.03 | 86% | 2.3 |
+| cheater | 146 | 334 | 99 | 2.93 | 2.19 | 90% | 1.4 |
 
 Every night starts from a new profile, so any feat counts as new. A night keeps at most 3 new feats (winning endings first). The goal in [09](09-meta-progression.md): each of the first 10 nights opens something.
 
@@ -421,47 +474,50 @@ Every night starts from a new profile, so any feat counts as new. A night keeps 
 
 | Bot | Ended in Act 1 | Act 2 | Act 3 | Mean act | High Water milestones per win |
 |---|---|---|---|---|---|
-| random | 97% | 3% | 0% | 1.03 | – |
-| casual | 47% | 38% | 15% | 1.68 | 0.8 |
-| skilled | 29% | 41% | 30% | 2.01 | 0.0 |
-| bold | 37% | 40% | 23% | 1.86 | 0.1 |
-| expert | 28% | 43% | 30% | 2.02 | 0.2 |
-| cheater | 28% | 42% | 30% | 2.01 | 0.1 |
-| skilled (all unlocked) | 29% | 42% | 29% | 2.00 | 0.0 |
-| expert (all unlocked) | 28% | 42% | 30% | 2.02 | 0.1 |
+| random | 96% | 4% | 0% | 1.04 | 0.0 |
+| casual | 48% | 40% | 12% | 1.64 | 0.7 |
+| skilled | 25% | 40% | 36% | 2.11 | 0.0 |
+| bold | 34% | 40% | 26% | 1.92 | 0.1 |
+| expert | 24% | 46% | 30% | 2.06 | 0.2 |
+| cheater | 23% | 46% | 31% | 2.07 | 0.1 |
+| skilled (all unlocked) | 24% | 43% | 33% | 2.09 | 0.0 |
+| expert (all unlocked) | 24% | 44% | 32% | 2.08 | 0.1 |
 
 ### Whole nights: where the money comes from (mean per night)
 
 | Bot | Table play | Cash rewards | Bounties | Seat fees | Vig |
 |---|---|---|---|---|---|
-| random | −$11,235 | $1,291 | $291 | −$1,726 | −$7 |
-| casual | $33,979 | $17,886 | $6,132 | −$13,602 | −$101 |
-| skilled | $42,921 | $42,585 | $9,389 | −$18,079 | −$132 |
-| bold | $59,585 | $36,584 | $7,356 | −$15,070 | −$114 |
-| expert | $91,255 | $40,378 | $8,065 | −$16,661 | −$139 |
-| cheater | $89,616 | $39,763 | $7,870 | −$18,050 | −$185 |
-| skilled (all unlocked) | $40,323 | $40,429 | $9,329 | −$18,923 | −$127 |
-| expert (all unlocked) | $81,637 | $40,390 | $8,205 | −$17,666 | −$141 |
+| random | −$11,227 | $1,679 | $490 | −$1,886 | −$17 |
+| casual | $22,484 | $16,026 | $5,555 | −$12,043 | −$88 |
+| skilled | $64,751 | $42,564 | $13,853 | −$20,559 | −$200 |
+| bold | $79,381 | $35,550 | $9,657 | −$16,096 | −$128 |
+| expert | $104,209 | $40,451 | $9,970 | −$18,407 | −$163 |
+| cheater | $100,866 | $38,619 | $9,751 | −$18,598 | −$188 |
+| skilled (all unlocked) | $54,192 | $43,194 | $12,856 | −$21,077 | −$197 |
+| expert (all unlocked) | $88,819 | $39,117 | $10,508 | −$19,112 | −$190 |
 
 ### Whole nights: Skilled table results by act and game
 
 | Act | Game | Sessions per night | Net per night | Return on action |
 |---|---|---|---|---|
-| Act 1 | Blackjack | 1.56 | $285 | 5.0% |
-| Act 2 | Blackjack | 0.96 | $3,564 | 18.2% |
-| Act 3 | Blackjack | 0.35 | $2,682 | 12.3% |
-| Act 1 | Blackjack (boss) | 1.00 | $949 | 7.7% |
-| Act 1 | Three Card Poker | 1.31 | $621 | 7.0% |
-| Act 2 | Three Card Poker | 0.80 | $5,229 | 14.4% |
-| Act 3 | Three Card Poker | 0.29 | $7,607 | 17.5% |
-| Act 1 | Roulette | 1.50 | $332 | 7.1% |
-| Act 2 | Roulette | 0.97 | $2,830 | 16.9% |
-| Act 3 | Roulette | 0.30 | $2,367 | 15.5% |
-| Act 2 | Roulette (boss) | 0.60 | $6,142 | 13.4% |
-| Act 3 | Sette e Mezzo (boss) | 0.13 | $3,603 | 14.4% |
-| Act 1 | Slots | 1.55 | $120 | 8.5% |
-| Act 2 | Slots | 1.18 | $2,718 | 28.6% |
-| Act 3 | Slots | 0.47 | $3,871 | 39.4% |
+| Act 1 | Blackjack | 1.28 | $325 | 6.9% |
+| Act 2 | Blackjack | 0.90 | $4,194 | 20.8% |
+| Act 3 | Blackjack | 0.31 | $4,219 | 23.9% |
+| Act 1 | Blackjack (boss) | 1.00 | $1,219 | 9.4% |
+| Act 1 | Craps | 0.97 | $70 | 5.6% |
+| Act 2 | Craps | 0.65 | $1,592 | 21.7% |
+| Act 3 | Craps | 0.21 | $1,485 | 23.3% |
+| Act 1 | Three Card Poker | 1.08 | $652 | 9.0% |
+| Act 2 | Three Card Poker | 0.71 | $5,433 | 18.0% |
+| Act 3 | Three Card Poker | 0.28 | $9,304 | 24.5% |
+| Act 1 | Roulette | 1.30 | $1,127 | 26.9% |
+| Act 2 | Roulette | 0.89 | $8,712 | 53.2% |
+| Act 3 | Roulette | 0.32 | $6,794 | 39.7% |
+| Act 2 | Roulette (boss) | 0.67 | $8,105 | 15.3% |
+| Act 3 | Sette e Mezzo (boss) | 0.13 | $5,418 | 21.2% |
+| Act 1 | Slots | 1.30 | $32 | 2.7% |
+| Act 2 | Slots | 1.07 | $1,880 | 22.9% |
+| Act 3 | Slots | 0.45 | $4,189 | 46.0% |
 
 Return on action is net over everything wagered, items included.
 
@@ -469,10 +525,10 @@ Return on action is net over everything wagered, items included.
 
 | Bot | Rewards | Items at the end | Table net per $ wagered | Won |
 |---|---|---|---|---|
-| casual | Taken | 8.9 | 16.2% | 7.2% |
-| casual | Skipped | 0.7 | -3.6% | 0.2% |
-| skilled | Taken | 10.2 | 20.0% | 20.6% |
-| skilled | Skipped | 1.1 | 3.2% | 0.2% |
+| casual | Taken | 8.7 | 10.1% | 4.0% |
+| casual | Skipped | 0.7 | -4.9% | 0.0% |
+| skilled | Taken | 9.9 | 21.6% | 22.0% |
+| skilled | Skipped | 1.1 | 5.3% | 0.4% |
 
 Skipped: the bot passes on every reward and takes Introductions as its Offer, so it plays the bare casino plus its Offer.
 
@@ -480,10 +536,10 @@ Skipped: the bot passes on every reward and takes Introductions as its Offer, so
 
 | House | Price | Start | Stakes | Rope 2 | Rope 3 | Rope 4 | Casual | Skilled | Expert | Skilled mean act | Skilled refused at a rope |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1. The Starter Home | $250,000 | $10,000 | ×1 | $20,000 | $87,500 | — | 7.4% | 16.6% | 26.3% | 1.98 | 60% |
-| 2. The Colonial | $500,000 | $15,000 | ×1.5 | $30,000 | $175,000 | — | 2.6% | 8.6% | 14.4% | 1.90 | 68% |
-| 3. The Lake House | $750,000 | $17,500 | ×2 | $35,000 | $262,500 | — | 3.4% | 7.2% | 15.1% | 1.98 | 68% |
-| 4. The Estate | $1,000,000 | $15,000 | ×2.5 | $30,000 | $350,000 | $500,000 | 2.9% | 8.9% | 16.5% | 2.04 | 67% |
+| 1. The Starter Home | $250,000 | $10,000 | ×1 | $20,000 | $87,500 | — | 5.6% | 23.0% | 26.1% | 2.13 | 52% |
+| 2. The Colonial | $500,000 | $15,000 | ×1.5 | $30,000 | $175,000 | — | 4.4% | 12.4% | 15.9% | 1.99 | 66% |
+| 3. The Lake House | $750,000 | $17,500 | ×2 | $35,000 | $262,500 | — | 2.8% | 11.1% | 17.3% | 2.04 | 66% |
+| 4. The Estate | $1,000,000 | $15,000 | ×2.5 | $30,000 | $350,000 | $500,000 | 3.0% | 11.3% | 16.6% | 2.09 | 66% |
 
 A player who opens a higher house has won the one below and usually holds Black Book nodes; the bots buy none, so these are floors. The Estate's night has a fourth act, the Penthouse.
 
