@@ -40,7 +40,7 @@ export const ACTS = 3;
 /** Acts in a night at a house: 3, or 4 at the Estate. */
 export const actsOf = (house) => HOUSE_BY_ID[house]?.acts ?? ACTS;
 /** The Velvet Rope into each act, as a share of the house price (a house's `ropes` override). */
-export const ROPES = { 2: 0.08, 3: 0.35 };
+export const ROPES = { 2: 0.08, 3: 0.4 };
 /**
  * The rope into `act` at a house. Act 2's is twice the house's starting bankroll (8% of the
  * Starter Home's price), so a higher tier's first rope is no harder to reach than tier 1's;

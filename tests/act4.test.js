@@ -52,8 +52,8 @@ describe('the Estate', () => {
     expect(actsOf('estate')).toBe(4);
     expect(actsOf('lake')).toBe(3);
     expect(startBankroll('estate')).toBe(15000);
-    expect([2, 3, 4].map((a) => ropeFor('estate', a))).toEqual([30000, 350000, 500000]);
-    expect(ropeFor('lake', 3)).toBe(262500);
+    expect([2, 3, 4].map((a) => ropeFor('estate', a))).toEqual([30000, 400000, 500000]);
+    expect(ropeFor('lake', 3)).toBe(300000);
   });
 
   it('opens once the character has won the Lake House', () => {

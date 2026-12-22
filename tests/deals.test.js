@@ -1,7 +1,7 @@
 // Gaetano's rope deals (docs/deals.md): a once-a-night rescue at the Act 1/2 rope.
 import { describe, it, expect } from 'vitest';
 import { createRun, DEAL_HEAT } from '../src/run/run.js';
-import { BOSS_MINIMUM } from '../src/run/economy.js';
+import { BOSS_MINIMUM, ropeFor } from '../src/run/economy.js';
 import { BOUNTY_BY_ID, BOUNTY_PAY } from '../src/content/bounties.js';
 
 function memoryStorage() {
@@ -155,12 +155,12 @@ describe("Gaetano's deals", () => {
     const run = atRope('DEAL-K');
     run.takeDeal('favor');
     run.state.run.heat = 0;
-    Object.assign(run.state, { screen: 'actEnd', bankroll: 87500 - 10000 - 2 * BOSS_MINIMUM[2], markers: 0 });
+    Object.assign(run.state, { screen: 'actEnd', bankroll: ropeFor('starter', 3) - 10000 - 2 * BOSS_MINIMUM[2], markers: 0 });
     expect(run.dealOffer()).toBeNull();
 
     const fresh = atRope('DEAL-L');
     fresh.state.run.act = 2;
-    Object.assign(fresh.state, { bankroll: 87500 - 10000 - 2 * BOSS_MINIMUM[2] });
+    Object.assign(fresh.state, { bankroll: ropeFor('starter', 3) - 10000 - 2 * BOSS_MINIMUM[2] });
     expect(fresh.dealOffer()?.waived).toBe(2 * BOSS_MINIMUM[2]);
     fresh.state.run.act = 3;
     expect(fresh.dealOffer()).toBeNull();

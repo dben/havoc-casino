@@ -145,6 +145,6 @@ describe('house bankrolls and ropes', () => {
     expect([startBankroll('starter'), startBankroll('colonial'), startBankroll('lake')]).toEqual([10000, 15000, 17500]);
     expect(ropeFor('starter', 2)).toBe(20000);
     expect(ropeFor('colonial', 2)).toBe(30000);
-    expect(ropeFor('lake', 3)).toBe(262500);
+    expect(ropeFor('lake', 3)).toBe(300000);
   });
 });

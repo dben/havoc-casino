@@ -41,15 +41,15 @@ Beyond tier 4, **Gaetano's Terms** add stacking difficulty modifiers (see [09](0
 
 | Tier | Start | Credit line | Rope into Act 2 | Rope into Act 3 | Rope into Act 4 |
 |------|-------|-------------|-----------------|-----------------|-----------------|
-| 1 Starter Home | $10,000 | $10,000 | $20,000 | $87,500 | — |
-| 2 Colonial | $15,000 | $15,000 | $30,000 | $175,000 | — |
-| 3 Lake House | $17,500 | $20,000 | $35,000 | $262,500 | — |
-| 4 Estate | $15,000 | $25,000 | $30,000 | $350,000 | $500,000 |
+| 1 Starter Home | $10,000 | $10,000 | $20,000 | $100,000 | — |
+| 2 Colonial | $15,000 | $15,000 | $30,000 | $200,000 | — |
+| 3 Lake House | $17,500 | $20,000 | $35,000 | $300,000 | — |
+| 4 Estate | $15,000 | $25,000 | $30,000 | $400,000 | $500,000 |
 
 - Stakes multiply table minimums (to the nearest $25), boss floors, Gift Shop and drink prices, and the Booth's Heat clearing. Encounter costs stay as they are.
 - The rope into Act 2 is twice the starting bankroll (the Starter Home's 8% of price). At 8% of price, 92% of Skilled nights at the Colonial ended at the first rope.
 - The Lake House starts at $17,500, not $20,000 (×2), so it's harder than the Colonial.
-- The Estate starts at $15,000 (the steepest climb: the price is 67× the start) and keeps the default 35% rope into Act 3. With the planned $25,000 start and 20% rope, it measured easier than the Lake House (Skilled 19%, Expert 26%): the fourth act gives nights that would reach dawn short another hour.
+- The Estate starts at $15,000 (the steepest climb: the price is 67× the start) and keeps the default 40% rope into Act 3. With the planned $25,000 start and 20% rope, it measured easier than the Lake House (Skilled 19%, Expert 26%): the fourth act gives nights that would reach dawn short another hour.
 - The shrine lists every house; one opens when the chosen character has won the house below. Switching to a character without it drops to their highest open house.
 
 Sim, first-boot pool, 800 nights each ([15](15-balance-report.md)):
@@ -112,7 +112,7 @@ Between acts a bouncer checks your bankroll.
 | Rope | Default (tiers 1–3) | Tier 4 |
 |------|---------------------|--------|
 | Into Act 2 | 10% of target (M3: 8%) | 5% |
-| Into Act 3 | 35% of target (M3: 50%; 40% after the Act 2–3 tuning pass; 35% in P1) | 20% |
+| Into Act 3 | 40% of target (M3: 50%; 40% after the Act 2–3 tuning pass; 35% in P1; 40% again with growing charms and Favors) | 40% (20% planned) |
 | Into Act 4 | — | 50% |
 
 Short of the rope? Gaetano offers a marker to cover the gap at a steep rate. Refuse and the night ends.
