@@ -265,7 +265,7 @@ Rare items only Stan gives:
 | Item | Effect |
 |------|--------|
 | Strategy Card | Pocket basic-strategy chart for blackjack (also sold in the Gift Shop) |
-| Stan's Medal | +1 Pass at Sal's Walk Out (was the Back Office until doc 17) |
+| Stan's Medal | +1 Pass when Sal deals In-Between: the Walk Out and the Last Stand (was the Back Office until doc 17) |
 | House Key | Your Walk Out attempt starts with one win already counted. Chance Stan offers it per Bar visit: tier 1 20%, tier 2 10%, tier 3 5%, tier 4 2% |
 
 ## Reward picks after tables

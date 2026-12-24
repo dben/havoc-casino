@@ -267,6 +267,8 @@ export function actEnd(run, ui) {
   const beat = S.bosses[run.boss().id]?.beaten;
   // Gaetano's once-a-night deal (docs/deals.md): shown beside the rope, inside 800×600.
   const deal = run.dealOffer();
+  // Sal's game for the gap (docs/02-run-structure.md, "Last Stand").
+  const stand = run.standOffer();
   const debt = S.markers + (deal?.credit ?? 0) + Math.round(S.markers * VIG);
   const dealPanel = deal && h('div', { class: 'abs panel bevel-out col', style: { left: '424px', width: '360px', top: '40px', gap: '4px' } },
     h('h3', {}, 'Gaetano has a deal'),
@@ -293,7 +295,9 @@ export function actEnd(run, ui) {
           run.scramLocked() && run.netWorth() >= run.house().price ? h('p', { class: 'small' }, 'You just turned back on Sal. Finish another stop before you try to Scram again.') : null,
           short <= 0 ? btn('Step past the rope', { class: 'wide', onclick: ui.do(() => run.rope()) }) : null,
           short > 0 && room >= short ? btn(`Take a ${money(short)} marker and go in`, { class: 'wide', onclick: ui.do(() => run.rope({ borrowGap: true })) }) : null,
-          short > 0 ? btn('Call it a night', { class: 'wide', onclick: ui.do(() => run.rope()) }) : null))));
+          stand?.charms.length ? btn('Last Stand: play Sal for it', { class: 'wide', onclick: ui.do(() => run.standOpen()) }) : null,
+          short > 0 ? btn('Call it a night', { class: 'wide', onclick: ui.do(() => run.rope()) }) : null),
+        stand && !stand.charms.length ? h('p', { class: 'small' }, 'Sal would play you for it, but he wants a charm first and you have none.') : null)));
 }
 
 /** 5 AM: Gaetano's table is done. Markers come due, and Sal may be at the door. */
@@ -369,7 +373,7 @@ const ENDINGS = {
     story: (S) => `${S.sucker.name} is out of chips and out of credit at ${clockLabel(S.clock)}.`,
     line: 'gaetano.busted' },
   rope: { title: 'Rope Refused', bg: 'bg.highlimit', who: 'Gaetano', portrait: 'portrait.gaetano',
-    story: (S, e) => `The bouncer at the rope into ${ACT_NAMES[e.act + 1] ?? 'the next room'} doesn't look at ${S.sucker.name} twice. ${money(e.bankroll)} doesn't get you past.`,
+    story: (S, e) => `The bouncer at the rope into ${ACT_NAMES[e.act + 1] ?? 'the next room'} doesn't look at ${S.sucker.name} twice. ${money(e.bankroll)} doesn't get you past.${S.stand?.won === false && S.stand.act === e.act ? ` Sal keeps the ${ITEM_BY_ID[S.stand.charm].name}.` : ''}`,
     line: 'gaetano.rope' },
   restoration: { title: 'Restoration', bg: 'bg.exterior', who: 'San Gaetano', portrait: 'portrait.stan',
     story: (S, e) => `${S.sucker.name} beat the impostor at his own table on Stan's money. By sunrise the red is gone from the carpet, the candles are just candles, and the Havoc is Opening Night again. There's a new brass plaque at the shrine with ${S.sucker.name}'s name on it. Gaetano will start over. He always does.`,

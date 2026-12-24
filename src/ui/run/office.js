@@ -1,12 +1,13 @@
-// The Back Office (Three Card Poker with Carmine) and Sal's Walk Out (In-Between).
+// The Back Office (Three Card Poker with Carmine) and Sal's In-Between: the Walk Out and the Last Stand.
 import { h } from '../dom.js';
-import { btn, plaque, cardSVG, cardBack, money } from '../widgets.js';
+import { btn, plaque, cardSVG, cardBack, money, RARITY_COLOR } from '../widgets.js';
+import { itemIcon } from '../icons.js';
 import { asset } from '../../assets/assets.js';
 import { ITEM_BY_ID } from '../../content/items/index.js';
 import { legalActions as ibLegal } from '../../games/inbetween/engine.js';
 import { legalActions as tcLegal, isOver as tcOver, handName } from '../../games/threecard/engine.js';
 import { MOODS } from '../../run/walkout.js';
-import { milestoneList } from '../../run/economy.js';
+import { milestoneList, ACT_BG } from '../../run/economy.js';
 import { talk } from './common.js';
 import { describe } from '../terms.js';
 import { sfx } from '../sound.js';
@@ -139,6 +140,84 @@ function takeHome(run, ui) {
 }
 
 
+// ---------- Sal's In-Between table (the Walk Out and the Last Stand) ----------
+
+/** The felt: the pair in play, or the hand that ended it. */
+const ibFelt = (s, last, over) => h('div', { class: 'row walk-felt', style: { justifyContent: 'center', gap: '18px', padding: '14px', border: '2px solid #000' } },
+  over && last ? [cardSVG(last.pair[0]), cardSVG(last.third), cardSVG(last.pair[1])]
+    : [cardSVG(s.pair[0]), s.peeked ? cardSVG(s.peeked, { class: 'peeked' }) : h('div', { class: 'card-slot' }), cardSVG(s.pair[1])]);
+
+const IB_RULES = 'Call if the next card lands strictly between the two, Call Outside if it lands outside them. A card matching either one loses.';
+const lastCall = (last) => h('div', { class: 'small center' },
+  `Last call${last.outside ? ' (outside)' : ''}: ${last.third.rank} against ${last.pair[0].rank} and ${last.pair[1].rank}, ${last.result === 'win' ? 'won' : 'lost'}.`);
+const ibOdds = (odds, s, goal) => h('div', { class: 'small' },
+  `Between ${pct(odds.between)} · Outside ${pct(odds.outside)}${odds.counted && !s.peeked ? " (Count Book: Sal's deck)" : ''} · ${goal}: ${pct(odds.overall)}`);
+
+/** Peek, Pass and the two calls. `act` plays a move. */
+function ibMoves(s, odds, ui, act) {
+  const legal = ibLegal(s);
+  const move = (type, label) => {
+    const go = ui.do(() => act({ type }));
+    return btn(label, {
+      disabled: !legal.some((a) => a.type === type), onclick: type === 'peek' ? go : dealt(go),
+      ...(odds.advice === type ? { class: 'advised', title: 'Strategy Card: the best move' } : {}),
+    });
+  };
+  return h('div', { class: 'row' },
+    s.peeksLeft > 0 || s.peeked ? move('peek', `Peek (${s.peeksLeft})`) : null,
+    move('pass', `Pass (${s.passesLeft})`),
+    h('span', { class: 'grow' }),
+    move('callOutside', 'Call Outside'),
+    move('call', 'Call'));
+}
+
+/** The Last Stand at the rope: give Sal a charm, then win his calls in a row. */
+export function stand(run, ui) {
+  const S = run.state;
+  const w = S.stand;
+  const frame = (line, title, ...body) => h('div', { class: 'screen', style: { backgroundImage: `url(${asset(ACT_BG[S.run.act + 1] ?? 'bg.highlimit')})` } },
+    h('div', { class: 'dim' }),
+    h('div', { class: 'safe' },
+      h('div', { class: 'abs col', style: { left: '16px', top: '16px', width: '200px', alignItems: 'center' } },
+        plaque({ portrait: 'portrait.sal', name: 'Sal', sub: 'At the rope' }),
+        h('div', { class: 'speech', style: { marginTop: '10px' } }, line)),
+      h('div', { class: 'abs panel bevel-out col', style: { left: '232px', width: '540px', top: '16px' } }, h('h3', {}, title), ...body)));
+
+  if (w.phase === 'choose') {
+    const o = run.standOffer();
+    return frame(talk(run, 'sal.standOffer'), 'Last Stand',
+      h('div', { class: 'small' }, `You're ${money(o.gap)} short. Win ${o.wins} In-Between calls in a row and Gaetano stretches your credit to cover it, on a marker.`),
+      h('div', { class: 'small' }, 'Pick a charm to give Sal. He keeps it, win or lose. Rarer charms buy more Passes. Miss a call and the night ends.'),
+      o.collection ? h('div', { class: 'small' }, describe(`With vig on your older markers you'd owe ${money(o.owe)}. `), h('b', {}, 'Over your credit limit: Collection starts immediately.')) : null,
+      h('div', { class: 'scroll-list col', style: { gap: '4px', maxHeight: '330px' } },
+        o.charms.map((c) => h('div', { class: 'row bevel-in', style: { gap: '8px', padding: '4px' } },
+          itemIcon(c.id, RARITY_COLOR[c.rarity], 28),
+          h('div', { class: 'grow small' }, h('b', {}, ITEM_BY_ID[c.id].name), h('br'), describe(ITEM_BY_ID[c.id].text)),
+          h('span', { class: 'small', style: { width: '58px' } }, `${c.passes} Pass${c.passes === 1 ? '' : 'es'}`),
+          h('b', { style: { width: '36px' }, title: 'Chance to win with your best play' }, pct(c.odds)),
+          btn('Give', { onclick: ui.do(() => run.standPlay(c.id)), 'aria-label': `Give Sal the ${ITEM_BY_ID[c.id].name}` })))),
+      h('div', { class: 'row' }, h('span', { class: 'grow' }), btn('Back to the rope', { onclick: ui.do(() => run.standCancel()) })));
+  }
+
+  const s = w.session;
+  const over = w.phase === 'over';
+  const last = w.history.at(-1);
+  const odds = over ? null : run.standOdds();
+  const line = over ? talk(run, w.won ? 'sal.standWon' : 'sal.standLost') : last ? talk(run, `sal.${last.result}`, w.history.length) : talk(run, 'sal.standOpen');
+  return frame(line, 'Last Stand',
+    h('div', { class: 'small' }, `Win ${w.need} calls in a row to cover ${money(w.gap)}. Sal has your ${ITEM_BY_ID[w.charm].name}.`),
+    h('div', { class: 'small' }, IB_RULES),
+    ibFelt(s, last, over),
+    last ? lastCall(last) : null,
+    s.peeked && !over ? h('div', { class: 'small center' }, `Peek: the next card is the ${s.peeked.rank}.`) : null,
+    pips('Wins', w.wins, w.need, '#2ecc40'),
+    pips('Passes', s.passesLeft, w.passes, '#f0c020'),
+    over
+      ? [h('div', { class: 'bevel-in paper' }, w.won ? describe(`You win. ${money(w.gap)} goes on a marker and you go in with ${money(S.bankroll + w.gap)}.`) : 'You miss. The rope stays up.'),
+        h('div', { class: 'row' }, h('span', { class: 'grow' }), btn(w.won ? 'Step past the rope' : 'Call it a night', { onclick: ui.do(() => run.standLeave()) }))]
+      : [ibOdds(odds, s, 'Chance to win'), ibMoves(s, odds, ui, run.standAct)]);
+}
+
 export function walkout(run, ui) {
   const S = run.state;
   const w = S.walkout;
@@ -146,19 +225,9 @@ export function walkout(run, ui) {
   const mood = MOODS.find((m) => m.id === w.mood);
   const s = w.session;
   const odds = run.walkOdds();
-  const legal = ibLegal(s);
-  const can = (t) => legal.some((a) => a.type === t);
   const last = w.history.at(-1);
   const over = w.phase !== 'play';
-  const act = (type) => (type === 'peek' ? ui.do(() => run.walkAct({ type })) : dealt(ui.do(() => run.walkAct({ type }))));
-  const move = (type, label) => btn(label, {
-    disabled: !can(type), onclick: act(type),
-    ...(odds.advice === type ? { class: 'advised', title: 'Strategy Card: the best move' } : {}),
-  });
   const sal = over ? '' : last ? talk(run, `sal.${last.result}`, w.history.length) : talk(run, 'sal.door');
-  const felt = s.peeked
-    ? [cardSVG(s.pair[0]), cardSVG(s.peeked, { class: 'peeked' }), cardSVG(s.pair[1])]
-    : [cardSVG(s.pair[0]), h('div', { class: 'card-slot' }), cardSVG(s.pair[1])];
   return h('div', { class: 'screen', style: { backgroundImage: `url(${asset('bg.walkout')})` } },
     h('div', { class: 'safe' },
       h('div', { class: 'abs col', style: { left: '16px', top: '16px', width: '200px', alignItems: 'center' } },
@@ -174,23 +243,15 @@ export function walkout(run, ui) {
           w.pen ? "Sal's Pen: one mood calmer." : '',
           w.key ? 'House Key: one win counted.' : '',
         ].filter(Boolean).join(' '))),
-        h('div', { class: 'small' }, describe('Call if the next card lands strictly between the two, Call Outside if it lands outside them. A card matching either one loses.')),
-        h('div', { class: 'row walk-felt', style: { justifyContent: 'center', gap: '18px', padding: '14px', border: '2px solid #000' } },
-          over && last ? [cardSVG(last.pair[0]), cardSVG(last.third), cardSVG(last.pair[1])] : felt),
-        last && !over ? h('div', { class: 'small center' },
-          `Last call${last.outside ? ' (outside)' : ''}: ${last.third.rank} against ${last.pair[0].rank} and ${last.pair[1].rank}, ${last.result === 'win' ? 'won' : 'lost'}.`) : null,
+        h('div', { class: 'small' }, IB_RULES),
+        ibFelt(s, last, over),
+        last && !over ? lastCall(last) : null,
         s.peeked && !over ? h('div', { class: 'small center' }, `Peek: the next card is the ${s.peeked.rank}.`) : null,
         pips('Wins', w.wins, w.need, '#2ecc40'),
         pips('Losses', w.losses, w.limit, '#e0302a'),
         pips('Passes', s.passesLeft, Math.max(s.passesLeft, mood.passes), '#f0c020'),
-        over ? null : h('div', { class: 'small' },
-          `Between ${pct(odds.between)} · Outside ${pct(odds.outside)}${odds.counted && !s.peeked ? " (Count Book: Sal's deck)" : ''} · Chance to get out: ${pct(odds.overall)}`),
-        over ? null : h('div', { class: 'row' },
-          s.peeksLeft > 0 || s.peeked ? move('peek', `Peek (${s.peeksLeft})`) : null,
-          move('pass', `Pass (${s.passesLeft})`),
-          h('span', { class: 'grow' }),
-          move('callOutside', 'Call Outside'),
-          move('call', 'Call')),
+        over ? null : ibOdds(odds, s, 'Chance to get out'),
+        over ? null : ibMoves(s, odds, ui, run.walkAct),
         over || w.final ? (w.final && !over ? h('div', { class: 'small' }, 'No turning back at dawn.') : null)
           : h('div', { class: 'row' }, h('span', { class: 'grow' }),
             btn('Turn Back (+15 Heat)', { disabled: !!s.peeked, onclick: ui.do(() => run.turnBack()), title: 'Go back to the floor with your money. Sal will be one step worse next time.' })))));

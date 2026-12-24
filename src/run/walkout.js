@@ -1,3 +1,4 @@
+// Also Sal's Last Stand at the Velvet Rope (docs/02-run-structure.md, "Last Stand"), at the end.
 // Sal's Walk Out (docs/02-run-structure.md, "Scram"). Sal deals In-Between at the door:
 // win W calls before losing L. No money changes hands; the whole stack rides on the result.
 
@@ -136,3 +137,20 @@ export function turnBack(w) {
   w.result = 'turnedBack';
   return { heat: 15 };
 }
+
+// ---------- Last Stand ----------
+
+/**
+ * Sal's game at the Velvet Rope, for a night that beat the act's boss but can't cover the gap.
+ * The further short you are (gap over the rope), the more calls you need, without a miss, plus
+ * one for each house above the Starter Home. The charm he takes for it buys Passes by rarity.
+ */
+export const STAND = {
+  bands: [{ upTo: 0.5, wins: 3 }, { upTo: 0.75, wins: 4 }, { upTo: Infinity, wins: 5 }],
+  perTier: 1,
+  losses: 1,
+  passes: { common: 0, uncommon: 1, rare: 2, legendary: 3, made: 3 },
+};
+
+/** Calls to win for a gap at a rope, by house tier. */
+export const standWins = (gap, rope, tier = 1) => STAND.bands.find((b) => gap / rope <= b.upTo).wins + STAND.perTier * (tier - 1);

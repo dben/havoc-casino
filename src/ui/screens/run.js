@@ -14,7 +14,7 @@ import craps from './craps.js';
 import { shrine, offer, actEnd, dawn, door, ending, secret } from '../run/start.js';
 import { floor } from '../run/map.js';
 import { reward, encounter, bar, shop, booth, cage } from '../run/nodes.js';
-import { office, walkout } from '../run/office.js';
+import { office, walkout, stand } from '../run/office.js';
 import { nodeName, tutorialTip } from '../run/common.js';
 import { ACT_NAMES, ACT_BG } from '../../run/economy.js';
 import { markTutorialDone, loadProfile } from '../../meta/profile.js';
@@ -22,13 +22,13 @@ import { SCENE_BY_ID, sceneFor, sceneContext } from '../../content/scenes.js';
 import { sceneOverlay } from '../scene.js';
 
 const TABLES = { blackjack, roulette, slots, poker, craps, settemezzo };
-const VIEWS = { shrine, offer, map: floor, reward, encounter, bar, shop, booth, cage, office, walkout, actEnd, dawn, door, secret };
+const VIEWS = { shrine, offer, map: floor, reward, encounter, bar, shop, booth, cage, office, walkout, stand, actEnd, dawn, door, secret };
 const SCENE_BG = { shrine: 'bg.shrine', offer: 'bg.shrine', booth: 'bg.highlimit', bar: 'bg.bar', office: 'bg.office', walkout: 'bg.walkout' };
 
 const TITLES = {
   shrine: 'The Shrine of San Gaetano', offer: "Gaetano's Offer", reward: 'Comps',
   encounter: 'Encounter', bar: "Stan's Bar", shop: 'The Gift Shop', booth: "Gaetano's Booth", cage: 'The Cage',
-  office: 'The Back Office', walkout: "Sal's Walk Out", actEnd: 'The Velvet Rope', dawn: 'Dawn', door: 'The Door',
+  office: 'The Back Office', walkout: "Sal's Walk Out", actEnd: 'The Velvet Rope', stand: 'The Velvet Rope', dawn: 'Dawn', door: 'The Door',
   end: 'The End of the Night', secret: 'One More Game',
 };
 

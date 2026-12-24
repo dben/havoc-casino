@@ -183,7 +183,7 @@ export const blackjackItems = [
   {
     id: 'strategy_card',
     name: 'Strategy Card',
-    text: 'A pocket chart of the best play for every hand. Open it at any blackjack table. At Sal\'s Walk Out it shows the best move.',
+    text: 'A pocket chart of the best play for every hand. Open it at any blackjack table. When Sal deals In-Between, it shows the best move.',
     game: 'blackjack',
     family: 'aid',
     rarity: 'common',
@@ -194,7 +194,7 @@ export const blackjackItems = [
   {
     id: 'count_book',
     name: 'Count Book',
-    text: "Counts cards for you (Hi-Lo): the running and true count at every blackjack table, and the pit shoe's true count on the map. At Sal's Walk Out, call odds from the cards left in his deck.",
+    text: "Counts cards for you (Hi-Lo): the running and true count at every blackjack table, and the pit shoe's true count on the map. When Sal deals In-Between, call odds from the cards left in his deck.",
     game: 'blackjack',
     family: 'aid',
     rarity: 'uncommon',
@@ -205,7 +205,7 @@ export const blackjackItems = [
   {
     id: 'card_mechanic',
     name: 'Card Mechanic',
-    text: '+1 use per session on every Move you own (Peek, Burn). With Peek, one look at the next card at Sal\'s Walk Out.',
+    text: '+1 use per session on every Move you own (Peek, Burn). With Peek, one look at the next card when Sal deals In-Between.',
     game: 'blackjack',
     family: 'charm',
     rarity: 'rare',

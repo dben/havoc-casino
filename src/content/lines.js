@@ -128,6 +128,26 @@ export const LINES = {
       '"Look at me when I\'m talking to you. How much are you planning to walk out with?"',
       '"How much do you really need? Think about it before you answer."',
     ],
+    standOffer: [
+      '"You\'re light. You also beat the house tonight, so I\'ll play you for it. Not for free."',
+      '"The bouncer says no. I say sit down. What have you got for me?"',
+      '"I like that charm of yours. Put it on the table and I\'ll deal."',
+    ],
+    standOpen: [
+      '"One miss and you go home. Ready?"',
+      '"No second chances at this table. Look at the cards."',
+      '"Everybody behind the rope is watching. Take your time."',
+    ],
+    standWon: [
+      '"Fine. Gaetano will cover you. You\'ll be paying him back, though."',
+      '"Unhook the rope. This one\'s going in."',
+      '"I don\'t believe it. Go on, before I change my mind."',
+    ],
+    standLost: [
+      '"That\'s the night. The charm stays with me."',
+      '"Close. Close doesn\'t get you past the rope."',
+      '"Go home. Get some sleep."',
+    ],
     win: ['"Again."', '"Lucky."', '"Don\'t grin at me."', '"Fine. That one\'s yours."'],
     loss: ['"House insists."', '"That\'s how it goes."', '"Told you."', '"Sit back down."'],
     cutOff: [

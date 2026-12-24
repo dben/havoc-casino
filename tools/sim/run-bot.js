@@ -233,7 +233,7 @@ function sized(game, s, action, share, st = {}) {
  * @param {string} seed
  * @param {object} opts { style, house, trace }
  */
-export function playRun(seed, { style = 'skilled', house = 'starter', trace = false, build = null, skipRewards = false, tutorial = false, unlockAll = false, favors = FAVOR_PICKS, give = [], games = null } = {}) {
+export function playRun(seed, { style = 'skilled', house = 'starter', trace = false, build = null, skipRewards = false, tutorial = false, unlockAll = false, favors = FAVOR_PICKS, give = [], games = null, stand = true } = {}) {
   const st = RUN_STYLES[style];
   // No storage: a first-boot profile, so only 'start' content is in the pools unless unlockAll.
   const run = createRun(null, { buildTest: !!build, unlockAll });
@@ -422,10 +422,29 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
         } else run.walkAct(ibBots.casual(w.session, []));
         break;
       }
+      case 'stand': {
+        const w = s.stand;
+        if (w.phase === 'choose') {
+          // Careful bots give up the charm with the best odds, the weakest of them on a tie; casual gives its first.
+          const { charms } = run.standOffer();
+          const top = Math.max(...charms.map((c) => c.odds));
+          const tied = charms.filter((c) => c.odds === top);
+          const weakest = tied.reduce((a, b) => (itemScore(run, a.id, st) <= itemScore(run, b.id, st) ? a : b));
+          run.standPlay(st.careful ? weakest.id : charms[0].id);
+        } else if (w.phase === 'over') run.standLeave();
+        else if (st.careful) {
+          const ses = w.session;
+          const odds = run.standOdds();
+          run.standAct({ type: walkChoice(w.need - w.wins, w.limit - w.losses, ses.passesLeft, ses.peeksLeft, odds.between, odds.outside, !ses.peeked).type });
+        } else run.standAct(ibBots.casual(w.session, []));
+        break;
+      }
       case 'actEnd': {
         if (st.scram && run.canScram() && stream.next() < st.scram) run.scram();
         else {
           const gap = run.ropeNeeded() - run.ropeHave();
+          // Out of credit: play Sal for the gap if there's a charm to give him.
+          if (stand && !st.randomPicks && run.standOffer()?.charms.length) { run.standOpen(); break; }
           run.rope({ borrowGap: gap > 0 && s.markers + gap <= s.credit });
         }
         break;
@@ -451,6 +470,7 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
     offices: s.stats.offices,
     heat: s.run.heat,
     games: s.games,
+    stand: s.stand ? { act: s.stand.act, won: s.stand.won, need: s.stand.need, beat: !!Object.values(s.bosses)[s.stand.act - 1]?.beaten } : null,
     items: s.items.length,
     steps,
     byGame,

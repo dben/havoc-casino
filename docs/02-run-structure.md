@@ -117,6 +117,27 @@ Between acts a bouncer checks your bankroll.
 
 Short of the rope? Gaetano offers a marker to cover the gap at a steep rate. Refuse and the night ends.
 
+### Last Stand
+
+Too short for a marker to cover the gap? If you beat the act's boss, Sal will play you In-Between for it. Once a night, at any rope.
+
+1. Give Sal a charm. He keeps it, win or lose. Items only last the night, so a charm you lost only on a losing game would cost nothing.
+2. Win every call. One miss ends the night at the rope.
+3. Win, and Gaetano stretches your credit line to cover the gap: an ordinary rope marker that skips its first vig. You enter with exactly the rope in cash. Vig on older markers can still bring Collection; the screen warns you first.
+
+| Gap, as a share of the rope | Calls to win at the Starter Home |
+|---|---|
+| Up to 50% | 3 |
+| 50–75% | 4 |
+| Over 75% | 5 |
+
+- Each house above the Starter Home adds one call.
+- The charm's rarity buys Passes: common 0, uncommon 1, rare 2, legendary or Made 3.
+- Stan's Medal, Peek with Card Mechanic, the Count Book and the Strategy Card all work here. Sal's Pen and the House Key are for the Walk Out only.
+- The odds for each charm show before you give one up: 16–49% at the Starter Home, before any help from items. Backing out is free until then.
+
+Code: `STAND` in `src/run/walkout.js`, `standOffer` to `standLeave` in `src/run/run.js`, the `stand` screen in `src/ui/run/office.js`. Tests: `tests/stand.test.js`.
+
 The next rope shows in the night's status panel from the start of each act, with how far short you are (cash plus the Cage), so the check never comes as a surprise.
 
 In M3 the rope counts the safe deposit box along with your bankroll. Markers take 25% vig when the next act starts, and if they then pass the credit line, Carmine meets you at the top of the stairs (Collection: give up a charm, take +30 Heat, or let your next winning table pay down the markers). A marker taken at the rope skips that first vig, so a rope loan inside your credit line never brings Collection on its own. From the following act it pays vig like any marker.

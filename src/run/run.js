@@ -35,7 +35,7 @@ import * as inbetween from '../games/inbetween/engine.js';
 import * as threecard from '../games/threecard/engine.js';
 import { bestMove as pokerMove } from '../games/threecard/policies.js';
 import { createWheel } from '../games/roulette/wheel.js';
-import { MOODS, moodFor, takeHomeOptions, createWalkOut, record, walkRules, walkChance, walkChoice, pairOdds } from './walkout.js';
+import { MOODS, moodFor, takeHomeOptions, createWalkOut, record, walkRules, walkChance, walkChoice, pairOdds, STAND, standWins } from './walkout.js';
 import {
   ENGINES, HOUSES, startBankroll, ropeFor, CREDIT_LINE, actsOf, ROPES, VIG, bossFor, bossMinimum, stakesOf, MAGNET_CAP, rowMinimum, nodeMinimum, nodeMaximum, seatFee,
   SESSION, BOSS_SESSION, SECRET_STAKE, BANK, BOSS_RULES, PIT_RULES, CROUPIER, EXTRA_HAND_HEAT, CHEAT_HEAT, CAUGHT, RATING_AT, RATINGS, PICKS, compTier, rollRewards, bossCharms, pickItem, randomPocket,
@@ -108,6 +108,8 @@ export function newRunState(seed, { house = 'starter', tutorial = false, games =
     stage: 0,
     formers: [],
     cameos: {},
+    // The Last Stand at the rope, once a night: null, then its game (src/run/walkout.js, STAND).
+    stand: null,
     // Gaetano's Favor (src/content/favors.js): { id, stage: 'held' | 'owed', pocket? }, one at a time.
     favor: null,
     // A message for the next screen (a favor coming due at the rope, say). The screen clears it.
@@ -1836,6 +1838,11 @@ export function createRun(storage = globalThis.localStorage ?? null, {
         overall: null,
       };
     }
+    return tableOdds(w);
+  }
+
+  /** The odds on Sal's In-Between table, at the Walk Out or the Last Stand. */
+  function tableOdds(w) {
     const s = w.session;
     const odds = walkCallOdds(s);
     const choice = walkChoice(w.need - w.wins, w.limit - w.losses, s.passesLeft, s.peeksLeft, odds.between, odds.outside, !s.peeked);
@@ -1907,6 +1914,88 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     return null;
   }
 
+  // ---------- Last Stand (docs/02-run-structure.md) ----------
+
+  /**
+   * Once a night, if you beat the act's boss and no marker can cover the gap at the rope: Sal plays
+   * you In-Between for it. Win, and Gaetano stretches your credit line to cover it.
+   * He takes a charm of yours first and keeps it either way. Null when he isn't offering;
+   * `charms` is empty when you have nothing he wants. `odds` assume the best play.
+   */
+  function standOffer() {
+    if (!S || S.tutorial || (S.stand && S.stand.phase !== 'choose')) return null;
+    if (!['actEnd', 'stand'].includes(S.screen) || actNo() >= acts()) return null;
+    if (!S.bosses[boss().id]?.beaten) return null;
+    const gap = ropeNeeded() - ropeHave();
+    if (gap <= 0 || S.markers + gap <= S.credit) return null;
+    const wins = standWins(gap, ropeNeeded(), house().tier);
+    const charms = S.items.filter((e) => ITEM_BY_ID[e.id]?.family === 'charm').map(({ id }) => {
+      const rarity = ITEM_BY_ID[id].rarity;
+      const passes = STAND.passes[rarity] + (owns('stans_medal') ? 1 : 0);
+      const peeks = id === 'card_mechanic' ? 0 : walkPeeks(); // it's gone before the first card
+      return { id, rarity, passes, peeks, odds: walkChance({ wins, losses: STAND.losses, passes, peeks }) };
+    });
+    // What you'd owe in the next act. Vig on older markers can still pass the stretched line and bring Collection.
+    const vig = vigOn(S.markers);
+    return { gap, wins, losses: STAND.losses, charms, owe: S.markers + gap + vig, collection: vig > 0 };
+  }
+
+  /** Open the choice of charm. Backing out is free. */
+  function standOpen() {
+    if (S.screen !== 'actEnd' || !standOffer()?.charms.length) fail('Sal isn\'t offering a game');
+    S.stand = { phase: 'choose' };
+    S.screen = 'stand';
+    save();
+  }
+
+  function standCancel() {
+    if (S.screen !== 'stand' || S.stand?.phase !== 'choose') fail('Nothing to cancel');
+    S.stand = null;
+    S.screen = 'actEnd';
+    save();
+  }
+
+  /** Hand Sal a charm and sit down. */
+  function standPlay(id) {
+    const offer = S.screen === 'stand' ? standOffer() : null;
+    const c = offer?.charms.find((x) => x.id === id);
+    if (!c) fail('Sal doesn\'t want that');
+    removeItem(id);
+    const rules = { wins: offer.wins, losses: offer.losses, passes: c.passes, lossShare: 0, outside: true };
+    S.stand = {
+      phase: 'play', act: actNo(), charm: id, gap: offer.gap, need: offer.wins, limit: offer.losses, passes: c.passes,
+      wins: 0, losses: 0, won: null, history: [],
+      session: inbetween.createSession({ bankroll: 0, rules, peeks: c.peeks }, { rng }),
+    };
+    save();
+  }
+
+  function standAct(action) {
+    const w = S.stand;
+    if (S.screen !== 'stand' || w?.phase !== 'play') fail('No game with Sal in progress');
+    const events = inbetween.apply(w.session, action, { rng });
+    const call = events.find((e) => e.type === 'call');
+    if (call) w.history.push({ result: call.win ? 'win' : 'loss', pair: call.pair, third: call.third, outside: call.outside });
+    Object.assign(w, { wins: w.session.wins, losses: w.session.losses });
+    if (inbetween.isOver(w.session)) Object.assign(w, { phase: 'over', won: w.session.won });
+    save();
+    return events;
+  }
+
+  /** Won: the gap goes on a marker and the next act starts. Lost: the night ends at the rope. */
+  function standLeave() {
+    const w = S.stand;
+    if (S.screen !== 'stand' || w?.phase !== 'over') fail('The game isn\'t over');
+    if (!w.won) return end('rope');
+    // Gaetano stretches your credit line to cover it: an ordinary rope marker, which skips its first vig.
+    S.markers += w.gap;
+    S.bankroll += w.gap;
+    S.credit = Math.max(S.credit, S.markers);
+    S.stats.ropeLoans = (S.stats.ropeLoans ?? 0) + 1;
+    nextAct({ graceFor: w.gap });
+    return null;
+  }
+
   // ---------- Gaetano's deals (docs/deals.md) ----------
 
   const dealHeatCap = () => (owns('mirror_shades') ? HEAT.marked - 1 : HEAT.office);
@@ -1961,6 +2050,9 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     return S.deal;
   }
 
+  /** Vig due on markers at a new act. Carmine's Ledger (his boss charm) and the Blood Marker (Made): none. */
+  const vigOn = (markers) => (owns('carmines_ledger') || owns('blood_marker') ? 0 : Math.round(Math.max(0, markers) * (terms(2) ? 0.35 : VIG)));
+
   /**
    * A new act: vig on markers, a new map and pit shoe, and Collection if you owe past your credit.
    * `graceFor`: markers taken at the rope just now, which skip this act's vig.
@@ -1969,8 +2061,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     collectFix();
     S.acts.push({ act: actNo(), netWorth: netWorth(), clock: S.clock });
     S.run.act++;
-    // Carmine's Ledger (his boss charm) and the Blood Marker (Made): no vig.
-    const vig = owns('carmines_ledger') || owns('blood_marker') ? 0 : Math.round(Math.max(0, S.markers - graceFor) * (terms(2) ? 0.35 : VIG));
+    const vig = vigOn(S.markers - graceFor);
     // The Signed Contract (Made): every act starts hotter.
     if (owns('signed_contract')) addHeat(10);
     S.markers += vig;
@@ -2297,6 +2388,13 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     ropeNeeded,
     ropeHave,
     rope,
+    standOffer,
+    standOpen,
+    standCancel,
+    standPlay,
+    standAct,
+    standLeave,
+    standOdds: () => tableOdds(S.stand),
     dealOffer,
     takeDeal,
     settleDawn,

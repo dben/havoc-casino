@@ -15,6 +15,7 @@ All of these must hold:
   (`BOSS_MINIMUM`: $2,000 at Act 1, $20,000 at Act 2).
 
 Otherwise the rope works exactly as before: step past it, take a gap marker within credit, or call it a night.
+Sal's Last Stand ([02](02-run-structure.md#last-stand)) can show beside a deal; you pick one.
 
 ## Terms
 
