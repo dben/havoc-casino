@@ -447,7 +447,7 @@ Tables at $100, slots at $25 a pull. Skilled play at blackjack, Red at roulette,
 | Bot | Won | Scrammed | Dawn win | Dawn short | Collected | Rope refused | Busted | Cut Off | Net worth p10 | Median | p90 | Rounds |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | random | 0.1% | 0% | 0% | 0% | 0% | 95% | 4% | 0% | −$5,694 | −$1,334 | $2,030 | 38 |
-| casual | 3.8% | 1% | 3% | 4% | 0% | 73% | 19% | 0% | −$5,275 | $6,300 | $70,263 | 84 |
+| casual | 7.0% | 1% | 6% | 7% | 0% | 66% | 20% | 1% | −$5,321 | $6,972 | $187,604 | 88 |
 | skilled | 24.0% | 20% | 4% | 9% | 0% | 49% | 11% | 6% | $167 | $47,952 | $313,963 | 114 |
 | bold | 23.7% | 21% | 2% | 6% | 0% | 54% | 9% | 8% | −$916 | $40,911 | $367,163 | 106 |
 | expert | 28.2% | 26% | 2% | 7% | 1% | 44% | 11% | 9% | −$769 | $57,404 | $345,702 | 109 |
@@ -466,7 +466,7 @@ Every line but the last two draws rewards, shop stock and drinks from the first-
 | Bot | Clout per night | Per win | Per loss | Feats done | Feats kept | Nights that unlock an item | Respect per night |
 |---|---|---|---|---|---|---|---|
 | random | 51 | 288 | 51 | 2.06 | 1.92 | 92% | -0.1 |
-| casual | 83 | 422 | 69 | 1.84 | 1.57 | 79% | 1.9 |
+| casual | 102 | 452 | 75 | 1.97 | 1.61 | 79% | 2.3 |
 | skilled | 154 | 342 | 94 | 2.29 | 1.89 | 84% | 3.2 |
 | bold | 147 | 330 | 91 | 2.83 | 2.12 | 87% | 1.7 |
 | expert | 161 | 328 | 96 | 2.72 | 2.05 | 87% | 2.3 |
@@ -479,7 +479,7 @@ Every night starts from a new profile, so any feat counts as new. A night keeps 
 | Bot | Ended in Act 1 | Act 2 | Act 3 | Mean act | High Water milestones per win |
 |---|---|---|---|---|---|
 | random | 95% | 5% | 0% | 1.06 | 0.0 |
-| casual | 44% | 47% | 9% | 1.65 | 0.5 |
+| casual | 44% | 40% | 16% | 1.72 | 0.7 |
 | skilled | 23% | 40% | 37% | 2.15 | 0.1 |
 | bold | 28% | 46% | 26% | 1.98 | 0.2 |
 | expert | 24% | 42% | 35% | 2.11 | 0.1 |
@@ -492,7 +492,7 @@ Every night starts from a new profile, so any feat counts as new. A night keeps 
 | Bot | Table play | Cash rewards | Bounties | Seat fees | Vig |
 |---|---|---|---|---|---|
 | random | −$9,618 | $1,557 | $556 | −$1,900 | −$10 |
-| casual | $14,390 | $15,825 | $5,819 | −$11,937 | −$106 |
+| casual | $38,479 | $18,443 | $7,212 | −$14,487 | −$161 |
 | skilled | $74,654 | $44,624 | $12,580 | −$21,008 | −$240 |
 | bold | $99,772 | $37,346 | $10,224 | −$16,685 | −$160 |
 | expert | $107,819 | $39,687 | $11,190 | −$19,213 | −$196 |
@@ -529,8 +529,8 @@ Return on action is net over everything wagered, items included.
 
 | Bot | Rewards | Items at the end | Table net per $ wagered | Won |
 |---|---|---|---|---|
-| casual | Taken | 8.2 | 8.3% | 2.8% |
-| casual | Skipped | 0.6 | -6.1% | 0.0% |
+| casual | Taken | 8.5 | 15.5% | 6.6% |
+| casual | Skipped | 0.6 | -4.1% | 0.2% |
 | skilled | Taken | 9.8 | 22.6% | 24.4% |
 | skilled | Skipped | 0.9 | 3.9% | 0.6% |
 
@@ -540,10 +540,10 @@ Skipped: the bot passes on every reward and takes Introductions as its Offer, so
 
 | House | Price | Start | Stakes | Rope 2 | Rope 3 | Rope 4 | Casual | Skilled | Expert | Skilled mean act | Skilled refused at a rope |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1. The Starter Home | $250,000 | $10,000 | ×1 | $20,000 | $100,000 | — | 3.4% | 24.1% | 29.3% | 2.12 | 54% |
-| 2. The Colonial | $500,000 | $15,000 | ×1.5 | $30,000 | $200,000 | — | 1.4% | 15.0% | 20.4% | 1.99 | 64% |
-| 3. The Lake House | $750,000 | $17,500 | ×2 | $35,000 | $300,000 | — | 1.5% | 11.1% | 18.4% | 2.02 | 67% |
-| 4. The Estate | $1,000,000 | $15,000 | ×2.5 | $30,000 | $400,000 | $500,000 | 1.6% | 13.5% | 16.9% | 2.14 | 65% |
+| 1. The Starter Home | $250,000 | $10,000 | ×1 | $20,000 | $100,000 | — | 5.4% | 24.1% | 29.3% | 2.12 | 54% |
+| 2. The Colonial | $500,000 | $15,000 | ×1.5 | $30,000 | $200,000 | — | 2.9% | 15.0% | 20.4% | 1.99 | 64% |
+| 3. The Lake House | $750,000 | $17,500 | ×2 | $35,000 | $300,000 | — | 2.9% | 11.1% | 18.4% | 2.02 | 67% |
+| 4. The Estate | $1,000,000 | $15,000 | ×2.5 | $30,000 | $400,000 | $500,000 | 2.5% | 13.5% | 16.9% | 2.14 | 65% |
 
 A player who opens a higher house has won the one below and usually holds Black Book nodes; the bots buy none, so these are floors. The Estate's night has a fourth act, the Penthouse.
 
