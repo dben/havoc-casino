@@ -9,7 +9,7 @@ import { asset } from '../../assets/assets.js';
 import { portraitImage } from '../portrait.js';
 import { btn, chip, CHIP_COLORS, chipRack, chipValues, statusPanel, heatBar, money, receiptLines, tableMessage } from '../widgets.js';
 import { layoutRows, colorOf } from '../../games/roulette/wheel.js';
-import { BET_BY_ID, betLimit, validateBets, spinWeights, designatedStraight, wheelNeighbors, BUMP_ODDS, tableSpins } from '../../games/roulette/engine.js';
+import { isDead, BET_BY_ID, betLimit, validateBets, spinWeights, designatedStraight, wheelNeighbors, BUMP_ODDS, tableSpins } from '../../games/roulette/engine.js';
 import { tableRail, cheatLabel, cheatTitle, seat, sessionOver, tableItems, roundLabel, leaveLabel, leaveTitle } from '../table.js';
 
 const GAME = 'roulette';
@@ -300,6 +300,9 @@ export default {
         const id = zz.id;
         const style = { left: `${zz.x}px`, top: `${zz.y}px`, width: `${zz.w}px`, height: `${zz.h}px` };
         let content = null;
+        // Valentina's dead color (src/content/twists.js): faded, and the tooltip says why.
+        const raw0 = id.startsWith('straight:') ? id.slice(9) : null;
+        const dead = !!s?.rules.deadColor && (id === s.rules.deadColor || (raw0 !== null && raw0 !== '00' && isDead(s, Number(raw0))));
         if (id.startsWith('straight:')) {
           const raw = id.slice(9);
           const n = raw === '00' ? '00' : Number(raw);
@@ -314,7 +317,7 @@ export default {
         else if (id === 'red' || id === 'black') content = h('div', { class: 'rl-diamond', style: { background: OVAL[id] } });
         else content = h('div', { class: 'rl-out' }, { low: '1-18', high: '19-36', even: 'EVEN', odd: 'ODD' }[id]);
         return h('div', {
-          class: `abs rl-cell ${isZeroId(id) ? 'zero' : ''}`, style, title: betTitle(id), 'data-bet': id,
+          class: `abs rl-cell ${isZeroId(id) ? 'zero' : ''} ${dead ? 'dead' : ''}`, style, title: dead ? 'Pays nothing tonight' : betTitle(id), 'data-bet': id,
           onclick: () => place(id), oncontextmenu: (e) => { e.preventDefault(); remove(id); },
         }, content);
       };

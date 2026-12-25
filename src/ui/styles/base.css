@@ -341,6 +341,7 @@ button.btn.wide { width: 100%; }
 /* Roulette layout */
 .rl-cell { border: 1px solid var(--felt-line); display: flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; }
 .rl-cell:hover { background: rgba(255,255,255,0.12); }
+.rl-cell.dead .rl-oval, .rl-cell.dead .rl-diamond { opacity: 0.25; }
 .rl-cell.zero { font: bold 18px Georgia, serif; }
 .rl-cell[data-bet="straight:00"] { border-radius: 40px 0 0 0; }
 .rl-cell[data-bet="straight:0"] { border-radius: 0 0 0 40px; }

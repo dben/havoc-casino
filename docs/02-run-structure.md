@@ -237,6 +237,7 @@ Each boss rolls one of three house rules for the night. All of them show at 8 PM
 
 - Under his other two rules, Sal deals from the pit shoe and stands on soft 17, so counting works at his table.
 - Items that change a rule still beat the twist: Natural Talent sets its own blackjack payout, even under Sal's 1 to 1.
+- On Valentina's color nights, the layout fades the numbers that pay nothing.
 - A boss explains tonight's rule in their first-meeting scene.
 - The tutorial, and nights saved before this, use the original rules.
 

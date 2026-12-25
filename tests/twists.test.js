@@ -6,6 +6,7 @@ import { createRng } from '../src/core/rng.js';
 import { twists, twistsFor, twistOf, rollTwists } from '../src/content/twists.js';
 import { SCENE_BY_ID, sceneContext, pageView } from '../src/content/scenes.js';
 import { strategyChart } from '../src/games/blackjack/advice.js';
+import { policies } from '../src/games/roulette/policies.js';
 import { betEV, BET_BY_ID } from '../src/games/roulette/engine.js';
 
 const BOSS_IDS = ['sal', 'valentina', 'gaetano', 'carmine'];
@@ -101,6 +102,14 @@ describe('twists at the table', () => {
         for (const p of s.wheel) p.weight = p.pocket === pocket ? 1 : 0;
         const r = run.ctl.act('roulette', { type: 'spin', bets: [{ id: `straight:${pocket}`, amount: s.minimum }] });
         expect(r.events.find((e) => e.type === 'spin').net / s.minimum).toBe(net / 10000);
+      }
+    }
+    for (const color of ['red', 'black']) {
+      // No bot bets on the color that pays nothing.
+      const session = atBoss('valentina', `val_${color}`).state.session;
+      const stream = createRng(color).stream('bot');
+      for (let i = 0; i < 20; i++) for (const bot of ['casual', 'skilled']) {
+        expect(policies[bot](session, [], stream).bets.map((b) => b.id)).not.toContain(color);
       }
     }
     const s = atBoss('valentina', 'val_red').state.session;

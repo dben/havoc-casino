@@ -4,6 +4,8 @@
 import { BETS, betLimit, betEV, pocketChances, isInside, tableSpins } from './engine.js';
 
 const OUTSIDE_EVEN = BETS.filter((b) => b.kind === 'even');
+/** Even-money bets worth placing: nobody bets on a color that pays nothing (Valentina's twist). */
+const evenBets = (s) => OUTSIDE_EVEN.filter((b) => b.id !== s.rules.deadColor);
 
 /** Largest whole multiple of the table minimum (or $1 units for inside bets) within a cap. */
 function fit(s, bet, want) {
@@ -59,7 +61,7 @@ function edgeBets(s, chances) {
 
 /** Least-bad bet when nothing has an edge (La Partage makes even money better). */
 function safest(s) {
-  if (s.rules.laPartage) return OUTSIDE_EVEN[0];
+  if (s.rules.laPartage) return evenBets(s)[0];
   const chances = pocketChances(s);
   return OUTSIDE_EVEN.map((b) => ({ b, ev: betEV(s, b, chances) })).sort((a, b) => b.ev - a.ev)[0].b;
 }
@@ -102,12 +104,13 @@ export const policies = {
       const outsideOk = bets.every((b) => isInside(BETS.find((x) => x.id === b.id)) || b.amount >= s.minimum);
       if (total >= s.minimum && total <= s.bankroll && outsideOk) return { type: 'spin', bets };
     }
-    return minimumOn(s, OUTSIDE_EVEN[0]);
+    return minimumOn(s, evenBets(s)[0]);
   },
 
   /** Red or black, flat minimum. */
   casual(s, legal, stream) {
-    return minimumOn(s, OUTSIDE_EVEN[stream.int(2)]);
+    const pick = OUTSIDE_EVEN[stream.int(2)]; // red or black
+    return minimumOn(s, pick.id === s.rules.deadColor ? evenBets(s)[0] : pick);
   },
 
   /** Reads the wheel: plays every positive-EV bet up to a share of bankroll, otherwise the minimum. */
