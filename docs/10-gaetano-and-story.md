@@ -197,6 +197,8 @@ Each ending has a short illustrated card with the sucker's name and story, and a
 
 ## Bosses
 
+Each boss's rule can change from night to night ([02](02-run-structure.md#boss-twists)). The table lists the original rules.
+
 | Boss | Act | Personality | Mechanic |
 |------|-----|-------------|----------|
 | Sal, the Pit Boss | 1 + Walk Out | Sweaty, suspicious, has seen it all | Act 1: blackjack, reshuffles every hand, hits soft 17. Exit: the Walk Out, In-Between at the door ([02](02-run-structure.md)) |

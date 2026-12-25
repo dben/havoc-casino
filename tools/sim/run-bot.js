@@ -233,7 +233,7 @@ function sized(game, s, action, share, st = {}) {
  * @param {string} seed
  * @param {object} opts { style, house, trace }
  */
-export function playRun(seed, { style = 'skilled', house = 'starter', trace = false, build = null, skipRewards = false, tutorial = false, unlockAll = false, favors = FAVOR_PICKS, give = [], games = null, stand = true } = {}) {
+export function playRun(seed, { style = 'skilled', house = 'starter', trace = false, build = null, skipRewards = false, tutorial = false, unlockAll = false, favors = FAVOR_PICKS, give = [], games = null, stand = true, twists = null } = {}) {
   const st = RUN_STYLES[style];
   // No storage: a first-boot profile, so only 'start' content is in the pools unless unlockAll.
   const run = createRun(null, { buildTest: !!build, unlockAll });
@@ -251,7 +251,7 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
     // `games` fixes the open games; a build's own game is always open, as a player would only take it then.
     const buildGame = build && ITEM_BY_ID[buildById(build).starter].game;
     const open = games ?? (buildGame && buildGame !== 'any' ? rollGames(createRng(seed).stream('floor'), [buildGame]) : null);
-    run.start(seed, { house, games: open });
+    run.start(seed, { house, games: open, twists });
     run.lightCandle();
     opening();
   }
@@ -470,6 +470,8 @@ export function playRun(seed, { style = 'skilled', house = 'starter', trace = fa
     offices: s.stats.offices,
     heat: s.run.heat,
     games: s.games,
+    twists: s.twists,
+    bosses: s.bosses,
     stand: s.stand ? { act: s.stand.act, won: s.stand.won, need: s.stand.need, beat: !!Object.values(s.bosses)[s.stand.act - 1]?.beaten } : null,
     items: s.items.length,
     steps,

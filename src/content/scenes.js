@@ -1,11 +1,13 @@
 // Character scenes: short click-through dialogue the first time you meet someone
 // (docs/10-gaetano-and-story.md). Each scene is a few pages; a page is narration
 // (no `by`) or a line from a character. Text can be a function of the context:
-//   { name, first, job, house, cause, where, stage }
-// `where` is the screen the scene plays on, for scenes that can start in more than one place.
+//   { name, first, job, house, cause, where, stage, rule(boss) }
+// `rule` is how a boss explains tonight's twist (src/content/twists.js). `where` is the screen the scene plays on, for scenes that can start in more than one place.
 //
 // Seen scenes are kept in the profile (scenes: [ids]). Carmine's scenes play on every
 // visit to the Back Office: his first one once, then one of the short ones.
+
+import { twistOf } from './twists.js';
 
 export const SPEAKERS = {
   frankie: { name: 'Frankie Russo', portrait: 'portrait.frankie' },
@@ -58,9 +60,9 @@ export const scenes = [
     pages: [
       { text: 'Sal runs the pit on the Main Floor. He\'s sweating through a good shirt, and he\'s been working the same toothpick since the Carter administration.' },
       { by: 'sal', text: '"I know who you came in with. Everybody who talks to Gaetano ends up at my table sooner or later."' },
-      { by: 'sal', text: ({ where }) => (where === 'walkout'
+      { by: 'sal', text: ({ where, rule }) => (where === 'walkout'
         ? '"You want to walk out with all that? Fine. You know In-Between? I deal two, you call the third: between them or outside. Win enough calls and you go. Miss too many and the money stays."'
-        : '"My table, my rules. I shuffle every hand, so don\'t bother counting, and the dealer hits soft seventeen. Play eight hands, finish ahead, and you get something from the drawer."') },
+        : `${rule('sal')} Play eight hands, finish ahead, and you get something from the drawer."`) },
       { by: 'sal', text: '"And if you try to leave with real money, I\'ll be standing in the door with a deck of cards. Nothing personal. I just hate watching it go."' },
     ],
   },
@@ -69,7 +71,7 @@ export const scenes = [
     pages: [
       { text: 'The High Limit Salon is quieter: velvet ropes, real crystal, and a woman in black at the end of the roulette table who may or may not be a countess.' },
       { by: 'valentina', text: '"Countess Valentina. Of somewhere you have not heard of. Sit."' },
-      { by: 'valentina', text: '"Before every spin I name a number. If the ball finds it, the wheel pays no one. It is my wheel. I am allowed to be greedy."' },
+      { by: 'valentina', text: ({ rule }) => rule('valentina') },
       { by: 'valentina', text: '"Gaetano says you are interesting. He says this about everyone, and he is usually wrong. Show me."' },
     ],
   },
@@ -78,7 +80,7 @@ export const scenes = [
     pages: [
       { text: 'The Back Room has no windows, but you can tell it\'s nearly dawn. Gaetano sits alone at a small table with a deck of Italian cards and two espressos.' },
       { by: 'gaetano', text: '"Sette e Mezzo. My father taught me, and his father taught him. Closest to seven and a half without going over."' },
-      { by: 'gaetano', text: '"Every hand, I hold on to one of your little charms. Only for the hand. Call it a family custom."' },
+      { by: 'gaetano', text: ({ rule }) => rule('gaetano') },
       { by: 'gaetano', text: ({ first }) => `"You've done well tonight, ${first}. Better than most. Let's find out whether it was you, or whether it was me."` },
     ],
   },
@@ -87,7 +89,7 @@ export const scenes = [
     pages: [
       { text: 'At the far end of the Back Room, past the private games, Carmine has a felt table and a fresh deck. The ledger sits closed by his elbow.' },
       { by: 'carmine', text: '"Mr. Gaetano don\'t take just anybody upstairs. He asked me to see what you\'re made of first."' },
-      { by: 'carmine', text: '"Three Card Poker. Eight hands. My dealer don\'t need a Queen. My dealer always plays."' },
+      { by: 'carmine', text: ({ rule }) => rule('carmine') },
       { by: 'carmine', text: '"Finish ahead and you can take something from my desk. Then the elevator."' },
     ],
   },
@@ -96,7 +98,7 @@ export const scenes = [
     pages: [
       { text: 'The Penthouse has windows on three sides, and the sky over the desert is already going grey. Gaetano has a small table by the glass, a deck of Italian cards and two espressos.' },
       { by: 'gaetano', text: '"Not many people see this room. Fewer see it at this hour with money still in their pockets."' },
-      { by: 'gaetano', text: '"Sette e Mezzo, as always. Every hand, I hold on to one of your charms. Only for the hand."' },
+      { by: 'gaetano', text: ({ rule }) => rule('gaetano').replace('"', '"Sette e Mezzo, as always. ') },
       { by: 'gaetano', text: ({ first }) => `"The sun comes up in a few minutes, ${first}. Let\'s see who it comes up on."` },
     ],
   },
@@ -160,6 +162,7 @@ export function sceneContext(S, where) {
   return {
     name, first: name.split(' ')[0], job: S?.sucker?.job ?? 'a regular', house: S?.sucker?.house ?? 'the house',
     cause: S?.sucker?.cause ?? 'bad luck', where, stage: S?.stage ?? 0,
+    rule: (boss) => twistOf(S, boss).quote,
   };
 }
 

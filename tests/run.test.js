@@ -17,7 +17,7 @@ function memoryStorage() {
 /** A run on the floor, Offer taken. */
 function onFloor(seed = 'TEST-1', opts = {}, storage = null) {
   const run = createRun(storage);
-  run.start(seed, { games: GAMES, ...opts });
+  run.start(seed, { games: GAMES, twists: {}, ...opts });
   run.lightCandle();
   run.takeOffer(run.state.offers.find((o) => o !== 'wheel_remembers') ?? run.state.offers[0]);
   run.state.bankroll = 10000;

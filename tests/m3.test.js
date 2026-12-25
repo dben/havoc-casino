@@ -11,7 +11,7 @@ import { GAMES } from '../src/run/map.js';
 /** A run on the floor, Offer taken, with a clean $10k. */
 function onFloor(seed, opts = {}) {
   const run = createRun(null);
-  run.start(seed, { games: GAMES, ...opts });
+  run.start(seed, { games: GAMES, twists: {}, ...opts });
   run.lightCandle();
   run.takeOffer(run.state.offers.find((o) => o !== 'wheel_remembers') ?? run.state.offers[0]);
   Object.assign(run.state, { bankroll: 10000, markers: 0 });

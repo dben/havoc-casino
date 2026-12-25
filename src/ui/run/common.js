@@ -5,6 +5,7 @@ import { btn, heatBar, money, RARITY_COLOR } from '../widgets.js';
 import { ITEM_BY_ID, FAMILY_LABEL, pokerLine, itemStatus } from '../../content/items/index.js';
 import { DRINK_BY_ID } from '../../content/drinks.js';
 import { QUIRK_BY_ID } from '../../content/quirks.js';
+import { twistOf } from '../../content/twists.js';
 import { BOUNTY_BY_ID, BOUNTY_PAY } from '../../content/bounties.js';
 import { isTierUp } from '../../run/map.js';
 import { TUTORIAL_TIPS } from '../../content/tutorial.js';
@@ -51,10 +52,10 @@ export function nodeName(n) {
 }
 
 const BOSS_LINES = {
-  sal: ['Reshuffles every hand, hits soft 17.', 'Play all 8 hands. Finish ahead to win his charm.'],
-  valentina: ['Names a number before each spin: if the ball lands there, nothing pays.', 'Play all 8 spins. Finish ahead to win her charm.'],
-  gaetano: ['Dawn. Sette e Mezzo: closest to 7½.', 'Each hand he pockets one of your charms.', 'Play all 8 hands. Finish ahead to win.'],
-  carmine: ['Three Card Poker. His dealer always qualifies.', 'Play all 8 hands. Finish ahead to win his charm.'],
+  sal: ['Play all 8 hands. Finish ahead to win his charm.'],
+  valentina: ['Play all 8 spins. Finish ahead to win her charm.'],
+  gaetano: ['Dawn. Sette e Mezzo: closest to 7½.', 'Play all 8 hands. Finish ahead to win.'],
+  carmine: ['Three Card Poker.', 'Play all 8 hands. Finish ahead to win his charm.'],
 };
 
 /** Short lines describing a node, for map cards and tooltips. */
@@ -80,7 +81,7 @@ export function nodeLines(n, run) {
   }
   if (n.type === 'boss') {
     const floor = nodeMinimum({ type: 'boss' }, 0, act, run.tableStakes());
-    return [`Min ${money(nodeMinimum(n, bankroll, act, run.tableStakes(), run.bossShare()))} (${run.bossShare() * 100}% of your bankroll, at least ${money(floor)}).`, ...(BOSS_LINES[n.boss] ?? BOSS_LINES.sal)];
+    return [`Min ${money(nodeMinimum(n, bankroll, act, run.tableStakes(), run.bossShare()))} (${run.bossShare() * 100}% of your bankroll, at least ${money(floor)}).`, `House rule: ${twistOf(run.state, BOSS_LINES[n.boss] ? n.boss : 'sal').text}`, ...(BOSS_LINES[n.boss] ?? BOSS_LINES.sal)];
   }
   return {
     encounter: ['Someone wants a word.', 'Choices can win or cost cash, items or Heat.'],
@@ -114,6 +115,10 @@ export function itemCard(id, { params, extra, width = '170px' } = {}) {
     def && pokerLine(def) ? h('div', { class: 'small twin-line' }, pokerLine(def)) : null,
     extra ?? null);
 }
+
+/** Tonight's bosses and the house rule each one rolled. */
+export const bossRules = (run) => run.nightBosses().map((b) => h('div', { class: 'small' },
+  h('b', { style: { font: 'inherit', fontWeight: 'bold' } }, `${b.name.replace('Countess ', '')} · ${GAME_NAMES[b.game]}: `), b.twist.text));
 
 /** Owned items with their params, for the side panels. */
 export function ownedList(run, { onpick, pickLabel, filter } = {}) {

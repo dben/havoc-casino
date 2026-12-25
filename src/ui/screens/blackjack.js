@@ -154,7 +154,7 @@ export default {
       const inRound = s && (s.phase === 'insurance' || s.phase === 'play');
       const showHole = s && (!inRound || s.peeked || s.holeShown);
       const pays = PAYS[rules?.blackjackPays ?? 1.5] ?? `${rules.blackjackPays} TO 1`;
-      const ruleLine = [`Dealer ${rules?.hitSoft17 ? 'hits soft 17' : 'stands on all 17s'}`, rules?.charlie ? `${rules.charlie}-card Charlie wins` : null, rules?.penetration === 0 ? 'Reshuffles every hand' : null].filter(Boolean).join(' · ');
+      const ruleLine = [`Dealer ${rules?.hitSoft17 ? 'hits soft 17' : 'stands on all 17s'}`, rules?.charlie ? `${rules.charlie}-card Charlie wins` : null, rules?.penetration === 0 ? 'Reshuffles every hand' : null, rules?.noDouble ? 'No doubling' : null].filter(Boolean).join(' · ');
 
       const dealer = s?.dealer.length
         ? s.dealer.map((c, i) => (i === 1 && !showHole ? cardBack() : cardSVG(c, { class: i === 1 && inRound ? 'peeked' : '' })))

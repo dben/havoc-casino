@@ -181,7 +181,7 @@ export function canSplit(s, h = hand(s)) {
 }
 
 export function canDouble(s, h = hand(s)) {
-  if (h.cards.length !== 2 || h.splitAces) return false;
+  if (s.rules.noDouble || h.cards.length !== 2 || h.splitAces) return false;
   if (s.hands.length > 1 && !s.rules.doubleAfterSplit) return false;
   return s.bankroll >= h.bet;
 }

@@ -136,7 +136,7 @@ export function legalActions(s) {
     return acts;
   }
   if (s.phase !== 'decide') return [];
-  const acts = [{ type: 'play' }, { type: 'fold' }];
+  const acts = s.rules.noFold ? [{ type: 'play' }] : [{ type: 'play' }, { type: 'fold' }];
   if ((s.charges.peek > 0 || s.cheats) && !s.peeked && hidden(s) >= 0) acts.push({ type: 'peek' });
   if (s.charges.burn >= s.rules.burnCost && s.pos < s.deck.length) acts.push({ type: 'burn' });
   return acts;

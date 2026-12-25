@@ -169,9 +169,12 @@ export function pocketChances(s) {
 /** Expected value per $1 on a bet with the current wheel (ignores La Partage refunds). */
 export function betEV(s, bet, chances = pocketChances(s)) {
   let p = 0;
-  for (const n of bet.numbers) p += chances.get(n) ?? 0;
+  for (const n of bet.numbers) if (!isDead(s, n)) p += chances.get(n) ?? 0;
   return p * (bet.pays + 1) - 1;
 }
+
+/** A pocket whose color pays nothing here (rules.deadColor, one of Valentina's twists). */
+export const isDead = (s, pocket) => !!s.rules.deadColor && colorOf(pocket) === s.rules.deadColor;
 
 /** Check a layout. Returns an error string or null. */
 export function validateBets(s, bets) {

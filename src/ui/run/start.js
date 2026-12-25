@@ -7,7 +7,7 @@ import { itemIcon, venueBadge } from '../icons.js';
 import { asset } from '../../assets/assets.js';
 import { OFFER_BY_ID } from '../../content/offers.js';
 import { VIG, ACT_NAMES, ACT_BG, GAME_NAMES, BOSS_BY_ID, clockLabel } from '../../run/economy.js';
-import { statusBlock, tutorialTip, talk } from './common.js';
+import { statusBlock, bossRules, tutorialTip, talk } from './common.js';
 import { describe } from '../terms.js';
 import { pickFrom } from '../../content/lines.js';
 import { FEAT_BY_ID, FEAT_CAP } from '../../content/feats.js';
@@ -173,13 +173,12 @@ function buildsPanel(run, ui, choices, view, S) {
 
 /** The games open tonight, and bosses who play a closed one. */
 function tonightsGames(run) {
-  const guests = run.nightBosses().filter((b) => b.id !== 'gaetano' && !run.plays(b.game));
-  return h('div', { class: 'abs panel bevel-out col', style: { left: '264px', right: '16px', top: '136px', gap: '4px' } },
+  return h('div', { class: 'abs panel bevel-out col', style: { left: '264px', right: '16px', top: '136px', gap: '2px', padding: '6px 10px' } },
     h('div', { class: 'row', style: { gap: '14px' } },
       h('span', { class: 'label' }, 'Open tonight'),
       run.games().map((g) => h('span', { class: 'row', style: { gap: '5px' } }, venueBadge({ type: 'table', game: g }), h('b', {}, GAME_NAMES[g])))),
-    guests.length ? h('div', { class: 'small' },
-      `Bosses keep their own games: ${guests.map((b) => `${b.name.replace('Countess ', '')} plays ${GAME_NAMES[b.game]}`).join(', ')}.`) : null);
+    h('div', { class: 'label' }, 'Boss house rules'),
+    bossRules(run));
 }
 
 export function offer(run, ui) {

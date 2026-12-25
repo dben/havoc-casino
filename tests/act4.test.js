@@ -17,7 +17,7 @@ function estate(seed) {
   const store = storage();
   recordNight('lake-win', { won: true, tier: 3, archetype: 'regular' }, store);
   const run = createRun(store);
-  run.start(seed, { games: GAMES });
+  run.start(seed, { games: GAMES, twists: {} });
   run.setHouse('estate');
   run.lightCandle();
   run.takeOffer(run.state.offers.find((o) => o !== 'wheel_remembers') ?? run.state.offers[0]);

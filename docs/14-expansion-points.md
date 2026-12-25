@@ -142,6 +142,7 @@ Registering a game adds it to the map's game weights and the collection. As buil
 
 - **File:** `bosses.js`
 - A boss is a game, a rule set (hooks), a minimum-bet rule, dialogue and a reward pool. Alternate bosses share an act slot and rotate.
+- House rules that change by night: `src/content/twists.js` ([02](02-run-structure.md#boss-twists)).
 
 ### Node types
 

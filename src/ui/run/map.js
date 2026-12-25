@@ -8,7 +8,7 @@ import { ITEM_BY_ID } from '../../content/items/index.js';
 import { asset } from '../../assets/assets.js';
 import { COLS, isTierUp } from '../../run/map.js';
 import { rowClock, clockLabel, ACT_NAMES, ACT_BG, BOSSES, BOSS_BY_ID } from '../../run/economy.js';
-import { NODE_COLOR, nodeName, nodeLines, statusBlock, drinkRow, ownedList, tutorialTip, talk } from './common.js';
+import { NODE_COLOR, nodeName, nodeLines, statusBlock, bossRules, drinkRow, ownedList, tutorialTip, talk } from './common.js';
 import { describe } from '../terms.js';
 
 const W = 392;
@@ -191,7 +191,8 @@ export function floor(run, ui) {
         tutorialTip(run, 'map', {}, { inline: true }),
         h('div', { class: 'row', style: { alignItems: 'stretch', gap: '6px' } },
           h('div', { class: 'panel bevel-out col grow' },
-            h('h3', {}, 'Tonight'),
+            h('h3', { class: 'row' }, h('span', { class: 'grow' }, 'Tonight'),
+              S.tutorial ? null : btn('Boss rules', { class: 'tiny', onclick: () => details.replaceChildren(h('div', { class: 'grow' }, bossRules(run))) })),
             statusBlock(run),
             S.tutorial ? null : btn(run.canScram() ? 'Scram' : run.scramLocked() ? 'Scram after the next stop' : `Scram at ${money(run.house().price)}`, {
               class: 'wide', disabled: !run.canScram(), onclick: ui.do(() => run.scram()),

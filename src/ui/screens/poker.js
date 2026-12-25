@@ -34,7 +34,7 @@ function describe(s, events) {
       else parts.push('Push.');
     }
   }
-  if (s.phase === 'decide') parts.push(`You have ${handName(s.hand)}. Play ${money(s.bets.ante)} or fold?`);
+  if (s.phase === 'decide') parts.push(`You have ${handName(s.hand)}. ${s.rules.noFold ? `Play costs ${money(s.bets.ante)}.` : `Play ${money(s.bets.ante)} or fold?`}`);
   if (s.phase === 'bet' && !events.some((e) => e.type === 'settle')) parts.push('Place your Ante.');
   return { text: parts.join(' '), tone };
 }
@@ -137,7 +137,7 @@ export default {
       const betting = s && s.phase === 'bet';
       const values = s ? chipValues(s.minimum, s.maximum) : [];
       const ppLine = rules ? 'PAIR PLUS · ' + PP_ORDER.map(([k, label]) => `${label} ${rules.pairPlus[k]}`).join(' · ') : '';
-      const abLine = rules ? `${rules.qualify > 0 ? `Dealer qualifies with ${QUAL[rules.qualify] ?? rules.qualify}-high` : 'Dealer always qualifies'} · Ante Bonus: ` + AB_ORDER.map(([k, label]) => `${label} ${rules.anteBonus[k]}`).join(' · ') : '';
+      const abLine = rules ? `${rules.qualify > 0 ? `Dealer qualifies with ${QUAL[rules.qualify] ?? rules.qualify}-high` : 'Dealer always qualifies'}${rules.noFold ? ' · No folding' : ''} · ${rules.anteBonus.straight ? 'Ante Bonus: ' + AB_ORDER.map(([k, label]) => `${label} ${rules.anteBonus[k]}`).join(' · ') : 'No Ante Bonus'}` : '';
       const bets = s?.bets;
 
       return h('div', { class: 'abs bj-table sm-table pk-table', style: { left: '160px', top: 0, right: 0, bottom: 0 } },
@@ -189,7 +189,7 @@ export default {
       const legal = legalActions(s);
       const can = (type) => legal.some((a) => a.type === type);
       // The Strategy Card: Play with Queen-6-4 or better.
-      const advice = s.phase === 'decide' && fp.owns('strategy_card') ? (pokerScore(s.hand) >= PLAY_LINE ? 'play' : 'fold') : null;
+      const advice = s.phase === 'decide' && fp.owns('strategy_card') ? (pokerScore(s.hand) >= PLAY_LINE || !can('fold') ? 'play' : 'fold') : null;
       const a = (label, action, extra = {}) => btn(label, {
         class: `wide${advice === action.type ? ' advised' : ''}`, disabled: !can(action.type), onclick: () => act(action),
         title: advice === action.type ? 'The Strategy Card play: Queen-6-4 or better' : null, ...extra,

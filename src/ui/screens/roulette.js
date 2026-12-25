@@ -356,6 +356,7 @@ export default {
         if (fix !== null) lines.splice(0, lines.length, `The Fix: ${fix} · wins up to ${money(fp.fixReady().cap)}`);
         if (s.rules.laPartage) lines.push('La Partage');
         const hers = fp.dealer()?.state?.pocket;
+        if (s.rules.deadColor) lines.push(`${s.rules.deadColor === 'red' ? 'Red' : 'Black'} pays nothing`);
         if (hers !== undefined) lines.push(`Valentina's number: ${hers}. It pays nothing.`);
         if (owned.some((it) => it.id === 'neighbors')) {
           const nb = neighborsPick(owned);

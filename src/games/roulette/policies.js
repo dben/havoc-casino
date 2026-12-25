@@ -49,7 +49,7 @@ function edgeBets(s, chances) {
     return BETS.map((b) => ({ bet: b, ev: betEV(s, b, chances) })).filter((x) => x.ev > 1e-9)
       .sort((a, b) => b.ev * betLimit(s, b.bet) - a.ev * betLimit(s, a.bet));
   }
-  const key = s.wheel.map((p) => p.weight).join(',');
+  const key = s.wheel.map((p) => p.weight).join(',') + (s.rules.deadColor ?? '');
   if (!edgeCache.has(key)) {
     const chances = pocketChances(s);
     edgeCache.set(key, BETS.map((b) => ({ bet: b, ev: betEV(s, b, chances) })).filter((x) => x.ev > 1e-9).sort((a, b) => b.ev - a.ev));

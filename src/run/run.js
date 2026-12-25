@@ -26,6 +26,7 @@ import { builds, buildById, buildReady } from '../content/builds.js';
 import { saveProfile, loadProfile, tierWon, chooseArchetype, recordPaidPulls, recordSalBeaten, recordFeat, recordSeen, recordNight, recordScene, shownStage } from '../meta/profile.js';
 import { feats as FEATS, FEAT_BY_ID, FEAT_CAP } from '../content/feats.js';
 import { SCENE_BY_ID } from '../content/scenes.js';
+import { rollTwists, twistOf } from '../content/twists.js';
 import { cloutFor, respectFor } from '../meta/clout.js';
 import { FAVORS, FAVOR_BY_ID, FRIENDLY_LIMIT, LUCKY_CUT, FIX_CAP } from '../content/favors.js';
 import { timesMult } from '../core/payout.js';
@@ -34,7 +35,7 @@ import { generateMap, tutorialMap, isTable, isTierUp, bankOf, rollGames, GAMES }
 import * as inbetween from '../games/inbetween/engine.js';
 import * as threecard from '../games/threecard/engine.js';
 import { bestMove as pokerMove } from '../games/threecard/policies.js';
-import { createWheel } from '../games/roulette/wheel.js';
+import { createWheel, colorOf } from '../games/roulette/wheel.js';
 import { MOODS, moodFor, takeHomeOptions, createWalkOut, record, walkRules, walkChance, walkChoice, pairOdds, STAND, standWins } from './walkout.js';
 import {
   ENGINES, HOUSES, startBankroll, ropeFor, CREDIT_LINE, actsOf, ROPES, VIG, bossFor, bossMinimum, stakesOf, MAGNET_CAP, rowMinimum, nodeMinimum, nodeMaximum, seatFee,
@@ -53,7 +54,7 @@ export const DEAL_REACH = 2; // most he'll waive past your credit, in the act's 
 export const DEAL_HEAT = 40; // The Favor
 export const DEAL_CUT = 0.25; // The Partnership
 
-export function newRunState(seed, { house = 'starter', tutorial = false, games = null } = {}) {
+export function newRunState(seed, { house = 'starter', tutorial = false, games = null, twists = null } = {}) {
   const rng = createRng(seed);
   const sucker = generateSucker(rng.stream('sucker'));
   return {
@@ -76,6 +77,8 @@ export function newRunState(seed, { house = 'starter', tutorial = false, games =
     offerResult: null,
     // Games open tonight, rolled when the candle is lit (src/run/map.js). Null in the tutorial and older saves: all five.
     games,
+    // The bosses' rules tonight, shown from 8 PM (src/content/twists.js). Empty in the tutorial, missing in older saves: the original rules.
+    twists: twists ?? (tutorial ? {} : rollTwists(rng.stream('twists'))),
     map: null,
     at: null,
     done: [],
@@ -743,17 +746,18 @@ export function createRun(storage = globalThis.localStorage ?? null, {
   }
 
   /**
-   * The boss's move before each round.
+   * The boss's move before each round, under their original rules (src/content/twists.js).
    * Valentina names a pocket that pays nothing, often one you've rigged.
    * Gaetano pockets one of your charms for the hand.
    */
   function bossPick(st) {
     const stream = rng.stream('boss');
-    if (st.id === 'valentina') {
+    const twist = twistOf(S, st.id).id;
+    if (twist === 'val_number') {
       const mine = S.items.map((e) => e.params?.pocket).filter((p) => p !== undefined);
       return { id: st.id, pocket: mine.length && stream.next() < 0.5 ? stream.pick(mine) : randomPocket(stream) };
     }
-    if (st.id === 'gaetano') {
+    if (twist === 'gae_charm') {
       // Charms only: he never touches the cards in his own deck.
       const pool = itemsFor(S.items, boss().game).filter((it) => it.game === 'any' && it.hooks && !it.tags.includes('run'));
       return { id: st.id, taken: pool.length ? stream.pick(pool).id : null };
@@ -761,15 +765,15 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     return { id: st.id };
   }
 
-  /** Valentina's pocket: a ball landing there pays nothing. */
-  function valentinaHooks(pocket) {
-    const hers = (p) => String(p) === String(pocket);
+  /** Valentina's pocket (or color): a ball landing there pays nothing. */
+  function valentinaHooks(pocket, color) {
+    const hers = (p) => (color ? colorOf(p) === color : String(p) === String(pocket));
     return {
       id: 'valentina',
       name: 'Countess Valentina',
       state: {},
       hooks: {
-        'roulette:land': ({ pocket: p, note }) => { if (hers(p)) note(`${p}: her number. Nothing pays.`, 'Countess Valentina'); },
+        'roulette:land': ({ pocket: p, note }) => { if (hers(p)) note(`${p}: her ${color ? 'color' : 'number'}. Nothing pays.`, 'Countess Valentina'); },
         'roulette:covers': ({ pocket: p, check }) => { if (hers(p)) { check.covered = false; check.push = false; } },
       },
     };
@@ -788,7 +792,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     const caps = isBoss ? BOSS_SESSION : S.tutorial ? ENGINES[game].SESSION_DEFAULTS : SESSION[game];
     const base = { bankroll: S.bankroll, minimum: t.minimum, maximum: t.maximum, rounds: caps.rounds, minRounds: caps.minRounds };
     if (!isBoss && owns('two_dollar_watch')) base.rounds = Math.min(caps.maxRounds, base.rounds + 2);
-    if (game === 'blackjack') Object.assign(base, { rules: isBoss ? { ...BOSS_RULES } : S.tutorial ? {} : { ...PIT_RULES }, shoeCards: [], charges: {} });
+    if (game === 'blackjack') Object.assign(base, { rules: S.node?.type === 'secret' ? { ...BOSS_RULES } : S.tutorial ? {} : { ...PIT_RULES }, shoeCards: [], charges: {} });
     // The Black Book's house rules: regular tables only, never a boss.
     const regular = !isBoss;
     if (game === 'blackjack' && regular && book('floor_man')) base.rules.surrender = true;
@@ -803,7 +807,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (game === 'roulette' && regular && book('la_partage')) base.rules.laPartage = true;
     if (game === 'roulette' && regular && book('big_board')) base.rules.straightMaxShare = 0.03;
     if (game === 'roulette' && S.node?.croupier) Object.assign(base, { bias: S.node.croupier.bias, board: S.node.croupier.board });
-    if (game === 'settemezzo') base.mazzoCards = [];
+    if (game === 'settemezzo') Object.assign(base, { rules: {}, mazzoCards: [] });
     if (game === 'poker') Object.assign(base, { rules: {}, shoeCards: [], charges: {} });
     if (game === 'poker' && S.node?.lucky) base.rules.qualify = 11;
     if (game === 'craps') Object.assign(base, { rules: {}, charges: {} });
@@ -822,6 +826,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       if (book('nudge_button')) base.nudges += 1;
     }
     for (const q of nodeQuirks()) q.setup?.(base, q);
+    const twist = S.node?.bossState ? twistOf(S, S.node.bossState.id) : null;
+    twist?.setup?.(base);
     for (const it of itemsFor(activeItems(), game)) {
       // At Gaetano's table a Shoe Card brings its Italian twin instead of its shoe setup.
       if (game === 'settemezzo' && it.twin) { base.mazzoCards.push(mazzoCard(it)); continue; }
@@ -857,7 +863,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     if (bs?.taken) out.add(bs.taken);
     for (const it of itemsFor(activeItems().filter((e) => !out.has(e.id)), game)) hooks.register(it, layerOf(it));
     for (const q of S.walkout ? [] : nodeQuirks()) if (q.hooks) hooks.register(q, 'quirk');
-    if (bs?.id === 'valentina' && game === 'roulette') hooks.register(valentinaHooks(bs.pocket), 'quirk');
+    if (bs?.id === 'valentina' && game === 'roulette') hooks.register(valentinaHooks(bs.pocket, S.session?.rules.deadColor ?? null), 'quirk');
     if (game === 'blackjack' && S.node?.openHand && !S.walkout) {
       hooks.register({ id: 'book:open_hand', name: 'Open Hand', state: {}, hooks: { 'bj:deal': ({ session }) => { session.holeShown = true; } } }, 'quirk');
     }
@@ -2279,8 +2285,8 @@ export function createRun(storage = globalThis.localStorage ?? null, {
       const b = boss();
       const st = S.node.bossState;
       const note = st?.pocket !== undefined ? `Her number: ${st.pocket}`
-        : st?.taken ? `Holding your ${ITEM_BY_ID[st.taken]?.name ?? st.taken}` : null;
-      return { portrait: b.portrait, name: b.name, sub: note ?? b.sub, state: st };
+        : st?.taken ? `Holding your ${ITEM_BY_ID[st.taken]?.name ?? st.taken}` : twistOf(S, b.id).sub;
+      return { portrait: b.portrait, name: b.name, sub: note, state: st };
     },
     result: () => S.node?.result ?? null,
     collect,
@@ -2308,7 +2314,7 @@ export function createRun(storage = globalThis.localStorage ?? null, {
     games,
     plays,
     /** Tonight's bosses, one per act. */
-    nightBosses: () => Array.from({ length: acts() }, (_, i) => bossFor(i + 1, acts())),
+    nightBosses: () => Array.from({ length: acts() }, (_, i) => { const b = bossFor(i + 1, acts()); return { ...b, act: i + 1, twist: twistOf(S, b.id) }; }),
     /** A character scene played: remember it tonight (by key) and in the profile (by id). */
     markScene(key, id) {
       (S.scenesShown ??= []).push(key);

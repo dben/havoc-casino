@@ -50,7 +50,7 @@ const HARD = { 8: ['5', '3'], 9: ['6', '3'], 10: ['6', '4'], 11: ['7', '4'], 12:
  * Ds double (else stand), P split, R surrender (else hit; shown as H without surrender).
  */
 export function strategyChart(rules) {
-  const fix = (a) => (a === 'R' && !rules.surrender ? 'H' : a);
+  const fix = (a) => (a === 'R' && !rules.surrender ? 'H' : rules.noDouble && a === 'D' ? 'H' : rules.noDouble && a === 'Ds' ? 'S' : a);
   const row = (label, cards, canPair = false) => ({
     label,
     cells: UPS.map((up) => fix(basicStrategy(cards.map(card), up, rules, { canPair }))),

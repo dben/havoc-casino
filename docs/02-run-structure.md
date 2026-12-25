@@ -216,7 +216,7 @@ Sim ([15](15-balance-report.md)): Skilled wins 14.1% of nights (12.4% before), E
 
 A boss is a table with a personality, a special rule set, and a minimum bet tied to your stack: **minimum = the higher of the act's boss minimum or 10% of your bankroll at entry.** Big stacks face big bets.
 
-| Act | Boss | Game | Signature rule |
+| Act | Boss | Game | Original rule |
 |-----|------|------|----------------|
 | 1 | Sal, the Pit Boss | Blackjack | Reshuffles every hand; hits soft 17 |
 | 2 | Countess Valentina | Roulette | Chooses one pocket each spin that pays nothing |
@@ -224,9 +224,27 @@ A boss is a table with a personality, a special rule set, and a minimum bet tied
 | 3 (Estate) | Carmine | Three Card Poker | His dealer always qualifies |
 | 4 | Gaetano | Sette e Mezzo | His dawn table, moved up to the Penthouse |
 
+#### Boss twists
+
+Each boss rolls one of three house rules for the night. All of them show at 8 PM on Gaetano's Offer screen, before you pick anything. After that, the map's **Boss rules** button lists them.
+
+| Boss | Original rule | Other rules |
+|------|---------------|-------------|
+| Sal | Reshuffles every hand and hits soft 17 | Blackjack pays 1 to 1 · No doubling down |
+| Countess Valentina | Names a number before each spin; nothing pays if the ball lands there | Red numbers pay nothing · Black numbers pay nothing |
+| Carmine (his dealer always qualifies) | Nothing extra | No folding · No Ante Bonus |
+| Gaetano | Pockets one of your charms each hand | A two-card 7½ pays 2 to 1 · Draws until he has 5½ |
+
+- Under his other two rules, Sal deals from the pit shoe and stands on soft 17, so counting works at his table.
+- Items that change a rule still beat the twist: Natural Talent sets its own blackjack payout, even under Sal's 1 to 1.
+- A boss explains tonight's rule in their first-meeting scene.
+- The tutorial, and nights saved before this, use the original rules.
+
+Code: `src/content/twists.js`, applied in `configFor` in `src/run/run.js`. Tests: `tests/twists.test.js`.
+
 **As built (Act 4).** Gaetano keeps the last table of every night, so at the Estate his Sette e Mezzo table moves up to the Penthouse and **Carmine** takes the Back Room: Three Card Poker, eight hands, and his dealer always qualifies (items that lower the qualifier don't help). His charms are Carmine's Ledger, Brass Knuckles and Carmine's Cigar ([08](08-run-items.md)). Decided: Carmine stays, and the Chairman is dropped.
 
-In M3, Valentina names her pocket before each spin and shows it on the layout; half the time she picks a pocket one of your items has rigged. Bosses rotate from a pool once more are made; the list above is the starting set. Sal is also the exit boss when you scram (see Winning), and he remembers whether you beat him in Act 1. Beating a boss gives a boss charm (choose 1 of 3) and a large Clout bonus.
+Under her original rule, Valentina names her pocket before each spin and shows it on the layout; half the time she picks a pocket one of your items has rigged. Bosses rotate from a pool once more are made; the list above is the starting set. Sal is also the exit boss when you scram (see Winning), and he remembers whether you beat him in Act 1. Beating a boss gives a boss charm (choose 1 of 3) and a large Clout bonus.
 
 **Beating a boss** means finishing the boss session ahead: the session's rounds net more than $0. The seat fee doesn't count against it. Bounties, comps and reward cash come after the result and don't change it.
 
@@ -253,7 +271,7 @@ Modeled on Slay the Spire's approach, with rules tuned for a casino.
 Three of the five table games are open each night. They're rolled when the candle is lit, stay the same for every act, and show on Gaetano's Offer screen before you choose.
 
 - All ten combinations are equally likely by default. The Ex-Dealer always has blackjack and Nonna Rosa always has slots.
-- Maps only hold tables for the open games. Bosses keep their own games, and the Offer screen names the ones playing a closed game.
+- Maps only hold tables for the open games. Bosses keep their own games, which the Offer screen lists with their rules.
 - Rewards, encounters, Favors and Gaetano's offers only give items that work at an open game, plus any-game charms. A build is unavailable when its game is closed.
 - Gift Shops stock one item per open game, plus one for the act's boss if his game is closed.
 - A boss playing a closed game pays in items for the open ones.
